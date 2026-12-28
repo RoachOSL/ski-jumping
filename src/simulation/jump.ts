@@ -144,7 +144,7 @@ export function createJump(setup: JumpSetup): Jump {
       clamp(remaining / tuning.inrunDriftFadeDistance, 0, 1)
     steerBalance(
       command.side,
-      tuning.inrunDrift * calming * inrunDrift(state.time),
+      tuning.inrunDriftShare * calming * inrunDrift(state.time),
       perfect.inrun,
     )
     if (isPressed) {
@@ -178,8 +178,8 @@ export function createJump(setup: JumpSetup): Jump {
     const remaining = hill.inrun.length - state.trackLength
     const isInWindow =
       state.phase === 'flight'
-        ? state.time - state.edgeTime < tuning.lateTakeOffLimit
-        : remaining < state.speed * tuning.takeOffWindow
+        ? state.time - state.edgeTime < tuning.lateTakeOffTimeLimit
+        : remaining < state.speed * tuning.takeOffTimeWindow
     if (state.takeOffPressTime === null && isInWindow) {
       state.takeOffPressTime = state.time
       pullOrigin = command.pull
@@ -207,11 +207,11 @@ export function createJump(setup: JumpSetup): Jump {
 
   function pushOff(pressTime: number) {
     const error = pressTime - state.edgeTime
-    const relativeError = error / tuning.takeOffErrorTolerance
+    const relativeError = error / tuning.takeOffTimeTolerance
     const timing = 1 / (1 + relativeError * relativeError)
-    const remainingPush = 1 - clamp(error / tuning.lateTakeOffLimit, 0, 1)
+    const remainingPush = 1 - clamp(error / tuning.lateTakeOffTimeLimit, 0, 1)
     const steadiness =
-      1 - tuning.takeOffImbalanceLoss * state.balance * state.balance
+      1 - tuning.takeOffImbalanceLossShare * state.balance * state.balance
     state.takeOffError = error
     state.takeOffSpeed =
       steadiness *
@@ -229,14 +229,14 @@ export function createJump(setup: JumpSetup): Jump {
     steerLean(pull)
     steerBalance(
       command.side,
-      (tuning.calmFlightDrift * flightDrift(state.time) +
-        tuning.gustDrift * state.sideGust) *
+      (tuning.calmFlightDriftShare * flightDrift(state.time) +
+        tuning.gustDriftShare * state.sideGust) *
         clamp(flightTime, 0, 1),
       perfect.flight,
     )
 
     if (isPressed) {
-      if (flightTime < tuning.takeOffWindow) {
+      if (flightTime < tuning.takeOffTimeWindow) {
         pressAfterEdge(command)
       } else if (state.landingPressTime === null) {
         state.landingPressTime = state.time
@@ -298,14 +298,17 @@ export function createJump(setup: JumpSetup): Jump {
   }
 
   function prepareLanding(pull: number) {
-    recentPull = Math.max(pull, recentPull - tuning.telemarkMemorySpeed * step)
+    recentPull = Math.max(
+      pull,
+      recentPull - tuning.telemarkForgottenSharePerSecond * step,
+    )
     if (state.landingPressTime === null) {
       return
     }
     const sincePress = state.time - state.landingPressTime
     if (
-      sincePress <= tuning.telemarkLateWindow &&
-      recentPull - pull >= tuning.telemarkMovement
+      sincePress <= tuning.telemarkLateTimeWindow &&
+      recentPull - pull >= tuning.telemarkMovementShare
     ) {
       state.isTelemark = true
     }
@@ -349,7 +352,7 @@ export function createJump(setup: JumpSetup): Jump {
     const error =
       (state.lean - state.bestLean) / (tuning.liftLossAngleDegrees * DEGREE)
     const steadiness =
-      1 - tuning.imbalanceLiftLoss * state.balance * state.balance
+      1 - tuning.imbalanceLiftLossShare * state.balance * state.balance
     const flying = (tuning.bestLiftArea * steadiness) / (1 + error * error)
     return blendLanding(flying, tuning.landingLiftArea)
   }
@@ -406,8 +409,8 @@ export function createJump(setup: JumpSetup): Jump {
       return 'late-landing'
     }
     const hardestImpact = state.isTelemark
-      ? tuning.hardestTelemarkImpact
-      : tuning.hardestTwoFootImpact
+      ? tuning.hardestTelemarkImpactSpeed
+      : tuning.hardestTwoFootImpactSpeed
     return impactSpeed > hardestImpact ? 'hard-landing' : null
   }
 
@@ -431,7 +434,7 @@ export function createJump(setup: JumpSetup): Jump {
     state.trackLength += state.speed * step
     placeOnTrack(hill.landing)
     if (
-      state.speed < tuning.uprightSpeed ||
+      state.speed < tuning.jumpEndSpeed ||
       state.trackLength >= hill.landing.length
     ) {
       state.phase = 'finished'

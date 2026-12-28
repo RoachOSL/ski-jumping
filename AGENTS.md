@@ -58,7 +58,7 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 
 ## Overrides
 
-- **Override of `rules/general.md` §8 (no comments):** a number in `src/content` may have a short comment with its unit or meaning, when the name does not say it.
+- **Override of `rules/general.md` §8 (no comments):** `src/content/tuning.ts` and `hill.ts` state their units once, at the top. A unit that differs is in the name (`…Degrees`, `…Share`). A single number gets a short comment only when its name cannot say what it does.
 - **Override of `domains/frontend.md` (every screen works from 320 px):** the play view supports computers only, from 1280 × 720, played with a mouse; the keyboard comes later. On a smaller screen it shows a message instead of the game. The menus follow the original rule.
 
 ## Performance

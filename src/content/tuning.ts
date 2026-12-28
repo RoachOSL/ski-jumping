@@ -1,54 +1,56 @@
+// Metres, seconds and kilograms, unless the name says otherwise.
+// Shares and progress go from 0 to 1.
 export const TUNING = {
-  gravity: 9.81, // m/s²
-  airDensity: 1.2, // kg/m³
-  mass: 70, // kg, with equipment
+  gravity: 9.81,
+  airDensity: 1.2,
+  mass: 70,
 
   inrunFriction: 0.0175,
-  crouchDragArea: 0.2, // m²
-  inrunImbalanceDragArea: 0.22, // m², added when fully off balance
+  crouchDragArea: 0.2,
+  inrunImbalanceDragArea: 0.22,
 
-  bestTakeOffSpeed: 2.8, // m/s
-  weakestTakeOffSpeed: 1.2, // m/s
-  takeOffErrorTolerance: 0.09, // s, an error that halves the push
-  takeOffWindow: 0.3, // s before and after the edge
-  lateTakeOffLimit: 0.15, // s after the edge, then no push at all
-  takeOffImbalanceLoss: 0.15, // share of the push lost
+  bestTakeOffSpeed: 2.8,
+  weakestTakeOffSpeed: 1.2,
+  takeOffTimeTolerance: 0.09, // an error that halves the push
+  takeOffTimeWindow: 0.3,
+  lateTakeOffTimeLimit: 0.15,
+  takeOffImbalanceLossShare: 0.15,
 
-  bestLiftArea: 0.87, // m²
-  bestDragArea: 0.64, // m²
+  bestLiftArea: 0.87,
+  bestDragArea: 0.64,
   liftLossAngleDegrees: 34, // a lean error that halves the lift
   uprightDragAngleDegrees: 50, // a lean error that doubles the drag
-  imbalanceLiftLoss: 0.35, // share of the lift lost when tipping
+  imbalanceLiftLossShare: 0.35,
 
-  uprightLeanDegrees: 46, // mouse not pulled
-  flattestLeanDegrees: 8, // mouse pulled fully
+  uprightLeanDegrees: 46,
+  flattestLeanDegrees: 8,
   earlyBestLeanDegrees: 26,
   lateBestLeanDegrees: 36,
-  bestLeanRiseTime: 4, // s, from the early to the late best lean
-  headwindLeanShiftDegrees: -1.2, // per m/s of headwind
-  leanResponseTime: 0.14, // s
-  balanceResponseTime: 0.12, // s
+  bestLeanRiseTime: 4,
+  headwindLeanShiftDegrees: -1.2, // for each m/s of headwind
+  leanResponseTime: 0.14,
+  balanceResponseTime: 0.12,
 
-  inrunDrift: 0.65, // share of the balance range at full shaking
-  inrunFullDriftSpeed: 20, // m/s
-  inrunDriftFadeDistance: 30, // m before the edge
-  calmFlightDrift: 0.12, // share of the balance range
-  gustDrift: 0.35, // share of the balance range per m/s
+  inrunDriftShare: 0.65,
+  inrunFullDriftSpeed: 20,
+  inrunDriftFadeDistance: 30,
+  calmFlightDriftShare: 0.12,
+  gustDriftShare: 0.35, // for each m/s of side gust
 
-  landingTime: 0.4, // s
-  landingLiftArea: 0.35, // m²
-  landingDragArea: 0.95, // m²
-  telemarkMovement: 0.18, // share of the mouse range
-  telemarkMemorySpeed: 0.4, // mouse range forgotten per second
-  telemarkLateWindow: 0.15, // s after the press
-  safeLandingProgress: 0.75, // share of the landing time
-  fallLandingProgress: 0.3, // share of the landing time
-  hardestTelemarkImpact: 8.2, // m/s into the slope
-  hardestTwoFootImpact: 9.4, // m/s into the slope
+  landingTime: 0.4,
+  landingLiftArea: 0.35,
+  landingDragArea: 0.95,
+  telemarkMovementShare: 0.18,
+  telemarkForgottenSharePerSecond: 0.4,
+  telemarkLateTimeWindow: 0.15,
+  safeLandingProgress: 0.75,
+  fallLandingProgress: 0.3,
+  hardestTelemarkImpactSpeed: 8.2,
+  hardestTwoFootImpactSpeed: 9.4,
 
-  outrunDragArea: 1.4, // m²
-  brakingDeceleration: 6, // m/s²
-  uprightSpeed: 1, // m/s, the jump is over below it
+  outrunDragArea: 1.4,
+  brakingDeceleration: 6,
+  jumpEndSpeed: 1,
 }
 
 export type Tuning = typeof TUNING

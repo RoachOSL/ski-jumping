@@ -135,7 +135,7 @@ describe('jump', () => {
     const rideWith = (side: number) => {
       const jump = createJump(
         setupOf({
-          tuning: { ...TUNING, inrunDrift: 0 },
+          tuning: { ...TUNING, inrunDriftShare: 0 },
           perfect: { takeOff: true, flight: true, landing: true },
         }),
       )
