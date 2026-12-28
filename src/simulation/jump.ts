@@ -20,10 +20,13 @@ export type Phase = 'gate' | 'inrun' | 'flight' | 'outrun' | 'finished'
 
 export type LandingStyle = 'telemark' | 'two-feet' | 'touch' | 'fall'
 
+export type FallCause = 'no-landing' | 'late-landing' | 'hard-landing'
+
 export type JumpResult = {
   distance: number
   exactDistance: number
   landingStyle: LandingStyle
+  fallCause: FallCause | null
   impactSpeed: number
   flightTime: number
 }
@@ -144,7 +147,7 @@ export function createJump(setup: JumpSetup): Jump {
       tuning.inrunDrift * calming * inrunDrift(state.time),
       perfect.inrun,
     )
-    if (isPressed && !perfect.takeOff) {
+    if (isPressed) {
       pressTakeOff(command)
     }
 
@@ -229,18 +232,24 @@ export function createJump(setup: JumpSetup): Jump {
     )
 
     if (isPressed) {
-      if (
-        state.takeOffPressTime === null &&
-        flightTime < tuning.takeOffWindow
-      ) {
-        pressTakeOff(command)
-        pushOff(state.time)
+      if (flightTime < tuning.takeOffWindow) {
+        pressAfterEdge(command)
       } else if (state.landingPressTime === null) {
         state.landingPressTime = state.time
       }
     }
     prepareLanding(pull)
     moveInAir(step)
+  }
+
+  function pressAfterEdge(command: Command) {
+    if (state.takeOffPressTime === null) {
+      pressTakeOff(command)
+      pushOff(state.time)
+    } else if (perfect.takeOff) {
+      pullOrigin = command.pull
+      recentPull = 0
+    }
   }
 
   function readPull(command: Command): number {
@@ -262,7 +271,7 @@ export function createJump(setup: JumpSetup): Jump {
   }
 
   function steerLean(pull: number) {
-    if (state.landingProgress > 0 && !perfect.landing) {
+    if (state.landingProgress > 0 && !perfect.flight) {
       return
     }
     const target = perfect.flight
@@ -362,11 +371,13 @@ export function createJump(setup: JumpSetup): Jump {
     const stretch = lengthOf(1, slope)
     const impactSpeed = (state.velocityX * slope - state.velocityY) / stretch
     const exactDistance = hill.distanceAt(x)
+    const fallCause = findFallCause(impactSpeed)
 
     state.result = {
       exactDistance,
       distance: Math.floor(exactDistance * 2) / 2,
-      landingStyle: judgeLanding(impactSpeed),
+      landingStyle: fallCause ? 'fall' : judgeLanding(),
+      fallCause,
       impactSpeed,
       flightTime: state.time - state.edgeTime,
     }
@@ -378,18 +389,25 @@ export function createJump(setup: JumpSetup): Jump {
     placeOnTrack(hill.landing)
   }
 
-  function judgeLanding(impactSpeed: number): LandingStyle {
+  function findFallCause(impactSpeed: number): FallCause | null {
     if (perfect.landing) {
-      return 'telemark'
+      return null
+    }
+    if (state.landingPressTime === null) {
+      return 'no-landing'
+    }
+    if (state.landingProgress < tuning.fallLandingProgress) {
+      return 'late-landing'
     }
     const hardestImpact = state.isTelemark
       ? tuning.hardestTelemarkImpact
       : tuning.hardestTwoFootImpact
-    if (
-      state.landingProgress < tuning.fallLandingProgress ||
-      impactSpeed > hardestImpact
-    ) {
-      return 'fall'
+    return impactSpeed > hardestImpact ? 'hard-landing' : null
+  }
+
+  function judgeLanding(): LandingStyle {
+    if (perfect.landing) {
+      return 'telemark'
     }
     if (state.landingProgress < tuning.safeLandingProgress) {
       return 'touch'

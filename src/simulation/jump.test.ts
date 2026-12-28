@@ -131,6 +131,20 @@ describe('jump', () => {
     expect(exact).toBeGreaterThan(Number(late))
   })
 
+  test('does not take a second click at the edge for a landing', () => {
+    const jump = createJump(setupOf())
+    jump.advance({ ...IDLE, press: true })
+    while (jump.state.phase !== 'flight') {
+      jump.advance(IDLE)
+    }
+    for (let index = 0; index < 40; index++) {
+      jump.advance({ ...IDLE, press: index % 10 < 5 })
+    }
+
+    expect(jump.state.takeOffPressTime).not.toBeNull()
+    expect(jump.state.landingPressTime).toBeNull()
+  })
+
   test('stays valid with extreme commands', () => {
     const extremes = [-1e6, 0, 1e6]
     for (const pull of extremes) {
