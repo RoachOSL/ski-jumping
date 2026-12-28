@@ -38,6 +38,7 @@ export type JumperFrame = {
   phase: Phase
   x: number
   y: number
+  takeOffRise: number
   slope: number
   lean: number
   balance: number

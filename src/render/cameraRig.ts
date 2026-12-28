@@ -48,16 +48,17 @@ export function createCameraRig(
     direction = mix(direction, Math.atan(frame.slope), share)
   }
 
-  function placeCamera({ x, y }: JumperFrame) {
+  function placeCamera({ x, y, takeOffRise }: JumperFrame) {
+    const followedY = y - takeOffRise
     const ahead = Math.cos(direction)
     const upward = Math.sin(direction)
     const cameraX = x - view.distance * ahead
-    const cameraHeight = y - view.distance * upward + view.height
+    const cameraHeight = followedY - view.distance * upward + view.height
     const lowestHeight = groundAt(cameraX) + LOWEST_ABOVE_GROUND
     camera.position.set(0, Math.max(cameraHeight, lowestHeight), -cameraX)
     lookTarget.set(
       0,
-      y + view.lookAhead * upward + view.lookHeight,
+      followedY + view.lookAhead * upward + view.lookHeight,
       -(x + view.lookAhead * ahead),
     )
     camera.lookAt(lookTarget)
