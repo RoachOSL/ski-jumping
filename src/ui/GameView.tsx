@@ -8,9 +8,10 @@ import {
   type JumpStart,
 } from '../game.ts'
 import type { JumpExplanation } from '../simulation/explainJump.ts'
-import type { JumpResult, Phase } from '../simulation/jump.ts'
+import type { Phase } from '../simulation/jump.ts'
 import { CameraPanel } from './CameraPanel.tsx'
 import { Hud, type HudHandle } from './Hud.tsx'
+import { updateLongestJump, type LongestJump } from './longestJump.ts'
 import { Notice } from './Notice.tsx'
 import { ResultPanel } from './ResultPanel.tsx'
 
@@ -20,7 +21,9 @@ function randomSeed(): number {
   return Math.floor(Math.random() * SEED_COUNT)
 }
 
-export function GameView() {
+type GameViewProps = { isCovered: boolean }
+
+export function GameView({ isCovered }: GameViewProps) {
   const { t } = useTranslation()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const hudRef = useRef<HudHandle>(null)
@@ -34,7 +37,7 @@ export function GameView() {
     hasLostGraphics,
     startJump,
     resume,
-  } = useGame(canvasRef, hudRef)
+  } = useGame(canvasRef, hudRef, isCovered)
 
   if (hasLostGraphics) {
     return <GraphicsLostNotice />
@@ -44,7 +47,7 @@ export function GameView() {
   const isWaiting = phase === 'gate' && !explanation
 
   return (
-    <div className="game">
+    <div className="game" inert={isCovered}>
       <canvas ref={canvasRef} className="game-canvas" />
       <Hud ref={hudRef} phase={phase} isTraining={isTraining} />
       {isWaiting && (
@@ -72,10 +75,7 @@ export function GameView() {
       {explanation && (
         <ResultPanel
           explanation={explanation}
-          isRecord={
-            explanation.result.landingStyle !== 'fall' &&
-            explanation.result.distance === longest
-          }
+          isRecord={longest.isNew}
           onAgain={() => startJump('close-to-edge', wind)}
           onFromTop={() => startJump('gate', wind)}
         />
@@ -87,11 +87,15 @@ export function GameView() {
 function useGame(
   canvasRef: RefObject<HTMLCanvasElement | null>,
   hudRef: RefObject<HudHandle | null>,
+  isCovered: boolean,
 ) {
   const gameRef = useRef<Game>(null)
   const [phase, setPhase] = useState<Phase>('gate')
   const [explanation, setExplanation] = useState<JumpExplanation | null>(null)
-  const [longest, setLongest] = useState<number | null>(null)
+  const [longest, setLongest] = useState<LongestJump>({
+    distance: null,
+    isNew: false,
+  })
   const [isPaused, setIsPaused] = useState(false)
   const [hasLostGraphics, setHasLostGraphics] = useState(false)
 
@@ -105,7 +109,7 @@ function useGame(
       onFrame: (state) => hudRef.current?.update(state),
       onResult: (result) => {
         setExplanation(result)
-        setLongest((previous) => longerOf(previous, result.result))
+        setLongest((previous) => updateLongestJump(previous, result.result))
       },
       onPause: () => setIsPaused(true),
       onGraphicsLost: () => setHasLostGraphics(true),
@@ -122,8 +126,14 @@ function useGame(
   }, [canvasRef, hudRef])
 
   useEffect(() => {
-    gameRef.current?.showRecord(longest)
-  }, [longest])
+    gameRef.current?.showRecord(longest.distance)
+  }, [longest.distance])
+
+  useEffect(() => {
+    if (isCovered) {
+      gameRef.current?.pause()
+    }
+  }, [isCovered])
 
   function startJump(start: JumpStart, wind: WindSetting) {
     setExplanation(null)
@@ -197,13 +207,6 @@ function GraphicsLostNotice() {
       </button>
     </Notice>
   )
-}
-
-function longerOf(
-  longest: number | null,
-  { distance, landingStyle }: JumpResult,
-): number | null {
-  return landingStyle === 'fall' ? longest : Math.max(longest ?? 0, distance)
 }
 
 function startGame(canvas: HTMLCanvasElement, events: GameEvents): Game | null {

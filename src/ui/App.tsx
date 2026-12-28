@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GameView } from './GameView.tsx'
 import { chooseLanguage } from './i18n/i18n.ts'
@@ -19,13 +19,16 @@ export function App() {
     subscribeToScreen,
     () => largeScreen.matches,
   )
+  const [hasOpenedGame, setHasOpenedGame] = useState(isLargeScreen)
+  if (isLargeScreen && !hasOpenedGame) {
+    setHasOpenedGame(true)
+  }
 
   return (
     <main>
       <h1 className="visually-hidden">{t('title')}</h1>
-      {isLargeScreen ? (
-        <GameView />
-      ) : (
+      {hasOpenedGame && <GameView isCovered={!isLargeScreen} />}
+      {!isLargeScreen && (
         <Notice
           title={t('smallScreen.title')}
           description={t('smallScreen.description')}

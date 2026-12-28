@@ -76,6 +76,65 @@ test('the jump waits after the mouse is released with Escape', async ({
   await expect(speed).not.toHaveText(speedWhenPaused)
 })
 
+test('the jump stays paused when the browser refuses the mouse', async ({
+  page,
+}) => {
+  const speed = page.getByRole('definition').first()
+  const paused = page.getByRole('button', { name: 'Paused' })
+  await page.goto('/')
+  await page.locator('canvas').click()
+  await expect(speed).not.toHaveText('0 km/h')
+  await page.evaluate(() => {
+    const allowLock = Element.prototype.requestPointerLock
+    Element.prototype.requestPointerLock = function () {
+      Element.prototype.requestPointerLock = allowLock
+      return Promise.reject(new DOMException('Too soon', 'SecurityError'))
+    }
+    document.exitPointerLock()
+  })
+
+  await paused.click()
+  await page.waitForTimeout(300)
+  await expect(paused).toBeVisible()
+
+  await paused.click()
+  await page.waitForTimeout(300)
+  await expect(paused).toBeHidden()
+})
+
+test('the game keeps its state while the window is too small', async ({
+  page,
+}) => {
+  const speed = page.getByRole('definition').first()
+  const notice = page.getByText('The game needs a larger window')
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Gusts' }).click()
+  await page.locator('canvas').click()
+  await expect(speed).not.toHaveText('0 km/h')
+
+  await page.setViewportSize({ width: 1000, height: 700 })
+  await expect(notice).toBeVisible()
+  await page.setViewportSize({ width: 1280, height: 720 })
+
+  await expect(notice).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Paused' })).toBeVisible()
+  await expect(speed).not.toHaveText('0 km/h')
+})
+
+test('the game opens when the browser blocks the storage', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get: () => {
+        throw new DOMException('Blocked', 'SecurityError')
+      },
+    })
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'przełącz na polski' }).click()
+
+  await expect(page.getByText('Kliknij, aby ruszyć z belki')).toBeVisible()
+})
+
 test('lost graphics show a message with a way out', async ({ page }) => {
   await page.goto('/')
   await page.getByText('Click to leave the bar').waitFor()

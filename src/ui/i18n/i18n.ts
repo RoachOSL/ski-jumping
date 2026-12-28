@@ -7,8 +7,24 @@ export type Language = 'en' | 'pl'
 
 const STORAGE_KEY = 'language'
 
+function readChosenLanguage(): string | null {
+  try {
+    return localStorage.getItem(STORAGE_KEY)
+  } catch {
+    return null
+  }
+}
+
+function rememberLanguage(language: Language) {
+  try {
+    localStorage.setItem(STORAGE_KEY, language)
+  } catch (error) {
+    console.warn('The language was not remembered', error)
+  }
+}
+
 function preferredLanguage(): Language {
-  const chosen = localStorage.getItem(STORAGE_KEY)
+  const chosen = readChosenLanguage()
   if (chosen === 'en' || chosen === 'pl') {
     return chosen
   }
@@ -21,7 +37,7 @@ function showLanguage(language: string) {
 }
 
 export async function chooseLanguage(language: Language) {
-  localStorage.setItem(STORAGE_KEY, language)
+  rememberLanguage(language)
   await i18next.changeLanguage(language)
 }
 

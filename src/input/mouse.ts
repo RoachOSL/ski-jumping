@@ -73,7 +73,7 @@ export function createMouseInput(
     },
     capture() {
       isSteering = true
-      element.requestPointerLock()?.catch(() => undefined)
+      element.requestPointerLock()?.catch(onReleased)
     },
     release() {
       isSteering = false

@@ -7,14 +7,11 @@ import { createGameScene } from './render/scene.ts'
 import type { JumperFrame } from './render/jumperView.ts'
 import { explainJump, type JumpExplanation } from './simulation/explainJump.ts'
 import { createHill } from './simulation/hill.ts'
+import { STEP, type JumpState, type Phase } from './simulation/jump.ts'
 import {
-  createJump,
-  STEP,
-  type Command,
-  type Jump,
-  type JumpState,
-  type Phase,
-} from './simulation/jump.ts'
+  createRecordedJump,
+  type RecordedJump,
+} from './simulation/recordedJump.ts'
 
 const LONGEST_CATCH_UP = 0.25
 const QUICK_START_BEFORE_EDGE = 75
@@ -32,6 +29,7 @@ export type JumpStart = 'gate' | 'close-to-edge'
 
 export type Game = {
   startJump: (start: JumpStart, wind: WindSetting, seed: number) => void
+  pause: () => void
   showRecord: (distance: number | null) => void
   resume: () => void
   dispose: () => void
@@ -53,8 +51,7 @@ export function createGame(
   const listeners = new AbortController()
   const { signal } = listeners
 
-  let jump: Jump | null = null
-  let commands: Command[] = []
+  let jump: RecordedJump | null = null
   let phase: Phase = 'gate'
   let isPaused = false
   let accumulated = 0
@@ -63,8 +60,7 @@ export function createGame(
   const drawn = createFrame()
 
   function startJump(start: JumpStart, wind: WindSetting, seed: number) {
-    jump = createJump({ hill, tuning: TUNING, wind, seed })
-    commands = []
+    jump = createRecordedJump({ hill, tuning: TUNING, wind, seed })
     const side = start === 'close-to-edge' ? rideTowardsEdge(jump) : 0
     mouse.resetSteering(side)
     phase = jump.state.phase
@@ -78,13 +74,11 @@ export function createGame(
     }
   }
 
-  function rideTowardsEdge({ state, advance }: Jump): number {
+  function rideTowardsEdge({ state, advance }: RecordedJump): number {
     const start = hill.inrun.length - QUICK_START_BEFORE_EDGE
     let side = 0
     while (state.trackLength < start) {
-      const command = { press: state.phase === 'gate', pull: 0, side }
-      commands.push(command)
-      advance(command)
+      advance({ press: state.phase === 'gate', pull: 0, side })
       side -= state.balance * STEP * QUICK_START_STEERING
     }
     return side
@@ -98,17 +92,15 @@ export function createGame(
     }
   }
 
-  function advanceJump(current: Jump) {
+  function advanceJump(current: RecordedJump) {
     copyFrame(before, current.state)
-    const command = mouse.readCommand()
-    commands.push(command)
-    current.advance(command)
+    current.advance(mouse.readCommand())
     if (current.state.phase !== phase) {
       handlePhaseChange(current)
     }
   }
 
-  function handlePhaseChange(current: Jump) {
+  function handlePhaseChange(current: RecordedJump) {
     phase = current.state.phase
     events.onPhase(phase)
     if (phase === 'inrun') {
@@ -116,7 +108,7 @@ export function createGame(
     }
     if (phase === 'outrun') {
       mouse.release()
-      events.onResult(explainJump(current.setup, commands, CALM))
+      events.onResult(explainJump(current.setup, current.commands, CALM))
     }
   }
 
@@ -161,6 +153,7 @@ export function createGame(
 
   return {
     startJump,
+    pause,
     showRecord: scene.showRecord,
     resume() {
       isPaused = false
