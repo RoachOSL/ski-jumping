@@ -13,9 +13,11 @@ import {
 
 export type PathPoint = { distance: number; height: number }
 
+export type ExplainedClick = { error: number; x: number; isCounted: boolean }
+
 type Trace = {
   result: JumpResult
-  takeOffError: number | null
+  takeOffClick: ExplainedClick | null
   meanLeanError: number | null
   meanLeanErrorSize: number | null
   path: PathPoint[]
@@ -101,7 +103,7 @@ function replayAndMeasure(setup: JumpSetup, commands: Command[]): Trace {
       path.push({ distance: state.result.exactDistance, height: 0 })
       return {
         result: state.result,
-        takeOffError: state.takeOffError,
+        takeOffClick: explainTakeOffClick(state),
         meanLeanError: meanOf(leanErrors),
         meanLeanErrorSize: meanOf(leanErrors.map(Math.abs)),
         path,
@@ -116,6 +118,20 @@ function replayAndMeasure(setup: JumpSetup, commands: Command[]): Trace {
     }
   }
   throw new Error('The recorded commands do not end with a landing')
+}
+
+function explainTakeOffClick({
+  takeOffClick,
+  takeOffPressTime,
+  edgeTime,
+}: JumpState): ExplainedClick | null {
+  return (
+    takeOffClick && {
+      error: takeOffClick.time - edgeTime,
+      x: takeOffClick.x,
+      isCounted: takeOffPressTime !== null,
+    }
+  )
 }
 
 function meanOf(values: number[]): number | null {

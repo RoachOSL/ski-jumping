@@ -6,6 +6,7 @@ import { DEGREE, KILOMETRES_PER_HOUR } from './exactMath.ts'
 import { createHill } from './hill.ts'
 import {
   createJump,
+  leanLimits,
   LONGEST_JUMP_TIME,
   NO_COMMAND,
   STEP,
@@ -122,11 +123,16 @@ describe('jump', () => {
     expect(exact).toBeGreaterThan(Number(late))
   })
 
-  test('loses speed and metres when the skis are not kept straight', () => {
+  describe('skis not kept straight on the inrun', () => {
     const rideWith = (side: number) => {
       const jump = createJump(
         setupOf({
-          tuning: { ...TUNING, inrunDriftShare: 0 },
+          tuning: {
+            ...TUNING,
+            inrunDriftShare: 0,
+            inrunTugChance: 0,
+            inrunSlipSharePerSecond: 0,
+          },
           perfect: { takeOff: true, flight: true, landing: true },
         }),
       )
@@ -137,14 +143,158 @@ describe('jump', () => {
       return jump.state
     }
     const straight = rideWith(0)
-    const crooked = rideWith(0.6)
+    const speedLostWith = (side: number) =>
+      (straight.edgeSpeed - rideWith(side).edgeSpeed) * KILOMETRES_PER_HOUR
 
-    expect(
-      (straight.edgeSpeed - crooked.edgeSpeed) * KILOMETRES_PER_HOUR,
-    ).toBeGreaterThan(3)
-    expect(straight.result?.distance).toBeGreaterThan(
-      Number(crooked.result?.distance) + 12,
+    test('cost nothing inside the bright field', () => {
+      expect(speedLostWith(TUNING.inrunFreeBalanceShare)).toBe(0)
+      expect(speedLostWith(-TUNING.inrunFreeBalanceShare)).toBe(0)
+    })
+
+    test('cost more speed the further they are from the field', () => {
+      const lossNear = speedLostWith(0.25)
+      const lossFurther = speedLostWith(0.5)
+      const lossFar = speedLostWith(1)
+
+      expect(lossNear).toBeGreaterThan(0.5)
+      expect(lossFurther).toBeGreaterThan(lossNear * 3)
+      expect(lossFar).toBeGreaterThan(lossFurther * 1.8)
+    })
+
+    test('shorten the jump', () => {
+      expect(straight.result?.distance).toBeGreaterThan(
+        Number(rideWith(0.35).result?.distance) + 12,
+      )
+    })
+  })
+
+  test('the inrun tugs only in some jumps, at a random moment and gently', () => {
+    const rides = Array.from({ length: 200 }, (_, index) => {
+      const jump = createJump(
+        setupOf({
+          seed: index + 1,
+          tuning: { ...TUNING, inrunDriftShare: 0, inrunSlipSharePerSecond: 0 },
+        }),
+      )
+      jump.advance({ ...NO_COMMAND, press: true })
+      let strongest = 0
+      let moment = 0
+      while (jump.state.phase === 'inrun') {
+        jump.advance(NO_COMMAND)
+        if (Math.abs(jump.state.balance) > strongest) {
+          strongest = Math.abs(jump.state.balance)
+          moment = jump.state.time
+        }
+      }
+      return { strongest, moment }
+    })
+    const calmRides = rides.filter(({ strongest }) => strongest === 0)
+    const tuggedRides = rides.filter(({ strongest }) => strongest > 0.16)
+    const earlyTugs = tuggedRides.filter(({ moment }) => moment < 3.2)
+    const lateTugs = tuggedRides.filter(({ moment }) => moment > 3.8)
+
+    expect(Math.max(...rides.map(({ strongest }) => strongest))).toBeLessThan(
+      0.48,
     )
+    expect(calmRides.length).toBeGreaterThan(rides.length * 0.25)
+    expect(tuggedRides.length).toBeGreaterThan(rides.length * 0.55)
+    expect(earlyTugs.length).toBeGreaterThan(tuggedRides.length * 0.2)
+    expect(lateTugs.length).toBeGreaterThan(tuggedRides.length * 0.2)
+  })
+
+  test('keeping the skis straight on the inrun pays off', () => {
+    const meanEdgeSpeed = (correctsInrun: boolean) => {
+      const speeds = Array.from({ length: 60 }, (_, seed) => {
+        const skill = { ...TEST_PLAYERS.average, correctsInrun }
+        return playJump(setupOf({ seed }), skill).jump.state.edgeSpeed
+      })
+      const sum = speeds.reduce((total, speed) => total + speed, 0)
+      return (sum / speeds.length) * KILOMETRES_PER_HOUR
+    }
+
+    expect(meanEdgeSpeed(true)).toBeGreaterThan(meanEdgeSpeed(false) + 0.3)
+  })
+
+  test('nothing tugs right after the start from the bar', () => {
+    const balanceAfterStart = (seed: number, inrunTugChance: number) => {
+      const jump = createJump(
+        setupOf({ seed, tuning: { ...TUNING, inrunTugChance } }),
+      )
+      jump.advance({ ...NO_COMMAND, press: true })
+      while (jump.state.time < 1.4) {
+        jump.advance(NO_COMMAND)
+      }
+      return jump.state.balance
+    }
+
+    for (let seed = 1; seed <= 200; seed++) {
+      expect(balanceAfterStart(seed, 1)).toBe(balanceAfterStart(seed, 0))
+    }
+  })
+
+  test('the jumper follows the mouse at once after the take-off', () => {
+    const jump = createJump(
+      setupOf({ perfect: { inrun: true, takeOff: true } }),
+    )
+    jump.advance({ ...NO_COMMAND, press: true })
+    while (jump.state.phase === 'inrun') {
+      jump.advance(NO_COMMAND)
+    }
+    const { uprightLean, leanRange } = leanLimits(TUNING)
+    const clickAndPull = { press: true, pull: 1, side: 0 }
+    jump.advance({ ...clickAndPull, pull: 0 })
+    const pullStart = jump.state.time
+    while (jump.state.time < pullStart + 0.1) {
+      jump.advance(clickAndPull)
+    }
+
+    expect(uprightLean - jump.state.lean).toBeGreaterThan(leanRange * 0.7)
+  })
+
+  test('the position of the skis costs nothing only in the first 0.05 s after the take-off', () => {
+    const fallingSpeedAfter = (duration: number, pull: number) => {
+      const jump = createJump(
+        setupOf({ perfect: { inrun: true, takeOff: true } }),
+      )
+      jump.advance({ ...NO_COMMAND, press: true })
+      while (jump.state.phase === 'inrun') {
+        jump.advance(NO_COMMAND)
+      }
+      jump.advance({ ...NO_COMMAND, press: true })
+      while (jump.state.time < jump.state.edgeTime + duration) {
+        jump.advance({ ...NO_COMMAND, pull })
+      }
+      return -jump.state.velocityY
+    }
+
+    expect(fallingSpeedAfter(0.04, 0)).toBe(fallingSpeedAfter(0.04, 1))
+    expect(fallingSpeedAfter(0.08, 0)).toBeGreaterThan(
+      fallingSpeedAfter(0.08, 1),
+    )
+  })
+
+  test('a lean too flat costs clearly less than one equally too upright', () => {
+    const flyWithLeanError = (errorDegrees: number) => {
+      const { uprightLean, leanRange } = leanLimits(TUNING)
+      const jump = createJump(
+        setupOf({ perfect: { inrun: true, takeOff: true, landing: true } }),
+      )
+      jump.advance({ ...NO_COMMAND, press: true })
+      while (!jump.state.result) {
+        const { phase, bestLean, time, edgeTime } = jump.state
+        const isSteering = phase === 'flight' && time - edgeTime > 0.2
+        const lean = bestLean + errorDegrees * DEGREE
+        const pull = isSteering ? (uprightLean - lean) / leanRange : 0
+        jump.advance({ ...NO_COMMAND, pull })
+      }
+      return jump.state.result.exactDistance
+    }
+    const best = flyWithLeanError(0)
+    const lossWhenFlat = best - flyWithLeanError(-5)
+    const lossWhenUpright = best - flyWithLeanError(5)
+
+    expect(lossWhenFlat).toBeGreaterThan(3)
+    expect(lossWhenFlat).toBeLessThan(lossWhenUpright * 0.7)
   })
 
   test('a late push fades and then does not happen at all', () => {
@@ -160,7 +310,7 @@ describe('jump', () => {
       }
       return jump.state
     }
-    const [exact, slightlyLate, late, missed] = [0, 0.03, 0.1, 0.2].map(
+    const [exact, slightlyLate, late, missed] = [0, 0.06, 0.13, 0.2].map(
       pushAfterEdge,
     )
 
@@ -198,18 +348,68 @@ describe('jump', () => {
       while (!jump.state.result) {
         const sinceEdge = jump.state.time - edgeTime
         const press = offsets.some(
-          (offset) => Math.abs(sinceEdge - offset) < 0.02,
+          (offset) => sinceEdge >= offset && sinceEdge < offset + 0.03,
         )
         jump.advance({ ...NO_COMMAND, press })
       }
       return jump.state
     }
 
+    test('a good take-off is soon clearly higher than a spoiled one', () => {
+      const heightAfterHalfSecond = (offset: number) => {
+        const jump = createJump(setup)
+        jump.advance({ ...NO_COMMAND, press: true })
+        while (jump.state.time < edgeTime + 0.5) {
+          const sinceEdge = jump.state.time - edgeTime
+          const press = Math.abs(sinceEdge - offset) < 0.02
+          jump.advance({ ...NO_COMMAND, press })
+        }
+        return jump.state.height
+      }
+
+      expect(
+        heightAfterHalfSecond(0) - heightAfterHalfSecond(-0.4),
+      ).toBeGreaterThan(1)
+    })
+
+    test('a click within 25 ms of the edge gives the whole push', () => {
+      const best = TUNING.bestTakeOffSpeed
+
+      expect(clickAt(-0.025).takeOffSpeed).toBeCloseTo(best, 6)
+      expect(clickAt(0.025).takeOffSpeed).toBeCloseTo(best, 6)
+    })
+
+    test('a click 0.1 s too early costs a perfect flight only a few metres', () => {
+      const lengthAfterClick = (offset: number) => {
+        const perfect = { inrun: true, flight: true, landing: true }
+        return runToResult(setupOf({ perfect }), (time) => ({
+          ...NO_COMMAND,
+          press: Math.abs(time - edgeTime - offset) < 0.012,
+        })).exactDistance
+      }
+      const loss = lengthAfterClick(0) - lengthAfterClick(-0.1)
+
+      expect(loss).toBeGreaterThan(3)
+      expect(loss).toBeLessThan(7)
+    })
+
+    test('remembers where a click was that came too late or too early', () => {
+      const late = clickAt(0.3, 0.45)
+      const early = clickAt(-0.7)
+
+      expect(late.takeOffPressTime).toBeNull()
+      expect(late.takeOffClick?.time).toBeCloseTo(edgeTime + 0.3, 1)
+      expect(late.takeOffClick?.x).toBeGreaterThan(5)
+      expect(early.takeOffClick?.x).toBeLessThan(-15)
+      expect(clickAt(-0.7, 0).takeOffClick?.x).toBeCloseTo(0, 0)
+      expect(clickAt(0, 0.3).takeOffClick?.x).toBeCloseTo(0, 0)
+    })
+
     test('a click 0.4 s before the edge is an early take-off', () => {
       const { takeOffError, takeOffSpeed } = clickAt(-0.4)
 
       expect(takeOffError).toBeCloseTo(-0.4, 1)
-      expect(takeOffSpeed).toBeGreaterThan(1)
+      expect(takeOffSpeed).toBeGreaterThan(TUNING.weakestTakeOffSpeed)
     })
 
     test('a click 0.7 s before the edge does not use up the take-off', () => {
@@ -332,16 +532,16 @@ describe('fixed recordings', () => {
   test('land where they landed before the last change of the physics', () => {
     expect({
       telemark: replayRecording(
-        [0, 6.17, 10.8],
-        [...CORRECTED_FLIGHT, [10.8, 0, 0]],
+        [0, 6.17, 10.2],
+        [...CORRECTED_FLIGHT, [10.2, 0, 0]],
       ),
       twoFeet: replayRecording([0, 6.1, 9.9], ONE_MOVEMENT),
       noLanding: replayRecording([0, 6.25], CORRECTED_FLIGHT),
     }).toMatchInlineSnapshot(`
       {
-        "noLanding": "110.123534 fall",
-        "telemark": "127.581890 telemark",
-        "twoFeet": "115.320138 two-feet",
+        "noLanding": "115.295354 fall",
+        "telemark": "108.759082 telemark",
+        "twoFeet": "121.639983 two-feet",
       }
     `)
   })

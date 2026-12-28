@@ -124,20 +124,22 @@ The official table of deductions for style was not found.
 
 ## What our simulation does
 
-Measured on 2026-12-28 on the K 120 hill (`SIMULATION_VERSION` 6), with a perfect inrun, take-off and landing. The jumper keeps the same distance from the best lean until the landing, and minus means flatter.
+Measured on 2026-12-28 on the K 120 hill (`SIMULATION_VERSION` 7), with a perfect inrun, take-off and landing. The jumper keeps the same distance from the best lean until the landing, and minus means flatter.
 
 | Lean from the best | −10°    | −5°     | −3°     | 0°      | +3°     | +5°     | +10°    | +15°    |
 | ------------------ | ------- | ------- | ------- | ------- | ------- | ------- | ------- | ------- |
-| Headwind 2 m/s     | 124.8 m | 132.5 m | 140.0 m | 148.2 m | 141.5 m | 132.7 m | 117.3 m | 109.7 m |
-| Calm               | 114.9 m | 123.7 m | 131.0 m | 139.1 m | 132.5 m | 124.3 m | 110.3 m | 103.6 m |
-| Tailwind 2 m/s     | 105.1 m | 114.7 m | 121.2 m | 128.5 m | 122.6 m | 115.2 m | 102.2 m | 97.0 m  |
+| Headwind 2 m/s     | 133.2 m | 141.3 m | 145.4 m | 148.5 m | 141.2 m | 132.2 m | 117.1 m | 110.0 m |
+| Calm               | 124.2 m | 133.2 m | 137.4 m | 140.4 m | 133.4 m | 125.1 m | 111.5 m | 105.6 m |
+| Tailwind 2 m/s     | 115.5 m | 124.6 m | 128.4 m | 131.2 m | 124.9 m | 117.4 m | 105.5 m | 100.9 m |
 
 The player cannot lean flatter than 20°, so −10° is reached only in the later part of the flight.
 
-- **A small error costs little, the next degrees cost much:** in a calm 1° takes about 1 m, 2° about 4 m and 3° about 7 m. Far from the best lean the loss grows slowly, so that a beginner still lands safely.
-- **One position for the whole flight is not enough.** The best lean rises from 25° to 37°. The best single pull of the mouse gives about 129.5 m, and constant corrections 137.5 m. A test in `balance.test.ts` guards this difference. Up to version 5 it was only 2 m.
-- A lean that is 5° too flat only in the first second gives 136.9 m, still less than the best 139.1 m.
-- **Close to reality:** the best lean rises during the flight and is smaller in a headwind. The effect of the wind has a similar size, between 9 and 11 m for 2 m/s here and 12 to 16 m in the study.
+- **A small error costs little, the next degrees cost much:** in a calm 1° takes less than 1 m, 2° about 2–3 m and 3° about 3–7 m. Far from the best lean the loss grows slowly, so that a beginner still lands safely.
+- **Too flat costs less than too upright:** 5° too flat takes about 7 m and 5° too upright about 15 m. Up to version 6 both took about 15 m, and a player who leaned a little too far lost the flight.
+- **One position for the whole flight is not enough.** The best lean rises from 25° to 38°. The best single pull of the mouse gives about 134 m, and constant corrections 140 m. A test in `balance.test.ts` guards this difference.
+- A lean that is 5° too flat only in the first second gives 139.4 m, still less than the best 140.4 m.
+- **The take-off forgives a small error:** a click up to 30 ms from the edge gives the whole push, and one 0.1 s too early costs 3–7 m. The position of the skis costs nothing in the first 0.05 s after the push, so that the player has time to set it.
+- **Close to reality:** the best lean rises during the flight and is smaller in a headwind. The effect of the wind has a similar size, between 8 and 10 m for 2 m/s here and 12 to 16 m in the study.
 - **Different from reality:** the loss around the best lean is steeper than measured, on purpose, because the flight has to need constant attention. A flatter position never lowers the drag below that of the best lean, so it never pays off, not even in the first second. The best lean is also one curve for everybody, without styles.
 
 The lean in the game is not exactly the angle of the skis to the air, so the degrees cannot be copied from research.

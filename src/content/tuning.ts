@@ -7,34 +7,46 @@ export const TUNING = {
 
   inrunFriction: 0.0175,
   crouchDragArea: 0.2,
-  inrunImbalanceDragArea: 0.22,
+  inrunFreeBalanceShare: 0.18,
+  inrunImbalanceDragArea: 0.5,
 
-  bestTakeOffSpeed: 2.8,
-  weakestTakeOffSpeed: 1.2,
-  takeOffTimeTolerance: 0.09, // an error that halves the push
+  bestTakeOffSpeed: 3.3,
+  weakestTakeOffSpeed: 0.5,
+  perfectTakeOffTimeError: 0.03,
+  takeOffTimeTolerance: 0.12, // an error beyond the perfect one that halves the push
   earliestTakeOffPressBeforeEdge: 0.5,
   earliestLandingPressAfterEdge: 0.5,
   lateTakeOffTimeLimit: 0.15,
   takeOffImbalanceLossShare: 0.15,
 
-  bestLiftArea: 0.88,
+  bestLiftArea: 0.858,
   bestDragArea: 0.64,
-  wrongLeanLiftShare: 0.79, // kept however wrong the lean is
-  liftLossAngleDegrees: 6, // a lean error that takes half of the lift that can be lost
+  wrongLeanLiftShare: 0.77, // kept however wrong the lean is
+  uprightLiftLossAngleDegrees: 6, // a lean error that takes half of the lift that can be lost
+  flatLiftLossAngleDegrees: 10.4,
   uprightDragAngleDegrees: 70, // a lean error that doubles the drag
   imbalanceLiftLossShare: 0.35,
 
   uprightLeanDegrees: 46,
   flattestLeanDegrees: 20,
   earlyBestLeanDegrees: 25,
-  lateBestLeanDegrees: 37,
+  lateBestLeanDegrees: 38,
   bestLeanRiseTime: 4,
   headwindLeanShiftDegrees: -1.2, // for each m/s of headwind
-  leanResponseTime: 0.14,
+  leanResponseTime: 0.08,
+  freeLeanTime: 0.05,
   balanceResponseTime: 0.12,
 
-  inrunDriftShare: 0.65,
-  inrunFullDriftSpeed: 20,
+  inrunDriftShare: 0.19,
+  inrunSlipSharePerSecond: 1.6,
+  strongestInrunSlipShare: 0.5,
+  inrunTugChance: 0.65,
+  weakestInrunTugShare: 0.25,
+  strongestInrunTugShare: 0.4,
+  earliestInrunTugTime: 2.2,
+  latestInrunTugTime: 5,
+  inrunTugDuration: 1.4,
+  inrunFullDriftSpeed: 10,
   inrunDriftFadeDistance: 30,
   calmFlightDriftShare: 0.12,
   gustDriftShare: 0.35, // for each m/s of side gust

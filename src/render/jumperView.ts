@@ -7,10 +7,10 @@ import {
   SphereGeometry,
   type BufferGeometry,
 } from 'three'
-import { TUNING } from '../content/tuning.ts'
-import { clamp, DEGREE, mix } from '../simulation/exactMath.ts'
+import { mix } from '../simulation/exactMath.ts'
 import type { LandingStyle, Phase } from '../simulation/jump.ts'
 import { LEFT, RIGHT, type Side } from './side.ts'
+import { openShare } from './skiOpening.ts'
 
 const SHIN = 0.45
 const THIGH = 0.45
@@ -22,10 +22,8 @@ const SKI_SHIFT_WHEN_OPEN = 1.1
 const SKI_HEIGHT = 0.03
 const ANKLE_HEIGHT = 0.06
 const STRIDE_LENGTH = 0.42
-const POSE_SPEED = 11
+const POSE_SPEED = 18
 const FULL_SKI_OPENING = 0.28
-const UPRIGHT_LEAN = TUNING.uprightLeanDegrees * DEGREE
-const OPEN_SKIS_LEAN = TUNING.earlyBestLeanDegrees * DEGREE
 const CALM_SHAKE = 0.012
 const UNBALANCED_SHAKE = 0.05
 const SHAKE_SPEED = 55
@@ -40,6 +38,7 @@ export type JumperFrame = {
   phase: Phase
   x: number
   y: number
+  takeOffRise: number
   slope: number
   lean: number
   balance: number
@@ -327,9 +326,4 @@ function setFlightPose(target: Pose, frame: JumperFrame) {
   target.ski = mix(skiInFlight, direction, landingProgress)
   target.skiOpening = mix(openingInFlight, 0, landingProgress)
   target.stride = frame.isTelemark ? landingProgress : 0
-}
-
-function openShare(lean: number): number {
-  const share = (UPRIGHT_LEAN - lean) / (UPRIGHT_LEAN - OPEN_SKIS_LEAN)
-  return clamp(share, 0, 1)
 }

@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { STRONG_WIND } from '../content/wind.ts'
 import { flagAngle, flagLength, windKind, windSpeed } from './windFlag.ts'
 
 test('a headwind blows the flag towards the player', () => {
@@ -21,6 +22,15 @@ test('the flag grows with the wind and stops at its full length', () => {
   expect(flagLength(0.5, 0)).toBeLessThan(flagLength(1, 0))
   expect(flagLength(1, 0)).toBeLessThan(flagLength(1, 1))
   expect(flagLength(30, 0)).toBe(1)
+})
+
+test('the flag still grows up to the strongest gust', () => {
+  const { headwind, gustStrength } = STRONG_WIND
+  const strongestGust = headwind + gustStrength
+
+  expect(flagLength(strongestGust - 0.5, 0)).toBeLessThan(
+    flagLength(strongestGust, 0),
+  )
 })
 
 test('a calm shows no flag, so it points nowhere', () => {

@@ -5,6 +5,7 @@ import { CALM, type WindSetting } from './content/wind.ts'
 import { createMouseInput } from './input/mouse.ts'
 import { createGameScene } from './render/scene.ts'
 import type { JumperFrame } from './render/jumperView.ts'
+import { takeOffRise } from './render/takeOffRise.ts'
 import { explainJump, type JumpExplanation } from './simulation/explainJump.ts'
 import { createHill } from './simulation/hill.ts'
 import { mix } from './simulation/exactMath.ts'
@@ -27,6 +28,7 @@ export type Game = {
   startJump: (wind: WindSetting, seed: number) => void
   pause: () => void
   showRecord: (distance: number | null) => void
+  showClickMark: (x: number | null) => void
   resume: () => void
   dispose: () => void
 }
@@ -134,6 +136,7 @@ export function createGame(
     startJump,
     pause,
     showRecord: scene.showRecord,
+    showClickMark: scene.showClickMark,
     resume() {
       isPaused = false
       mouse.capture()
@@ -151,6 +154,7 @@ function createFrame(): JumperFrame {
     phase: 'gate',
     x: 0,
     y: 0,
+    takeOffRise: 0,
     slope: 0,
     lean: 0,
     balance: 0,
@@ -163,6 +167,7 @@ function createFrame(): JumperFrame {
 function copyFrame(target: JumperFrame, state: JumpState) {
   target.x = state.x
   target.y = state.y
+  target.takeOffRise = takeOffRise(state)
   target.slope = state.slope
   target.lean = state.lean
   target.balance = state.balance
@@ -180,6 +185,7 @@ function blendFrame(
   target.landingStyle = state.result?.landingStyle ?? null
   target.x = mix(before.x, state.x, share)
   target.y = mix(before.y, state.y, share)
+  target.takeOffRise = mix(before.takeOffRise, takeOffRise(state), share)
   target.slope = mix(before.slope, state.slope, share)
   target.lean = mix(before.lean, state.lean, share)
   target.balance = mix(before.balance, state.balance, share)

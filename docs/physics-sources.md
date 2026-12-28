@@ -13,9 +13,9 @@ The numbers are in `src/content/tuning.ts` and `src/content/hill.ts`. This page 
 | Value                  | In the game | In the source                                                                         |
 | ---------------------- | ----------- | ------------------------------------------------------------------------------------- |
 | `inrunFriction`        | 0.0175      | 1° for iced tracks (1)                                                                |
-| `bestTakeOffSpeed`     | 2.8 m/s     | simulated with 2.6 and 3.0 m/s (2)                                                    |
-| `bestLiftArea`         | 0.88 m²     | about 0.7 m², calculated from 430 N at 32 m/s (3); raised to reach the wanted lengths |
-| `bestDragArea`         | 0.64 m²     | gives a lift to drag of 1.38; measured 1.25 ± 0.11 (2)                                |
+| `bestTakeOffSpeed`     | 3.3 m/s     | simulated with 2.6 and 3.0 m/s (2); raised to make a good take-off visible            |
+| `bestLiftArea`         | 0.858 m²    | about 0.7 m², calculated from 430 N at 32 m/s (3); raised to reach the wanted lengths |
+| `bestDragArea`         | 0.64 m²     | gives a lift to drag of 1.36; measured 1.25 ± 0.11 (2)                                |
 | `earlyBestLeanDegrees` | 25°         | skis at 27.1 ± 3.0° to the air (2)                                                    |
 | `landingTime`          | 0.4 s       | the landing starts 0.4 s before the contact (3)                                       |
 

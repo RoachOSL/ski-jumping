@@ -1,7 +1,7 @@
-import { expect, test } from 'vitest'
+import { describe, expect, test } from 'vitest'
 import { LARGE_HILL } from '../content/hill.ts'
 import { TUNING } from '../content/tuning.ts'
-import { CALM } from '../content/wind.ts'
+import { CALM, STRONG_WIND } from '../content/wind.ts'
 import { findLengthProblems, measureLengths, playManyJumps } from './balance.ts'
 import { createHill } from './hill.ts'
 import { TEST_PLAYERS } from './testPlayers.ts'
@@ -35,6 +35,25 @@ test('one pull held through the whole flight is clearly shorter than corrections
   expect(medianOf(null) - bestHeld).toBeGreaterThanOrEqual(
     SMALLEST_GAIN_FROM_CORRECTIONS,
   )
+})
+
+describe('a strong wind', () => {
+  const jumpInStrongWind = (id: keyof typeof TEST_PLAYERS, count?: number) =>
+    measureLengths(
+      playManyJumps({ ...setup, wind: STRONG_WIND }, TEST_PLAYERS[id], count),
+    )
+
+  test('carries a very good player to 145 m only with luck', () => {
+    const { bestTenth, longest } = jumpInStrongWind('very-good')
+
+    expect(bestTenth).toBeLessThan(145)
+    expect(longest).toBeGreaterThanOrEqual(145)
+  })
+
+  test('carries nobody too far', () => {
+    expect(jumpInStrongWind('average', 100).longest).toBeLessThan(145)
+    expect(jumpInStrongWind('perfect', 100).longest).toBeLessThan(153)
+  })
 })
 
 test('the basic player jumps the planned lengths and always lands safely', () => {
