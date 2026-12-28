@@ -1,17 +1,24 @@
 import {
   BoxGeometry,
+  CylinderGeometry,
+  DoubleSide,
   DynamicDrawUsage,
   Group,
   InstancedMesh,
   MeshBasicMaterial,
+  MeshStandardMaterial,
   Object3D,
   type Vector3,
 } from 'three'
 import { windSpeed, type WindVector } from '../simulation/wind.ts'
 
 export const WIND_POLE_HEIGHT = 2.8
-const FLAG_LENGTH = 1.65
-const FLAG_WIDTH = 0.55
+const WINDSOCK = {
+  length: 1.65,
+  mouthRadius: 0.38,
+  tailRadius: 0.15,
+  sides: 12,
+}
 const FULL_EXTENSION_SPEED = 3
 
 export function createWindFlags(positions: Vector3[]) {
@@ -20,13 +27,22 @@ export function createWindFlags(positions: Vector3[]) {
     -WIND_POLE_HEIGHT / 2,
     0,
   )
-  const flagGeometry = new BoxGeometry(FLAG_LENGTH, FLAG_WIDTH, 0.1).translate(
-    FLAG_LENGTH / 2,
-    -FLAG_WIDTH / 2,
-    0,
+  const flagGeometry = new CylinderGeometry(
+    WINDSOCK.mouthRadius,
+    WINDSOCK.tailRadius,
+    WINDSOCK.length,
+    WINDSOCK.sides,
+    1,
+    true,
   )
+    .rotateZ(Math.PI / 2)
+    .translate(WINDSOCK.length / 2, 0, 0)
   const poleMaterial = new MeshBasicMaterial({ color: 0x414c59 })
-  const flagMaterial = new MeshBasicMaterial({ color: 0xff8b27 })
+  const flagMaterial = new MeshStandardMaterial({
+    color: 0xef6c22,
+    roughness: 1,
+    side: DoubleSide,
+  })
   const poles = new InstancedMesh(poleGeometry, poleMaterial, positions.length)
   const flags = new InstancedMesh(flagGeometry, flagMaterial, positions.length)
   const group = new Group()

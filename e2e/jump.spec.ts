@@ -117,6 +117,25 @@ test('wind settings update the gauge while the jumper waits on the bar', async (
   await expect(page.getByText('Click to leave the bar')).toBeVisible()
 })
 
+test('changing wind keeps updating the gauge before the jumper starts', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Math.random = () => 0.001
+  })
+  await page.goto('/')
+  const speed = page.getByText(/^\d+\.\d m\/s$/)
+  await expect(speed).toHaveText('0.0 m/s')
+
+  await page
+    .getByRole('combobox', { name: 'Wind preset' })
+    .selectOption('gusts')
+  await expect(speed).not.toHaveText('0.0 m/s')
+  const firstReading = await speed.innerText()
+  await expect(speed).not.toHaveText(firstReading)
+  await expect(page.getByText('Click to leave the bar')).toBeVisible()
+})
+
 test('the game keeps its state while the window is too small', async ({
   page,
 }) => {
