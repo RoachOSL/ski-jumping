@@ -42,4 +42,4 @@ Three.js with the WebGL renderer, TypeScript, Vite, and React for the menus only
 
 - **Each borrowed texture, model, sound, font or piece of code gets an entry in `ATTRIBUTIONS.md` on the day it is added.** Which licences are allowed, and the audit required before the game is shown to anybody, are in the plan, "Licences and authors".
 - **Do not copy, download or depend on Extreme Ski Jumping.** The user allows only ideas from its documents.
-- There is no `LICENSE` file on purpose: the user chooses the licence before publishing.
+- `LICENSE` reserves all rights for our own code and assets. Borrowed ones keep their own licences. The user decides again before the game is released.
