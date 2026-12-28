@@ -85,14 +85,45 @@ function kPointPosition({ kPoint, heightToLength }: HillDefinition): Point {
 }
 
 function inrunPoints(definition: HillDefinition, tableAngle: number): Point[] {
+  const { inrunLength, inrunCurveRadius, tableLength } = definition
   const straightAngle = definition.inrunAngleDegrees * DEGREE
+  const curve = createInrunCurve(inrunCurveRadius, straightAngle, tableAngle)
+  const curveSteps = Math.ceil(curve.length / FINE_SPACING)
+  const curveOffsets = Array.from({ length: curveSteps + 1 }, (_, index) =>
+    curve.offsetAt((curve.length * index) / curveSteps),
+  )
+  const curveEnd = curve.offsetAt(curve.length)
+  const curveStart = {
+    x: -tableLength * cosine(tableAngle) - curveEnd.x,
+    y: tableLength * sine(tableAngle) - curveEnd.y,
+  }
+  const straightLength = inrunLength - tableLength - lengthOf(curveOffsets)
+
+  return [
+    {
+      x: curveStart.x - straightLength * cosine(straightAngle),
+      y: curveStart.y + straightLength * sine(straightAngle),
+    },
+    ...curveOffsets.map((offset) => ({
+      x: curveStart.x + offset.x,
+      y: curveStart.y + offset.y,
+    })),
+    { x: 0, y: 0 },
+  ]
+}
+
+function createInrunCurve(
+  radius: number,
+  straightAngle: number,
+  tableAngle: number,
+) {
   const turn = straightAngle - tableAngle
-  const curveLength =
-    2 * definition.inrunCurveRadius * sine(turn) * cosine(turn) * cosine(turn)
-  const bend = tangent(turn) / (3 * curveLength * curveLength)
+  const length = 2 * radius * sine(turn) * cosine(turn) * cosine(turn)
+  const bend = tangent(turn) / (3 * length * length)
   const forward = { x: cosine(straightAngle), y: -sine(straightAngle) }
   const upward = { x: sine(straightAngle), y: cosine(straightAngle) }
-  const offsetOnCurve = (along: number): Point => {
+
+  function offsetAt(along: number): Point {
     const lift = bend * along * along * along
     return {
       x: along * forward.x + lift * upward.x,
@@ -100,34 +131,7 @@ function inrunPoints(definition: HillDefinition, tableAngle: number): Point[] {
     }
   }
 
-  const tableStart = {
-    x: -definition.tableLength * cosine(tableAngle),
-    y: definition.tableLength * sine(tableAngle),
-  }
-  const curveSteps = Math.ceil(curveLength / FINE_SPACING)
-  const curveOffsets = Array.from({ length: curveSteps + 1 }, (_, index) =>
-    offsetOnCurve((curveLength * index) / curveSteps),
-  )
-  const curveEnd = offsetOnCurve(curveLength)
-  const curveStart = {
-    x: tableStart.x - curveEnd.x,
-    y: tableStart.y - curveEnd.y,
-  }
-  const straightLength =
-    definition.inrunLength - definition.tableLength - lengthOf(curveOffsets)
-
-  const points: Point[] = [
-    {
-      x: curveStart.x - straightLength * forward.x,
-      y: curveStart.y - straightLength * forward.y,
-    },
-    ...curveOffsets.map((offset) => ({
-      x: curveStart.x + offset.x,
-      y: curveStart.y + offset.y,
-    })),
-  ]
-  points.push({ x: 0, y: 0 })
-  return points
+  return { length, offsetAt }
 }
 
 function lengthOf(points: Point[]): number {
@@ -145,64 +149,77 @@ function lengthOf(points: Point[]): number {
 }
 
 function landingPoints(definition: HillDefinition): Point[] {
-  const { kPoint, landingAreaRadius, transitionRadius } = definition
-  const kAngle = definition.landingAngleDegrees * DEGREE
+  const { kPoint, landingAreaRadius } = definition
   const steepestAngle = steepestLandingDegrees(definition) * DEGREE
   const endAngle =
-    kAngle - (kPoint / HILL_SIZE_RATIO - kPoint) / landingAreaRadius
+    definition.landingAngleDegrees * DEGREE -
+    (kPoint / HILL_SIZE_RATIO - kPoint) / landingAreaRadius
+  return [
+    ...knollPoints(definition, steepestAngle),
+    ...landingAreaPoints(definition, steepestAngle, endAngle),
+    ...outrunPoints(definition, endAngle),
+  ]
+}
+
+function knollPoints(
+  definition: HillDefinition,
+  steepestAngle: number,
+): Point[] {
+  const { tableHeight } = definition
+  const end = landingAreaPoint(definition, steepestAngle)
+  const startSlope = -tangent(steepestAngle / 6)
+  const endSlope = -tangent(steepestAngle)
+  const meanSlope = (end.y + tableHeight) / end.x
+  const quadratic = (3 * meanSlope - 2 * startSlope - endSlope) / end.x
+  const cubic = (startSlope + endSlope - 2 * meanSlope) / (end.x * end.x)
+  const steps = Math.ceil(end.x / FINE_SPACING)
+  return Array.from({ length: steps }, (_, index) => {
+    const x = (end.x * index) / steps
+    return {
+      x,
+      y: -tableHeight + x * (startSlope + x * (quadratic + x * cubic)),
+    }
+  })
+}
+
+function landingAreaPoints(
+  definition: HillDefinition,
+  startAngle: number,
+  endAngle: number,
+): Point[] {
+  const length = (startAngle - endAngle) * definition.landingAreaRadius
+  const steps = Math.ceil(length / FINE_SPACING)
+  return Array.from({ length: steps }, (_, index) =>
+    landingAreaPoint(
+      definition,
+      startAngle + ((endAngle - startAngle) * index) / steps,
+    ),
+  )
+}
+
+function landingAreaPoint(definition: HillDefinition, angle: number): Point {
+  const { landingAreaRadius } = definition
+  const kAngle = definition.landingAngleDegrees * DEGREE
   const kPosition = kPointPosition(definition)
-  const onArc = (angle: number): Point => ({
+  return {
     x: kPosition.x + landingAreaRadius * (sine(kAngle) - sine(angle)),
     y: kPosition.y + landingAreaRadius * (cosine(kAngle) - cosine(angle)),
-  })
-
-  const knollEnd = onArc(steepestAngle)
-  const knollStartSlope = -tangent(steepestAngle / 6)
-  const knollEndSlope = -tangent(steepestAngle)
-  const meanSlope = (knollEnd.y + definition.tableHeight) / knollEnd.x
-  const quadratic =
-    (3 * meanSlope - 2 * knollStartSlope - knollEndSlope) / knollEnd.x
-  const cubic =
-    (knollStartSlope + knollEndSlope - 2 * meanSlope) /
-    (knollEnd.x * knollEnd.x)
-
-  const points: Point[] = []
-  const knollSteps = Math.ceil(knollEnd.x / FINE_SPACING)
-  for (let index = 0; index < knollSteps; index++) {
-    const x = (knollEnd.x * index) / knollSteps
-    points.push({
-      x,
-      y:
-        -definition.tableHeight +
-        x * (knollStartSlope + x * (quadratic + x * cubic)),
-    })
   }
+}
 
-  const arcSteps = Math.ceil(
-    ((steepestAngle - endAngle) * landingAreaRadius) / FINE_SPACING,
-  )
-  for (let index = 0; index < arcSteps; index++) {
-    points.push(
-      onArc(steepestAngle + ((endAngle - steepestAngle) * index) / arcSteps),
-    )
-  }
-
-  const transitionStart = onArc(endAngle)
-  const transitionLength = transitionRadius * tangent(endAngle)
+function outrunPoints(definition: HillDefinition, startAngle: number): Point[] {
+  const { transitionRadius, outrunLength } = definition
+  const start = landingAreaPoint(definition, startAngle)
+  const curveLength = transitionRadius * tangent(startAngle)
   const flatHeight =
-    transitionStart.y -
-    (transitionLength * transitionLength) / (2 * transitionRadius)
-  const transitionSteps = Math.ceil(transitionLength / FINE_SPACING)
-  for (let index = 0; index <= transitionSteps; index++) {
-    const remaining = transitionLength * (1 - index / transitionSteps)
-    points.push({
-      x: transitionStart.x + transitionLength - remaining,
+    start.y - (curveLength * curveLength) / (2 * transitionRadius)
+  const steps = Math.ceil(curveLength / FINE_SPACING)
+  const curve = Array.from({ length: steps + 1 }, (_, index) => {
+    const remaining = curveLength * (1 - index / steps)
+    return {
+      x: start.x + curveLength - remaining,
       y: flatHeight + (remaining * remaining) / (2 * transitionRadius),
-    })
-  }
-  points.push({
-    x: transitionStart.x + transitionLength + definition.outrunLength,
-    y: flatHeight,
+    }
   })
-  return points
+  return [...curve, { x: start.x + curveLength + outrunLength, y: flatHeight }]
 }

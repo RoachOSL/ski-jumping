@@ -114,38 +114,45 @@ function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
   let hasTakenOff = false
   let isLanding = false
 
-  return (state: JumpState): Command => {
-    const now = state.time
+  function decide(state: JumpState): Command {
     const seenBestLean = delayed(seenLeans, state.bestLean)
     const seenBalance = delayed(seenBalances, state.balance)
-
     if (state.phase === 'gate') {
       return { press: true, pull, side }
     }
     if (skill.correctsInrun) {
       side = clamp(side - seenBalance * STEP * 3, -1, 1)
     }
-
     if (!hasTakenOff && timeSinceEdge(state) >= takeOffError) {
       hasTakenOff = true
-      pressUntil = now + PRESS_DURATION
+      press(state.time)
     }
     if (state.phase === 'flight' && hasTakenOff) {
-      if (now >= nextAimChange) {
-        aimError = spread(skill.aimSpread)
-        nextAimChange = now + AIM_CHANGE_INTERVAL
-      }
-      if (!isLanding && timeToGround(state) <= landingLead) {
-        isLanding = true
-        pressUntil = now + PRESS_DURATION
-        pull -= skill.correctsFlight ? TELEMARK_PULL_CHANGE : 0
-      }
-      if (!isLanding && skill.correctsFlight && seenBestLean > 0) {
-        const wanted = (uprightLean - seenBestLean) / leanRange + aimError
-        pull += clamp(wanted - pull, -5 * STEP, 5 * STEP)
-      }
+      fly(state, seenBestLean)
     }
-    return { press: now < pressUntil, pull, side }
+    return { press: state.time < pressUntil, pull, side }
+  }
+
+  function press(now: number) {
+    pressUntil = now + PRESS_DURATION
+  }
+
+  function fly(state: JumpState, seenBestLean: number) {
+    if (state.time >= nextAimChange) {
+      aimError = spread(skill.aimSpread)
+      nextAimChange = state.time + AIM_CHANGE_INTERVAL
+    }
+    if (isLanding) {
+      return
+    }
+    if (timeToGround(state) <= landingLead) {
+      isLanding = true
+      press(state.time)
+      pull -= skill.correctsFlight ? TELEMARK_PULL_CHANGE : 0
+    } else if (skill.correctsFlight && seenBestLean > 0) {
+      const wanted = (uprightLean - seenBestLean) / leanRange + aimError
+      pull += clamp(wanted - pull, -5 * STEP, 5 * STEP)
+    }
   }
 
   function delayed(history: number[], value: number): number {
@@ -168,4 +175,6 @@ function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
       state.velocityX * hill.landing.slopeAt(state.x) - state.velocityY
     return closing > 0 ? state.height / closing : Infinity
   }
+
+  return decide
 }

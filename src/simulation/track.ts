@@ -25,16 +25,8 @@ export function createTrack(points: Point[]): Track {
   const endX = startX + (heights.length - 1) * SPACING
   const slopes = differentiate(heights)
   const secondDerivatives = differentiate(slopes)
-  const lengths = [0]
-  for (let index = 1; index < heights.length; index++) {
-    const rise = valueAt(heights, index) - valueAt(heights, index - 1)
-    lengths.push(
-      valueAt(lengths, index - 1) + Math.sqrt(SPACING * SPACING + rise * rise),
-    )
-  }
-  const totalLength = valueAt(lengths, lengths.length - 1)
-
-  const interpolate = (values: number[], x: number) => {
+  const lengths = measureLengths(heights)
+  function interpolate(values: number[], x: number): number {
     const position = Math.min(
       heights.length - 1,
       Math.max(0, (x - startX) / SPACING),
@@ -44,24 +36,26 @@ export function createTrack(points: Point[]): Track {
     return lower + (valueAt(values, index + 1) - lower) * (position - index)
   }
 
+  function sampleAtLength(length: number, target: TrackSample): TrackSample {
+    const x = startX + SPACING * findPosition(lengths, length)
+    const slope = interpolate(slopes, x)
+    const stretch = Math.sqrt(1 + slope * slope)
+    target.x = x
+    target.y = interpolate(heights, x)
+    target.slope = slope
+    target.curvature =
+      interpolate(secondDerivatives, x) / (stretch * stretch * stretch)
+    return target
+  }
+
   return {
     startX,
     endX,
-    length: totalLength,
+    length: valueAt(lengths, lengths.length - 1),
     heightAt: (x) => interpolate(heights, x),
     slopeAt: (x) => interpolate(slopes, x),
     lengthAt: (x) => interpolate(lengths, x),
-    sampleAtLength: (length, target) => {
-      const x = startX + SPACING * findPosition(lengths, length)
-      const slope = interpolate(slopes, x)
-      const stretch = Math.sqrt(1 + slope * slope)
-      target.x = x
-      target.y = interpolate(heights, x)
-      target.slope = slope
-      target.curvature =
-        interpolate(secondDerivatives, x) / (stretch * stretch * stretch)
-      return target
-    },
+    sampleAtLength,
   }
 }
 
@@ -80,6 +74,17 @@ function resample(points: Point[]): number[] {
     heights.push(from.y + ((to.y - from.y) * (x - from.x)) / (to.x - from.x))
   }
   return heights
+}
+
+function measureLengths(heights: number[]): number[] {
+  const lengths = [0]
+  for (let index = 1; index < heights.length; index++) {
+    const rise = valueAt(heights, index) - valueAt(heights, index - 1)
+    lengths.push(
+      valueAt(lengths, index - 1) + Math.sqrt(SPACING * SPACING + rise * rise),
+    )
+  }
+  return lengths
 }
 
 function differentiate(values: number[]): number[] {

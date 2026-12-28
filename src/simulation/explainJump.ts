@@ -11,11 +11,15 @@ import {
 
 export type PathPoint = { distance: number; height: number }
 
-export type JumpExplanation = {
+type Trace = {
   result: JumpResult
   takeOffError: number | null
   meanLeanError: number
   meanLeanErrorSize: number
+  path: PathPoint[]
+}
+
+export type JumpExplanation = Trace & {
   metres: {
     inrun: number
     takeOff: number
@@ -23,10 +27,8 @@ export type JumpExplanation = {
     landing: number
     wind: number
   }
-  path: PathPoint[]
   bestPath: PathPoint[]
 }
-
 const LONGEST_JUMP_TIME = 60
 const LEAN_SETTLING_TIME = 0.35
 const PATH_INTERVAL = 12
@@ -56,10 +58,7 @@ export function explainJump(
   const withoutWind = trace({ ...setup, wind: calmWind }, commands)
 
   return {
-    result: actual.result,
-    takeOffError: actual.takeOffError,
-    meanLeanError: actual.meanLeanError,
-    meanLeanErrorSize: actual.meanLeanErrorSize,
+    ...actual,
     metres: {
       takeOff: lengthOf(withLanding) - lengthOf(withTakeOff),
       inrun: lengthOf(withTakeOff) - lengthOf(withInrun),
@@ -67,26 +66,15 @@ export function explainJump(
       landing: lengthOf(actual) - lengthOf(withLanding),
       wind: lengthOf(actual) - lengthOf(withoutWind),
     },
-    path: actual.path,
     bestPath: best.path,
   }
-}
-
-type Trace = {
-  result: JumpResult
-  takeOffError: number | null
-  meanLeanError: number
-  meanLeanErrorSize: number
-  path: PathPoint[]
 }
 
 function trace(setup: JumpSetup, commands: Command[]): Trace {
   const { state, advance } = createJump(setup)
   const lastCommand = commands.at(-1) ?? NO_COMMAND
   const path: PathPoint[] = []
-  let leanErrors = 0
-  let leanErrorSizes = 0
-  let leanSteps = 0
+  const leanErrors: number[] = []
   for (let index = 0; index * STEP < LONGEST_JUMP_TIME; index++) {
     advance(commands[index] ?? lastCommand)
     if (state.result) {
@@ -94,24 +82,25 @@ function trace(setup: JumpSetup, commands: Command[]): Trace {
       return {
         result: state.result,
         takeOffError: state.takeOffError,
-        meanLeanError: leanSteps > 0 ? leanErrors / leanSteps : 0,
-        meanLeanErrorSize: leanSteps > 0 ? leanErrorSizes / leanSteps : 0,
+        meanLeanError: meanOf(leanErrors),
+        meanLeanErrorSize: meanOf(leanErrors.map(Math.abs)),
         path,
       }
     }
     if (state.phase === 'flight' && index % PATH_INTERVAL === 0) {
-      path.push({
-        distance: setup.hill.distanceAt(state.x),
-        height: state.height,
-      })
+      const distance = setup.hill.distanceAt(state.x)
+      path.push({ distance, height: state.height })
     }
     if (isSettledInFlight(state)) {
-      leanErrors += state.lean - state.bestLean
-      leanErrorSizes += Math.abs(state.lean - state.bestLean)
-      leanSteps++
+      leanErrors.push(state.lean - state.bestLean)
     }
   }
   throw new Error('The recorded commands do not end with a landing')
+}
+
+function meanOf(values: number[]): number {
+  const sum = values.reduce((total, value) => total + value, 0)
+  return values.length > 0 ? sum / values.length : 0
 }
 
 function isSettledInFlight(state: JumpState): boolean {

@@ -117,18 +117,29 @@ export function createJump(setup: JumpSetup): Jump {
     state.time += step
     updateWind()
 
-    if (state.phase === 'gate') {
-      sideOrigin = command.side
-      if (isPressed) {
-        state.phase = 'inrun'
-        state.time = 0
-      }
-    } else if (state.phase === 'inrun') {
-      advanceInrun(command, isPressed)
-    } else if (state.phase === 'flight') {
-      advanceFlight(command, isPressed)
-    } else if (state.phase === 'outrun') {
-      advanceOutrun()
+    switch (state.phase) {
+      case 'gate':
+        waitAtGate(command, isPressed)
+        break
+      case 'inrun':
+        advanceInrun(command, isPressed)
+        break
+      case 'flight':
+        advanceFlight(command, isPressed)
+        break
+      case 'outrun':
+        advanceOutrun()
+        break
+      case 'finished':
+        break
+    }
+  }
+
+  function waitAtGate(command: Command, isPressed: boolean) {
+    sideOrigin = command.side
+    if (isPressed) {
+      state.phase = 'inrun'
+      state.time = 0
     }
   }
 
@@ -139,27 +150,12 @@ export function createJump(setup: JumpSetup): Jump {
 
   function advanceInrun(command: Command, isPressed: boolean) {
     const remaining = hill.inrun.length - state.trackLength
-    const calming =
-      clamp(state.speed / tuning.inrunFullDriftSpeed, 0, 1) *
-      clamp(remaining / tuning.inrunDriftFadeDistance, 0, 1)
-    steerBalance(
-      command.side,
-      tuning.inrunDriftShare * calming * inrunDrift(state.time),
-      perfect.inrun,
-    )
+    steerBalance(command.side, inrunDriftBefore(remaining), perfect.inrun)
     if (isPressed) {
       pressTakeOff(command)
     }
 
-    hill.inrun.sampleAtLength(
-      state.trackLength + 0.5 * state.speed * step,
-      position,
-    )
-    const acceleration = trackAcceleration(
-      state.speed,
-      tuning.crouchDragArea +
-        tuning.inrunImbalanceDragArea * state.balance * state.balance,
-    )
+    const acceleration = inrunAcceleration()
     const travelled = state.speed * step + 0.5 * acceleration * step * step
     if (travelled < remaining) {
       state.speed += acceleration * step
@@ -172,6 +168,24 @@ export function createJump(setup: JumpSetup): Jump {
     state.speed += acceleration * step * inrunShare
     leaveEdge(state.time - step * (1 - inrunShare))
     moveInAir(step * (1 - inrunShare))
+  }
+
+  function inrunDriftBefore(remaining: number): number {
+    const calming =
+      clamp(state.speed / tuning.inrunFullDriftSpeed, 0, 1) *
+      clamp(remaining / tuning.inrunDriftFadeDistance, 0, 1)
+    return tuning.inrunDriftShare * calming * inrunDrift(state.time)
+  }
+
+  function inrunAcceleration(): number {
+    const middleOfStep = state.trackLength + 0.5 * state.speed * step
+    hill.inrun.sampleAtLength(middleOfStep, position)
+    const imbalanceDragArea =
+      tuning.inrunImbalanceDragArea * state.balance * state.balance
+    return trackAcceleration(
+      state.speed,
+      tuning.crouchDragArea + imbalanceDragArea,
+    )
   }
 
   function pressTakeOff(command: Command) {
