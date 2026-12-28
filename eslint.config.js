@@ -42,6 +42,57 @@ const HARDCODED_TEXTS = [
   `:matches(JSXElement, JSXFragment) > JSXExpressionContainer > ConditionalExpression > Literal${TEXT}`,
 ]
 
+const LONGEST_FUNCTION = 35
+const LONGEST_COMPONENT = 60
+
+function isNamedStep(node) {
+  return (
+    node.type === 'FunctionDeclaration' ||
+    node.parent.type === 'MethodDefinition' ||
+    node.parent.method === true
+  )
+}
+
+const shortFunctions = {
+  meta: {
+    type: 'suggestion',
+    schema: [{ type: 'integer' }],
+    messages: {
+      tooLong:
+        'This function has {{lines}} lines without its named inner functions, and {{limit}} are allowed. Move its steps into functions named after them.',
+    },
+  },
+  create(context) {
+    const [limit] = context.options
+    const linesOfNamedSteps = []
+
+    function countLines({ loc }) {
+      return context.sourceCode.lines
+        .slice(loc.start.line - 1, loc.end.line)
+        .filter((line) => line.trim() !== '').length
+    }
+
+    return {
+      ':function'() {
+        linesOfNamedSteps.push(0)
+      },
+      ':function:exit'(node) {
+        const allLines = countLines(node)
+        const nestedLines = linesOfNamedSteps.pop()
+        const lines = allLines - nestedLines
+        if (lines > limit) {
+          context.report({ node, messageId: 'tooLong', data: { lines, limit } })
+        }
+        if (linesOfNamedSteps.length > 0) {
+          linesOfNamedSteps.push(
+            linesOfNamedSteps.pop() +
+              (isNamedStep(node) ? allLines : nestedLines),
+          )
+        }
+      },
+    }
+  },
+}
 function forbidImports(folder, patterns) {
   return {
     files: [`src/${folder}/**/*.{ts,tsx}`],
@@ -72,6 +123,16 @@ export default defineConfig([
       eslintConfigPrettier,
     ],
     languageOptions: { globals: globals.browser },
+  },
+  {
+    files: ['**/*.{ts,tsx}'],
+    ignores: ['**/*.test.ts', 'e2e/**'],
+    plugins: { local: { rules: { 'short-functions': shortFunctions } } },
+    rules: { 'local/short-functions': ['error', LONGEST_FUNCTION] },
+  },
+  {
+    files: ['src/ui/**/*.tsx'],
+    rules: { 'local/short-functions': ['error', LONGEST_COMPONENT] },
   },
   {
     files: ['src/**/*.tsx'],
