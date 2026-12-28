@@ -54,6 +54,7 @@ export const en = {
     onTime: 'on the edge',
     noTakeOff: 'none, the click missed the edge',
     position: 'Flight position',
+    noPosition: 'the flight was too short',
     upright: 'on average {{degrees}}° too upright',
     flat: 'on average {{degrees}}° too flat',
     unsteady: 'unsteady, {{degrees}}° off on average',

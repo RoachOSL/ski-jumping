@@ -116,6 +116,9 @@ function describePosition(
   { meanLeanError, meanLeanErrorSize }: JumpExplanation,
   t: TFunction,
 ): string {
+  if (meanLeanError === null || meanLeanErrorSize === null) {
+    return t('result.noPosition')
+  }
   const degrees = Math.round(meanLeanError * DEGREES)
   const errorSize = Math.round(meanLeanErrorSize * DEGREES)
   if (errorSize <= GOOD_LEAN_DEGREES) {

@@ -14,8 +14,8 @@ export type PathPoint = { distance: number; height: number }
 type Trace = {
   result: JumpResult
   takeOffError: number | null
-  meanLeanError: number
-  meanLeanErrorSize: number
+  meanLeanError: number | null
+  meanLeanErrorSize: number | null
   path: PathPoint[]
 }
 
@@ -29,6 +29,7 @@ export type JumpExplanation = Trace & {
   }
   bestPath: PathPoint[]
 }
+
 const LONGEST_JUMP_TIME = 60
 const LEAN_SETTLING_TIME = 0.35
 const PATH_INTERVAL = 12
@@ -40,8 +41,12 @@ export function explainJump(
   calmWind: WindSetting,
 ): JumpExplanation {
   const actual = replayAndMeasure(setup, commands)
+  const inTimeWithPerfectInrun = skipLostInrunTime(setup, commands)
   const replayWithPerfect = (perfect: Partial<Perfection>) =>
-    replayAndMeasure({ ...setup, perfect }, commands)
+    replayAndMeasure(
+      { ...setup, perfect },
+      perfect.inrun ? inTimeWithPerfectInrun : commands,
+    )
   const withLanding = replayWithPerfect({ landing: true })
   const withTakeOff = replayWithPerfect({ landing: true, takeOff: true })
   const withInrun = replayWithPerfect({
@@ -68,6 +73,21 @@ export function explainJump(
     },
     bestPath: best.path,
   }
+}
+
+function skipLostInrunTime(setup: JumpSetup, commands: Command[]): Command[] {
+  const lostSteps =
+    countStepsToEdge(setup, commands) -
+    countStepsToEdge({ ...setup, perfect: { inrun: true } }, commands)
+  return [...commands.slice(0, 1), ...commands.slice(1 + lostSteps)]
+}
+
+function countStepsToEdge(setup: JumpSetup, commands: Command[]): number {
+  const { state, advance } = createJump(setup)
+  return commands.findIndex((command) => {
+    advance(command)
+    return state.phase === 'flight'
+  })
 }
 
 function replayAndMeasure(setup: JumpSetup, commands: Command[]): Trace {
@@ -98,9 +118,9 @@ function replayAndMeasure(setup: JumpSetup, commands: Command[]): Trace {
   throw new Error('The recorded commands do not end with a landing')
 }
 
-function meanOf(values: number[]): number {
+function meanOf(values: number[]): number | null {
   const sum = values.reduce((total, value) => total + value, 0)
-  return values.length > 0 ? sum / values.length : 0
+  return values.length > 0 ? sum / values.length : null
 }
 
 function isSettledInFlight(state: JumpState): boolean {

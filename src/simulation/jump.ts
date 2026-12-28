@@ -103,6 +103,7 @@ export function createJump(setup: JumpSetup): Jump {
     (tuning.uprightLeanDegrees - tuning.flattestLeanDegrees) * DEGREE
 
   let isPressHeld = false
+  let isTakeOffPressMissing = false
   let pullOrigin = 0
   let sideOrigin = 0
   let recentPull = 0
@@ -166,7 +167,7 @@ export function createJump(setup: JumpSetup): Jump {
 
     const inrunShare = clamp(remaining / travelled, 0, 1)
     state.speed += acceleration * step * inrunShare
-    leaveEdge(state.time - step * (1 - inrunShare))
+    leaveEdge(state.time - step * (1 - inrunShare), command)
     moveInAir(step * (1 - inrunShare))
   }
 
@@ -196,12 +197,16 @@ export function createJump(setup: JumpSetup): Jump {
         : remaining < state.speed * tuning.takeOffTimeWindow
     if (state.takeOffPressTime === null && isInWindow) {
       state.takeOffPressTime = state.time
-      pullOrigin = command.pull
-      recentPull = 0
+      startPull(command)
     }
   }
 
-  function leaveEdge(edgeTime: number) {
+  function startPull(command: Command) {
+    pullOrigin = command.pull
+    recentPull = 0
+  }
+
+  function leaveEdge(edgeTime: number, command: Command) {
     state.phase = 'flight'
     state.edgeTime = edgeTime
     state.edgeSpeed = state.speed
@@ -212,6 +217,10 @@ export function createJump(setup: JumpSetup): Jump {
     state.velocityY = -state.speed * sine(hill.tableAngle)
     state.lean = uprightLean
     if (perfect.takeOff) {
+      if (state.takeOffPressTime === null) {
+        isTakeOffPressMissing = true
+        startPull(command)
+      }
       state.takeOffPressTime = edgeTime
     }
     if (state.takeOffPressTime !== null) {
@@ -266,9 +275,9 @@ export function createJump(setup: JumpSetup): Jump {
       if (state.takeOffPressTime !== null) {
         applyTakeOffPush(state.takeOffPressTime)
       }
-    } else if (perfect.takeOff) {
-      pullOrigin = command.pull
-      recentPull = 0
+    } else if (isTakeOffPressMissing) {
+      isTakeOffPressMissing = false
+      startPull(command)
     }
   }
 

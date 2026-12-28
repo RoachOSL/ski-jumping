@@ -56,6 +56,7 @@ export const pl: typeof en = {
     onTime: 'idealnie na progu',
     noTakeOff: 'brak, kliknięcie nie trafiło w próg',
     position: 'Pozycja w locie',
+    noPosition: 'zbyt krótki lot, by ją ocenić',
     upright: 'średnio o {{degrees}}° za prosto',
     flat: 'średnio o {{degrees}}° za płasko',
     unsteady: 'niespokojna, średnio {{degrees}}° błędu',

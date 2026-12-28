@@ -4,7 +4,7 @@ import { TUNING } from '../content/tuning.ts'
 import { CALM, type WindSetting } from '../content/wind.ts'
 import { explainJump } from './explainJump.ts'
 import { createHill } from './hill.ts'
-import { createJump, type JumpSetup } from './jump.ts'
+import { createJump, STEP, type Command, type JumpSetup } from './jump.ts'
 import { playJump, TEST_PLAYERS } from './testPlayers.ts'
 
 const LATE_CLICK_STEPS = 12
@@ -98,4 +98,67 @@ test('the path begins at the edge and ends on the snow', () => {
 
   expect(path[0]?.height).toBeGreaterThan(2)
   expect(path.at(-1)).toEqual({ distance: result.exactDistance, height: 0 })
+})
+
+function recordWithoutTakeOffPress(pullOffset: number): Command[] {
+  const setup: JumpSetup = { hill, tuning: TUNING, wind: CALM, seed: 3 }
+  const { jump, commands } = playJump(setup, TEST_PLAYERS.perfect)
+  const lastTakeOffStep = Math.round((jump.state.edgeTime + 0.2) / STEP)
+  return commands.map((command, index) => ({
+    ...command,
+    press: command.press && (index === 0 || index > lastTakeOffStep),
+    pull: command.pull + pullOffset,
+  }))
+}
+
+test('a missed take-off costs the same wherever the mouse was', () => {
+  const setup: JumpSetup = { hill, tuning: TUNING, wind: CALM, seed: 3 }
+  const { metres } = explainJump(setup, recordWithoutTakeOffPress(0), CALM)
+  const moved = explainJump(setup, recordWithoutTakeOffPress(0.8), CALM)
+
+  expect(metres.takeOff).toBeLessThan(-20)
+  expect(moved.metres.takeOff).toBeCloseTo(metres.takeOff, 6)
+  expect(moved.metres.flight).toBeCloseTo(metres.flight, 6)
+})
+
+test('a second click after the edge changes nothing', () => {
+  const setup: JumpSetup = { hill, tuning: TUNING, wind: CALM, seed: 3 }
+  const { jump, commands } = playJump(setup, TEST_PLAYERS.perfect)
+  const secondClick = Math.round((jump.state.edgeTime + 0.25) / STEP)
+  const clickedTwice = commands.map((command, index) =>
+    index === secondClick ? { ...command, press: true } : command,
+  )
+
+  expect(explainJump(setup, clickedTwice, CALM).metres).toEqual(
+    explainJump(setup, commands, CALM).metres,
+  )
+})
+
+test('a slow inrun does not count as a bad flight', () => {
+  const setup: JumpSetup = {
+    hill,
+    tuning: { ...TUNING, inrunDriftShare: 3, inrunImbalanceDragArea: 1 },
+    wind: CALM,
+    seed: 3,
+  }
+  const { commands } = playJump(setup, {
+    ...TEST_PLAYERS.perfect,
+    correctsInrun: false,
+  })
+  const { metres } = explainJump(setup, commands, CALM)
+
+  expect(metres.inrun).toBeLessThan(-20)
+  expect(metres.flight).toBeGreaterThan(-5)
+})
+
+test('does not judge the position in a flight that was too short', () => {
+  const setup: JumpSetup = { hill, tuning: TUNING, wind: CALM, seed: 3 }
+  const { jump, commands } = playJump(setup, TEST_PLAYERS.perfect)
+  const landingPress = Math.round((jump.state.edgeTime + 0.32) / STEP)
+  const landedAtOnce = commands.map((command, index) => ({
+    ...command,
+    press: command.press || index >= landingPress,
+  }))
+
+  expect(explainJump(setup, landedAtOnce, CALM).meanLeanError).toBeNull()
 })
