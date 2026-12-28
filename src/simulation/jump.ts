@@ -6,7 +6,7 @@ import { createInrunTug } from './inrunTug.ts'
 import { createOscillation, createRandom } from './random.ts'
 import type { TrackSample } from './track.ts'
 
-export const SIMULATION_VERSION = 7
+export const SIMULATION_VERSION = 9
 export const STEP = 1 / 240
 export const LONGEST_JUMP_TIME = 60
 
@@ -458,8 +458,13 @@ export function createJump(setup: JumpSetup): Jump {
   }
 
   function costlyLeanError(): number {
-    const hasTimeToSetSkis = timeSincePush(state) < tuning.freeLeanTime
-    return hasTimeToSetSkis ? 0 : state.lean - state.bestLean
+    const penaltyShare = clamp(
+      (timeSincePush(state) - tuning.freeLeanTime) /
+        (tuning.fullLeanPenaltyTime - tuning.freeLeanTime),
+      0,
+      1,
+    )
+    return (state.lean - state.bestLean) * penaltyShare
   }
 
   function dragArea(): number {

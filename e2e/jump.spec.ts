@@ -172,7 +172,7 @@ test('the flight position is shown only in a training jump', async ({
   page,
 }) => {
   const position = page.getByRole('img', { name: 'Flight position' })
-  const flightHint = page.getByText(/^Pull the mouse/)
+  const flightHint = page.getByText(/Before the ground push it and click/)
   await page.goto('/')
   await page.locator('canvas').click()
   await expect(flightHint).toBeVisible({ timeout: 30_000 })
@@ -183,6 +183,9 @@ test('the flight position is shown only in a training jump', async ({
   await page.locator('canvas').click()
   await expect(flightHint).toBeVisible({ timeout: 30_000 })
   await expect(position).toBeVisible()
+  await expect(
+    page.getByText('Pull the mouse back', { exact: true }),
+  ).toBeVisible()
 })
 
 test('the click mark shows how far from the edge the click was', async ({

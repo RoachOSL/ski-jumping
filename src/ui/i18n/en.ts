@@ -41,8 +41,9 @@ export const en = {
     },
     balance: 'Balance',
     position: 'Flight position',
-    tooFlat: 'flat',
-    tooUpright: 'upright',
+    pullBack: 'Pull the mouse back',
+    pushForward: 'Push the mouse forward',
+    holdPosition: 'Good position',
   },
   wind: {
     none: 'No wind',
