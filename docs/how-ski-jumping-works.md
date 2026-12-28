@@ -136,7 +136,7 @@ The player cannot lean flatter than 20°, so −10° is reached only in the late
 
 - **A small error costs little, the next degrees cost much:** in a calm 1° takes about 1 m, 2° about 2–3 m and 3° about 4–7 m. Far from the best lean the loss grows slowly, so that a beginner still lands safely.
 - **Too flat costs less than too upright:** 5° too flat takes about 9 m and 5° too upright about 15 m. Up to version 6 both took about 15 m, and a player who leaned a little too far lost the flight.
-- **One position for the whole flight is not enough.** The best lean rises from 25° to 37°. The best single pull of the mouse gives about 132 m, and constant corrections 138 m. A test in `balance.test.ts` guards this difference.
+- **One position for the whole flight is not enough.** The best lean rises from 25° to 37°. The best single pull of the mouse gives about 132.5 m, and constant corrections 139 m. A test in `balance.test.ts` guards this difference.
 - A lean that is 5° too flat only in the first second gives 137.5 m, still less than the best 138.1 m.
 - **Close to reality:** the best lean rises during the flight and is smaller in a headwind. The effect of the wind has a similar size, between 9 and 11 m for 2 m/s here and 12 to 16 m in the study.
 - **Different from reality:** the loss around the best lean is steeper than measured, on purpose, because the flight has to need constant attention. A flatter position never lowers the drag below that of the best lean, so it never pays off, not even in the first second. The best lean is also one curve for everybody, without styles.

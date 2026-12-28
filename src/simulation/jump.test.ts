@@ -123,7 +123,7 @@ describe('jump', () => {
     expect(exact).toBeGreaterThan(Number(late))
   })
 
-  test('loses speed and metres when the skis are not kept straight', () => {
+  describe('skis not kept straight on the inrun', () => {
     const rideWith = (side: number) => {
       const jump = createJump(
         setupOf({
@@ -142,14 +142,29 @@ describe('jump', () => {
       return jump.state
     }
     const straight = rideWith(0)
-    const crooked = rideWith(0.6)
+    const speedLostWith = (side: number) =>
+      (straight.edgeSpeed - rideWith(side).edgeSpeed) * KILOMETRES_PER_HOUR
 
-    expect(
-      (straight.edgeSpeed - crooked.edgeSpeed) * KILOMETRES_PER_HOUR,
-    ).toBeGreaterThan(3)
-    expect(straight.result?.distance).toBeGreaterThan(
-      Number(crooked.result?.distance) + 12,
-    )
+    test('cost nothing inside the bright field', () => {
+      expect(speedLostWith(TUNING.inrunFreeBalanceShare)).toBe(0)
+      expect(speedLostWith(-TUNING.inrunFreeBalanceShare)).toBe(0)
+    })
+
+    test('cost more speed the further they are from the field', () => {
+      const lossNear = speedLostWith(0.25)
+      const lossFurther = speedLostWith(0.5)
+      const lossFar = speedLostWith(1)
+
+      expect(lossNear).toBeGreaterThan(0.5)
+      expect(lossFurther).toBeGreaterThan(lossNear * 3)
+      expect(lossFar).toBeGreaterThan(lossFurther * 1.8)
+    })
+
+    test('shorten the jump', () => {
+      expect(straight.result?.distance).toBeGreaterThan(
+        Number(rideWith(0.35).result?.distance) + 12,
+      )
+    })
   })
 
   test('the inrun tugs only in some jumps, at a random moment and gently', () => {
@@ -414,9 +429,9 @@ describe('fixed recordings', () => {
       noLanding: replayRecording([0, 6.25], CORRECTED_FLIGHT),
     }).toMatchInlineSnapshot(`
       {
-        "noLanding": "113.208986 fall",
-        "telemark": "129.354898 telemark",
-        "twoFeet": "118.001983 two-feet",
+        "noLanding": "112.531012 fall",
+        "telemark": "121.715180 touch",
+        "twoFeet": "118.195806 two-feet",
       }
     `)
   })

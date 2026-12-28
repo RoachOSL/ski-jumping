@@ -7,7 +7,8 @@ export const TUNING = {
 
   inrunFriction: 0.0175,
   crouchDragArea: 0.2,
-  inrunImbalanceDragArea: 0.3,
+  inrunFreeBalanceShare: 0.18,
+  inrunImbalanceDragArea: 0.5,
 
   bestTakeOffSpeed: 2.8,
   weakestTakeOffSpeed: 1.2,

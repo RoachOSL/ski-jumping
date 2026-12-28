@@ -1,5 +1,6 @@
 import { useImperativeHandle, useRef, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
+import { TUNING } from '../content/tuning.ts'
 import { clamp, DEGREE, KILOMETRES_PER_HOUR } from '../simulation/exactMath.ts'
 import { isRiding, type JumpState, type Phase } from '../simulation/jump.ts'
 import { WindGauge, type WindGaugeHandle } from './WindGauge.tsx'
@@ -14,6 +15,9 @@ type HudProps = {
 }
 
 const SHOWN_LEAN_ERROR_DEGREES = 12
+const INRUN_FIELD = {
+  insetInline: `${50 - TUNING.inrunFreeBalanceShare * 50}%`,
+}
 
 export function Hud({ ref, phase, isTraining }: HudProps) {
   const { t } = useTranslation()
@@ -47,12 +51,14 @@ export function Hud({ ref, phase, isTraining }: HudProps) {
       </div>
       <div
         className="balance"
-        data-phase={phase}
         hidden={!isRiding(phase)}
         role="img"
         aria-label={t('hud.balance')}
       >
-        <div className="balance-centre" />
+        <div
+          className="balance-centre"
+          style={phase === 'inrun' ? INRUN_FIELD : undefined}
+        />
         <div ref={balanceRef} className="balance-marker" />
       </div>
       <div className="lean" hidden={!isTraining || phase !== 'flight'}>

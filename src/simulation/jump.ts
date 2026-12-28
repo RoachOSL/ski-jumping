@@ -203,11 +203,16 @@ export function createJump(setup: JumpSetup): Jump {
     const middleOfStep = state.trackLength + 0.5 * state.speed * step
     hill.inrun.sampleAtLength(middleOfStep, position)
     const imbalanceDragArea =
-      tuning.inrunImbalanceDragArea * state.balance * state.balance
+      tuning.inrunImbalanceDragArea * distanceFromFreeBalance()
     return trackAcceleration(
       state.speed,
       tuning.crouchDragArea + imbalanceDragArea,
     )
+  }
+
+  function distanceFromFreeBalance(): number {
+    const freeShare = tuning.inrunFreeBalanceShare
+    return Math.max(0, Math.abs(state.balance) - freeShare) / (1 - freeShare)
   }
 
   function registerTakeOffPress(command: Command) {
