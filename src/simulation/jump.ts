@@ -52,6 +52,8 @@ export type JumpSetup = {
   perfect?: Partial<Perfection>
 }
 
+export type TakeOffClick = { time: number; x: number }
+
 export type JumpState = {
   phase: Phase
   time: number
@@ -71,6 +73,7 @@ export type JumpState = {
   height: number
   edgeSpeed: number
   edgeTime: number
+  takeOffClick: TakeOffClick | null
   takeOffPressTime: number | null
   takeOffError: number | null
   takeOffSpeed: number
@@ -88,6 +91,14 @@ export type Jump = {
 
 export function isRiding(phase: Phase): boolean {
   return phase === 'inrun' || phase === 'flight'
+}
+
+export function timeSincePush({
+  time,
+  edgeTime,
+  takeOffPressTime,
+}: Pick<JumpState, 'time' | 'edgeTime' | 'takeOffPressTime'>): number {
+  return Math.max(0, time - Math.max(edgeTime, takeOffPressTime ?? edgeTime))
 }
 
 export function leanLimits(tuning: Tuning) {
@@ -216,13 +227,19 @@ export function createJump(setup: JumpSetup): Jump {
   }
 
   function registerTakeOffPress(command: Command) {
+    if (state.takeOffPressTime !== null) {
+      return
+    }
+    rememberTakeOffClick()
     const remaining = hill.inrun.length - state.trackLength
-    const isInWindow =
-      remaining < state.speed * tuning.earliestTakeOffPressBeforeEdge
-    if (state.takeOffPressTime === null && isInWindow) {
+    if (remaining < state.speed * tuning.earliestTakeOffPressBeforeEdge) {
       state.takeOffPressTime = state.time
       startPull(command)
     }
+  }
+
+  function rememberTakeOffClick() {
+    state.takeOffClick = { time: state.time, x: state.x }
   }
 
   function startPull(command: Command) {
@@ -250,9 +267,17 @@ export function createJump(setup: JumpSetup): Jump {
 
   function applyTakeOffPush(pressTime: number) {
     const error = pressTime - state.edgeTime
-    const relativeError = error / tuning.takeOffTimeTolerance
+    const freeError = tuning.perfectTakeOffTimeError
+    const costlyError = Math.max(0, Math.abs(error) - freeError)
+    const relativeError = costlyError / tuning.takeOffTimeTolerance
     const timing = 1 / (1 + relativeError * relativeError)
-    const remainingPush = 1 - clamp(error / tuning.lateTakeOffTimeLimit, 0, 1)
+    const remainingPush =
+      1 -
+      clamp(
+        (error - freeError) / (tuning.lateTakeOffTimeLimit - freeError),
+        0,
+        1,
+      )
     const steadiness =
       1 - tuning.takeOffImbalanceLossShare * state.balance * state.balance
     state.takeOffError = error
@@ -289,6 +314,11 @@ export function createJump(setup: JumpSetup): Jump {
   }
 
   function handleLateTakeOffPress(command: Command) {
+    const hasClickedAfterEdge =
+      state.takeOffClick !== null && state.takeOffClick.time > state.edgeTime
+    if (state.takeOffPressTime === null && !hasClickedAfterEdge) {
+      rememberTakeOffClick()
+    }
     if (isFollowingPull) {
       return
     }
@@ -404,7 +434,7 @@ export function createJump(setup: JumpSetup): Jump {
     const lossAngleDegrees = isTooFlat
       ? tuning.flatLiftLossAngleDegrees
       : tuning.uprightLiftLossAngleDegrees
-    const error = (state.lean - state.bestLean) / (lossAngleDegrees * DEGREE)
+    const error = costlyLeanError() / (lossAngleDegrees * DEGREE)
     const steadiness =
       1 - tuning.imbalanceLiftLossShare * state.balance * state.balance
     const accuracy = 1 / (1 + error * error)
@@ -415,9 +445,13 @@ export function createJump(setup: JumpSetup): Jump {
     return blendLanding(flying, tuning.landingLiftArea)
   }
 
+  function costlyLeanError(): number {
+    const hasTimeToSetSkis = timeSincePush(state) < tuning.freeLeanTime
+    return hasTimeToSetSkis ? 0 : state.lean - state.bestLean
+  }
+
   function dragArea(): number {
-    const error =
-      (state.lean - state.bestLean) / (tuning.uprightDragAngleDegrees * DEGREE)
+    const error = costlyLeanError() / (tuning.uprightDragAngleDegrees * DEGREE)
     const excess = Math.max(0, error)
     return blendLanding(
       tuning.bestDragArea * (1 + excess * excess),
@@ -545,6 +579,7 @@ function createState(hill: Hill, windTime: number): JumpState {
     height: 0,
     edgeSpeed: 0,
     edgeTime: 0,
+    takeOffClick: null,
     takeOffPressTime: null,
     takeOffError: null,
     takeOffSpeed: 0,
