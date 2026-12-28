@@ -11,14 +11,17 @@ import {
   MeshStandardMaterial,
   PlaneGeometry,
   SRGBColorSpace,
+  Vector3,
   type BufferGeometry,
   type Material,
 } from 'three'
 import { mix } from '../simulation/exactMath.ts'
 import type { Hill } from '../simulation/hill.ts'
 import { createRandom } from '../simulation/random.ts'
+import type { WindVector } from '../simulation/wind.ts'
 import { LEFT, RIGHT, SIDES, type Side } from './side.ts'
 import { createSurface, spread } from './surface.ts'
+import { createWindFlags, WIND_POLE_HEIGHT } from './windFlags.ts'
 
 const INRUN_HALF_WIDTH = 1.4
 const PLATFORM_LENGTH = 9
@@ -33,6 +36,12 @@ const LINE_LIFT = 0.04
 const CLICK_MARK = { height: 0.04, length: 0.5, lift: 0.08 }
 const MARKED_DISTANCES = { first: 60, last: 150, step: 10 }
 const BOARD = { besideSlope: 1.8, above: 1.1 }
+const WIND_FLAGS = {
+  afterBar: 6,
+  beforeEdge: 8,
+  besideSlope: 0.6,
+  landingDistances: [25, 55, 85, 115, 145],
+}
 const TREE_COUNT = 700
 const TREE_SEED = 5
 const FOREST = { nearest: 24, depth: 180 }
@@ -57,6 +66,7 @@ export type HillView = {
   groundAt: (x: number) => number
   showRecord: (distance: number | null) => void
   showClickMark: (x: number | null) => void
+  updateWind: (wind: WindVector) => void
   dispose: () => void
 }
 
@@ -79,6 +89,32 @@ export function createHillView(hill: Hill): HillView {
   const clickMark = addClickMark()
   addDistanceMarks()
   addTrees()
+  const windFlags = addWindFlags()
+
+  function addWindFlags() {
+    const positions = [
+      inrun.startX + WIND_FLAGS.afterBar,
+      inrun.startX / 2,
+      -WIND_FLAGS.beforeEdge,
+    ].map(
+      (x) =>
+        new Vector3(INRUN_HALF_WIDTH, inrun.heightAt(x) + WIND_POLE_HEIGHT, -x),
+    )
+    for (const distance of WIND_FLAGS.landingDistances) {
+      const x = hill.xAtDistance(distance)
+      positions.push(
+        new Vector3(
+          -landingHalfWidth(x) - WIND_FLAGS.besideSlope,
+          terrainHeightAt(x) + WIND_POLE_HEIGHT,
+          -x,
+        ),
+      )
+    }
+    const flags = createWindFlags(positions)
+    group.add(flags.group)
+    disposables.push(flags)
+    return flags
+  }
 
   function addTerrain() {
     addFlatSurface(
@@ -306,6 +342,7 @@ export function createHillView(hill: Hill): HillView {
         moveClickMark(x)
       }
     },
+    updateWind: windFlags.update,
     dispose() {
       disposables.forEach((item) => item.dispose())
     },

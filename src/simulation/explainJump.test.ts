@@ -87,7 +87,7 @@ test('names the metres lost on the inrun', () => {
 })
 
 test('shows the metres given by the wind', () => {
-  const headwind: WindSetting = { id: 'steady', headwind: 2, gustStrength: 0 }
+  const headwind: WindSetting = { ...CALM, id: 'steady', headwind: 2 }
 
   expect(
     explain('very-good', headwind).explanation.metres.wind,

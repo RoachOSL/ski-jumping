@@ -5,8 +5,9 @@ import type { Hill } from './hill.ts'
 import { createInrunTug } from './inrunTug.ts'
 import { createOscillation, createRandom } from './random.ts'
 import type { TrackSample } from './track.ts'
+import { createWindField, type WindVector } from './wind.ts'
 
-export const SIMULATION_VERSION = 9
+export const SIMULATION_VERSION = 10
 export const STEP = 1 / 240
 export const LONGEST_JUMP_TIME = 60
 
@@ -54,7 +55,7 @@ export type JumpSetup = {
 
 export type TakeOffClick = { time: number; x: number }
 
-export type JumpState = {
+export type JumpState = WindVector & {
   phase: Phase
   time: number
   windTime: number
@@ -68,8 +69,6 @@ export type JumpState = {
   lean: number
   bestLean: number
   balance: number
-  headwind: number
-  sideGust: number
   height: number
   edgeSpeed: number
   edgeTime: number
@@ -122,12 +121,12 @@ export function createJump(setup: JumpSetup): Jump {
   const random = createRandom(setup.seed)
   const inrunDrift = createOscillation(random)
   const flightDrift = createOscillation(random)
-  const headGust = createOscillation(random)
-  const sideGust = createOscillation(random)
+  const sampleWind = createWindField(wind, random)
   const inrunTug = createInrunTug(random, tuning)
 
   const position: TrackSample = { x: 0, y: 0, slope: 0, curvature: 0 }
   const state = createState(hill, setup.windStart ?? 0)
+  sampleWind(state.windTime, state)
   const { uprightLean, leanRange } = leanLimits(tuning)
 
   let isPressHeld = false
@@ -175,9 +174,7 @@ export function createJump(setup: JumpSetup): Jump {
 
   function updateWind() {
     state.windTime += step
-    state.headwind =
-      wind.headwind + wind.gustStrength * headGust(state.windTime)
-    state.sideGust = wind.gustStrength * sideGust(state.windTime)
+    sampleWind(state.windTime, state)
   }
 
   function advanceInrun(command: Command, isPressed: boolean) {
@@ -309,7 +306,7 @@ export function createJump(setup: JumpSetup): Jump {
     steerBalance(
       command.side,
       (tuning.calmFlightDriftShare * flightDrift(state.time) +
-        tuning.gustDriftShare * state.sideGust) *
+        tuning.crosswindDriftShare * state.crosswind) *
         clamp(flightTime, 0, 1),
       perfect.flight,
     )
@@ -592,7 +589,7 @@ function createState(hill: Hill, windTime: number): JumpState {
     bestLean: 0,
     balance: 0,
     headwind: 0,
-    sideGust: 0,
+    crosswind: 0,
     height: 0,
     edgeSpeed: 0,
     edgeTime: 0,

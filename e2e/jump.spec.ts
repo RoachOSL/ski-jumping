@@ -101,13 +101,31 @@ test('the jump stays paused when the browser refuses the mouse', async ({
   await expect(paused).toBeHidden()
 })
 
+test('wind settings update the gauge while the jumper waits on the bar', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const wind = page.getByRole('combobox', { name: 'Wind preset' })
+
+  await expect(wind.getByRole('option')).toHaveCount(7)
+  await wind.selectOption('tailwind')
+  await expect(
+    page.getByText('tailwind', { exact: true }).and(page.locator('strong')),
+  ).toBeVisible()
+  await wind.selectOption('side')
+  await expect(page.getByText('from the left', { exact: true })).toBeVisible()
+  await expect(page.getByText('Click to leave the bar')).toBeVisible()
+})
+
 test('the game keeps its state while the window is too small', async ({
   page,
 }) => {
   const speed = page.getByRole('definition').first()
   const notice = page.getByText('The game needs a larger window')
   await page.goto('/')
-  await page.getByRole('button', { name: 'Gusts' }).click()
+  await page
+    .getByRole('combobox', { name: 'Wind preset' })
+    .selectOption('gusts')
   await page.locator('canvas').click()
   await expect(speed).not.toHaveText('0 km/h')
 

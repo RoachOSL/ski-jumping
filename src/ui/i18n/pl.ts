@@ -29,6 +29,7 @@ export const pl: typeof en = {
     you: 'ty',
   },
   jumpSettings: 'Ustawienia skoku',
+  windPreset: 'Tryb wiatru',
   paused: 'Pauza – kliknij, aby grać dalej',
   hud: {
     speed: 'Prędkość',
@@ -39,7 +40,8 @@ export const pl: typeof en = {
       calm: 'cisza',
       headwind: 'pod narty',
       tailwind: 'w plecy',
-      side: 'z boku',
+      fromLeft: 'z lewej',
+      fromRight: 'z prawej',
     },
     balance: 'Równowaga',
     position: 'Pozycja w locie',
@@ -49,9 +51,12 @@ export const pl: typeof en = {
   },
   wind: {
     none: 'Bez wiatru',
+    light: 'Słaby wiatr',
     steady: 'Pod narty',
-    gusts: 'Podmuchy',
-    strong: 'Mocny wiatr',
+    tailwind: 'W plecy',
+    side: 'Wiatr boczny',
+    gusts: 'Wiatr zmienny',
+    strong: 'Silne podmuchy',
   },
   result: {
     title: 'Wynik',
