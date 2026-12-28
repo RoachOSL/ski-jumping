@@ -131,6 +131,7 @@ describe('jump', () => {
             ...TUNING,
             inrunDriftShare: 0,
             inrunTugChance: 0,
+            inrunSlipSharePerSecond: 0,
           },
           perfect: { takeOff: true, flight: true, landing: true },
         }),
@@ -172,7 +173,7 @@ describe('jump', () => {
       const jump = createJump(
         setupOf({
           seed: index + 1,
-          tuning: { ...TUNING, inrunDriftShare: 0 },
+          tuning: { ...TUNING, inrunDriftShare: 0, inrunSlipSharePerSecond: 0 },
         }),
       )
       jump.advance({ ...NO_COMMAND, press: true })
@@ -199,6 +200,19 @@ describe('jump', () => {
     expect(tuggedRides.length).toBeGreaterThan(rides.length * 0.55)
     expect(earlyTugs.length).toBeGreaterThan(tuggedRides.length * 0.2)
     expect(lateTugs.length).toBeGreaterThan(tuggedRides.length * 0.2)
+  })
+
+  test('keeping the skis straight on the inrun pays off', () => {
+    const meanEdgeSpeed = (correctsInrun: boolean) => {
+      const speeds = Array.from({ length: 60 }, (_, seed) => {
+        const skill = { ...TEST_PLAYERS.average, correctsInrun }
+        return playJump(setupOf({ seed }), skill).jump.state.edgeSpeed
+      })
+      const sum = speeds.reduce((total, speed) => total + speed, 0)
+      return (sum / speeds.length) * KILOMETRES_PER_HOUR
+    }
+
+    expect(meanEdgeSpeed(true)).toBeGreaterThan(meanEdgeSpeed(false) + 0.3)
   })
 
   test('nothing tugs right after the start from the bar', () => {
@@ -518,16 +532,16 @@ describe('fixed recordings', () => {
   test('land where they landed before the last change of the physics', () => {
     expect({
       telemark: replayRecording(
-        [0, 6.17, 10.8],
-        [...CORRECTED_FLIGHT, [10.8, 0, 0]],
+        [0, 6.17, 10.2],
+        [...CORRECTED_FLIGHT, [10.2, 0, 0]],
       ),
       twoFeet: replayRecording([0, 6.1, 9.9], ONE_MOVEMENT),
       noLanding: replayRecording([0, 6.25], CORRECTED_FLIGHT),
     }).toMatchInlineSnapshot(`
       {
-        "noLanding": "121.667133 fall",
-        "telemark": "124.898083 telemark",
-        "twoFeet": "121.639956 two-feet",
+        "noLanding": "115.295354 fall",
+        "telemark": "108.759082 telemark",
+        "twoFeet": "121.639983 two-feet",
       }
     `)
   })

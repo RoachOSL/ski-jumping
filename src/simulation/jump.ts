@@ -134,6 +134,7 @@ export function createJump(setup: JumpSetup): Jump {
   let isFollowingPull = false
   let pullOrigin = 0
   let sideOrigin = 0
+  let inrunSlip = 0
   let recentPull = 0
   let accelerationX = 0
   let accelerationY = 0
@@ -182,6 +183,7 @@ export function createJump(setup: JumpSetup): Jump {
   function advanceInrun(command: Command, isPressed: boolean) {
     const remaining = hill.inrun.length - state.trackLength
     steerBalance(command.side, inrunDriftBefore(remaining), perfect.inrun)
+    updateInrunSlip()
     if (isPressed) {
       registerTakeOffPress(command)
     }
@@ -207,7 +209,17 @@ export function createJump(setup: JumpSetup): Jump {
       clamp(remaining / tuning.inrunDriftFadeDistance, 0, 1)
     const drift =
       tuning.inrunDriftShare * inrunDrift(state.time) + inrunTug(state.time)
-    return calming * drift
+    return calming * (drift + inrunSlip)
+  }
+
+  function updateInrunSlip() {
+    const change =
+      Math.sign(state.balance) *
+      distanceFromFreeBalance() *
+      tuning.inrunSlipSharePerSecond *
+      step
+    const limit = tuning.strongestInrunSlipShare
+    inrunSlip = clamp(inrunSlip + change, -limit, limit)
   }
 
   function inrunAcceleration(): number {
