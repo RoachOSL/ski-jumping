@@ -29,14 +29,14 @@ export const TUNING = {
   uprightLeanDegrees: 46,
   flattestLeanDegrees: 20,
   earlyBestLeanDegrees: 25,
-  lateBestLeanDegrees: 37,
+  lateBestLeanDegrees: 38,
   bestLeanRiseTime: 4,
   headwindLeanShiftDegrees: -1.2, // for each m/s of headwind
-  leanResponseTime: 0.14,
+  leanResponseTime: 0.08,
   balanceResponseTime: 0.12,
 
-  inrunDriftShare: 0.12,
-  inrunTugChance: 0.5,
+  inrunDriftShare: 0.24,
+  inrunTugChance: 0.65,
   weakestInrunTugShare: 0.25,
   strongestInrunTugShare: 0.4,
   earliestInrunTugTime: 2.2,

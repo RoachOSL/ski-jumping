@@ -169,7 +169,12 @@ describe('jump', () => {
 
   test('the inrun tugs only in some jumps, at a random moment and gently', () => {
     const rides = Array.from({ length: 200 }, (_, index) => {
-      const jump = createJump(setupOf({ seed: index + 1 }))
+      const jump = createJump(
+        setupOf({
+          seed: index + 1,
+          tuning: { ...TUNING, inrunDriftShare: 0 },
+        }),
+      )
       jump.advance({ ...NO_COMMAND, press: true })
       let strongest = 0
       let moment = 0
@@ -182,7 +187,7 @@ describe('jump', () => {
       }
       return { strongest, moment }
     })
-    const calmRides = rides.filter(({ strongest }) => strongest < 0.12)
+    const calmRides = rides.filter(({ strongest }) => strongest === 0)
     const tuggedRides = rides.filter(({ strongest }) => strongest > 0.16)
     const earlyTugs = tuggedRides.filter(({ moment }) => moment < 3.2)
     const lateTugs = tuggedRides.filter(({ moment }) => moment > 3.8)
@@ -190,8 +195,8 @@ describe('jump', () => {
     expect(Math.max(...rides.map(({ strongest }) => strongest))).toBeLessThan(
       0.48,
     )
-    expect(calmRides.length).toBeGreaterThan(rides.length * 0.35)
-    expect(tuggedRides.length).toBeGreaterThan(rides.length * 0.35)
+    expect(calmRides.length).toBeGreaterThan(rides.length * 0.25)
+    expect(tuggedRides.length).toBeGreaterThan(rides.length * 0.55)
     expect(earlyTugs.length).toBeGreaterThan(tuggedRides.length * 0.2)
     expect(lateTugs.length).toBeGreaterThan(tuggedRides.length * 0.2)
   })
@@ -211,6 +216,25 @@ describe('jump', () => {
     for (let seed = 1; seed <= 200; seed++) {
       expect(balanceAfterStart(seed, 1)).toBe(balanceAfterStart(seed, 0))
     }
+  })
+
+  test('the jumper follows the mouse at once after the take-off', () => {
+    const jump = createJump(
+      setupOf({ perfect: { inrun: true, takeOff: true } }),
+    )
+    jump.advance({ ...NO_COMMAND, press: true })
+    while (jump.state.phase === 'inrun') {
+      jump.advance(NO_COMMAND)
+    }
+    const { uprightLean, leanRange } = leanLimits(TUNING)
+    const clickAndPull = { press: true, pull: 1, side: 0 }
+    jump.advance({ ...clickAndPull, pull: 0 })
+    const pullStart = jump.state.time
+    while (jump.state.time < pullStart + 0.1) {
+      jump.advance(clickAndPull)
+    }
+
+    expect(uprightLean - jump.state.lean).toBeGreaterThan(leanRange * 0.7)
   })
 
   test('a lean too flat costs clearly less than one equally too upright', () => {
@@ -429,9 +453,9 @@ describe('fixed recordings', () => {
       noLanding: replayRecording([0, 6.25], CORRECTED_FLIGHT),
     }).toMatchInlineSnapshot(`
       {
-        "noLanding": "113.033319 fall",
-        "telemark": "122.120428 touch",
-        "twoFeet": "118.231669 two-feet",
+        "noLanding": "112.668739 fall",
+        "telemark": "122.538416 touch",
+        "twoFeet": "119.120564 two-feet",
       }
     `)
   })
