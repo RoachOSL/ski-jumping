@@ -22,6 +22,7 @@ export type GameScene = {
   draw: (frame: JumperFrame, elapsed: number) => void
   startJump: () => void
   showRecord: (distance: number | null) => void
+  showClickMark: (x: number | null) => void
   setLoop: (loop: ((time: number) => void) | null) => void
   dispose: () => void
 }
@@ -71,6 +72,7 @@ export function createGameScene(
     },
     startJump: () => rig.snapToJumper(),
     showRecord: (distance) => hillView.showRecord(distance),
+    showClickMark: (x) => hillView.showClickMark(x),
     setLoop(loop) {
       void renderer.setAnimationLoop(loop)
     },

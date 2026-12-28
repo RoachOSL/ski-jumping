@@ -30,6 +30,7 @@ const INRUN_WALL = { below: 2, above: 0.45 }
 const GROOVE = { side: 0.17, halfWidth: 0.07, lift: 0.015 }
 const START_BAR = { above: 0.5, behind: 0.45 }
 const LINE_LIFT = 0.04
+const CLICK_MARK = { height: 0.04, length: 0.5, lift: 0.08 }
 const MARKED_DISTANCES = { first: 60, last: 150, step: 10 }
 const BOARD = { besideSlope: 1.8, above: 1.1 }
 const TREE_COUNT = 700
@@ -47,7 +48,7 @@ const COLOURS = {
   metreLine: 0x8fa3b5,
   kLine: 0xd7263d,
   hillSizeLine: 0x2b9348,
-  recordLine: 0x1d6fd8,
+  yours: 0x1d6fd8,
   tree: 0x47565a,
 }
 
@@ -55,6 +56,7 @@ export type HillView = {
   group: Group
   groundAt: (x: number) => number
   showRecord: (distance: number | null) => void
+  showClickMark: (x: number | null) => void
   dispose: () => void
 }
 
@@ -74,6 +76,7 @@ export function createHillView(hill: Hill): HillView {
   addInrun()
   addTakeOffEdge()
   addStartBar()
+  const clickMark = addClickMark()
   addDistanceMarks()
   addTrees()
 
@@ -161,6 +164,27 @@ export function createHillView(hill: Hill): HillView {
       -inrun.startX + START_BAR.behind,
     )
     bar.updateMatrix()
+  }
+
+  function addClickMark() {
+    const mark = add(
+      new BoxGeometry(
+        INRUN_HALF_WIDTH * 2,
+        CLICK_MARK.height,
+        CLICK_MARK.length,
+      ),
+      createLineMaterial(COLOURS.yours),
+    )
+    mark.visible = false
+    return mark
+  }
+
+  function moveClickMark(x: number) {
+    const slope = inrun.slopeAt(Math.min(x, 0))
+    const height = inrunHeightAt(Math.min(x, 0)) + slope * Math.max(x, 0)
+    clickMark.position.set(0, height + CLICK_MARK.lift, -x)
+    clickMark.rotation.x = Math.atan(slope)
+    clickMark.updateMatrix()
   }
 
   function addDistanceMarks() {
@@ -273,7 +297,13 @@ export function createHillView(hill: Hill): HillView {
         recordLine = null
       }
       if (distance !== null) {
-        recordLine = addLine(distance, 0.5, COLOURS.recordLine)
+        recordLine = addLine(distance, 0.5, COLOURS.yours)
+      }
+    },
+    showClickMark(x) {
+      clickMark.visible = x !== null
+      if (x !== null) {
+        moveClickMark(x)
       }
     },
     dispose() {

@@ -43,9 +43,7 @@ test('a jump ends with a result and the next one starts from the bar', async ({
 
   const result = page.getByRole('region', { name: 'Result' })
   await expect(result).toBeVisible({ timeout: 60_000 })
-  await expect(
-    result.getByText('none, the click missed the edge'),
-  ).toBeVisible()
+  await expect(result.getByText('none, no click at the edge')).toBeVisible()
   await expect(
     result.getByText('You did not click before the ground'),
   ).toBeVisible()
@@ -185,4 +183,36 @@ test('the flight position is shown only in a training jump', async ({
   await page.locator('canvas').click()
   await expect(flightHint).toBeVisible({ timeout: 30_000 })
   await expect(position).toBeVisible()
+})
+
+test('the click mark shows how far from the edge the click was', async ({
+  page,
+}) => {
+  const result = page.getByRole('region', { name: 'Result' })
+  const strip = result.getByRole('img', { name: 'Where you clicked' })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Click mark' }).click()
+  await page.locator('canvas').click()
+  await page.waitForTimeout(2000)
+  await page.mouse.down()
+  await page.mouse.up()
+
+  await expect(result).toBeVisible({ timeout: 60_000 })
+  await expect(
+    result.getByText(/ms too early, .* m before the edge, no push/),
+  ).toBeVisible()
+  await expect(strip).toBeVisible()
+  await expect(result.getByText(/^\d+\.\d m$/).first()).toBeInViewport({
+    ratio: 1,
+  })
+
+  await result.getByRole('button', { name: 'Jump again' }).click()
+  await page.getByRole('button', { name: 'Click mark' }).click()
+  await page.locator('canvas').click()
+  await page.waitForTimeout(2000)
+  await page.mouse.down()
+  await page.mouse.up()
+  await expect(result).toBeVisible({ timeout: 60_000 })
+  await expect(result.getByText(/no push/)).toBeVisible()
+  await expect(strip).toBeHidden()
 })

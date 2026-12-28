@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CALM, WIND_SETTINGS, type WindSetting } from '../content/wind.ts'
+import { CALM, type WindSetting } from '../content/wind.ts'
 import { createGame, type Game, type GameEvents } from '../game.ts'
 import type { JumpExplanation } from '../simulation/explainJump.ts'
 import type { Phase } from '../simulation/jump.ts'
 import { CameraPanel } from './CameraPanel.tsx'
 import { Hud, type HudHandle } from './Hud.tsx'
+import { JumpSettings } from './JumpSettings.tsx'
 import { updateLongestJump, type LongestJump } from './longestJump.ts'
 import { Notice } from './Notice.tsx'
 import { ResultPanel } from './ResultPanel.tsx'
@@ -23,7 +24,7 @@ export function GameView({ isCovered }: GameViewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const hudRef = useRef<HudHandle>(null)
   const [wind, setWind] = useState(CALM)
-  const [isTraining, setIsTraining] = useState(false)
+  const [aids, setAids] = useState({ training: false, clickMark: false })
   const {
     phase,
     explanation,
@@ -32,28 +33,28 @@ export function GameView({ isCovered }: GameViewProps) {
     hasLostGraphics,
     startJump,
     resume,
-  } = useGame(canvasRef, hudRef, isCovered)
+  } = useGame(canvasRef, hudRef, isCovered, aids.clickMark)
 
   if (hasLostGraphics) {
     return <GraphicsLostNotice />
   }
 
-  const flightHint = isTraining ? 'trainingFlight' : 'flight'
+  const flightHint = aids.training ? 'trainingFlight' : 'flight'
   const isWaiting = phase === 'gate' && !explanation
 
   return (
     <div className="game" inert={isCovered}>
       <canvas ref={canvasRef} className="game-canvas" />
-      <Hud ref={hudRef} phase={phase} isTraining={isTraining} />
+      <Hud ref={hudRef} phase={phase} isTraining={aids.training} />
       {isWaiting && (
         <JumpSettings
           wind={wind}
-          isTraining={isTraining}
+          aids={aids}
           onWindChange={(setting) => {
             setWind(setting)
             startJump(setting)
           }}
-          onTrainingChange={setIsTraining}
+          onAidsChange={setAids}
         />
       )}
       {(phase === 'gate' || phase === 'inrun' || phase === 'flight') && (
@@ -71,6 +72,7 @@ export function GameView({ isCovered }: GameViewProps) {
         <ResultPanel
           explanation={explanation}
           isRecord={longest.isNew}
+          showsClickMark={aids.clickMark}
           onAgain={() => startJump(wind)}
         />
       )}
@@ -82,6 +84,7 @@ function useGame(
   canvasRef: RefObject<HTMLCanvasElement | null>,
   hudRef: RefObject<HudHandle | null>,
   isCovered: boolean,
+  showsClickMark: boolean,
 ) {
   const gameRef = useRef<Game>(null)
   const [phase, setPhase] = useState<Phase>('gate')
@@ -90,6 +93,7 @@ function useGame(
     distance: null,
     isNew: false,
   })
+  const [clickX, setClickX] = useState<number | null>(null)
   const [isPaused, setIsPaused] = useState(false)
   const [hasLostGraphics, setHasLostGraphics] = useState(false)
 
@@ -103,6 +107,7 @@ function useGame(
       onFrame: (state) => hudRef.current?.update(state),
       onResult: (result) => {
         setExplanation(result)
+        setClickX(result.takeOffClick?.x ?? null)
         setLongest((previous) => updateLongestJump(previous, result.result))
       },
       onPause: () => setIsPaused(true),
@@ -122,6 +127,10 @@ function useGame(
   useEffect(() => {
     gameRef.current?.showRecord(longest.distance)
   }, [longest.distance])
+
+  useEffect(() => {
+    gameRef.current?.showClickMark(showsClickMark ? clickX : null)
+  }, [showsClickMark, clickX])
 
   useEffect(() => {
     if (isCovered) {
@@ -149,44 +158,6 @@ function useGame(
     startJump,
     resume,
   }
-}
-
-type JumpSettingsProps = {
-  wind: WindSetting
-  isTraining: boolean
-  onWindChange: (wind: WindSetting) => void
-  onTrainingChange: (isTraining: boolean) => void
-}
-
-function JumpSettings({
-  wind,
-  isTraining,
-  onWindChange,
-  onTrainingChange,
-}: JumpSettingsProps) {
-  const { t } = useTranslation()
-  return (
-    <div className="wind-choice" role="group" aria-label={t('jumpSettings')}>
-      {WIND_SETTINGS.map((setting) => (
-        <button
-          key={setting.id}
-          type="button"
-          aria-pressed={setting.id === wind.id}
-          onClick={() => onWindChange(setting)}
-        >
-          {t(`wind.${setting.id}`)}
-        </button>
-      ))}
-      <button
-        type="button"
-        className="training"
-        aria-pressed={isTraining}
-        onClick={() => onTrainingChange(!isTraining)}
-      >
-        {t('training')}
-      </button>
-    </div>
-  )
 }
 
 function GraphicsLostNotice() {

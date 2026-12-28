@@ -1,30 +1,37 @@
 import type { TFunction } from 'i18next'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { TUNING } from '../content/tuning.ts'
 import { DEGREE } from '../simulation/exactMath.ts'
-import type { JumpExplanation } from '../simulation/explainJump.ts'
+import type {
+  ExplainedClick,
+  JumpExplanation,
+} from '../simulation/explainJump.ts'
 import { FlightGraph } from './FlightGraph.tsx'
+import { TakeOffStrip } from './TakeOffStrip.tsx'
 
 type ResultPanelProps = {
   explanation: JumpExplanation
   isRecord: boolean
+  showsClickMark: boolean
   onAgain: () => void
 }
 
 const PARTS = ['inrun', 'takeOff', 'flight', 'landing', 'wind'] as const
-const ON_TIME_MILLISECONDS = 15
 const GOOD_LEAN_DEGREES = 1
 
 export function ResultPanel({
   explanation,
   isRecord,
+  showsClickMark,
   onAgain,
 }: ResultPanelProps) {
   const { t, i18n } = useTranslation()
   const againRef = useRef<HTMLButtonElement>(null)
-  const { result } = explanation
+  const { result, takeOffClick } = explanation
   const distanceFormat = new Intl.NumberFormat(i18n.language, {
     minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
   })
 
   useEffect(() => {
@@ -46,20 +53,23 @@ export function ResultPanel({
       {isRecord && <p className="result-record">{t('result.record')}</p>}
       <dl className="result-facts">
         <dt>{t('result.takeOff')}</dt>
-        <dd>{describeTakeOff(explanation, t)}</dd>
+        <dd>{describeTakeOff(takeOffClick, distanceFormat, t)}</dd>
         <dt>{t('result.position')}</dt>
         <dd>{describePosition(explanation, t)}</dd>
       </dl>
+      {showsClickMark && takeOffClick && <TakeOffStrip x={takeOffClick.x} />}
       <MetresTable metres={explanation.metres} />
       <FlightGraph path={explanation.path} bestPath={explanation.bestPath} />
-      <button
-        ref={againRef}
-        type="button"
-        className="primary"
-        onClick={onAgain}
-      >
-        {t('result.again')}
-      </button>
+      <div className="result-actions">
+        <button
+          ref={againRef}
+          type="button"
+          className="primary"
+          onClick={onAgain}
+        >
+          {t('result.again')}
+        </button>
+      </div>
     </section>
   )
 }
@@ -90,19 +100,22 @@ function MetresTable({ metres }: Pick<JumpExplanation, 'metres'>) {
 }
 
 function describeTakeOff(
-  { takeOffError }: JumpExplanation,
+  click: ExplainedClick | null,
+  distanceFormat: Intl.NumberFormat,
   t: TFunction,
 ): string {
-  if (takeOffError === null) {
+  if (!click) {
     return t('result.noTakeOff')
   }
-  const milliseconds = Math.round(takeOffError * 1000)
-  if (Math.abs(milliseconds) <= ON_TIME_MILLISECONDS) {
+  if (Math.abs(click.error) <= TUNING.perfectTakeOffTimeError) {
     return t('result.onTime')
   }
-  return milliseconds < 0
-    ? t('result.early', { milliseconds: -milliseconds })
-    : t('result.late', { milliseconds })
+  const timing = click.error < 0 ? 'early' : 'late'
+  const text = t(`result.${timing}`, {
+    metres: distanceFormat.format(Math.abs(click.x)),
+    milliseconds: Math.round(Math.abs(click.error) * 1000),
+  })
+  return click.isCounted ? text : t('result.withoutPush', { text })
 }
 
 function describePosition(

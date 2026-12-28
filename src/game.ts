@@ -28,6 +28,7 @@ export type Game = {
   startJump: (wind: WindSetting, seed: number) => void
   pause: () => void
   showRecord: (distance: number | null) => void
+  showClickMark: (x: number | null) => void
   resume: () => void
   dispose: () => void
 }
@@ -135,6 +136,7 @@ export function createGame(
     startJump,
     pause,
     showRecord: scene.showRecord,
+    showClickMark: scene.showClickMark,
     resume() {
       isPaused = false
       mouse.capture()

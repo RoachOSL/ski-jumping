@@ -24,7 +24,39 @@ test('explains the jump that was played', () => {
   const { state, explanation } = explain('average')
 
   expect(explanation.result).toEqual(state.result)
-  expect(explanation.takeOffError).toBe(state.takeOffError)
+  expect(explanation.takeOffClick?.error).toBeCloseTo(
+    state.takeOffError ?? NaN,
+    9,
+  )
+})
+
+test.each([
+  { moment: 'a bit early', offset: -0.1, isCounted: true },
+  { moment: 'a bit late', offset: 0.1, isCounted: true },
+  { moment: 'far too early', offset: -0.7, isCounted: false },
+  { moment: 'far too late', offset: 0.3, isCounted: false },
+])('tells where a click $moment was', ({ offset, isCounted }) => {
+  const { jump } = playJump(setup, TEST_PLAYERS.perfect)
+  const clickStep = Math.round((jump.state.edgeTime + offset) / STEP)
+  const clicked = recordWithoutTakeOffPress(0).map((command, index) =>
+    index === clickStep ? { ...command, press: true } : command,
+  )
+  const { takeOffClick } = explainJump(setup, clicked, CALM)
+
+  expect(takeOffClick?.isCounted).toBe(isCounted)
+  expect(takeOffClick?.error).toBeCloseTo(offset, 1)
+  expect(Math.sign(takeOffClick?.x ?? 0)).toBe(Math.sign(offset))
+  expect(Math.abs((takeOffClick?.x ?? 0) / offset)).toBeGreaterThan(20)
+})
+
+test('tells that there was no click at the edge', () => {
+  const { takeOffClick } = explainJump(
+    setup,
+    recordWithoutTakeOffPress(0),
+    CALM,
+  )
+
+  expect(takeOffClick).toBeNull()
 })
 
 test('a basic player loses the most in the flight position', () => {

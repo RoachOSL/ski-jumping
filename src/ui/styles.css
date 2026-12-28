@@ -6,6 +6,7 @@
   --line: #474747;
   --yours: #338ced;
   --best: #e76624;
+  --edge: #d7263d;
   --accent: #ffb454;
   --wind-helps: #6fd08c;
   --wind-harms: #ff8a75;
@@ -260,6 +261,7 @@ button.primary {
   top: 16px;
   left: 16px;
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -411,6 +413,26 @@ button.primary {
   stroke-width: 2;
 }
 
+.take-off-strip {
+  display: block;
+  width: 100%;
+}
+
+.take-off-strip text {
+  fill: var(--text-quiet);
+  font-size: 12px;
+}
+
+.take-off-track {
+  stroke: var(--text-quiet);
+  stroke-width: 3;
+}
+
+.take-off-edge {
+  stroke: var(--edge);
+  stroke-width: 4;
+}
+
 .graph-yours {
   stroke: var(--yours);
 }
@@ -440,6 +462,10 @@ button.primary {
   font-size: 13px;
 }
 
-.result .primary {
-  margin-top: 10px;
+.result-actions {
+  position: sticky;
+  bottom: -20px;
+  margin: 0 -20px -20px;
+  padding: 10px 20px 20px;
+  background: var(--surface);
 }
