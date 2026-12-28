@@ -6,6 +6,7 @@ import { DEGREE, KILOMETRES_PER_HOUR } from './exactMath.ts'
 import { createHill } from './hill.ts'
 import {
   createJump,
+  LONGEST_JUMP_TIME,
   NO_COMMAND,
   STEP,
   type Command,
@@ -266,13 +267,18 @@ describe('jump', () => {
     const jump = createJump(setupOf({ wind: headwindOf(2) }))
     jump.advance({ ...NO_COMMAND, press: true })
     let sinceEdge = 0
-    while (sinceEdge < 1) {
+    for (
+      let time = 0;
+      sinceEdge < 1 && time < LONGEST_JUMP_TIME;
+      time += STEP
+    ) {
       jump.advance({ ...NO_COMMAND, pull: sinceEdge > 0.2 ? 1 : 0 })
-      const { phase, time, edgeTime } = jump.state
-      sinceEdge = phase === 'flight' ? time - edgeTime : 0
+      const { phase, edgeTime } = jump.state
+      sinceEdge = phase === 'flight' ? jump.state.time - edgeTime : 0
     }
     const flatterBy = (jump.state.bestLean - jump.state.lean) / DEGREE
 
+    expect(sinceEdge).toBeGreaterThanOrEqual(1)
     expect(flatterBy).toBeGreaterThan(3)
     expect(flatterBy).toBeLessThan(8)
   })
