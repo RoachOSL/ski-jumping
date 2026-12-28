@@ -37,8 +37,8 @@ export const TUNING = {
 
   inrunDriftShare: 0.12,
   inrunTugChance: 0.5,
-  weakestInrunTugShare: 0.2,
-  strongestInrunTugShare: 0.35,
+  weakestInrunTugShare: 0.25,
+  strongestInrunTugShare: 0.4,
   earliestInrunTugTime: 2.2,
   latestInrunTugTime: 5,
   inrunTugDuration: 1.4,

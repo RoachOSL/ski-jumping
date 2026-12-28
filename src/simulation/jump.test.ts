@@ -188,7 +188,7 @@ describe('jump', () => {
     const lateTugs = tuggedRides.filter(({ moment }) => moment > 3.8)
 
     expect(Math.max(...rides.map(({ strongest }) => strongest))).toBeLessThan(
-      0.42,
+      0.48,
     )
     expect(calmRides.length).toBeGreaterThan(rides.length * 0.35)
     expect(tuggedRides.length).toBeGreaterThan(rides.length * 0.35)
