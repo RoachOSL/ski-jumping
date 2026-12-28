@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CALM, WIND_SETTINGS } from '../content/wind.ts'
+import { CALM, WIND_SETTINGS, type WindSetting } from '../content/wind.ts'
 import {
   createGame,
   type Game,
@@ -8,7 +8,7 @@ import {
   type JumpStart,
 } from '../game.ts'
 import type { JumpExplanation } from '../simulation/explainJump.ts'
-import type { Phase } from '../simulation/jump.ts'
+import type { JumpResult, Phase } from '../simulation/jump.ts'
 import { CameraPanel } from './CameraPanel.tsx'
 import { Hud, type HudHandle } from './Hud.tsx'
 import { Notice } from './Notice.tsx'
@@ -24,71 +24,20 @@ export function GameView() {
   const { t } = useTranslation()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const hudRef = useRef<HudHandle>(null)
-  const gameRef = useRef<Game>(null)
-  const [phase, setPhase] = useState<Phase>('gate')
-  const [explanation, setExplanation] = useState<JumpExplanation | null>(null)
-  const [longest, setLongest] = useState<number | null>(null)
-  const [isPaused, setIsPaused] = useState(false)
-  const [hasLostGraphics, setHasLostGraphics] = useState(false)
   const [wind, setWind] = useState(CALM)
   const [isTraining, setIsTraining] = useState(false)
-
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) {
-      return
-    }
-    const game = startGame(canvas, {
-      onPhase: setPhase,
-      onFrame: (state) => hudRef.current?.update(state),
-      onResult: (result) => {
-        setExplanation(result)
-        if (result.result.landingStyle !== 'fall') {
-          setLongest((previous) =>
-            Math.max(previous ?? 0, result.result.distance),
-          )
-        }
-      },
-      onPause: () => setIsPaused(true),
-      onGraphicsLost: () => setHasLostGraphics(true),
-    })
-    if (!game) {
-      return
-    }
-    gameRef.current = game
-    game.startJump('gate', CALM, drawSeed())
-    return () => {
-      gameRef.current = null
-      game.dispose()
-    }
-  }, [])
-
-  useEffect(() => {
-    gameRef.current?.showRecord(longest)
-  }, [longest])
-
-  function startJump(start: JumpStart, chosenWind = wind) {
-    setExplanation(null)
-    setIsPaused(false)
-    gameRef.current?.startJump(start, chosenWind, drawSeed())
-  }
-
-  function resume() {
-    setIsPaused(false)
-    gameRef.current?.resume()
-  }
+  const {
+    phase,
+    explanation,
+    longest,
+    isPaused,
+    hasLostGraphics,
+    startJump,
+    resume,
+  } = useGame(canvasRef, hudRef)
 
   if (hasLostGraphics) {
-    return (
-      <Notice
-        title={t('graphicsLost.title')}
-        description={t('graphicsLost.description')}
-      >
-        <button type="button" onClick={() => window.location.reload()}>
-          {t('graphicsLost.reload')}
-        </button>
-      </Notice>
-    )
+    return <GraphicsLostNotice />
   }
 
   const flightHint = isTraining ? 'trainingFlight' : 'flight'
@@ -99,33 +48,15 @@ export function GameView() {
       <canvas ref={canvasRef} className="game-canvas" />
       <Hud ref={hudRef} phase={phase} isTraining={isTraining} />
       {isWaiting && (
-        <div
-          className="wind-choice"
-          role="group"
-          aria-label={t('jumpSettings')}
-        >
-          {WIND_SETTINGS.map((setting) => (
-            <button
-              key={setting.id}
-              type="button"
-              aria-pressed={setting.id === wind.id}
-              onClick={() => {
-                setWind(setting)
-                startJump('gate', setting)
-              }}
-            >
-              {t(`wind.${setting.id}`)}
-            </button>
-          ))}
-          <button
-            type="button"
-            className="training"
-            aria-pressed={isTraining}
-            onClick={() => setIsTraining(!isTraining)}
-          >
-            {t('training')}
-          </button>
-        </div>
+        <JumpSettings
+          wind={wind}
+          isTraining={isTraining}
+          onWind={(setting) => {
+            setWind(setting)
+            startJump('gate', setting)
+          }}
+          onTraining={setIsTraining}
+        />
       )}
       {(phase === 'gate' || phase === 'inrun' || phase === 'flight') && (
         <p className="hint">
@@ -145,12 +76,134 @@ export function GameView() {
             explanation.result.landingStyle !== 'fall' &&
             explanation.result.distance === longest
           }
-          onAgain={() => startJump('close-to-edge')}
-          onFromTop={() => startJump('gate')}
+          onAgain={() => startJump('close-to-edge', wind)}
+          onFromTop={() => startJump('gate', wind)}
         />
       )}
     </div>
   )
+}
+
+function useGame(
+  canvasRef: RefObject<HTMLCanvasElement | null>,
+  hudRef: RefObject<HudHandle | null>,
+) {
+  const gameRef = useRef<Game>(null)
+  const [phase, setPhase] = useState<Phase>('gate')
+  const [explanation, setExplanation] = useState<JumpExplanation | null>(null)
+  const [longest, setLongest] = useState<number | null>(null)
+  const [isPaused, setIsPaused] = useState(false)
+  const [hasLostGraphics, setHasLostGraphics] = useState(false)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) {
+      return
+    }
+    const game = startGame(canvas, {
+      onPhase: setPhase,
+      onFrame: (state) => hudRef.current?.update(state),
+      onResult: (result) => {
+        setExplanation(result)
+        setLongest((previous) => longerOf(previous, result.result))
+      },
+      onPause: () => setIsPaused(true),
+      onGraphicsLost: () => setHasLostGraphics(true),
+    })
+    if (!game) {
+      return
+    }
+    gameRef.current = game
+    game.startJump('gate', CALM, drawSeed())
+    return () => {
+      gameRef.current = null
+      game.dispose()
+    }
+  }, [canvasRef, hudRef])
+
+  useEffect(() => {
+    gameRef.current?.showRecord(longest)
+  }, [longest])
+
+  function startJump(start: JumpStart, wind: WindSetting) {
+    setExplanation(null)
+    setIsPaused(false)
+    gameRef.current?.startJump(start, wind, drawSeed())
+  }
+
+  function resume() {
+    setIsPaused(false)
+    gameRef.current?.resume()
+  }
+
+  return {
+    phase,
+    explanation,
+    longest,
+    isPaused,
+    hasLostGraphics,
+    startJump,
+    resume,
+  }
+}
+
+type JumpSettingsProps = {
+  wind: WindSetting
+  isTraining: boolean
+  onWind: (wind: WindSetting) => void
+  onTraining: (isTraining: boolean) => void
+}
+
+function JumpSettings({
+  wind,
+  isTraining,
+  onWind,
+  onTraining,
+}: JumpSettingsProps) {
+  const { t } = useTranslation()
+  return (
+    <div className="wind-choice" role="group" aria-label={t('jumpSettings')}>
+      {WIND_SETTINGS.map((setting) => (
+        <button
+          key={setting.id}
+          type="button"
+          aria-pressed={setting.id === wind.id}
+          onClick={() => onWind(setting)}
+        >
+          {t(`wind.${setting.id}`)}
+        </button>
+      ))}
+      <button
+        type="button"
+        className="training"
+        aria-pressed={isTraining}
+        onClick={() => onTraining(!isTraining)}
+      >
+        {t('training')}
+      </button>
+    </div>
+  )
+}
+
+function GraphicsLostNotice() {
+  const { t } = useTranslation()
+  return (
+    <Notice
+      title={t('graphicsLost.title')}
+      description={t('graphicsLost.description')}
+    >
+      <button type="button" onClick={() => window.location.reload()}>
+        {t('graphicsLost.reload')}
+      </button>
+    </Notice>
+  )
+}
+
+function longerOf(
+  longest: number | null,
+  { distance, landingStyle }: JumpResult,
+): number | null {
+  return landingStyle === 'fall' ? longest : Math.max(longest ?? 0, distance)
 }
 
 function startGame(canvas: HTMLCanvasElement, events: GameEvents): Game | null {

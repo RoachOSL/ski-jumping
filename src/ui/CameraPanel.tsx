@@ -8,11 +8,10 @@ import {
   type CameraViewName,
 } from '../content/camera.ts'
 
+type Range = { min: number; max: number; step: number }
+
 const VIEWS: CameraViewName[] = ['inrun', 'flight', 'landing']
-const RANGES: Record<
-  keyof CameraView,
-  { min: number; max: number; step: number }
-> = {
+const RANGES: Record<keyof CameraView, Range> = {
   distance: { min: 2, max: 20, step: 0.5 },
   height: { min: 0.5, max: 10, step: 0.1 },
   lookAhead: { min: 0, max: 40, step: 1 },
@@ -55,31 +54,22 @@ export function CameraPanel() {
         <fieldset key={view}>
           <legend>{t(`camera.view.${view}`)}</legend>
           {FIELDS.map((field) => (
-            <label key={field}>
-              {t(`camera.field.${field}`)}
-              <input
-                type="range"
-                {...RANGES[field]}
-                value={settings[view][field]}
-                onChange={(event) =>
-                  changeView(view, field, event.target.valueAsNumber)
-                }
-              />
-              <output>{settings[view][field]}</output>
-            </label>
+            <Slider
+              key={field}
+              label={t(`camera.field.${field}`)}
+              range={RANGES[field]}
+              value={settings[view][field]}
+              onChange={(value) => changeView(view, field, value)}
+            />
           ))}
         </fieldset>
       ))}
-      <label>
-        {t('camera.smoothing')}
-        <input
-          type="range"
-          {...SMOOTHING}
-          value={settings.smoothing}
-          onChange={(event) => changeSmoothing(event.target.valueAsNumber)}
-        />
-        <output>{settings.smoothing}</output>
-      </label>
+      <Slider
+        label={t('camera.smoothing')}
+        range={SMOOTHING}
+        value={settings.smoothing}
+        onChange={changeSmoothing}
+      />
       <button
         type="button"
         onClick={() =>
@@ -89,5 +79,27 @@ export function CameraPanel() {
         {t('camera.copy')}
       </button>
     </details>
+  )
+}
+
+type SliderProps = {
+  label: string
+  range: Range
+  value: number
+  onChange: (value: number) => void
+}
+
+function Slider({ label, range, value, onChange }: SliderProps) {
+  return (
+    <label>
+      {label}
+      <input
+        type="range"
+        {...range}
+        value={value}
+        onChange={(event) => onChange(event.target.valueAsNumber)}
+      />
+      <output>{value}</output>
+    </label>
   )
 }
