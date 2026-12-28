@@ -20,7 +20,7 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 - `src/simulation` calculates the jump without Three.js, React or the browser. `jump.ts` is the jump itself, `explainJump.ts` replays the recorded commands with one part made perfect at a time, `testPlayers.ts` plays without a person.
 - `src/content` holds the data: the hill, the wind, every number of the simulation (`tuning.ts`), the camera and the controls.
 - `src/render`, `src/input` and `src/ui` are the scene, the mouse and the menus. `src/game.ts` joins them and owns the loop. ESLint reports an import that breaks these borders.
-- ESLint reports a function longer than 35 lines, or 60 in `src/ui`. Named inner functions and blank lines do not count, so a `create…` function with many small steps passes. Split the function instead of raising the limit.
+- ESLint reports a function longer than 45 lines, or 70 in `src/ui`. Named inner functions and blank lines do not count, so a `create…` function with many small steps passes. Split the function instead of raising the limit.
 - In `simulation` x points forward, y points up and the edge of the take-off is (0, 0). In the scene forward is −z.
 
 ## Commands

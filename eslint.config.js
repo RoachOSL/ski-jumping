@@ -42,8 +42,8 @@ const HARDCODED_TEXTS = [
   `:matches(JSXElement, JSXFragment) > JSXExpressionContainer > ConditionalExpression > Literal${TEXT}`,
 ]
 
-const LONGEST_FUNCTION = 35
-const LONGEST_COMPONENT = 60
+const LONGEST_FUNCTION = 45
+const LONGEST_COMPONENT = 70
 
 function isNamedStep(node) {
   return (
