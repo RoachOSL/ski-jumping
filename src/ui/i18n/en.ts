@@ -27,6 +27,12 @@ export const en = {
     speedUnit: 'km/h',
     wind: 'Wind',
     windUnit: 'm/s',
+    windKind: {
+      calm: 'calm',
+      headwind: 'headwind',
+      tailwind: 'tailwind',
+      side: 'from the side',
+    },
     balance: 'Balance',
     position: 'Flight position',
     tooFlat: 'flat',
@@ -68,7 +74,6 @@ export const en = {
       wind: 'Wind',
     },
     again: 'Jump again',
-    fromTop: 'From the top',
   },
   camera: {
     title: 'Camera',

@@ -29,6 +29,12 @@ export const pl: typeof en = {
     speedUnit: 'km/h',
     wind: 'Wiatr',
     windUnit: 'm/s',
+    windKind: {
+      calm: 'cisza',
+      headwind: 'pod narty',
+      tailwind: 'w plecy',
+      side: 'z boku',
+    },
     balance: 'Równowaga',
     position: 'Pozycja w locie',
     tooFlat: 'płasko',
@@ -70,7 +76,6 @@ export const pl: typeof en = {
       wind: 'Wiatr',
     },
     again: 'Jeszcze raz',
-    fromTop: 'Od belki',
   },
   camera: {
     title: 'Kamera',
