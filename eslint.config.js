@@ -135,6 +135,69 @@ const namedNumbers = {
   },
 }
 
+const sharedHelpers = {
+  meta: {
+    type: 'suggestion',
+    schema: [],
+    messages: {
+      copied: 'Use {{helper}} from exactMath.ts instead of writing it again.',
+    },
+  },
+  create(context) {
+    const textOf = (node) => context.sourceCode.getText(node)
+    const isMath = (node, names) =>
+      node.type === 'CallExpression' &&
+      names.some((name) => textOf(node.callee) === `Math.${name}`)
+    const isCalculation = (node, operator) =>
+      node.type === 'BinaryExpression' && node.operator === operator
+    const isSquare = (node) =>
+      isCalculation(node, '*') && textOf(node.left) === textOf(node.right)
+    const isShareOfWayFrom = (start, node) =>
+      isCalculation(node, '*') &&
+      [node.left, node.right].some(
+        (factor) =>
+          isCalculation(factor, '-') && textOf(factor.right) === textOf(start),
+      )
+    const report = (node, helper) =>
+      context.report({ node, messageId: 'copied', data: { helper } })
+
+    return {
+      CallExpression(node) {
+        if (
+          (isMath(node, ['min']) &&
+            node.arguments.some((value) => isMath(value, ['max']))) ||
+          (isMath(node, ['max']) &&
+            node.arguments.some((value) => isMath(value, ['min'])))
+        ) {
+          report(node, 'clamp')
+        }
+        const [sum] = node.arguments
+        if (
+          isMath(node, ['sqrt']) &&
+          isCalculation(sum, '+') &&
+          isSquare(sum.left) &&
+          isSquare(sum.right)
+        ) {
+          report(node, 'vectorLength')
+        }
+      },
+      BinaryExpression(node) {
+        if (node.operator === '+' && isShareOfWayFrom(node.left, node.right)) {
+          report(node, 'mix')
+        }
+        if (['180 / Math.PI', 'Math.PI / 180'].includes(textOf(node))) {
+          report(node, 'DEGREE')
+        }
+      },
+      'AssignmentExpression[operator="+="]'(node) {
+        if (isShareOfWayFrom(node.left, node.right)) {
+          report(node, 'mix')
+        }
+      },
+    }
+  },
+}
+
 function forbidImports(folder, patterns) {
   return {
     files: [`src/${folder}/**/*.{ts,tsx}`],
@@ -168,15 +231,24 @@ export default defineConfig([
   },
   {
     files: ['**/*.{ts,tsx}'],
-    ignores: ['**/*.test.ts', 'e2e/**'],
     plugins: {
       local: {
         rules: {
           'short-functions': shortFunctions,
           'named-numbers': namedNumbers,
+          'shared-helpers': sharedHelpers,
         },
       },
     },
+  },
+  {
+    files: ['**/*.{ts,tsx}'],
+    ignores: ['src/simulation/exactMath.ts'],
+    rules: { 'local/shared-helpers': 'error' },
+  },
+  {
+    files: ['**/*.{ts,tsx}'],
+    ignores: ['**/*.test.ts', 'e2e/**'],
     rules: { 'local/short-functions': ['error', LONGEST_FUNCTION] },
   },
   {

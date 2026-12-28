@@ -1,6 +1,8 @@
 import type { WindSetting } from '../content/wind.ts'
 import {
   createJump,
+  LONGEST_JUMP_TIME,
+  NO_COMMAND,
   STEP,
   type Command,
   type JumpResult,
@@ -30,10 +32,8 @@ export type JumpExplanation = Trace & {
   bestPath: PathPoint[]
 }
 
-const LONGEST_JUMP_TIME = 60
 const LEAN_SETTLING_TIME = 0.35
 const PATH_INTERVAL = 12
-const NO_COMMAND: Command = { press: false, pull: 0, side: 0 }
 
 export function explainJump(
   setup: JumpSetup,

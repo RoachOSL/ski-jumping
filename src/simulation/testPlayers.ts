@@ -1,6 +1,8 @@
-import { clamp, DEGREE } from './exactMath.ts'
+import { clamp } from './exactMath.ts'
 import {
   createJump,
+  leanLimits,
+  LONGEST_JUMP_TIME,
   STEP,
   type Command,
   type Jump,
@@ -66,7 +68,6 @@ export const TEST_PLAYERS: Record<PlayerSkill['id'], PlayerSkill> = {
 const PRESS_DURATION = 0.08
 const TELEMARK_PULL_CHANGE = 0.3
 const AIM_CHANGE_INTERVAL = 0.5
-const LONGEST_JUMP_TIME = 60
 const PLAYER_SEED_OFFSET = 7919
 const BALANCE_CORRECTION_SPEED = 3
 const PULL_CHANGE_SPEED = 5
@@ -105,9 +106,7 @@ function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
   const delaySteps = Math.round(skill.reactionDelay / STEP)
   const seenLeans: number[] = []
   const seenBalances: number[] = []
-  const leanRange =
-    (tuning.uprightLeanDegrees - tuning.flattestLeanDegrees) * DEGREE
-  const uprightLean = tuning.uprightLeanDegrees * DEGREE
+  const { uprightLean, leanRange } = leanLimits(tuning)
 
   let pull = 0
   let side = 0

@@ -1,4 +1,4 @@
-import { vectorLength } from './exactMath.ts'
+import { clamp, mix, vectorLength } from './exactMath.ts'
 
 export type Point = { x: number; y: number }
 
@@ -29,13 +29,13 @@ export function createTrack(points: Point[]): Track {
   const secondDerivatives = differentiate(slopes)
   const lengths = measureLengths(heights)
   function interpolate(values: number[], x: number): number {
-    const position = Math.min(
-      heights.length - 1,
-      Math.max(0, (x - startX) / SPACING),
-    )
+    const position = clamp((x - startX) / SPACING, 0, heights.length - 1)
     const index = Math.min(heights.length - 2, Math.floor(position))
-    const lower = valueAt(values, index)
-    return lower + (valueAt(values, index + 1) - lower) * (position - index)
+    return mix(
+      valueAt(values, index),
+      valueAt(values, index + 1),
+      position - index,
+    )
   }
 
   function sampleAtLength(length: number, target: TrackSample): TrackSample {
@@ -111,7 +111,7 @@ function findPosition(lengths: number[], length: number): number {
   }
   const lower = valueAt(lengths, low)
   const share = (length - lower) / (valueAt(lengths, high) - lower)
-  return low + Math.min(1, Math.max(0, share))
+  return low + clamp(share, 0, 1)
 }
 
 function firstOf(points: Point[]): Point {

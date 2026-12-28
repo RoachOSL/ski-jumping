@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { DEGREE } from '../simulation/exactMath.ts'
 import type { JumpExplanation } from '../simulation/explainJump.ts'
 import { FlightGraph } from './FlightGraph.tsx'
 
@@ -14,7 +15,6 @@ type ResultPanelProps = {
 const PARTS = ['inrun', 'takeOff', 'flight', 'landing', 'wind'] as const
 const ON_TIME_MILLISECONDS = 15
 const GOOD_LEAN_DEGREES = 3
-const DEGREES = 180 / Math.PI
 
 export function ResultPanel({
   explanation,
@@ -119,8 +119,8 @@ function describePosition(
   if (meanLeanError === null || meanLeanErrorSize === null) {
     return t('result.noPosition')
   }
-  const degrees = Math.round(meanLeanError * DEGREES)
-  const errorSize = Math.round(meanLeanErrorSize * DEGREES)
+  const degrees = Math.round(meanLeanError / DEGREE)
+  const errorSize = Math.round(meanLeanErrorSize / DEGREE)
   if (errorSize <= GOOD_LEAN_DEGREES) {
     return t('result.good')
   }

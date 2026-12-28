@@ -2,13 +2,18 @@ import { LARGE_HILL } from '../src/content/hill.ts'
 import { TUNING } from '../src/content/tuning.ts'
 import { WIND_SETTINGS } from '../src/content/wind.ts'
 import { createHill } from '../src/simulation/hill.ts'
-import { createJump, STEP, type JumpState } from '../src/simulation/jump.ts'
+import { KILOMETRES_PER_HOUR } from '../src/simulation/exactMath.ts'
+import {
+  createJump,
+  LONGEST_JUMP_TIME,
+  STEP,
+  type JumpState,
+} from '../src/simulation/jump.ts'
 import { createRandom } from '../src/simulation/random.ts'
 import { playJump, TEST_PLAYERS } from '../src/simulation/testPlayers.ts'
 
 const JUMPS_PER_GROUP = 250
 const RANDOM_JUMPS = 1000
-const LONGEST_TIME = 60
 const LONGEST_JUMP = 175
 
 const hill = createHill(LARGE_HILL)
@@ -76,7 +81,9 @@ for (const wind of WIND_SETTINGS) {
       median: percentile(distances, 0.5),
       p90: percentile(distances, 0.9),
       longest: distances.at(-1),
-      'edge km/h': Number(((edgeSpeeds / JUMPS_PER_GROUP) * 3.6).toFixed(1)),
+      'edge km/h': Number(
+        ((edgeSpeeds / JUMPS_PER_GROUP) * KILOMETRES_PER_HOUR).toFixed(1),
+      ),
       impact: Number(hardestImpact.toFixed(1)),
       landings: Object.entries(styles)
         .map(([style, count]) => `${style} ${count}`)
@@ -95,7 +102,7 @@ for (let seed = 1; seed <= RANDOM_JUMPS; seed++) {
   const jump = createJump({ hill, tuning: TUNING, wind, seed })
   const label = `random commands, seed ${seed}`
   const command = { press: false, pull: 0, side: 0 }
-  for (let time = 0; time < LONGEST_TIME; time += STEP) {
+  for (let time = 0; time < LONGEST_JUMP_TIME; time += STEP) {
     if (random() < 0.02) {
       command.press = !command.press
     }

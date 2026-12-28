@@ -1,9 +1,9 @@
 import {
   createJump,
+  isRiding,
   type Command,
   type Jump,
   type JumpSetup,
-  type Phase,
 } from './jump.ts'
 
 export type RecordedJump = Jump & { commands: Command[] }
@@ -21,8 +21,4 @@ export function createRecordedJump(setup: JumpSetup): RecordedJump {
   }
 
   return { ...jump, commands, advance }
-}
-
-function isRiding(phase: Phase): boolean {
-  return phase === 'inrun' || phase === 'flight'
 }

@@ -1,5 +1,6 @@
 export const PI = 3.141592653589793
 export const DEGREE = PI / 180
+export const KILOMETRES_PER_HOUR = 3.6
 const TWO_PI = 2 * PI
 const HALF_PI = PI / 2
 const SINE_TERMS = 9
@@ -31,6 +32,10 @@ export function tangent(angle: number): number {
 
 export function vectorLength(x: number, y: number): number {
   return Math.sqrt(x * x + y * y)
+}
+
+export function mix(from: number, to: number, share: number): number {
+  return from + (to - from) * share
 }
 
 export function clamp(value: number, lowest: number, highest: number): number {

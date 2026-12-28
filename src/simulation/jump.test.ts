@@ -2,9 +2,11 @@ import { describe, expect, test } from 'vitest'
 import { LARGE_HILL } from '../content/hill.ts'
 import { TUNING } from '../content/tuning.ts'
 import { CALM, type WindSetting } from '../content/wind.ts'
+import { KILOMETRES_PER_HOUR } from './exactMath.ts'
 import { createHill } from './hill.ts'
 import {
   createJump,
+  NO_COMMAND,
   STEP,
   type Command,
   type JumpResult,
@@ -32,17 +34,15 @@ function headwindOf(headwind: number): WindSetting {
 
 function runToResult(
   setup: JumpSetup,
-  commandAt: (time: number) => Command = () => IDLE,
+  commandAt: (time: number) => Command = () => NO_COMMAND,
 ): JumpResult {
   const jump = createJump(setup)
-  jump.advance({ ...IDLE, press: true })
+  jump.advance({ ...NO_COMMAND, press: true })
   while (!jump.state.result) {
     jump.advance(commandAt(jump.state.time))
   }
   return jump.state.result
 }
-
-const IDLE: Command = { press: false, pull: 0, side: 0 }
 
 function medianDistance(skill: keyof typeof TEST_PLAYERS): number {
   const distances: number[] = []
@@ -62,9 +62,9 @@ describe('jump', () => {
       }),
     )
     const drop = hill.inrun.heightAt(hill.inrun.startX)
-    jump.advance({ ...IDLE, press: true })
+    jump.advance({ ...NO_COMMAND, press: true })
     while (jump.state.phase === 'inrun') {
-      jump.advance(IDLE)
+      jump.advance(NO_COMMAND)
     }
     const expected = Math.sqrt(2 * TUNING.gravity * drop)
     expect(Math.abs(jump.state.edgeSpeed - expected)).toBeLessThan(0.05)
@@ -73,8 +73,8 @@ describe('jump', () => {
   test('reaches a real inrun speed', () => {
     const { state } = playJump(setupOf(), TEST_PLAYERS.perfect).jump
 
-    expect(state.edgeSpeed * 3.6).toBeGreaterThan(90)
-    expect(state.edgeSpeed * 3.6).toBeLessThan(97)
+    expect(state.edgeSpeed * KILOMETRES_PER_HOUR).toBeGreaterThan(90)
+    expect(state.edgeSpeed * KILOMETRES_PER_HOUR).toBeLessThan(97)
   })
 
   test('is exact enough with the chosen step', () => {
@@ -120,7 +120,7 @@ describe('jump', () => {
             perfect: { inrun: true, flight: true, landing: true },
           }),
           (time) => ({
-            ...IDLE,
+            ...NO_COMMAND,
             press: Math.abs(time - edgeTime - error) < 0.02,
           }),
         ).exactDistance,
@@ -139,16 +139,18 @@ describe('jump', () => {
           perfect: { takeOff: true, flight: true, landing: true },
         }),
       )
-      jump.advance({ ...IDLE, press: true })
+      jump.advance({ ...NO_COMMAND, press: true })
       while (!jump.state.result) {
-        jump.advance({ ...IDLE, side })
+        jump.advance({ ...NO_COMMAND, side })
       }
       return jump.state
     }
     const straight = rideWith(0)
     const crooked = rideWith(0.6)
 
-    expect((straight.edgeSpeed - crooked.edgeSpeed) * 3.6).toBeGreaterThan(3)
+    expect(
+      (straight.edgeSpeed - crooked.edgeSpeed) * KILOMETRES_PER_HOUR,
+    ).toBeGreaterThan(3)
     expect(straight.result?.distance).toBeGreaterThan(
       Number(crooked.result?.distance) + 12,
     )
@@ -157,13 +159,13 @@ describe('jump', () => {
   test('a late push fades and then does not happen at all', () => {
     const pushAfterEdge = (delay: number) => {
       const jump = createJump(setupOf({ perfect: { inrun: true } }))
-      jump.advance({ ...IDLE, press: true })
+      jump.advance({ ...NO_COMMAND, press: true })
       while (!jump.state.result) {
         const { phase, time, edgeTime } = jump.state
         const sinceEdge = time + STEP - edgeTime
         const press =
           phase === 'flight' && sinceEdge >= delay && sinceEdge < delay + 0.05
-        jump.advance({ ...IDLE, press })
+        jump.advance({ ...NO_COMMAND, press })
       }
       return jump.state
     }
@@ -183,12 +185,12 @@ describe('jump', () => {
 
   test('does not take a second click at the edge for a landing', () => {
     const jump = createJump(setupOf())
-    jump.advance({ ...IDLE, press: true })
+    jump.advance({ ...NO_COMMAND, press: true })
     while (jump.state.phase !== 'flight') {
-      jump.advance(IDLE)
+      jump.advance(NO_COMMAND)
     }
     for (let index = 0; index < 40; index++) {
-      jump.advance({ ...IDLE, press: index % 10 < 5 })
+      jump.advance({ ...NO_COMMAND, press: index % 10 < 5 })
     }
 
     expect(jump.state.takeOffPressTime).not.toBeNull()

@@ -9,11 +9,15 @@ import { playJump, TEST_PLAYERS } from './testPlayers.ts'
 
 const LATE_CLICK_STEPS = 12
 const hill = createHill(LARGE_HILL)
+const setup: JumpSetup = { hill, tuning: TUNING, wind: CALM, seed: 3 }
 
 function explain(skill: keyof typeof TEST_PLAYERS, wind: WindSetting = CALM) {
-  const setup: JumpSetup = { hill, tuning: TUNING, wind, seed: 3 }
-  const { jump, commands } = playJump(setup, TEST_PLAYERS[skill])
-  return { state: jump.state, explanation: explainJump(setup, commands, CALM) }
+  const windySetup = { ...setup, wind }
+  const { jump, commands } = playJump(windySetup, TEST_PLAYERS[skill])
+  return {
+    state: jump.state,
+    explanation: explainJump(windySetup, commands, CALM),
+  }
 }
 
 test('explains the jump that was played', () => {
@@ -40,7 +44,6 @@ test('a perfect player loses almost nothing', () => {
 })
 
 test('names the metres lost on the inrun', () => {
-  const setup: JumpSetup = { hill, tuning: TUNING, wind: CALM, seed: 3 }
   const { commands } = playJump(setup, TEST_PLAYERS.perfect)
   const crooked = commands.map((command, index) =>
     index === 0 ? command : { ...command, side: 0.7 },
@@ -60,7 +63,6 @@ test('shows the metres given by the wind', () => {
 })
 
 test('a fall names its cause', () => {
-  const setup: JumpSetup = { hill, tuning: TUNING, wind: CALM, seed: 3 }
   const { commands } = playJump(setup, TEST_PLAYERS.perfect)
   const landingPress = commands.findLastIndex(
     ({ press }, index) => press && !commands[index - 1]?.press,
@@ -101,7 +103,6 @@ test('the path begins at the edge and ends on the snow', () => {
 })
 
 function recordWithoutTakeOffPress(pullOffset: number): Command[] {
-  const setup: JumpSetup = { hill, tuning: TUNING, wind: CALM, seed: 3 }
   const { jump, commands } = playJump(setup, TEST_PLAYERS.perfect)
   const lastTakeOffStep = Math.round((jump.state.edgeTime + 0.2) / STEP)
   return commands.map((command, index) => ({
@@ -112,7 +113,6 @@ function recordWithoutTakeOffPress(pullOffset: number): Command[] {
 }
 
 test('a missed take-off costs the same wherever the mouse was', () => {
-  const setup: JumpSetup = { hill, tuning: TUNING, wind: CALM, seed: 3 }
   const { metres } = explainJump(setup, recordWithoutTakeOffPress(0), CALM)
   const moved = explainJump(setup, recordWithoutTakeOffPress(0.8), CALM)
 
@@ -122,7 +122,6 @@ test('a missed take-off costs the same wherever the mouse was', () => {
 })
 
 test('a second click after the edge changes nothing', () => {
-  const setup: JumpSetup = { hill, tuning: TUNING, wind: CALM, seed: 3 }
   const { jump, commands } = playJump(setup, TEST_PLAYERS.perfect)
   const secondClick = Math.round((jump.state.edgeTime + 0.25) / STEP)
   const clickedTwice = commands.map((command, index) =>
@@ -135,24 +134,21 @@ test('a second click after the edge changes nothing', () => {
 })
 
 test('a slow inrun does not count as a bad flight', () => {
-  const setup: JumpSetup = {
-    hill,
+  const slowSetup = {
+    ...setup,
     tuning: { ...TUNING, inrunDriftShare: 3, inrunImbalanceDragArea: 1 },
-    wind: CALM,
-    seed: 3,
   }
-  const { commands } = playJump(setup, {
+  const { commands } = playJump(slowSetup, {
     ...TEST_PLAYERS.perfect,
     correctsInrun: false,
   })
-  const { metres } = explainJump(setup, commands, CALM)
+  const { metres } = explainJump(slowSetup, commands, CALM)
 
   expect(metres.inrun).toBeLessThan(-20)
   expect(metres.flight).toBeGreaterThan(-5)
 })
 
 test('does not judge the position in a flight that was too short', () => {
-  const setup: JumpSetup = { hill, tuning: TUNING, wind: CALM, seed: 3 }
   const { jump, commands } = playJump(setup, TEST_PLAYERS.perfect)
   const landingPress = Math.round((jump.state.edgeTime + 0.32) / STEP)
   const landedAtOnce = commands.map((command, index) => ({

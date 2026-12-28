@@ -1,6 +1,7 @@
 import { useImperativeHandle, useRef, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { JumpState, Phase } from '../simulation/jump.ts'
+import { clamp, DEGREE, KILOMETRES_PER_HOUR } from '../simulation/exactMath.ts'
+import { isRiding, type JumpState, type Phase } from '../simulation/jump.ts'
 
 export type HudHandle = { update: (state: JumpState) => void }
 
@@ -10,9 +11,7 @@ type HudProps = {
   isTraining: boolean
 }
 
-const KILOMETRES_PER_HOUR = 3.6
-const DEGREES = 180 / Math.PI
-const SHOWN_LEAN_ERROR = 20
+const SHOWN_LEAN_ERROR_DEGREES = 20
 
 export function Hud({ ref, phase, isTraining }: HudProps) {
   const { t } = useTranslation()
@@ -47,7 +46,7 @@ export function Hud({ ref, phase, isTraining }: HudProps) {
       </dl>
       <div
         className="balance"
-        hidden={phase !== 'inrun' && phase !== 'flight'}
+        hidden={!isRiding(phase)}
         role="img"
         aria-label={t('hud.balance')}
       >
@@ -67,8 +66,8 @@ export function Hud({ ref, phase, isTraining }: HudProps) {
 }
 
 function leanShare(leanError: number): number {
-  const share = 0.5 - (leanError * DEGREES) / (2 * SHOWN_LEAN_ERROR)
-  return Math.min(1, Math.max(0, share)) * 100
+  const share = 0.5 - leanError / (2 * SHOWN_LEAN_ERROR_DEGREES * DEGREE)
+  return clamp(share, 0, 1) * 100
 }
 
 function writeText(element: HTMLElement | null, text: string) {

@@ -7,7 +7,13 @@ import { createGameScene } from './render/scene.ts'
 import type { JumperFrame } from './render/jumperView.ts'
 import { explainJump, type JumpExplanation } from './simulation/explainJump.ts'
 import { createHill } from './simulation/hill.ts'
-import { STEP, type JumpState, type Phase } from './simulation/jump.ts'
+import { mix } from './simulation/exactMath.ts'
+import {
+  isRiding,
+  STEP,
+  type JumpState,
+  type Phase,
+} from './simulation/jump.ts'
 import {
   createRecordedJump,
   type RecordedJump,
@@ -85,7 +91,7 @@ export function createGame(
   }
 
   function pause() {
-    if (!isPaused && (phase === 'inrun' || phase === 'flight')) {
+    if (!isPaused && isRiding(phase)) {
       isPaused = true
       mouse.release()
       events.onPause()
@@ -199,9 +205,9 @@ function blendFrame(
   target.landingProgress = state.landingProgress
   target.isTelemark = state.isTelemark
   target.landingStyle = state.result?.landingStyle ?? null
-  target.x = before.x + (state.x - before.x) * share
-  target.y = before.y + (state.y - before.y) * share
-  target.slope = before.slope + (state.slope - before.slope) * share
-  target.lean = before.lean + (state.lean - before.lean) * share
-  target.balance = before.balance + (state.balance - before.balance) * share
+  target.x = mix(before.x, state.x, share)
+  target.y = mix(before.y, state.y, share)
+  target.slope = mix(before.slope, state.slope, share)
+  target.lean = mix(before.lean, state.lean, share)
+  target.balance = mix(before.balance, state.balance, share)
 }

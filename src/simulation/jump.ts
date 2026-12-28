@@ -1,12 +1,13 @@
 import type { Tuning } from '../content/tuning.ts'
 import type { WindSetting } from '../content/wind.ts'
-import { clamp, cosine, DEGREE, sine, vectorLength } from './exactMath.ts'
+import { clamp, cosine, DEGREE, mix, sine, vectorLength } from './exactMath.ts'
 import type { Hill } from './hill.ts'
 import { createOscillation, createRandom } from './random.ts'
 import type { TrackSample } from './track.ts'
 
 export const SIMULATION_VERSION = 2
 export const STEP = 1 / 240
+export const LONGEST_JUMP_TIME = 60
 
 const FLAT_SLOPE = 0.02
 
@@ -15,6 +16,8 @@ export type Command = {
   pull: number
   side: number
 }
+
+export const NO_COMMAND: Readonly<Command> = { press: false, pull: 0, side: 0 }
 
 export type Phase = 'gate' | 'inrun' | 'flight' | 'outrun' | 'finished'
 
@@ -80,6 +83,18 @@ export type Jump = {
   advance: (command: Command) => void
 }
 
+export function isRiding(phase: Phase): boolean {
+  return phase === 'inrun' || phase === 'flight'
+}
+
+export function leanLimits(tuning: Tuning) {
+  return {
+    uprightLean: tuning.uprightLeanDegrees * DEGREE,
+    leanRange:
+      (tuning.uprightLeanDegrees - tuning.flattestLeanDegrees) * DEGREE,
+  }
+}
+
 export function createJump(setup: JumpSetup): Jump {
   const { hill, tuning, wind } = setup
   const step = setup.step ?? STEP
@@ -98,9 +113,7 @@ export function createJump(setup: JumpSetup): Jump {
 
   const position: TrackSample = { x: 0, y: 0, slope: 0, curvature: 0 }
   const state = createState(hill)
-  const uprightLean = tuning.uprightLeanDegrees * DEGREE
-  const leanRange =
-    (tuning.uprightLeanDegrees - tuning.flattestLeanDegrees) * DEGREE
+  const { uprightLean, leanRange } = leanLimits(tuning)
 
   let isPressHeld = false
   let isTakeOffPressMissing = false
@@ -239,8 +252,7 @@ export function createJump(setup: JumpSetup): Jump {
     state.takeOffSpeed =
       steadiness *
       remainingPush *
-      (tuning.weakestTakeOffSpeed +
-        (tuning.bestTakeOffSpeed - tuning.weakestTakeOffSpeed) * timing)
+      mix(tuning.weakestTakeOffSpeed, tuning.bestTakeOffSpeed, timing)
     state.velocityX += state.takeOffSpeed * sine(hill.tableAngle)
     state.velocityY += state.takeOffSpeed * cosine(hill.tableAngle)
   }
@@ -294,8 +306,7 @@ export function createJump(setup: JumpSetup): Jump {
     const rise = clamp(flightTime / tuning.bestLeanRiseTime, 0, 1)
     state.bestLean =
       DEGREE *
-      (tuning.earlyBestLeanDegrees +
-        (tuning.lateBestLeanDegrees - tuning.earlyBestLeanDegrees) * rise +
+      (mix(tuning.earlyBestLeanDegrees, tuning.lateBestLeanDegrees, rise) +
         tuning.headwindLeanShiftDegrees * state.headwind)
   }
 
@@ -306,14 +317,17 @@ export function createJump(setup: JumpSetup): Jump {
     const target = perfect.flight
       ? state.bestLean
       : uprightLean - leanRange * pull
-    state.lean += (target - state.lean) * responseShare(tuning.leanResponseTime)
+    state.lean = mix(state.lean, target, responseShare(tuning.leanResponseTime))
   }
 
   function steerBalance(side: number, drift: number, isPerfect: boolean) {
     sideOrigin = clamp(sideOrigin, side - 1, side + 1)
     const target = isPerfect ? 0 : clamp(drift + side - sideOrigin, -1, 1)
-    state.balance +=
-      (target - state.balance) * responseShare(tuning.balanceResponseTime)
+    state.balance = mix(
+      state.balance,
+      target,
+      responseShare(tuning.balanceResponseTime),
+    )
   }
 
   function responseShare(responseTime: number): number {
@@ -392,13 +406,13 @@ export function createJump(setup: JumpSetup): Jump {
 
   function blendLanding(flying: number, standing: number): number {
     const progress = perfect.landing ? 0 : state.landingProgress
-    return flying + (standing - flying) * progress
+    return mix(flying, standing, progress)
   }
 
   function touchDown(startX: number, startY: number) {
     const startHeight = startY - hill.landing.heightAt(startX)
     const share = clamp(startHeight / (startHeight - state.height), 0, 1)
-    const x = startX + (state.x - startX) * share
+    const x = mix(startX, state.x, share)
     const slope = hill.landing.slopeAt(x)
     const stretch = vectorLength(1, slope)
     const impactSpeed = (state.velocityX * slope - state.velocityY) / stretch

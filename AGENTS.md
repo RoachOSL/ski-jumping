@@ -22,6 +22,7 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 - `src/render`, `src/input` and `src/ui` are the scene, the mouse and the menus. `src/game.ts` joins them and owns the loop. ESLint reports an import that breaks these borders.
 - ESLint reports a function longer than 45 lines, or 70 in `src/ui`. Named inner functions and blank lines do not count, so a `create…` function with many small steps passes. Split the function instead of raising the limit.
 - ESLint reports an unnamed number in a calculation (`x * 0.35`). Obvious numbers (`CLEAR_NUMBERS` in `eslint.config.js`), plain arguments such as the sizes of a box, the menus and the bit mixing in `random.ts` need no name.
+- Shared formulas are in `src/simulation/exactMath.ts` (`clamp`, `mix`, `vectorLength`, `DEGREE`), and ESLint reports a second copy of them. When a new formula appears twice, move it there and teach the rule `shared-helpers` to recognize it.
 - In `simulation` x points forward, y points up and the edge of the take-off is (0, 0). In the scene forward is −z.
 
 ## Commands

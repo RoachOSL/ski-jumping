@@ -8,7 +8,7 @@ import {
   type BufferGeometry,
 } from 'three'
 import { TUNING } from '../content/tuning.ts'
-import { DEGREE } from '../simulation/exactMath.ts'
+import { clamp, DEGREE, mix } from '../simulation/exactMath.ts'
 import type { LandingStyle, Phase } from '../simulation/jump.ts'
 import { LEFT, RIGHT, type Side } from './side.ts'
 
@@ -122,7 +122,7 @@ export function createJumperView(hasReducedMotion: () => boolean): JumperView {
   function approachTarget(elapsed: number) {
     const share = 1 - Math.exp(-POSE_SPEED * elapsed)
     for (const name of POSE_NAMES) {
-      pose[name] += (target[name] - pose[name]) * share
+      pose[name] = mix(pose[name], target[name], share)
     }
   }
 
@@ -331,9 +331,5 @@ function setFlightPose(target: Pose, frame: JumperFrame) {
 
 function openShare(lean: number): number {
   const share = (UPRIGHT_LEAN - lean) / (UPRIGHT_LEAN - OPEN_SKIS_LEAN)
-  return Math.min(1, Math.max(0, share))
-}
-
-function mix(from: number, to: number, share: number): number {
-  return from + (to - from) * share
+  return clamp(share, 0, 1)
 }

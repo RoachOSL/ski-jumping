@@ -1,5 +1,6 @@
 import { PerspectiveCamera, Vector3 } from 'three'
 import type { CameraSettings, CameraView } from '../content/camera.ts'
+import { mix } from '../simulation/exactMath.ts'
 import type { JumperFrame } from './jumperView.ts'
 
 const LOWEST_ABOVE_GROUND = 0.9
@@ -42,9 +43,9 @@ export function createCameraRig(
     const share = mustSnap ? 1 : 1 - Math.exp(-settings.smoothing * elapsed)
     mustSnap = false
     for (const name of VIEW_NAMES) {
-      view[name] += (target[name] - view[name]) * share
+      view[name] = mix(view[name], target[name], share)
     }
-    direction += (Math.atan(frame.slope) - direction) * share
+    direction = mix(direction, Math.atan(frame.slope), share)
   }
 
   function placeCamera({ x, y }: JumperFrame) {

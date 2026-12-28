@@ -14,6 +14,7 @@ import {
   type BufferGeometry,
   type Material,
 } from 'three'
+import { mix } from '../simulation/exactMath.ts'
 import type { Hill } from '../simulation/hill.ts'
 import { createRandom } from '../simulation/random.ts'
 import { LEFT, RIGHT, SIDES, type Side } from './side.ts'
@@ -211,7 +212,7 @@ export function createHillView(hill: Hill): HillView {
     const random = createRandom(TREE_SEED)
     const matrix = new Matrix4()
     for (let index = 0; index < TREE_COUNT; index++) {
-      const x = inrun.startX + random() * (farEnd - inrun.startX)
+      const x = mix(inrun.startX, farEnd, random())
       const direction = random() < 0.5 ? LEFT : RIGHT
       const side =
         direction * (FOREST.nearest + random() * random() * FOREST.depth)
