@@ -40,7 +40,12 @@ export const pl: typeof en = {
     tooFlat: 'płasko',
     tooUpright: 'prosto',
   },
-  wind: { none: 'Bez wiatru', steady: 'Pod narty', gusts: 'Podmuchy' },
+  wind: {
+    none: 'Bez wiatru',
+    steady: 'Pod narty',
+    gusts: 'Podmuchy',
+    strong: 'Mocny wiatr',
+  },
   result: {
     title: 'Wynik',
     length: '{{metres}} m',

@@ -38,7 +38,12 @@ export const en = {
     tooFlat: 'flat',
     tooUpright: 'upright',
   },
-  wind: { none: 'No wind', steady: 'Headwind', gusts: 'Gusts' },
+  wind: {
+    none: 'No wind',
+    steady: 'Headwind',
+    gusts: 'Gusts',
+    strong: 'Strong wind',
+  },
   result: {
     title: 'Result',
     length: '{{metres}} m',

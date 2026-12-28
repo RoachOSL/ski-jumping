@@ -3,7 +3,7 @@ import { DEGREE, vectorLength } from '../simulation/exactMath.ts'
 export type WindKind = 'calm' | 'headwind' | 'tailwind' | 'side'
 
 const WEAKEST_NAMED_WIND = 0.2
-const WIND_FOR_FULL_FLAG = 2
+const WIND_FOR_FULL_FLAG = 4
 
 export function windSpeed(headwind: number, sideGust: number): number {
   return vectorLength(headwind, sideGust)
