@@ -21,7 +21,7 @@ export function createMouseInput(
   let side = 0
   let isSteering = false
   let isHeld = false
-  let hasNewPress = false
+  let newPress: Command | null = null
 
   element.addEventListener('pointerdown', pressButton, { signal })
   window.addEventListener('pointerup', releaseButton, { signal })
@@ -31,7 +31,7 @@ export function createMouseInput(
   function pressButton(event: PointerEvent) {
     if (event.button === LEFT_BUTTON) {
       isHeld = true
-      hasNewPress = true
+      newPress = { press: true, pull, side }
     }
   }
 
@@ -61,15 +61,15 @@ export function createMouseInput(
   }
   return {
     readCommand() {
-      const press = isHeld || hasNewPress
-      hasNewPress = false
-      return { press, pull, side }
+      const command = newPress ?? { press: isHeld, pull, side }
+      newPress = null
+      return command
     },
     resetSteering(newSide) {
       pull = 0
       side = newSide
       isHeld = false
-      hasNewPress = false
+      newPress = null
     },
     capture() {
       isSteering = true
