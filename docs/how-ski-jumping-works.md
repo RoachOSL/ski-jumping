@@ -1,0 +1,143 @@
+# How ski jumping works
+
+What research says about real ski jumping, and what it means for the game. The source of each number used in the code is in [physics-sources.md](physics-sources.md). Notes under "For the game" are conclusions or ideas, and the code does not have to follow all of them yet.
+
+## The phases of a jump
+
+| Phase        | What matters                             | Values for a large hill                                                                     |
+| ------------ | ---------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Inrun        | gate, friction, air drag, crouch         | about 26 m/s (93 km/h) at the edge, about 80 km/h on a medium and 100 km/h on a flying hill |
+| Take-off     | timing and power                         | the movement lasts 0.25–0.3 s, the peak force is about 1,200 N                              |
+| Early flight | reaching the position without extra drag | lift to drag about 0.7 at first and 1.2 after the first second                              |
+| Flight       | angles of the body and the skis, wind    | lift about 430 N and drag about 360 N near the landing                                      |
+| Landing      | the moment when it starts, the telemark  | starts 0.4 s before the contact at about 32 m/s, the impact is 1.5–3 times the body mass    |
+
+The position 17 m after the take-off explains 84 % of the distance. The inrun speed together with the knee angle explains 51.4 % on an HS 106 hill. Source: [Funato and Sakurai, 2026](https://doi.org/10.3389/fspor.2026.1784281).
+
+**For the game:** the first second after the edge decides most, so the controls have to be the most precise there.
+
+## The model of the flight
+
+The jumper is a point with mass that moves in a vertical plane. Two air forces and gravity act on it.
+
+```
+airVelocity  = velocity − wind
+drag         = ½ · airDensity · dragArea(position) · airSpeed²    against airVelocity
+lift         = ½ · airDensity · liftArea(position) · airSpeed²    perpendicular to airVelocity
+acceleration = (drag + lift) / mass + gravity
+```
+
+Research uses the same model, with areas measured in a wind tunnel. A physics engine is not needed. It would add a second source of truth and make the result harder to repeat.
+
+## The position in flight
+
+A flat position pays off early and costs length late. Right after the edge the speed is almost horizontal, so low drag keeps it. Later the jumper falls steeply, and then lift and even drag hold them up.
+
+| Time after the edge | Best angle of the skis to the air | Lift coefficient | Drag coefficient |
+| ------------------- | --------------------------------- | ---------------- | ---------------- |
+| 0.5–0.7 s           | about 18°                         | 0.53             | 0.29–0.41        |
+| 1.5 s               | about 30°                         | 0.61             | 0.39             |
+| 2–2.2 s             | about 33°                         | 0.67–0.78        | 0.50–0.57        |
+| 3 s                 | about 38°                         | not read         | not read         |
+| from 3.5–4 s        | up to 45°                         | 0.72–0.82        | 0.65–0.69        |
+
+The angles are read from a graph of a calculated optimum for a flying hill ([Jung, Staat, Müller, 2014](https://congress.cimne.com/iacm-eccomas2014/admin/files/filePaper/p584.pdf)). The coefficients come from two jumps on an HS 140 hill ([Virmavirta and Kivekäs, 2022](https://jyx.jyu.fi/jyx/Record/jyx_123456789_80866)).
+
+- **Too flat gives little lift.** A single ski at 10° has a lift to drag ratio of 3.4 and a lift of only 0.19. At 28° the ratio is 1.6 and the lift 0.80 ([Cao and others, 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9495398/)).
+- **The best ratio is unstable.** Positions with a high lift to drag ratio lack stability. Lift is largest at about 40°, close to the stall ([Akashi and others, 2016](https://ojs.ub.uni-konstanz.de/cpa/article/view/6858/6155)).
+
+## Styles of jumpers
+
+There is no single best position. The two jumps in the table above were both 133 m long, one with low drag early and the other with more drag early and more lift late. The authors of the calculated optimum also found several ways to comparable lengths.
+
+- **Speed or height:** on an HS 140 hill a World Cup jumper who kept the horizontal speed reached 101.2 m, and a jumper from a lower series who slowed the fall reached 99.8 m. The study had only three jumpers ([Jølstad and others, 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10728078/)).
+- **Kobayashi, Beijing 2022:** he stretches first, which costs drag for a moment. Then he reaches a good lift to drag ratio earlier than others and keeps it. Late in the flight his angle grows steadily, at a higher risk of a stall. The authors of the simulation call the differences individual and no position better than another ([JST](https://sj.jst.go.jp/stories/2022/s0325-01p.html)).
+- **Janda and Funaki:** the "flat flight", with the trunk far forward and the head below the ski tips ([skijumping.pl, 2007](https://www.skijumping.pl/wiadomosci/7118/skoki-narciarskie-8211-jak-to-dziala---czyli-jak-to-mozliwe-ze-oni-tak-daleko-skacza---cz3-ostatnia/)).
+- **Morgenstern:** the "wing", with the body arched above the skis and the hips raised (the same article).
+- **Stoch, Vikersund 2016:** after a too aggressive take-off he had "zero height, but speed", kept the low arc and reached 185 m ([interview](https://www.skijumping.pl/wiadomosci/21001/Kamil-Stoch-Chodzi-o-udane-skoki/)).
+
+No measured angles were found for Małysz, Ammann, Schmitt and Stoch.
+
+## Wind
+
+A headwind makes the jump longer and a tailwind shorter. The numbers are for a wind that blows through the whole flight on an HS 140 hill ([Virmavirta and Kivekäs, 2022](https://jyx.jyu.fi/jyx/Record/jyx_123456789_80866)).
+
+| Wind along the hill | −2 m/s  | −1 m/s  | 0     | +1 m/s  | +2 m/s  |
+| ------------------- | ------- | ------- | ----- | ------- | ------- |
+| Length              | 117.1 m | 125.6 m | 133 m | 139.4 m | 144.7 m |
+
+- The wind matters most in the middle of the flight, at 50–70 % of the distance.
+- A headwind only in the first 30 m helps a jumper with low drag and slightly harms one with high drag.
+- The best angle is smaller in a headwind and larger in a tailwind ([Jung, Müller, Staat, 2019](https://lida.sport-iat.de/dsv-ssnk/Record/4054363?lng=en), only the abstract was read).
+
+## Weight, take-off and length
+
+Best position in the wind tunnel: skis at 27.1 ± 3.0° to the air, legs 41.8°, trunk 21.7°, arms 22.7°, V angle 26.8°. Lift to drag is 1.25 ± 0.11 at 29–30 m/s. The jumpers weighed 62.4 ± 6.1 kg and their equipment 14.9 ± 1.3 kg. They were 175 cm tall with skis of 255 cm.
+
+Lengths on a K 90 hill at 84 km/h without wind, read from charts and therefore approximate:
+
+| Take-off speed | 60 kg  | 65 kg | 70 kg | 75 kg  | 80 kg |
+| -------------- | ------ | ----- | ----- | ------ | ----- |
+| 2.6 m/s        | 93.5 m | 87 m  | 80 m  | 74 m   | 68 m  |
+| 3.0 m/s        | 98.5 m | 94 m  | 90 m  | 84.5 m | 80 m  |
+
+One kilogram costs about 1.3 m at the lower take-off speed. Source: [Luhtanen, wind tunnel and simulation for K 90](https://ojs.ub.uni-konstanz.de/cpa/article/view/2940/2787).
+
+**For the game:** the effect of weight is strong, so all jumpers get a similar mass and differ in skill. "Lose weight" must not become a way to win.
+
+## Snow friction and wax
+
+- The friction coefficient is 0.005–0.035 in a review and 0.023–0.139 in a study of freestyle skiing. It is lowest around −3 °C and grows in colder snow and near 0 °C ([Frontiers](https://doi.org/10.3389/fmech.2021.728722), [arXiv 2212.08524](https://arxiv.org/abs/2212.08524)).
+- The FIS norm uses 1° (about 0.017) for tracks of ice or ceramic and 3° (about 0.052) for tracks of snow.
+
+**For the game:** each wax has a best temperature and gets worse away from it. Real tracks are iced, so the honest effect is a few metres at most.
+
+## The hill
+
+Source: [FIS Construction Norm 2018](https://assets.fis-ski.com/f/252177/5ba64e29f2/construction-norm-2018-2.pdf). Lengths are in metres and angles in degrees. `w` is the distance to the K point, and `HS = w / 0.9`.
+
+| Class  | HS       | K        |
+| ------ | -------- | -------- |
+| Small  | up to 49 | up to 44 |
+| Medium | 50–84    | 45–75    |
+| Normal | 85–109   | 76–98    |
+| Large  | 110–145  | 99–130   |
+| Flying | from 185 | from 166 |
+
+- **Inrun:** the straight part has 30–35°, at most 37°, and from 25° on hills under K 90. Then comes a curve that tightens gradually to the radius `r1`, and a straight table at an angle of `w / 30 + 7.4` (± 0.5). The force in the curve is at most 70 % above the weight. Gates have equal steps of at most 0.40 m in height, and number 1 is the lowest.
+- **Landing slope:** height to length `h / n` is between `w / 800 + 0.400` and `w / 1000 + 0.480`. The knoll is a cubic curve from `β0 = βP / 6` to P. From P to L it is an arc of a circle, then a parabola to the flat. `βP = β + 0.5α − 2.5`, at most 37°. The force in the last curve is at most 1.8 g.
+- **Outrun:** at least 45 m.
+- **Judges' tower:** at 0.60–0.80 `w` along the hill and 0.25–0.50 `w` to the side. It is also a natural place for a television camera.
+- **Wind and gate factors:** they come from a simulation. The norm takes one third of the length lost with a 3 m shorter inrun, and one third of the change at ±3 m/s, separately for headwind and tailwind. The game can calculate them for every invented hill.
+
+The norm gives no example of the table length, the table height and the angle β.
+
+**For the game:** a hill that breaks the norm is rejected, unless it is marked as a fantasy hill. Each hill needs an automatic trial jump, because a slope that is too flat ends every jump at the same place.
+
+## Scoring
+
+- A jump to the K point is worth 60 points, on flying hills 120. Each metre more or less changes it by 2.0 points on normal, 1.8 on large and 1.2 on flying hills.
+- Five judges give up to 20 points each. The highest and the lowest note are dropped.
+- A headwind takes points away and a tailwind adds them. A lower gate adds points.
+
+The official table of deductions for style was not found.
+
+## What our simulation does
+
+Measured on 2026-12-28 on the K 120 hill (`SIMULATION_VERSION` 6), with a perfect inrun, take-off and landing. The jumper keeps the same distance from the best lean until the landing, and minus means flatter.
+
+| Lean from the best | −10°    | −5°     | −3°     | 0°      | +3°     | +5°     | +10°    | +15°    |
+| ------------------ | ------- | ------- | ------- | ------- | ------- | ------- | ------- | ------- |
+| Headwind 2 m/s     | 124.8 m | 132.5 m | 140.0 m | 148.2 m | 141.5 m | 132.7 m | 117.3 m | 109.7 m |
+| Calm               | 114.9 m | 123.7 m | 131.0 m | 139.1 m | 132.5 m | 124.3 m | 110.3 m | 103.6 m |
+| Tailwind 2 m/s     | 105.1 m | 114.7 m | 121.2 m | 128.5 m | 122.6 m | 115.2 m | 102.2 m | 97.0 m  |
+
+The player cannot lean flatter than 20°, so −10° is reached only in the later part of the flight.
+
+- **A small error costs little, the next degrees cost much:** in a calm 1° takes about 1 m, 2° about 4 m and 3° about 7 m. Far from the best lean the loss grows slowly, so that a beginner still lands safely.
+- **One position for the whole flight is not enough.** The best lean rises from 25° to 37°. The best single pull of the mouse gives about 129.5 m, and constant corrections 137.5 m. A test in `balance.test.ts` guards this difference. Up to version 5 it was only 2 m.
+- A lean that is 5° too flat only in the first second gives 136.9 m, still less than the best 139.1 m.
+- **Close to reality:** the best lean rises during the flight and is smaller in a headwind. The effect of the wind has a similar size, between 9 and 11 m for 2 m/s here and 12 to 16 m in the study.
+- **Different from reality:** the loss around the best lean is steeper than measured, on purpose, because the flight has to need constant attention. A flatter position never lowers the drag below that of the best lean, so it never pays off, not even in the first second. The best lean is also one curve for everybody, without styles.
+
+The lean in the game is not exactly the angle of the skis to the air, so the degrees cannot be copied from research.

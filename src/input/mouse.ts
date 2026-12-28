@@ -4,8 +4,9 @@ import type { Command } from '../simulation/jump.ts'
 const LEFT_BUTTON = 0
 
 export type MouseInput = {
-  readCommand: () => Command
-  resetSteering: (side: number) => void
+  readCommand: (stepEnd: number) => Command
+  resetSteering: () => void
+  startFlight: () => void
   capture: () => void
   release: () => void
   dispose: () => void
@@ -19,33 +20,48 @@ export function createMouseInput(
   const { signal } = listeners
   let pull = 0
   let side = 0
+  let pixelsForFullSide = CONTROL_SETTINGS.pixelsForFullSideOnInrun
   let isSteering = false
   let isHeld = false
-  let newPress: Command | null = null
+  let waitingEvents: PointerEvent[] = []
 
-  element.addEventListener('pointerdown', pressButton, { signal })
-  window.addEventListener('pointerup', releaseButton, { signal })
-  window.addEventListener('pointermove', steer, { signal })
+  element.addEventListener('pointerdown', keepButton, { signal })
+  window.addEventListener('pointerup', keepButton, { signal })
+  window.addEventListener('pointermove', keepMovement, { signal })
   document.addEventListener('pointerlockchange', reportLostLock, { signal })
 
-  function pressButton(event: PointerEvent) {
+  function keepButton(event: PointerEvent) {
     if (event.button === LEFT_BUTTON) {
-      isHeld = true
-      newPress = { press: true, pull, side }
+      waitingEvents.push(event)
     }
   }
 
-  function releaseButton(event: PointerEvent) {
-    if (event.button === LEFT_BUTTON) {
-      isHeld = false
+  function keepMovement(event: PointerEvent) {
+    if (isSteering) {
+      waitingEvents.push(event)
+    }
+  }
+
+  function applyEventsUntil(stepEnd: number) {
+    let hasButtonChanged = false
+    while (!hasButtonChanged) {
+      const [event] = waitingEvents
+      if (!event || event.timeStamp > stepEnd) {
+        return
+      }
+      waitingEvents.shift()
+      if (event.type === 'pointermove') {
+        steer(event)
+      } else {
+        isHeld = event.type === 'pointerdown'
+        hasButtonChanged = true
+      }
     }
   }
 
   function steer(event: PointerEvent) {
-    if (isSteering) {
-      pull += event.movementY / CONTROL_SETTINGS.pixelsForFullPull
-      side += event.movementX / CONTROL_SETTINGS.pixelsForFullSide
-    }
+    pull += event.movementY / CONTROL_SETTINGS.pixelsForFullPull
+    side += event.movementX / pixelsForFullSide
   }
 
   function reportLostLock() {
@@ -60,16 +76,19 @@ export function createMouseInput(
     }
   }
   return {
-    readCommand() {
-      const command = newPress ?? { press: isHeld, pull, side }
-      newPress = null
-      return command
+    readCommand(stepEnd) {
+      applyEventsUntil(stepEnd)
+      return { press: isHeld, pull, side }
     },
-    resetSteering(newSide) {
+    resetSteering() {
       pull = 0
-      side = newSide
+      side = 0
+      pixelsForFullSide = CONTROL_SETTINGS.pixelsForFullSideOnInrun
       isHeld = false
-      newPress = null
+      waitingEvents = []
+    },
+    startFlight() {
+      pixelsForFullSide = CONTROL_SETTINGS.pixelsForFullSideInFlight
     },
     capture() {
       isSteering = true

@@ -18,7 +18,7 @@ export type PlayerSkill = {
   landingLead: number
   landingSpread: number
   aimSpread: number
-  correctsFlight: boolean
+  heldPull: number | null
   correctsInrun: boolean
 }
 
@@ -30,7 +30,7 @@ export const TEST_PLAYERS: Record<PlayerSkill['id'], PlayerSkill> = {
     landingLead: 0.7,
     landingSpread: 0.15,
     aimSpread: 0,
-    correctsFlight: false,
+    heldPull: 0,
     correctsInrun: false,
   },
   average: {
@@ -39,8 +39,8 @@ export const TEST_PLAYERS: Record<PlayerSkill['id'], PlayerSkill> = {
     takeOffSpread: 0.075,
     landingLead: 0.6,
     landingSpread: 0.12,
-    aimSpread: 0.6,
-    correctsFlight: true,
+    aimSpread: 0.88,
+    heldPull: null,
     correctsInrun: true,
   },
   'very-good': {
@@ -49,8 +49,8 @@ export const TEST_PLAYERS: Record<PlayerSkill['id'], PlayerSkill> = {
     takeOffSpread: 0.022,
     landingLead: 0.48,
     landingSpread: 0.05,
-    aimSpread: 0.14,
-    correctsFlight: true,
+    aimSpread: 0.2,
+    heldPull: null,
     correctsInrun: true,
   },
   perfect: {
@@ -60,17 +60,17 @@ export const TEST_PLAYERS: Record<PlayerSkill['id'], PlayerSkill> = {
     landingLead: 0.4,
     landingSpread: 0,
     aimSpread: 0,
-    correctsFlight: true,
+    heldPull: null,
     correctsInrun: true,
   },
 }
 
 const PRESS_DURATION = 0.08
-const TELEMARK_PULL_CHANGE = 0.3
+const TELEMARK_PULL_CHANGE = 0.44
 const AIM_CHANGE_INTERVAL = 0.5
 const PLAYER_SEED_OFFSET = 7919
 const BALANCE_CORRECTION_SPEED = 3
-const PULL_CHANGE_SPEED = 5
+const PULL_CHANGE_SPEED = 7.3
 
 export type JumpRecording = { jump: Jump; commands: Command[] }
 
@@ -150,9 +150,11 @@ function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
     if (timeToGround(state) <= landingLead) {
       isLanding = true
       press(state.time)
-      pull -= skill.correctsFlight ? TELEMARK_PULL_CHANGE : 0
-    } else if (skill.correctsFlight && seenBestLean > 0) {
-      const wanted = (uprightLean - seenBestLean) / leanRange + aimError
+      pull = Math.max(0, pull - TELEMARK_PULL_CHANGE)
+    } else if (seenBestLean > 0) {
+      const bestPull =
+        skill.heldPull ?? (uprightLean - seenBestLean) / leanRange
+      const wanted = clamp(bestPull + aimError, 0, 1)
       const largestChange = PULL_CHANGE_SPEED * STEP
       pull += clamp(wanted - pull, -largestChange, largestChange)
     }

@@ -2,7 +2,7 @@
 
 A single-player ski jumping game in the browser: one jumper's way from junior to champion, seen from behind the jumper's back, with a realistic look. All names are invented.
 
-**Status: stage 1, the first playable jump with grey shapes.** The stages and the user's decisions are in `D:/Projekty/agent-kit/plans/ski-jumping/long-term-plan.md`; read it before any work here. The sources and formulas are in `game-dev-research.md` next to it.
+**Status: stage 1, the first playable jump with grey shapes.** The stages and the user's decisions are in `D:/Projekty/agent-kit/plans/ski-jumping/long-term-plan.md`; read it before any work here. Research on building the game (engine, graphics, sound, similar games) is in `game-dev-research.md` next to it.
 
 ## Stack file
 
@@ -17,7 +17,7 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 
 ## Layout
 
-- `src/simulation` calculates the jump without Three.js, React or the browser. `jump.ts` is the jump itself, `explainJump.ts` replays the recorded commands with one part made perfect at a time, `testPlayers.ts` plays without a person.
+- `src/simulation` calculates the jump without Three.js, React or the browser. `jump.ts` is the jump itself, `explainJump.ts` replays the recorded commands with one part made perfect at a time, `testPlayers.ts` plays without a person, and `balance.ts` holds the lengths those players must reach, for the tests and `npm run simulate` alike.
 - `src/content` holds the data: the hill, the wind, every number of the simulation (`tuning.ts`), the camera and the controls.
 - `src/render`, `src/input` and `src/ui` are the scene, the mouse and the menus. `src/game.ts` joins them and owns the loop. ESLint reports an import that breaks these borders.
 - ESLint reports a function longer than 45 lines, or 70 in `src/ui`. Named inner functions and blank lines do not count, so a `create…` function with many small steps passes. Split the function instead of raising the limit.
@@ -35,7 +35,7 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 ## How to verify a change
 
 - All of the commands above; CI runs the same ones.
-- After a change of the physics or the controls compare `npm run simulate` with the lengths in the plan. The test of stored results fails on every change of the calculation; update it only for an intended one, and raise `SIMULATION_VERSION` with it.
+- After a change of the physics or the controls compare `npm run simulate` with the lengths in the plan. The fixed recordings in `jump.test.ts` fail on every change of the calculation, but not on a change of the test players; update them only for an intended one, and raise `SIMULATION_VERSION` with it.
 - After a visual change look at screenshots of the inrun, the flight and the landing. The browser tests do not judge the look.
 
 ## Traps
@@ -55,6 +55,8 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 - **A new player reaches the first jump without any settings**, and the jump screen has no control that can break the hill.
 - **Easy to play, hard to master.** After every change of the physics or the controls, the test players must still jump the lengths given in the plan; a player who knows only the basics flies about 90 m on the K 120 hill, never 120 m.
 - **The gauge of the best flight position is shown only in training jumps.** In a normal jump it would make the game too easy.
+- **Everything learned about real ski jumping goes to `docs/how-ski-jumping-works.md`, with its source, so that nobody searches for it again:** physics, styles of jumpers, hills, rules and curiosities, and results measured with our simulation, with the date and the `SIMULATION_VERSION`. Look there before searching the web and before changing the flight, and update its last section when the version changes.
+- **A change of `uprightLeanDegrees` or `flattestLeanDegrees` also changes the feel of the mouse, the telemark and the test players,** because the pull is a share of that range. Scale `pixelsForFullPull`, the `telemark…Share` values and the numbers in `testPlayers.ts` with it.
 - **The numbers of the simulation are plain values.** Which of them come from a source is in `docs/physics-sources.md`; all others may be tuned freely. Change that page together with a number it names.
 - **After the user has changed a `.blend` file by hand, that file is the source.** A script must not overwrite it.
 - The interface exists in Polish and English.

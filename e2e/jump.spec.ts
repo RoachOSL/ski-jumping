@@ -31,7 +31,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(simulatePointerLock)
 })
 
-test('a jump ends with a result and the next one starts at once', async ({
+test('a jump ends with a result and the next one starts from the bar', async ({
   page,
 }) => {
   const errors = collectErrors(page)
@@ -52,7 +52,8 @@ test('a jump ends with a result and the next one starts at once', async ({
 
   await result.getByRole('button', { name: 'Jump again' }).click()
   await expect(result).toBeHidden()
-  await expect(page.getByText('Click on the red line')).toBeVisible()
+  await expect(page.getByText('Click to leave the bar')).toBeVisible()
+  await expect(page.getByText('calm', { exact: true })).toBeVisible()
   expect(errors).toEqual([])
 })
 

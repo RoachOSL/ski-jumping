@@ -2,10 +2,11 @@ import { describe, expect, test } from 'vitest'
 import { LARGE_HILL } from '../content/hill.ts'
 import { TUNING } from '../content/tuning.ts'
 import { CALM, type WindSetting } from '../content/wind.ts'
-import { KILOMETRES_PER_HOUR } from './exactMath.ts'
+import { DEGREE, KILOMETRES_PER_HOUR } from './exactMath.ts'
 import { createHill } from './hill.ts'
 import {
   createJump,
+  LONGEST_JUMP_TIME,
   NO_COMMAND,
   STEP,
   type Command,
@@ -42,16 +43,6 @@ function runToResult(
     jump.advance(commandAt(jump.state.time))
   }
   return jump.state.result
-}
-
-function medianDistance(skill: keyof typeof TEST_PLAYERS): number {
-  const distances: number[] = []
-  for (let seed = 1; seed <= 41; seed++) {
-    const { state } = playJump(setupOf({ seed }), TEST_PLAYERS[skill]).jump
-    distances.push(state.result?.distance ?? NaN)
-  }
-  distances.sort((shorter, longer) => shorter - longer)
-  return distances[20] ?? NaN
 }
 
 describe('jump', () => {
@@ -262,6 +253,26 @@ describe('jump', () => {
     expect(steered.isTelemark).toBe(true)
   })
 
+  test('a full pull goes only a little flatter than the best lean', () => {
+    const jump = createJump(setupOf({ wind: headwindOf(2) }))
+    jump.advance({ ...NO_COMMAND, press: true })
+    let sinceEdge = 0
+    for (
+      let time = 0;
+      sinceEdge < 1 && time < LONGEST_JUMP_TIME;
+      time += STEP
+    ) {
+      jump.advance({ ...NO_COMMAND, pull: sinceEdge > 0.2 ? 1 : 0 })
+      const { phase, edgeTime } = jump.state
+      sinceEdge = phase === 'flight' ? jump.state.time - edgeTime : 0
+    }
+    const flatterBy = (jump.state.bestLean - jump.state.lean) / DEGREE
+
+    expect(sinceEdge).toBeGreaterThanOrEqual(1)
+    expect(flatterBy).toBeGreaterThan(3)
+    expect(flatterBy).toBeLessThan(8)
+  })
+
   test('stays valid with extreme commands', () => {
     const extremes = [-1e6, 0, 1e6]
     for (const pull of extremes) {
@@ -282,40 +293,56 @@ describe('jump', () => {
   })
 })
 
-describe('test players', () => {
-  test.each([
-    ['basic', 80, 100],
-    ['average', 105, 120],
-    ['very-good', 125, 135],
-    ['perfect', 136, 143],
-  ] as const)('%s lands between %i and %i m', (skill, shortest, longest) => {
-    const distance = medianDistance(skill)
+describe('fixed recordings', () => {
+  type Movement = [time: number, pull: number, side: number]
 
-    expect(distance).toBeGreaterThanOrEqual(shortest)
-    expect(distance).toBeLessThanOrEqual(longest)
-  })
+  const CORRECTED_FLIGHT: Movement[] = [
+    [3.5, 0, 0.19],
+    [4, 0, 0.63],
+    [4.5, 0, 0.26],
+    [5, 0, -0.06],
+    [5.5, 0, -0.4],
+    [6, 0, -0.04],
+    [6.4, 0.82, 0.08],
+    [7, 0.68, -0.1],
+    [7.5, 0.78, -0.32],
+    [8, 0.8, -0.16],
+    [8.5, 0.64, -0.13],
+    [9, 0.6, -0.28],
+    [9.5, 0.55, 0.3],
+    [10, 0.27, 0.48],
+    [10.5, 0.42, 0.43],
+  ]
+  const ONE_MOVEMENT: Movement[] = [[6.4, 0.5, 0]]
 
-  test('land where they landed before the last change', () => {
-    const distances = Object.values(TEST_PLAYERS).map((skill) => {
-      const { state } = playJump(setupOf({ wind: GUSTS, seed: 7 }), skill).jump
-      return state.result?.exactDistance.toFixed(6)
-    })
-
-    expect(distances).toMatchInlineSnapshot(`
-      [
-        "87.073894",
-        "115.587654",
-        "131.988188",
-        "138.049549",
+  function replayRecording(clicks: number[], movements: Movement[]) {
+    const jump = createJump(setupOf({ wind: GUSTS, seed: 7 }))
+    for (let step = 0; !jump.state.result; step++) {
+      const time = step * STEP
+      const [, pull, side] = movements.findLast(([start]) => start <= time) ?? [
+        0, 0, 0,
       ]
-    `)
-  })
-
-  test('the basic player lands safely every time', () => {
-    for (let seed = 1; seed <= 40; seed++) {
-      const { state } = playJump(setupOf({ seed }), TEST_PLAYERS.basic).jump
-      expect(state.result?.landingStyle).toBe('two-feet')
-      expect(state.result?.distance).toBeLessThan(120)
+      const press = clicks.some((click) => time >= click && time < click + 0.08)
+      jump.advance({ press, pull, side })
     }
+    const { exactDistance, landingStyle } = jump.state.result
+    return `${exactDistance.toFixed(6)} ${landingStyle}`
+  }
+
+  test('land where they landed before the last change of the physics', () => {
+    expect({
+      telemark: replayRecording(
+        [0, 6.17, 10.8],
+        [...CORRECTED_FLIGHT, [10.8, 0, 0]],
+      ),
+      twoFeet: replayRecording([0, 6.1, 9.9], ONE_MOVEMENT),
+      noLanding: replayRecording([0, 6.25], CORRECTED_FLIGHT),
+    }).toMatchInlineSnapshot(`
+      {
+        "noLanding": "110.123534 fall",
+        "telemark": "127.581890 telemark",
+        "twoFeet": "115.320138 two-feet",
+      }
+    `)
   })
 })

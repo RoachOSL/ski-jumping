@@ -5,7 +5,7 @@ import type { Hill } from './hill.ts'
 import { createOscillation, createRandom } from './random.ts'
 import type { TrackSample } from './track.ts'
 
-export const SIMULATION_VERSION = 4
+export const SIMULATION_VERSION = 6
 export const STEP = 1 / 240
 export const LONGEST_JUMP_TIME = 60
 
@@ -305,6 +305,9 @@ export function createJump(setup: JumpSetup): Jump {
   }
 
   function updateBestLean(flightTime: number) {
+    if (state.landingPressTime !== null) {
+      return
+    }
     const rise = clamp(flightTime / tuning.bestLeanRiseTime, 0, 1)
     state.bestLean =
       DEGREE *
@@ -392,7 +395,11 @@ export function createJump(setup: JumpSetup): Jump {
       (state.lean - state.bestLean) / (tuning.liftLossAngleDegrees * DEGREE)
     const steadiness =
       1 - tuning.imbalanceLiftLossShare * state.balance * state.balance
-    const flying = (tuning.bestLiftArea * steadiness) / (1 + error * error)
+    const accuracy = 1 / (1 + error * error)
+    const flying =
+      tuning.bestLiftArea *
+      steadiness *
+      mix(tuning.wrongLeanLiftShare, 1, accuracy)
     return blendLanding(flying, tuning.landingLiftArea)
   }
 

@@ -8,20 +8,12 @@ import type { JumperFrame } from './render/jumperView.ts'
 import { explainJump, type JumpExplanation } from './simulation/explainJump.ts'
 import { createHill } from './simulation/hill.ts'
 import { mix } from './simulation/exactMath.ts'
-import {
-  isRiding,
-  STEP,
-  type JumpState,
-  type Phase,
-} from './simulation/jump.ts'
+import { isRiding, type JumpState, type Phase } from './simulation/jump.ts'
 import {
   createRecordedJump,
   type RecordedJump,
 } from './simulation/recordedJump.ts'
-
-const LONGEST_CATCH_UP = 0.25
-const QUICK_START_BEFORE_EDGE = 75
-const QUICK_START_STEERING = 3
+import { createStepClock } from './simulation/stepClock.ts'
 
 export type GameEvents = {
   onPhase: (phase: Phase) => void
@@ -31,10 +23,8 @@ export type GameEvents = {
   onGraphicsLost: () => void
 }
 
-export type JumpStart = 'gate' | 'close-to-edge'
-
 export type Game = {
-  startJump: (start: JumpStart, wind: WindSetting, seed: number) => void
+  startJump: (wind: WindSetting, seed: number) => void
   pause: () => void
   showRecord: (distance: number | null) => void
   resume: () => void
@@ -54,40 +44,25 @@ export function createGame(
     () => reducedMotion.matches,
   )
   const mouse = createMouseInput(canvas, pause)
+  const clock = createStepClock()
   const listeners = new AbortController()
   const { signal } = listeners
 
   let jump: RecordedJump | null = null
   let phase: Phase = 'gate'
   let isPaused = false
-  let accumulated = 0
-  let previousTime: number | null = null
   const before = createFrame()
   const drawn = createFrame()
 
-  function startJump(start: JumpStart, wind: WindSetting, seed: number) {
+  function startJump(wind: WindSetting, seed: number) {
     jump = createRecordedJump({ hill, tuning: TUNING, wind, seed })
-    const side = start === 'close-to-edge' ? rideTowardsEdge(jump) : 0
-    mouse.resetSteering(side)
+    mouse.resetSteering()
     phase = jump.state.phase
-    accumulated = 0
+    clock.restart()
     isPaused = false
     copyFrame(before, jump.state)
     scene.startJump()
     events.onPhase(phase)
-    if (phase === 'inrun') {
-      mouse.capture()
-    }
-  }
-
-  function rideTowardsEdge({ state, advance }: RecordedJump): number {
-    const start = hill.inrun.length - QUICK_START_BEFORE_EDGE
-    let side = 0
-    while (state.trackLength < start) {
-      advance({ press: state.phase === 'gate', pull: 0, side })
-      side -= state.balance * STEP * QUICK_START_STEERING
-    }
-    return side
   }
 
   function pause() {
@@ -98,11 +73,14 @@ export function createGame(
     }
   }
 
-  function advanceJump(current: RecordedJump) {
-    copyFrame(before, current.state)
-    current.advance(mouse.readCommand())
-    if (current.state.phase !== phase) {
-      handlePhaseChange(current)
+  function advanceJump(stepEnd: number) {
+    if (!jump) {
+      return
+    }
+    copyFrame(before, jump.state)
+    jump.advance(mouse.readCommand(stepEnd))
+    if (jump.state.phase !== phase) {
+      handlePhaseChange(jump)
     }
   }
 
@@ -112,6 +90,9 @@ export function createGame(
     if (phase === 'inrun') {
       mouse.capture()
     }
+    if (phase === 'flight') {
+      mouse.startFlight()
+    }
     if (phase === 'outrun') {
       mouse.release()
       events.onResult(explainJump(current.setup, current.commands, CALM))
@@ -119,22 +100,14 @@ export function createGame(
   }
 
   function drawFrame(time: number) {
-    const elapsed = Math.min(
-      (time - (previousTime ?? time)) / 1000,
-      LONGEST_CATCH_UP,
-    )
-    previousTime = time
+    const elapsed = clock.passTime(time)
     if (!jump) {
       return
     }
     if (!isPaused) {
-      accumulated += elapsed
-      while (accumulated >= STEP) {
-        advanceJump(jump)
-        accumulated -= STEP
-      }
+      clock.runSteps(time, advanceJump)
     }
-    blendFrame(drawn, before, jump.state, accumulated / STEP)
+    blendFrame(drawn, before, jump.state, clock.shareOfNextStep())
     scene.draw(drawn, isPaused ? 0 : elapsed)
     events.onFrame(jump.state)
   }

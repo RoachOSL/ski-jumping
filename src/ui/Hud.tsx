@@ -2,6 +2,8 @@ import { useImperativeHandle, useRef, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { clamp, DEGREE, KILOMETRES_PER_HOUR } from '../simulation/exactMath.ts'
 import { isRiding, type JumpState, type Phase } from '../simulation/jump.ts'
+import { WindGauge, type WindGaugeHandle } from './WindGauge.tsx'
+import { writeText } from './writeText.ts'
 
 export type HudHandle = { update: (state: JumpState) => void }
 
@@ -11,12 +13,12 @@ type HudProps = {
   isTraining: boolean
 }
 
-const SHOWN_LEAN_ERROR_DEGREES = 20
+const SHOWN_LEAN_ERROR_DEGREES = 12
 
 export function Hud({ ref, phase, isTraining }: HudProps) {
   const { t } = useTranslation()
   const speedRef = useRef<HTMLSpanElement>(null)
-  const windRef = useRef<HTMLSpanElement>(null)
+  const windRef = useRef<WindGaugeHandle>(null)
   const balanceRef = useRef<HTMLDivElement>(null)
   const leanRef = useRef<HTMLDivElement>(null)
 
@@ -26,7 +28,7 @@ export function Hud({ ref, phase, isTraining }: HudProps) {
         speedRef.current,
         String(Math.round(state.speed * KILOMETRES_PER_HOUR)),
       )
-      writeText(windRef.current, state.headwind.toFixed(1))
+      windRef.current?.update(state)
       move(balanceRef.current, 'left', 50 + state.balance * 50)
       move(leanRef.current, 'top', leanShare(state.lean - state.bestLean))
     },
@@ -34,16 +36,15 @@ export function Hud({ ref, phase, isTraining }: HudProps) {
 
   return (
     <div className="hud">
-      <dl className="readings">
-        <dt>{t('hud.speed')}</dt>
-        <dd>
-          <span ref={speedRef} /> {t('hud.speedUnit')}
-        </dd>
-        <dt>{t('hud.wind')}</dt>
-        <dd>
-          <span ref={windRef} /> {t('hud.windUnit')}
-        </dd>
-      </dl>
+      <div className="readings">
+        <WindGauge ref={windRef} />
+        <dl>
+          <dt>{t('hud.speed')}</dt>
+          <dd>
+            <span ref={speedRef} /> {t('hud.speedUnit')}
+          </dd>
+        </dl>
+      </div>
       <div
         className="balance"
         hidden={!isRiding(phase)}
@@ -68,12 +69,6 @@ export function Hud({ ref, phase, isTraining }: HudProps) {
 function leanShare(leanError: number): number {
   const share = 0.5 - leanError / (2 * SHOWN_LEAN_ERROR_DEGREES * DEGREE)
   return clamp(share, 0, 1) * 100
-}
-
-function writeText(element: HTMLElement | null, text: string) {
-  if (element && element.textContent !== text) {
-    element.textContent = text
-  }
 }
 
 function move(

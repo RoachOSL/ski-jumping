@@ -1,6 +1,12 @@
 import { LARGE_HILL } from '../src/content/hill.ts'
 import { TUNING } from '../src/content/tuning.ts'
-import { WIND_SETTINGS } from '../src/content/wind.ts'
+import { CALM, WIND_SETTINGS } from '../src/content/wind.ts'
+import {
+  findLengthProblems,
+  JUMPS_PER_PLAYER,
+  measureLengths,
+  playManyJumps,
+} from '../src/simulation/balance.ts'
 import { createHill } from '../src/simulation/hill.ts'
 import { KILOMETRES_PER_HOUR } from '../src/simulation/exactMath.ts'
 import {
@@ -10,9 +16,8 @@ import {
   type JumpState,
 } from '../src/simulation/jump.ts'
 import { createRandom } from '../src/simulation/random.ts'
-import { playJump, TEST_PLAYERS } from '../src/simulation/testPlayers.ts'
+import { TEST_PLAYERS } from '../src/simulation/testPlayers.ts'
 
-const JUMPS_PER_GROUP = 250
 const RANDOM_JUMPS = 1000
 const LONGEST_JUMP = 175
 
@@ -45,49 +50,42 @@ function checkEnd(state: JumpState, label: string) {
   }
 }
 
-function percentile(sorted: number[], share: number): number {
-  return sorted[Math.floor((sorted.length - 1) * share)] ?? NaN
+function countLandings(jumps: JumpState[]): string {
+  const counts: Record<string, number> = {}
+  for (const { result } of jumps) {
+    if (result) {
+      counts[result.landingStyle] = (counts[result.landingStyle] ?? 0) + 1
+    }
+  }
+  return Object.entries(counts)
+    .map(([style, count]) => `${style} ${count}`)
+    .join(', ')
 }
 
 const rows = []
 for (const wind of WIND_SETTINGS) {
   for (const skill of Object.values(TEST_PLAYERS)) {
-    const distances: number[] = []
-    const styles: Record<string, number> = {}
-    let edgeSpeeds = 0
-    let hardestImpact = 0
-    for (let seed = 1; seed <= JUMPS_PER_GROUP; seed++) {
-      const label = `${skill.id}, ${wind.id}, seed ${seed}`
-      const { state } = playJump(
-        { hill, tuning: TUNING, wind, seed },
-        skill,
-      ).jump
+    const jumps = playManyJumps({ hill, tuning: TUNING, wind }, skill)
+    jumps.forEach((state, index) => {
+      const label = `${skill.id}, ${wind.id}, seed ${index + 1}`
       checkState(state, label)
       checkEnd(state, label)
-      if (state.result) {
-        distances.push(state.result.distance)
-        styles[state.result.landingStyle] =
-          (styles[state.result.landingStyle] ?? 0) + 1
-        hardestImpact = Math.max(hardestImpact, state.result.impactSpeed)
-      }
-      edgeSpeeds += state.edgeSpeed
+    })
+    const lengths = measureLengths(jumps)
+    if (wind === CALM) {
+      problems.push(...findLengthProblems(skill.id, lengths))
     }
-    distances.sort((shorter, longer) => shorter - longer)
+    const edgeSpeeds = jumps.reduce((sum, { edgeSpeed }) => sum + edgeSpeed, 0)
+    const impacts = jumps.map(({ result }) => result?.impactSpeed ?? 0)
     rows.push({
       wind: wind.id,
       player: skill.id,
-      shortest: distances[0],
-      p10: percentile(distances, 0.1),
-      median: percentile(distances, 0.5),
-      p90: percentile(distances, 0.9),
-      longest: distances.at(-1),
+      ...lengths,
       'edge km/h': Number(
-        ((edgeSpeeds / JUMPS_PER_GROUP) * KILOMETRES_PER_HOUR).toFixed(1),
+        ((edgeSpeeds / jumps.length) * KILOMETRES_PER_HOUR).toFixed(1),
       ),
-      impact: Number(hardestImpact.toFixed(1)),
-      landings: Object.entries(styles)
-        .map(([style, count]) => `${style} ${count}`)
-        .join(', '),
+      impact: Number(Math.max(...impacts).toFixed(1)),
+      landings: countLandings(jumps),
     })
   }
 }
@@ -117,7 +115,7 @@ for (let seed = 1; seed <= RANDOM_JUMPS; seed++) {
 }
 
 const jumpCount =
-  WIND_SETTINGS.length * Object.keys(TEST_PLAYERS).length * JUMPS_PER_GROUP +
+  WIND_SETTINGS.length * Object.keys(TEST_PLAYERS).length * JUMPS_PER_PLAYER +
   RANDOM_JUMPS
 if (problems.length > 0) {
   console.error(problems.slice(0, 20).join('\n'))
