@@ -13,7 +13,7 @@ type ResultPanelProps = {
 
 const PARTS = ['inrun', 'takeOff', 'flight', 'landing', 'wind'] as const
 const ON_TIME_MILLISECONDS = 15
-const GOOD_LEAN_DEGREES = 3
+const GOOD_LEAN_DEGREES = 1
 
 export function ResultPanel({
   explanation,

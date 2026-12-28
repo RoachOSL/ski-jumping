@@ -13,7 +13,7 @@ type HudProps = {
   isTraining: boolean
 }
 
-const SHOWN_LEAN_ERROR_DEGREES = 20
+const SHOWN_LEAN_ERROR_DEGREES = 12
 
 export function Hud({ ref, phase, isTraining }: HudProps) {
   const { t } = useTranslation()

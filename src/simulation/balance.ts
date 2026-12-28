@@ -50,9 +50,10 @@ const EXPECTED_WITHOUT_WIND: Record<PlayerSkill['id'], ExpectedLengths> = {
 export function playManyJumps(
   setup: Omit<JumpSetup, 'seed'>,
   skill: PlayerSkill,
+  count = JUMPS_PER_PLAYER,
 ): JumpState[] {
   return Array.from(
-    { length: JUMPS_PER_PLAYER },
+    { length: count },
     (_, index) => playJump({ ...setup, seed: index + 1 }, skill).jump.state,
   )
 }

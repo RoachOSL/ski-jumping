@@ -332,16 +332,16 @@ describe('fixed recordings', () => {
   test('land where they landed before the last change of the physics', () => {
     expect({
       telemark: replayRecording(
-        [0, 6.17, 10.9],
-        [...CORRECTED_FLIGHT, [10.9, 0, 0]],
+        [0, 6.17, 10.8],
+        [...CORRECTED_FLIGHT, [10.8, 0, 0]],
       ),
       twoFeet: replayRecording([0, 6.1, 9.9], ONE_MOVEMENT),
       noLanding: replayRecording([0, 6.25], CORRECTED_FLIGHT),
     }).toMatchInlineSnapshot(`
       {
-        "noLanding": "112.383732 fall",
-        "telemark": "129.441552 telemark",
-        "twoFeet": "117.651885 two-feet",
+        "noLanding": "110.123534 fall",
+        "telemark": "127.581890 telemark",
+        "twoFeet": "115.320138 two-feet",
       }
     `)
   })
