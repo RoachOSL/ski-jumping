@@ -28,9 +28,24 @@ function jumpAfterWaiting(seconds: number) {
 }
 
 test('explains a jump after a long wait on the bar', () => {
-  const { state, commands } = jumpAfterWaiting(70)
+  const jump = jumpAfterWaiting(70)
 
-  expect(explainJump(setup, commands, CALM).result).toEqual(state.result)
+  expect(explainJump(jump.setup, jump.commands, CALM).result).toEqual(
+    jump.state.result,
+  )
+})
+
+test('the wind seen on the bar keeps blowing after the start', () => {
+  const { state, advance } = createRecordedJump(setup)
+  for (let waited = 0; waited < 5; waited += STEP) {
+    advance(NO_COMMAND)
+  }
+  const windOnTheBar = state.headwind
+  advance({ ...NO_COMMAND, press: true })
+  advance(NO_COMMAND)
+
+  expect(state.phase).toBe('inrun')
+  expect(Math.abs(state.headwind - windOnTheBar)).toBeLessThan(0.05)
 })
 
 test('records nothing after the landing', () => {

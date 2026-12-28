@@ -11,14 +11,20 @@ export type RecordedJump = Jump & { commands: Command[] }
 export function createRecordedJump(setup: JumpSetup): RecordedJump {
   const jump = createJump(setup)
   const commands: Command[] = []
+  const recorded: RecordedJump = { ...jump, commands, advance }
 
   function advance(command: Command) {
-    const wasRiding = isRiding(jump.state.phase)
+    const { state } = jump
+    const wasRiding = isRiding(state.phase)
+    const windStart = state.windTime
     jump.advance(command)
-    if (wasRiding || isRiding(jump.state.phase)) {
+    if (!wasRiding && state.phase === 'inrun') {
+      recorded.setup = { ...setup, windStart }
+    }
+    if (wasRiding || isRiding(state.phase)) {
       commands.push(command)
     }
   }
 
-  return { ...jump, commands, advance }
+  return recorded
 }

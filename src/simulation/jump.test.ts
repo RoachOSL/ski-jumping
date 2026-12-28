@@ -235,6 +235,33 @@ describe('jump', () => {
     })
   })
 
+  test('can be steered and landed after a missed take-off', () => {
+    const missTakeOffAndPull = (pull: number) => {
+      const jump = createJump(setupOf({ perfect: { inrun: true } }))
+      jump.advance({ ...NO_COMMAND, press: true })
+      while (!jump.state.result) {
+        const { phase, time, edgeTime, height } = jump.state
+        const sinceEdge = phase === 'flight' ? time - edgeTime : 0
+        const isLanding = sinceEdge > 1 && height < 5
+        jump.advance({
+          press: isLanding,
+          pull: sinceEdge > 0.2 && !isLanding ? pull : 0,
+          side: 0,
+        })
+      }
+      return jump.state
+    }
+    const upright = missTakeOffAndPull(0)
+    const steered = missTakeOffAndPull(0.5)
+
+    expect(steered.takeOffSpeed).toBe(0)
+    expect(steered.lean).toBeLessThan(upright.lean - 0.2)
+    expect(steered.result?.distance).toBeGreaterThan(
+      Number(upright.result?.distance),
+    )
+    expect(steered.isTelemark).toBe(true)
+  })
+
   test('stays valid with extreme commands', () => {
     const extremes = [-1e6, 0, 1e6]
     for (const pull of extremes) {
@@ -276,10 +303,10 @@ describe('test players', () => {
 
     expect(distances).toMatchInlineSnapshot(`
       [
-        "87.084885",
-        "115.647054",
-        "132.018011",
-        "138.065909",
+        "87.073894",
+        "115.587654",
+        "131.988188",
+        "138.049549",
       ]
     `)
   })
