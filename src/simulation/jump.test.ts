@@ -251,7 +251,7 @@ describe('jump', () => {
     expect(uprightLean - jump.state.lean).toBeGreaterThan(leanRange * 0.7)
   })
 
-  test('the ski position penalty grows from 50 to 75 ms after take-off', () => {
+  test('the ski position penalty grows from 50 to 100 ms after take-off', () => {
     const fallingSpeedAfter = (
       duration: number,
       pull: number,
@@ -275,11 +275,11 @@ describe('jump', () => {
     }
 
     expect(fallingSpeedAfter(0.045, 0)).toBe(fallingSpeedAfter(0.045, 1))
-    expect(fallingSpeedAfter(0.07, 0)).toBeLessThan(
-      fallingSpeedAfter(0.07, 0, TUNING.freeLeanTime + 0.001),
+    expect(fallingSpeedAfter(0.09, 0)).toBeLessThan(
+      fallingSpeedAfter(0.09, 0, 0.075),
     )
-    expect(fallingSpeedAfter(0.09, 0)).toBeGreaterThan(
-      fallingSpeedAfter(0.09, 1),
+    expect(fallingSpeedAfter(0.11, 0)).toBeGreaterThan(
+      fallingSpeedAfter(0.11, 1),
     )
   })
 
@@ -549,9 +549,9 @@ describe('fixed recordings', () => {
       noLanding: replayRecording([0, 6.25], CORRECTED_FLIGHT),
     }).toMatchInlineSnapshot(`
       {
-        "noLanding": "115.432441 fall",
-        "telemark": "108.894618 telemark",
-        "twoFeet": "121.754868 two-feet",
+        "noLanding": "115.579553 fall",
+        "telemark": "109.039743 telemark",
+        "twoFeet": "121.853841 two-feet",
       }
     `)
   })
