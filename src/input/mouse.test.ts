@@ -21,23 +21,33 @@ function click() {
   canvas.dispatchEvent(Object.assign(new Event('pointerdown'), { button: 0 }))
 }
 
-function pullMouse(pixels: number) {
+function moveMouse(movementX: number, movementY: number) {
   window.dispatchEvent(
-    Object.assign(new Event('pointermove'), {
-      movementX: 0,
-      movementY: pixels,
-    }),
+    Object.assign(new Event('pointermove'), { movementX, movementY }),
   )
 }
 
 test('keeps a movement made right after the click in the same frame', () => {
   const mouse = createMouseInput(canvas, () => {})
   mouse.capture()
-  pullMouse(HALF_PULL)
+  moveMouse(0, HALF_PULL)
   click()
-  pullMouse(HALF_PULL)
+  moveMouse(0, HALF_PULL)
 
   expect(mouse.readCommand()).toEqual({ press: true, pull: 0.5, side: 0 })
   expect(mouse.readCommand()).toEqual({ press: true, pull: 1, side: 0 })
+  mouse.dispose()
+})
+
+test('the same movement to the side steers less on the inrun than in flight', () => {
+  const mouse = createMouseInput(canvas, () => {})
+  mouse.capture()
+  moveMouse(100, 0)
+  const inrunSide = mouse.readCommand().side
+  mouse.startFlight()
+  moveMouse(100, 0)
+  const flightSide = mouse.readCommand().side - inrunSide
+
+  expect(inrunSide / flightSide).toBeCloseTo(0.8, 2)
   mouse.dispose()
 })

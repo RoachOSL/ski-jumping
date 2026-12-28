@@ -20,8 +20,6 @@ import {
 } from './simulation/recordedJump.ts'
 
 const LONGEST_CATCH_UP = 0.25
-const QUICK_START_BEFORE_EDGE = 75
-const QUICK_START_STEERING = 3
 
 export type GameEvents = {
   onPhase: (phase: Phase) => void
@@ -31,10 +29,8 @@ export type GameEvents = {
   onGraphicsLost: () => void
 }
 
-export type JumpStart = 'gate' | 'close-to-edge'
-
 export type Game = {
-  startJump: (start: JumpStart, wind: WindSetting, seed: number) => void
+  startJump: (wind: WindSetting, seed: number) => void
   pause: () => void
   showRecord: (distance: number | null) => void
   resume: () => void
@@ -65,29 +61,15 @@ export function createGame(
   const before = createFrame()
   const drawn = createFrame()
 
-  function startJump(start: JumpStart, wind: WindSetting, seed: number) {
+  function startJump(wind: WindSetting, seed: number) {
     jump = createRecordedJump({ hill, tuning: TUNING, wind, seed })
-    const side = start === 'close-to-edge' ? rideTowardsEdge(jump) : 0
-    mouse.resetSteering(side)
+    mouse.resetSteering()
     phase = jump.state.phase
     accumulated = 0
     isPaused = false
     copyFrame(before, jump.state)
     scene.startJump()
     events.onPhase(phase)
-    if (phase === 'inrun') {
-      mouse.capture()
-    }
-  }
-
-  function rideTowardsEdge({ state, advance }: RecordedJump): number {
-    const start = hill.inrun.length - QUICK_START_BEFORE_EDGE
-    let side = 0
-    while (state.trackLength < start) {
-      advance({ press: state.phase === 'gate', pull: 0, side })
-      side -= state.balance * STEP * QUICK_START_STEERING
-    }
-    return side
   }
 
   function pause() {
@@ -111,6 +93,9 @@ export function createGame(
     events.onPhase(phase)
     if (phase === 'inrun') {
       mouse.capture()
+    }
+    if (phase === 'flight') {
+      mouse.startFlight()
     }
     if (phase === 'outrun') {
       mouse.release()

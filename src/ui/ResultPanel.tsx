@@ -9,7 +9,6 @@ type ResultPanelProps = {
   explanation: JumpExplanation
   isRecord: boolean
   onAgain: () => void
-  onFromTop: () => void
 }
 
 const PARTS = ['inrun', 'takeOff', 'flight', 'landing', 'wind'] as const
@@ -20,7 +19,6 @@ export function ResultPanel({
   explanation,
   isRecord,
   onAgain,
-  onFromTop,
 }: ResultPanelProps) {
   const { t, i18n } = useTranslation()
   const againRef = useRef<HTMLButtonElement>(null)
@@ -54,19 +52,14 @@ export function ResultPanel({
       </dl>
       <MetresTable metres={explanation.metres} />
       <FlightGraph path={explanation.path} bestPath={explanation.bestPath} />
-      <div className="result-actions">
-        <button
-          ref={againRef}
-          type="button"
-          className="primary"
-          onClick={onAgain}
-        >
-          {t('result.again')}
-        </button>
-        <button type="button" onClick={onFromTop}>
-          {t('result.fromTop')}
-        </button>
-      </div>
+      <button
+        ref={againRef}
+        type="button"
+        className="primary"
+        onClick={onAgain}
+      >
+        {t('result.again')}
+      </button>
     </section>
   )
 }

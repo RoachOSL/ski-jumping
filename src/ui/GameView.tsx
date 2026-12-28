@@ -1,12 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CALM, WIND_SETTINGS, type WindSetting } from '../content/wind.ts'
-import {
-  createGame,
-  type Game,
-  type GameEvents,
-  type JumpStart,
-} from '../game.ts'
+import { createGame, type Game, type GameEvents } from '../game.ts'
 import type { JumpExplanation } from '../simulation/explainJump.ts'
 import type { Phase } from '../simulation/jump.ts'
 import { CameraPanel } from './CameraPanel.tsx'
@@ -56,7 +51,7 @@ export function GameView({ isCovered }: GameViewProps) {
           isTraining={isTraining}
           onWindChange={(setting) => {
             setWind(setting)
-            startJump('gate', setting)
+            startJump(setting)
           }}
           onTrainingChange={setIsTraining}
         />
@@ -76,8 +71,7 @@ export function GameView({ isCovered }: GameViewProps) {
         <ResultPanel
           explanation={explanation}
           isRecord={longest.isNew}
-          onAgain={() => startJump('close-to-edge', wind)}
-          onFromTop={() => startJump('gate', wind)}
+          onAgain={() => startJump(wind)}
         />
       )}
     </div>
@@ -118,7 +112,7 @@ function useGame(
       return
     }
     gameRef.current = game
-    game.startJump('gate', CALM, randomSeed())
+    game.startJump(CALM, randomSeed())
     return () => {
       gameRef.current = null
       game.dispose()
@@ -135,10 +129,10 @@ function useGame(
     }
   }, [isCovered])
 
-  function startJump(start: JumpStart, wind: WindSetting) {
+  function startJump(wind: WindSetting) {
     setExplanation(null)
     setIsPaused(false)
-    gameRef.current?.startJump(start, wind, randomSeed())
+    gameRef.current?.startJump(wind, randomSeed())
   }
 
   function resume() {

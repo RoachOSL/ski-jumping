@@ -5,7 +5,8 @@ const LEFT_BUTTON = 0
 
 export type MouseInput = {
   readCommand: () => Command
-  resetSteering: (side: number) => void
+  resetSteering: () => void
+  startFlight: () => void
   capture: () => void
   release: () => void
   dispose: () => void
@@ -19,6 +20,7 @@ export function createMouseInput(
   const { signal } = listeners
   let pull = 0
   let side = 0
+  let pixelsForFullSide = CONTROL_SETTINGS.pixelsForFullSideOnInrun
   let isSteering = false
   let isHeld = false
   let newPress: Command | null = null
@@ -44,7 +46,7 @@ export function createMouseInput(
   function steer(event: PointerEvent) {
     if (isSteering) {
       pull += event.movementY / CONTROL_SETTINGS.pixelsForFullPull
-      side += event.movementX / CONTROL_SETTINGS.pixelsForFullSide
+      side += event.movementX / pixelsForFullSide
     }
   }
 
@@ -65,11 +67,15 @@ export function createMouseInput(
       newPress = null
       return command
     },
-    resetSteering(newSide) {
+    resetSteering() {
       pull = 0
-      side = newSide
+      side = 0
+      pixelsForFullSide = CONTROL_SETTINGS.pixelsForFullSideOnInrun
       isHeld = false
       newPress = null
+    },
+    startFlight() {
+      pixelsForFullSide = CONTROL_SETTINGS.pixelsForFullSideInFlight
     },
     capture() {
       isSteering = true
