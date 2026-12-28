@@ -35,6 +35,7 @@ export const TUNING = {
   headwindLeanShiftDegrees: -1.2, // for each m/s of headwind
   leanResponseTime: 0.08,
   freeLeanTime: 0.05,
+  fullLeanPenaltyTime: 0.075,
   balanceResponseTime: 0.12,
 
   inrunDriftShare: 0.19,

@@ -43,8 +43,9 @@ export const pl: typeof en = {
     },
     balance: 'Równowaga',
     position: 'Pozycja w locie',
-    tooFlat: 'płasko',
-    tooUpright: 'prosto',
+    pullBack: 'Pociągnij mysz do siebie',
+    pushForward: 'Popchnij mysz do przodu',
+    holdPosition: 'Dobra pozycja',
   },
   wind: {
     none: 'Bez wiatru',
