@@ -13,7 +13,7 @@ const hill = createHill(LARGE_HILL)
 function explain(skill: keyof typeof TEST_PLAYERS, wind: WindSetting = CALM) {
   const setup: JumpSetup = { hill, tuning: TUNING, wind, seed: 3 }
   const { jump, commands } = playJump(setup, TEST_PLAYERS[skill])
-  return { state: jump.state, explanation: explainJump(setup, commands) }
+  return { state: jump.state, explanation: explainJump(setup, commands, CALM) }
 }
 
 test('explains the jump that was played', () => {
@@ -45,10 +45,10 @@ test('names the metres lost on the inrun', () => {
   const crooked = commands.map((command, index) =>
     index === 0 ? command : { ...command, side: 0.7 },
   )
-  const straight = explainJump(setup, commands).metres
+  const straight = explainJump(setup, commands, CALM).metres
 
   expect(straight.inrun).toBeGreaterThan(-1)
-  expect(explainJump(setup, crooked).metres.inrun).toBeLessThan(-8)
+  expect(explainJump(setup, crooked, CALM).metres.inrun).toBeLessThan(-8)
 })
 
 test('shows the metres given by the wind', () => {
@@ -83,11 +83,11 @@ test('a fall names its cause', () => {
       : command,
   )
 
-  expect(explainJump(setup, untilGround).result).toMatchObject({
+  expect(explainJump(setup, untilGround, CALM).result).toMatchObject({
     landingStyle: 'fall',
     fallCause: 'no-landing',
   })
-  expect(explainJump(setup, lateClick).result).toMatchObject({
+  expect(explainJump(setup, lateClick, CALM).result).toMatchObject({
     landingStyle: 'fall',
     fallCause: 'late-landing',
   })

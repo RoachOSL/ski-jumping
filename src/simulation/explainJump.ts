@@ -30,12 +30,12 @@ export type JumpExplanation = {
 const LONGEST_JUMP_TIME = 60
 const LEAN_SETTLING_TIME = 0.35
 const PATH_INTERVAL = 12
-const CALM_WIND: WindSetting = { id: 'none', headwind: 0, gustStrength: 0 }
 const NO_COMMAND: Command = { press: false, pull: 0, side: 0 }
 
 export function explainJump(
   setup: JumpSetup,
   commands: Command[],
+  calmWind: WindSetting,
 ): JumpExplanation {
   const actual = trace(setup, commands)
   const distanceWith = (perfect: Partial<Perfection>) =>
@@ -53,7 +53,7 @@ export function explainJump(
     takeOff: true,
     flight: true,
   })
-  const withoutWind = trace({ ...setup, wind: CALM_WIND }, commands)
+  const withoutWind = trace({ ...setup, wind: calmWind }, commands)
 
   return {
     result: actual.result,

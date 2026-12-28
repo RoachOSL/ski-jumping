@@ -1,7 +1,7 @@
 import { CAMERA_SETTINGS } from './content/camera.ts'
 import { LARGE_HILL } from './content/hill.ts'
 import { TUNING } from './content/tuning.ts'
-import type { WindSetting } from './content/wind.ts'
+import { CALM, type WindSetting } from './content/wind.ts'
 import { createMouseInput } from './input/mouse.ts'
 import { createGameScene } from './render/scene.ts'
 import type { JumperFrame } from './render/jumperView.ts'
@@ -110,7 +110,7 @@ export function createGame(
       }
       if (phase === 'outrun') {
         mouse.release()
-        events.onResult(explainJump(current.setup, commands))
+        events.onResult(explainJump(current.setup, commands, CALM))
       }
     }
   }
