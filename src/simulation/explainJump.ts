@@ -32,7 +32,7 @@ export type JumpExplanation = Trace & {
   bestPath: PathPoint[]
 }
 
-const LEAN_SETTLING_TIME = 0.35
+const LEAN_SETTLING_TIME = 0.6
 const PATH_INTERVAL = 12
 
 export function explainJump(

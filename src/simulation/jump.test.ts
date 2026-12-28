@@ -197,6 +197,44 @@ describe('jump', () => {
     expect(jump.state.landingPressTime).toBeNull()
   })
 
+  describe('decides what a click near the edge means', () => {
+    const setup = setupOf({ perfect: { inrun: true } })
+    const { edgeTime } = playJump(setup, TEST_PLAYERS.perfect).jump.state
+
+    function clickAt(...offsets: number[]) {
+      const jump = createJump(setup)
+      jump.advance({ ...NO_COMMAND, press: true })
+      while (!jump.state.result) {
+        const sinceEdge = jump.state.time - edgeTime
+        const press = offsets.some(
+          (offset) => Math.abs(sinceEdge - offset) < 0.02,
+        )
+        jump.advance({ ...NO_COMMAND, press })
+      }
+      return jump.state
+    }
+
+    test('a click 0.4 s before the edge is an early take-off', () => {
+      const { takeOffError, takeOffSpeed } = clickAt(-0.4)
+
+      expect(takeOffError).toBeCloseTo(-0.4, 1)
+      expect(takeOffSpeed).toBeGreaterThan(1)
+    })
+
+    test('a click 0.7 s before the edge does not use up the take-off', () => {
+      expect(clickAt(-0.7).takeOffPressTime).toBeNull()
+      expect(clickAt(-0.7, 0).takeOffError).toBeCloseTo(0, 1)
+    })
+
+    test('a click 0.4 s after the edge does not start the landing', () => {
+      expect(clickAt(0.4).landingPressTime).toBeNull()
+    })
+
+    test('a click 0.6 s after the edge starts the landing', () => {
+      expect(clickAt(0.6).landingPressTime).not.toBeNull()
+    })
+  })
+
   test('stays valid with extreme commands', () => {
     const extremes = [-1e6, 0, 1e6]
     for (const pull of extremes) {

@@ -150,7 +150,7 @@ test('a slow inrun does not count as a bad flight', () => {
 
 test('does not judge the position in a flight that was too short', () => {
   const { jump, commands } = playJump(setup, TEST_PLAYERS.perfect)
-  const landingPress = Math.round((jump.state.edgeTime + 0.32) / STEP)
+  const landingPress = Math.round((jump.state.edgeTime + 0.52) / STEP)
   const landedAtOnce = commands.map((command, index) => ({
     ...command,
     press: command.press || index >= landingPress,

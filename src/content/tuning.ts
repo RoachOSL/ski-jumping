@@ -12,7 +12,8 @@ export const TUNING = {
   bestTakeOffSpeed: 2.8,
   weakestTakeOffSpeed: 1.2,
   takeOffTimeTolerance: 0.09, // an error that halves the push
-  takeOffTimeWindow: 0.3,
+  earliestTakeOffPressBeforeEdge: 0.5,
+  earliestLandingPressAfterEdge: 0.5,
   lateTakeOffTimeLimit: 0.15,
   takeOffImbalanceLossShare: 0.15,
 

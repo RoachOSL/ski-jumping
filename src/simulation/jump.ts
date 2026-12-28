@@ -5,7 +5,7 @@ import type { Hill } from './hill.ts'
 import { createOscillation, createRandom } from './random.ts'
 import type { TrackSample } from './track.ts'
 
-export const SIMULATION_VERSION = 2
+export const SIMULATION_VERSION = 3
 export const STEP = 1 / 240
 export const LONGEST_JUMP_TIME = 60
 
@@ -207,7 +207,7 @@ export function createJump(setup: JumpSetup): Jump {
     const isInWindow =
       state.phase === 'flight'
         ? state.time - state.edgeTime < tuning.lateTakeOffTimeLimit
-        : remaining < state.speed * tuning.takeOffTimeWindow
+        : remaining < state.speed * tuning.earliestTakeOffPressBeforeEdge
     if (state.takeOffPressTime === null && isInWindow) {
       state.takeOffPressTime = state.time
       startPull(command)
@@ -271,7 +271,7 @@ export function createJump(setup: JumpSetup): Jump {
     )
 
     if (isPressed) {
-      if (flightTime < tuning.takeOffTimeWindow) {
+      if (flightTime < tuning.earliestLandingPressAfterEdge) {
         handleLateTakeOffPress(command)
       } else if (state.landingPressTime === null) {
         state.landingPressTime = state.time
