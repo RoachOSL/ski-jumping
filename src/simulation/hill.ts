@@ -1,13 +1,17 @@
 import type { HillDefinition } from '../content/hill.ts'
-import { cosine, PI, sine, tangent } from './exactMath.ts'
+import { cosine, DEGREE, sine, tangent } from './exactMath.ts'
 import { createTrack, type Point, type Track } from './track.ts'
 
-const DEGREE = PI / 180
 const FINE_SPACING = 0.02
 const HILL_SIZE_RATIO = 0.9
 const STEEPEST_INRUN_DEGREES = 37
 const STEEPEST_LANDING_DEGREES = 37
 const SHORTEST_OUTRUN = 45
+const LOWEST_HEIGHT_TO_LENGTH = { divisor: 800, base: 0.4 }
+const HIGHEST_HEIGHT_TO_LENGTH = { divisor: 1000, base: 0.48 }
+const TABLE_ANGLE_DEGREES = { divisor: 30, base: 7.4 }
+const STEEPEST_ANGLE_REDUCTION_DEGREES = 2.5
+const KNOLL_START_DIVISOR = 6
 
 export type Hill = {
   id: string
@@ -47,8 +51,8 @@ export function createHill(definition: HillDefinition): Hill {
 
 export function findNormProblems(definition: HillDefinition): string[] {
   const { kPoint, heightToLength } = definition
-  const lowestRatio = kPoint / 800 + 0.4
-  const highestRatio = kPoint / 1000 + 0.48
+  const lowestRatio = normValue(kPoint, LOWEST_HEIGHT_TO_LENGTH)
+  const highestRatio = normValue(kPoint, HIGHEST_HEIGHT_TO_LENGTH)
   const problems: string[] = []
   if (heightToLength < lowestRatio || heightToLength > highestRatio) {
     problems.push(
@@ -67,15 +71,22 @@ export function findNormProblems(definition: HillDefinition): string[] {
   return problems
 }
 
+function normValue(
+  kPoint: number,
+  { divisor, base }: { divisor: number; base: number },
+): number {
+  return kPoint / divisor + base
+}
+
 function tableAngleDegrees(kPoint: number): number {
-  return kPoint / 30 + 7.4
+  return normValue(kPoint, TABLE_ANGLE_DEGREES)
 }
 
 function steepestLandingDegrees(definition: HillDefinition): number {
   return (
     definition.landingAngleDegrees +
     0.5 * tableAngleDegrees(definition.kPoint) -
-    2.5
+    STEEPEST_ANGLE_REDUCTION_DEGREES
   )
 }
 
@@ -167,7 +178,7 @@ function knollPoints(
 ): Point[] {
   const { tableHeight } = definition
   const end = landingAreaPoint(definition, steepestAngle)
-  const startSlope = -tangent(steepestAngle / 6)
+  const startSlope = -tangent(steepestAngle / KNOLL_START_DIVISOR)
   const endSlope = -tangent(steepestAngle)
   const meanSlope = (end.y + tableHeight) / end.x
   const quadratic = (3 * meanSlope - 2 * startSlope - endSlope) / end.x

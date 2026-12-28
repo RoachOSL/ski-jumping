@@ -1,4 +1,5 @@
 export const PI = 3.141592653589793
+export const DEGREE = PI / 180
 const TWO_PI = 2 * PI
 const HALF_PI = PI / 2
 const SINE_TERMS = 9

@@ -8,11 +8,15 @@ import {
   type BufferGeometry,
 } from 'three'
 import { TUNING } from '../content/tuning.ts'
+import { DEGREE } from '../simulation/exactMath.ts'
 import type { LandingStyle, Phase } from '../simulation/jump.ts'
+import { LEFT, RIGHT, type Side } from './side.ts'
 
 const SHIN = 0.45
 const THIGH = 0.45
 const TORSO = 0.55
+const ARM = { shoulder: 0.23, spread: 0.12 }
+const HEAD_ABOVE_TORSO = 0.2
 const SKI_SPACING = 0.17
 const SKI_SHIFT_WHEN_OPEN = 1.1
 const SKI_HEIGHT = 0.03
@@ -20,12 +24,17 @@ const ANKLE_HEIGHT = 0.06
 const STRIDE_LENGTH = 0.42
 const POSE_SPEED = 11
 const FULL_SKI_OPENING = 0.28
-const UPRIGHT_LEAN = (TUNING.uprightLeanDegrees * Math.PI) / 180
-const OPEN_SKIS_LEAN = (TUNING.earlyBestLeanDegrees * Math.PI) / 180
+const UPRIGHT_LEAN = TUNING.uprightLeanDegrees * DEGREE
+const OPEN_SKIS_LEAN = TUNING.earlyBestLeanDegrees * DEGREE
 const CALM_SHAKE = 0.012
 const UNBALANCED_SHAKE = 0.05
 const SHAKE_SPEED = 55
 const FULL_SHAKE_AFTER = 40
+const SHAKE_DELAY_BETWEEN_SKIS = 0.9
+const SIDEWAYS_ON_INRUN = 0.16
+const SIDEWAYS_AFTER_TAKE_OFF = 0.4
+const TILT_WHEN_UNBALANCED = 0.35
+const TILT_WHEN_FALLEN = 1.2
 
 export type JumperFrame = {
   phase: Phase
@@ -77,7 +86,7 @@ const POSE_NAMES: PoseName[] = [
   'stride',
 ]
 
-type Leg = { direction: number; ski: Group; shin: Group; thigh: Group }
+type Leg = { direction: Side; ski: Group; shin: Group; thigh: Group }
 
 export type JumperView = {
   group: Group
@@ -129,9 +138,13 @@ export function createJumperView(hasReducedMotion: () => boolean): JumperView {
 
   function placeJumper({ phase, x, y, balance, landingStyle }: JumperFrame) {
     const isFallen = landingStyle === 'fall' && phase !== 'flight'
-    const sideways = balance * (phase === 'inrun' ? 0.16 : 0.4)
+    const sideways =
+      balance *
+      (phase === 'inrun' ? SIDEWAYS_ON_INRUN : SIDEWAYS_AFTER_TAKE_OFF)
     group.position.set(sideways, y, -x)
-    group.rotation.z = isFallen ? 1.2 : -balance * 0.35
+    group.rotation.z = isFallen
+      ? TILT_WHEN_FALLEN
+      : -balance * TILT_WHEN_UNBALANCED
   }
 
   function placeHip() {
@@ -155,7 +168,9 @@ export function createJumperView(hasReducedMotion: () => boolean): JumperView {
     footUp: number,
     shake: number,
   ) {
-    const skiShake = shake * Math.sin(shakeTime * SHAKE_SPEED + direction * 0.9)
+    const skiShake =
+      shake *
+      Math.sin(shakeTime * SHAKE_SPEED + direction * SHAKE_DELAY_BETWEEN_SKIS)
     ski.rotation.set(pose.ski, skiShake - direction * pose.skiOpening, 0, 'YXZ')
     ski.position.set(
       direction * (SKI_SPACING + pose.skiOpening * SKI_SHIFT_WHEN_OPEN),
@@ -168,7 +183,7 @@ export function createJumperView(hasReducedMotion: () => boolean): JumperView {
     torso.position.set(0, ANKLE_HEIGHT + hipUp, -hipForward)
     torso.rotation.x = -pose.torso
     for (const { direction, arm } of arms) {
-      arm.rotation.set(pose.arm, 0, -direction * 0.12)
+      arm.rotation.set(pose.arm, 0, -direction * ARM.spread)
     }
   }
 
@@ -189,11 +204,11 @@ function createBody() {
   const wood = new MeshStandardMaterial({ color: 0xe07a1f, roughness: 0.6 })
   const geometries: BufferGeometry[] = []
   const group = new Group()
-  const legs = [createLeg(-1), createLeg(1)]
+  const legs = [createLeg(LEFT), createLeg(RIGHT)]
   const torso = createTorso()
-  const arms = [createArm(-1), createArm(1)]
+  const arms = [createArm(LEFT), createArm(RIGHT)]
 
-  function createLeg(direction: number): Leg {
+  function createLeg(direction: Side): Leg {
     const ski = new Group()
     ski.position.set(direction * SKI_SPACING, SKI_HEIGHT, 0)
     addPart(ski, new BoxGeometry(0.11, 0.03, 2.5), wood).position.z = -0.15
@@ -212,14 +227,14 @@ function createBody() {
     const torso = new Group()
     addLimb(torso, TORSO, 0.17)
     const head = addPart(torso, new SphereGeometry(0.14, 16, 12), helmet)
-    head.position.y = TORSO + 0.2
+    head.position.y = TORSO + HEAD_ABOVE_TORSO
     group.add(torso)
     return torso
   }
 
-  function createArm(direction: number) {
+  function createArm(direction: Side) {
     const arm = new Group()
-    arm.position.set(direction * 0.23, TORSO, 0)
+    arm.position.set(direction * ARM.shoulder, TORSO, 0)
     addLimb(arm, 0.6, 0.05)
     torso.add(arm)
     return { direction, arm }

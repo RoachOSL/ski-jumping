@@ -1,4 +1,4 @@
-import { clamp, PI } from './exactMath.ts'
+import { clamp, DEGREE } from './exactMath.ts'
 import {
   createJump,
   STEP,
@@ -67,6 +67,9 @@ const PRESS_DURATION = 0.08
 const TELEMARK_PULL_CHANGE = 0.3
 const AIM_CHANGE_INTERVAL = 0.5
 const LONGEST_JUMP_TIME = 60
+const PLAYER_SEED_OFFSET = 7919
+const BALANCE_CORRECTION_SPEED = 3
+const PULL_CHANGE_SPEED = 5
 
 export type JumpRecording = { jump: Jump; commands: Command[] }
 
@@ -95,7 +98,7 @@ export function replayJump(setup: JumpSetup, commands: Command[]): Jump {
 
 function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
   const { hill, tuning } = setup
-  const random = createRandom(setup.seed + 7919)
+  const random = createRandom(setup.seed + PLAYER_SEED_OFFSET)
   const spread = (range: number) => (random() + random() - 1) * range
   const takeOffError = spread(skill.takeOffSpread * 2)
   const landingLead = skill.landingLead + spread(skill.landingSpread)
@@ -103,8 +106,8 @@ function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
   const seenLeans: number[] = []
   const seenBalances: number[] = []
   const leanRange =
-    (tuning.uprightLeanDegrees - tuning.flattestLeanDegrees) * (PI / 180)
-  const uprightLean = tuning.uprightLeanDegrees * (PI / 180)
+    (tuning.uprightLeanDegrees - tuning.flattestLeanDegrees) * DEGREE
+  const uprightLean = tuning.uprightLeanDegrees * DEGREE
 
   let pull = 0
   let side = 0
@@ -121,7 +124,7 @@ function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
       return { press: true, pull, side }
     }
     if (skill.correctsInrun) {
-      side = clamp(side - seenBalance * STEP * 3, -1, 1)
+      side = clamp(side - seenBalance * STEP * BALANCE_CORRECTION_SPEED, -1, 1)
     }
     if (!hasTakenOff && timeSinceEdge(state) >= takeOffError) {
       hasTakenOff = true
@@ -151,7 +154,8 @@ function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
       pull -= skill.correctsFlight ? TELEMARK_PULL_CHANGE : 0
     } else if (skill.correctsFlight && seenBestLean > 0) {
       const wanted = (uprightLean - seenBestLean) / leanRange + aimError
-      pull += clamp(wanted - pull, -5 * STEP, 5 * STEP)
+      const largestChange = PULL_CHANGE_SPEED * STEP
+      pull += clamp(wanted - pull, -largestChange, largestChange)
     }
   }
 

@@ -1,6 +1,6 @@
 import type { Tuning } from '../content/tuning.ts'
 import type { WindSetting } from '../content/wind.ts'
-import { clamp, cosine, PI, sine } from './exactMath.ts'
+import { clamp, cosine, DEGREE, sine } from './exactMath.ts'
 import type { Hill } from './hill.ts'
 import { createOscillation, createRandom } from './random.ts'
 import type { TrackSample } from './track.ts'
@@ -8,7 +8,7 @@ import type { TrackSample } from './track.ts'
 export const SIMULATION_VERSION = 2
 export const STEP = 1 / 240
 
-const DEGREE = PI / 180
+const FLAT_SLOPE = 0.02
 
 export type Command = {
   press: boolean
@@ -440,7 +440,7 @@ export function createJump(setup: JumpSetup): Jump {
 
   function advanceOutrun() {
     hill.landing.sampleAtLength(state.trackLength, position)
-    const isOnFlat = position.slope > -0.02
+    const isOnFlat = position.slope > -FLAT_SLOPE
     const acceleration =
       trackAcceleration(state.speed, tuning.outrunDragArea) -
       (isOnFlat ? tuning.brakingDeceleration : 0)

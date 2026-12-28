@@ -16,14 +16,25 @@ import {
 } from 'three'
 import type { Hill } from '../simulation/hill.ts'
 import { createRandom } from '../simulation/random.ts'
+import { LEFT, RIGHT, SIDES, type Side } from './side.ts'
 import { createSurface, spread } from './surface.ts'
 
 const INRUN_HALF_WIDTH = 1.4
 const PLATFORM_LENGTH = 9
-const TERRAIN_HALF_WIDTH = 260
+const TERRAIN = { halfWidth: 260, behindStart: 60, beyondEnd: 150 }
+const TERRAIN_UNDER_INRUN = { depth: 3.4, growth: 0.1, growsUntil: 40 }
+const TERRAIN_UNDER_LANDING = 0.4
+const LANDING_HALF_WIDTH = { atTable: 6, growth: 0.07, growsUntil: 130 }
+const INRUN_WALL = { below: 2, above: 0.45 }
+const GROOVE = { side: 0.17, halfWidth: 0.07, lift: 0.015 }
+const START_BAR = { above: 0.5, behind: 0.45 }
+const LINE_LIFT = 0.04
+const MARKED_DISTANCES = { first: 60, last: 150, step: 10 }
+const BOARD = { besideSlope: 1.8, above: 1.1 }
 const TREE_COUNT = 700
 const TREE_SEED = 5
-const LINE_LIFT = 0.04
+const FOREST = { nearest: 24, depth: 180 }
+const TREE_SIZE = { smallest: 0.7, range: 0.9 }
 
 const COLOURS = {
   snow: 0xeaf0f6,
@@ -50,7 +61,7 @@ export function createHillView(hill: Hill): HillView {
   const { inrun, landing } = hill
   const group = new Group()
   const disposables: { dispose: () => void }[] = []
-  const farEnd = landing.endX + 150
+  const farEnd = landing.endX + TERRAIN.beyondEnd
   const inrunPositions = [
     inrun.startX - PLATFORM_LENGTH,
     ...spread(inrun.startX, 0, 0.5),
@@ -67,8 +78,8 @@ export function createHillView(hill: Hill): HillView {
 
   function addTerrain() {
     addFlatSurface(
-      spread(inrun.startX - 60, farEnd, 2),
-      () => TERRAIN_HALF_WIDTH,
+      spread(inrun.startX - TERRAIN.behindStart, farEnd, 2),
+      () => TERRAIN.halfWidth,
       terrainHeightAt,
       createSurfaceMaterial(COLOURS.terrain),
     )
@@ -90,32 +101,32 @@ export function createHillView(hill: Hill): HillView {
       inrunHeightAt,
       createSurfaceMaterial(COLOURS.inrun),
     )
-    for (const direction of [-1, 1]) {
+    for (const direction of SIDES) {
       addInrunWall(direction)
       addGroove(direction)
     }
   }
 
-  function addInrunWall(direction: number) {
+  function addInrunWall(direction: Side) {
     const side = direction * INRUN_HALF_WIDTH
     add(
       createSurface(
         inrunPositions,
-        (x) => ({ side, height: inrunHeightAt(x) - 2 }),
-        (x) => ({ side, height: inrunHeightAt(x) + 0.45 }),
+        (x) => ({ side, height: inrunHeightAt(x) - INRUN_WALL.below }),
+        (x) => ({ side, height: inrunHeightAt(x) + INRUN_WALL.above }),
       ),
       createSurfaceMaterial(COLOURS.wall),
     )
   }
 
-  function addGroove(direction: number) {
-    const middle = direction * 0.17
-    const heightAt = (x: number) => inrunHeightAt(x) + 0.015
+  function addGroove(direction: Side) {
+    const middle = direction * GROOVE.side
+    const heightAt = (x: number) => inrunHeightAt(x) + GROOVE.lift
     add(
       createSurface(
         inrunPositions,
-        (x) => ({ side: middle - 0.07, height: heightAt(x) }),
-        (x) => ({ side: middle + 0.07, height: heightAt(x) }),
+        (x) => ({ side: middle - GROOVE.halfWidth, height: heightAt(x) }),
+        (x) => ({ side: middle + GROOVE.halfWidth, height: heightAt(x) }),
       ),
       createSurfaceMaterial(COLOURS.groove),
     )
@@ -145,14 +156,15 @@ export function createHillView(hill: Hill): HillView {
     )
     bar.position.set(
       0,
-      inrun.heightAt(inrun.startX) + 0.5,
-      -inrun.startX + 0.45,
+      inrun.heightAt(inrun.startX) + START_BAR.above,
+      -inrun.startX + START_BAR.behind,
     )
     bar.updateMatrix()
   }
 
   function addDistanceMarks() {
-    for (let distance = 60; distance <= 150; distance += 10) {
+    const { first, last, step } = MARKED_DISTANCES
+    for (let distance = first; distance <= last; distance += step) {
       if (distance !== hill.kPoint) {
         addLine(distance, 0.15, COLOURS.metreLine)
       }
@@ -178,11 +190,11 @@ export function createHillView(hill: Hill): HillView {
     const geometry = new PlaneGeometry(2.4, 1.2)
     disposables.push(texture, material, geometry)
     const x = hill.xAtDistance(distance)
-    for (const direction of [-1, 1]) {
+    for (const direction of SIDES) {
       const board = new Mesh(geometry, material)
       board.position.set(
-        direction * (landingHalfWidth(x) + 1.8),
-        landing.heightAt(x) + 1.1,
+        direction * (landingHalfWidth(x) + BOARD.besideSlope),
+        landing.heightAt(x) + BOARD.above,
         -x,
       )
       group.add(board)
@@ -200,8 +212,10 @@ export function createHillView(hill: Hill): HillView {
     const matrix = new Matrix4()
     for (let index = 0; index < TREE_COUNT; index++) {
       const x = inrun.startX + random() * (farEnd - inrun.startX)
-      const side = (random() < 0.5 ? -1 : 1) * (24 + random() * random() * 180)
-      const size = 0.7 + random() * 0.9
+      const direction = random() < 0.5 ? LEFT : RIGHT
+      const side =
+        direction * (FOREST.nearest + random() * random() * FOREST.depth)
+      const size = TREE_SIZE.smallest + random() * TREE_SIZE.range
       matrix.makeScale(size, size, size)
       matrix.setPosition(side, terrainHeightAt(x), -x)
       trees.setMatrixAt(index, matrix)
@@ -237,9 +251,11 @@ export function createHillView(hill: Hill): HillView {
   }
 
   function terrainHeightAt(x: number): number {
-    return x < 0
-      ? inrun.heightAt(x) - 3.4 + Math.max(x, -40) * 0.1
-      : landing.heightAt(x) - 0.4
+    if (x >= 0) {
+      return landing.heightAt(x) - TERRAIN_UNDER_LANDING
+    }
+    const { depth, growth, growsUntil } = TERRAIN_UNDER_INRUN
+    return inrun.heightAt(x) - depth + Math.max(x, -growsUntil) * growth
   }
 
   function inrunHeightAt(x: number): number {
@@ -266,7 +282,8 @@ export function createHillView(hill: Hill): HillView {
 }
 
 function landingHalfWidth(x: number): number {
-  return 6 + Math.min(x, 130) * 0.07
+  const { atTable, growth, growsUntil } = LANDING_HALF_WIDTH
+  return atTable + Math.min(x, growsUntil) * growth
 }
 
 function createSurfaceMaterial(color: number): MeshStandardMaterial {
