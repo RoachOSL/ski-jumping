@@ -5,7 +5,7 @@ import type { Hill } from './hill.ts'
 import { createOscillation, createRandom } from './random.ts'
 import type { TrackSample } from './track.ts'
 
-export const SIMULATION_VERSION = 4
+export const SIMULATION_VERSION = 5
 export const STEP = 1 / 240
 export const LONGEST_JUMP_TIME = 60
 

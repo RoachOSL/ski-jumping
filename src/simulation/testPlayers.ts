@@ -39,7 +39,7 @@ export const TEST_PLAYERS: Record<PlayerSkill['id'], PlayerSkill> = {
     takeOffSpread: 0.075,
     landingLead: 0.6,
     landingSpread: 0.12,
-    aimSpread: 0.6,
+    aimSpread: 0.88,
     correctsFlight: true,
     correctsInrun: true,
   },
@@ -49,7 +49,7 @@ export const TEST_PLAYERS: Record<PlayerSkill['id'], PlayerSkill> = {
     takeOffSpread: 0.022,
     landingLead: 0.48,
     landingSpread: 0.05,
-    aimSpread: 0.14,
+    aimSpread: 0.2,
     correctsFlight: true,
     correctsInrun: true,
   },
@@ -66,11 +66,11 @@ export const TEST_PLAYERS: Record<PlayerSkill['id'], PlayerSkill> = {
 }
 
 const PRESS_DURATION = 0.08
-const TELEMARK_PULL_CHANGE = 0.3
+const TELEMARK_PULL_CHANGE = 0.44
 const AIM_CHANGE_INTERVAL = 0.5
 const PLAYER_SEED_OFFSET = 7919
 const BALANCE_CORRECTION_SPEED = 3
-const PULL_CHANGE_SPEED = 5
+const PULL_CHANGE_SPEED = 7.3
 
 export type JumpRecording = { jump: Jump; commands: Command[] }
 
@@ -152,7 +152,8 @@ function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
       press(state.time)
       pull -= skill.correctsFlight ? TELEMARK_PULL_CHANGE : 0
     } else if (skill.correctsFlight && seenBestLean > 0) {
-      const wanted = (uprightLean - seenBestLean) / leanRange + aimError
+      const bestPull = (uprightLean - seenBestLean) / leanRange
+      const wanted = clamp(bestPull + aimError, 0, 1)
       const largestChange = PULL_CHANGE_SPEED * STEP
       pull += clamp(wanted - pull, -largestChange, largestChange)
     }

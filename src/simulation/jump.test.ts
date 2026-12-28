@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { LARGE_HILL } from '../content/hill.ts'
 import { TUNING } from '../content/tuning.ts'
 import { CALM, type WindSetting } from '../content/wind.ts'
-import { KILOMETRES_PER_HOUR } from './exactMath.ts'
+import { DEGREE, KILOMETRES_PER_HOUR } from './exactMath.ts'
 import { createHill } from './hill.ts'
 import {
   createJump,
@@ -262,6 +262,21 @@ describe('jump', () => {
     expect(steered.isTelemark).toBe(true)
   })
 
+  test('a full pull goes only a little flatter than the best lean', () => {
+    const jump = createJump(setupOf({ wind: headwindOf(2) }))
+    jump.advance({ ...NO_COMMAND, press: true })
+    let sinceEdge = 0
+    while (sinceEdge < 1) {
+      jump.advance({ ...NO_COMMAND, pull: sinceEdge > 0.2 ? 1 : 0 })
+      const { phase, time, edgeTime } = jump.state
+      sinceEdge = phase === 'flight' ? time - edgeTime : 0
+    }
+    const flatterBy = (jump.state.bestLean - jump.state.lean) / DEGREE
+
+    expect(flatterBy).toBeGreaterThan(3)
+    expect(flatterBy).toBeLessThan(8)
+  })
+
   test('stays valid with extreme commands', () => {
     const extremes = [-1e6, 0, 1e6]
     for (const pull of extremes) {
@@ -304,9 +319,9 @@ describe('test players', () => {
     expect(distances).toMatchInlineSnapshot(`
       [
         "87.073894",
-        "115.587654",
-        "131.988188",
-        "138.049549",
+        "121.787939",
+        "132.013304",
+        "138.048850",
       ]
     `)
   })
