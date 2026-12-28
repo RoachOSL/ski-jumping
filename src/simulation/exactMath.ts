@@ -29,6 +29,10 @@ export function tangent(angle: number): number {
   return sine(angle) / cosine(angle)
 }
 
+export function vectorLength(x: number, y: number): number {
+  return Math.sqrt(x * x + y * y)
+}
+
 export function clamp(value: number, lowest: number, highest: number): number {
   return Math.min(highest, Math.max(lowest, value))
 }

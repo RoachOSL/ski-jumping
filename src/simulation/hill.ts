@@ -1,5 +1,5 @@
 import type { HillDefinition } from '../content/hill.ts'
-import { cosine, DEGREE, sine, tangent } from './exactMath.ts'
+import { cosine, DEGREE, sine, tangent, vectorLength } from './exactMath.ts'
 import { createTrack, type Point, type Track } from './track.ts'
 
 const FINE_SPACING = 0.02
@@ -91,7 +91,7 @@ function steepestLandingDegrees(definition: HillDefinition): number {
 }
 
 function kPointPosition({ kPoint, heightToLength }: HillDefinition): Point {
-  const x = kPoint / Math.sqrt(1 + heightToLength * heightToLength)
+  const x = kPoint / vectorLength(1, heightToLength)
   return { x, y: -heightToLength * x }
 }
 
@@ -152,7 +152,7 @@ function lengthOf(points: Point[]): number {
     if (previous) {
       const run = point.x - previous.x
       const rise = point.y - previous.y
-      length += Math.sqrt(run * run + rise * rise)
+      length += vectorLength(run, rise)
     }
     previous = point
   }

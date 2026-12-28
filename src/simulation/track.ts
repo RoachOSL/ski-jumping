@@ -1,3 +1,5 @@
+import { vectorLength } from './exactMath.ts'
+
 export type Point = { x: number; y: number }
 
 export type TrackSample = {
@@ -39,7 +41,7 @@ export function createTrack(points: Point[]): Track {
   function sampleAtLength(length: number, target: TrackSample): TrackSample {
     const x = startX + SPACING * findPosition(lengths, length)
     const slope = interpolate(slopes, x)
-    const stretch = Math.sqrt(1 + slope * slope)
+    const stretch = vectorLength(1, slope)
     target.x = x
     target.y = interpolate(heights, x)
     target.slope = slope
@@ -80,9 +82,7 @@ function measureLengths(heights: number[]): number[] {
   const lengths = [0]
   for (let index = 1; index < heights.length; index++) {
     const rise = valueAt(heights, index) - valueAt(heights, index - 1)
-    lengths.push(
-      valueAt(lengths, index - 1) + Math.sqrt(SPACING * SPACING + rise * rise),
-    )
+    lengths.push(valueAt(lengths, index - 1) + vectorLength(SPACING, rise))
   }
   return lengths
 }

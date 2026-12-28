@@ -1,6 +1,6 @@
 import type { Tuning } from '../content/tuning.ts'
 import type { WindSetting } from '../content/wind.ts'
-import { clamp, cosine, DEGREE, sine } from './exactMath.ts'
+import { clamp, cosine, DEGREE, sine, vectorLength } from './exactMath.ts'
 import type { Hill } from './hill.ts'
 import { createOscillation, createRandom } from './random.ts'
 import type { TrackSample } from './track.ts'
@@ -479,10 +479,6 @@ export function createJump(setup: JumpSetup): Jump {
   }
 
   return { setup, state, advance }
-}
-
-function vectorLength(x: number, y: number): number {
-  return Math.sqrt(x * x + y * y)
 }
 
 function createState(hill: Hill): JumpState {
