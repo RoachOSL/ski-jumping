@@ -1,7 +1,7 @@
 import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import { en } from './en.ts'
-import { pl } from './pl.ts'
+import { en, enTuning } from './en.ts'
+import { pl, plTuning } from './pl.ts'
 
 export type Language = 'en' | 'pl'
 
@@ -46,12 +46,15 @@ i18next.on('languageChanged', showLanguage)
 await i18next.use(initReactI18next).init({
   lng: preferredLanguage(),
   fallbackLng: 'en',
-  resources: { en: { translation: en }, pl: { translation: pl } },
+  resources: {
+    en: { translation: import.meta.env.DEV ? { ...en, tuning: enTuning } : en },
+    pl: { translation: import.meta.env.DEV ? { ...pl, tuning: plTuning } : pl },
+  },
   interpolation: { escapeValue: false },
 })
 
 declare module 'i18next' {
   interface CustomTypeOptions {
-    resources: { translation: typeof en }
+    resources: { translation: typeof en & { tuning: typeof enTuning } }
   }
 }

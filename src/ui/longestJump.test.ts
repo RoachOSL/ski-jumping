@@ -25,3 +25,13 @@ test('a fall does not count', () => {
     updateLongestJump(longest, { distance: 140, landingStyle: 'fall' }),
   ).toEqual({ distance: 120, isNew: false })
 })
+
+test('a jump with custom tuning keeps the previous record', () => {
+  expect(
+    updateLongestJump(
+      longest,
+      { distance: 140, landingStyle: 'telemark' },
+      false,
+    ),
+  ).toEqual({ distance: 120, isNew: false })
+})

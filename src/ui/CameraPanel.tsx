@@ -10,6 +10,7 @@ import {
 
 import { Button } from './Button.tsx'
 import { Panel } from './Panel.tsx'
+import { SettingsSlider } from './SettingsSlider.tsx'
 type Range = { min: number; max: number; step: number }
 
 const VIEWS: CameraViewName[] = ['inrun', 'flight', 'landing']
@@ -50,16 +51,13 @@ export function CameraPanel() {
   }
 
   return (
-    <Panel
-      as="details"
-      className="absolute top-18 left-4 max-h-[calc(100dvh-190px)] overflow-auto rounded-[10px] px-4 py-2.5 text-sm/normal"
-    >
+    <Panel as="details" className="rounded-[10px] px-4 py-2.5 text-sm/normal">
       <summary className="cursor-pointer">{t('camera.title')}</summary>
       {VIEWS.map((view) => (
         <fieldset key={view} className="my-2 rounded-lg border border-border">
           <legend>{t(`camera.view.${view}`)}</legend>
           {FIELDS.map((field) => (
-            <Slider
+            <SettingsSlider
               key={field}
               label={t(`camera.field.${field}`)}
               range={RANGES[field]}
@@ -69,7 +67,7 @@ export function CameraPanel() {
           ))}
         </fieldset>
       ))}
-      <Slider
+      <SettingsSlider
         label={t('camera.smoothing')}
         range={SMOOTHING}
         value={settings.smoothing}
@@ -85,27 +83,5 @@ export function CameraPanel() {
         {t('camera.copy')}
       </Button>
     </Panel>
-  )
-}
-
-type SliderProps = {
-  label: string
-  range: Range
-  value: number
-  onChange: (value: number) => void
-}
-
-function Slider({ label, range, value, onChange }: SliderProps) {
-  return (
-    <label className="grid grid-cols-[160px_120px_36px] items-center gap-2">
-      {label}
-      <input
-        type="range"
-        {...range}
-        value={value}
-        onChange={(event) => onChange(event.target.valueAsNumber)}
-      />
-      <output>{value}</output>
-    </label>
   )
 }
