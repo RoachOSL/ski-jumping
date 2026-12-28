@@ -1,0 +1,121 @@
+import { LARGE_HILL } from '../src/content/hill.ts'
+import { TUNING } from '../src/content/tuning.ts'
+import { WIND_SETTINGS } from '../src/content/wind.ts'
+import { createHill } from '../src/simulation/hill.ts'
+import { createJump, STEP, type JumpState } from '../src/simulation/jump.ts'
+import { createRandom } from '../src/simulation/random.ts'
+import { playJump, TEST_PLAYERS } from '../src/simulation/testPlayers.ts'
+
+const JUMPS_PER_GROUP = 250
+const RANDOM_JUMPS = 1000
+const LONGEST_TIME = 60
+const LONGEST_JUMP = 175
+
+const hill = createHill(LARGE_HILL)
+const problems: string[] = []
+
+function checkState(state: JumpState, label: string): boolean {
+  const invalidField = Object.entries(state).find(
+    ([, value]) => typeof value === 'number' && !Number.isFinite(value),
+  )
+  if (invalidField) {
+    problems.push(`${label}: ${invalidField[0]} is ${invalidField[1]}`)
+    return false
+  }
+  if (state.phase === 'flight' && state.height < 0) {
+    problems.push(`${label}: below the ground at x ${state.x}`)
+    return false
+  }
+  return true
+}
+
+function checkEnd(state: JumpState, label: string) {
+  if (!state.result) {
+    problems.push(`${label}: never landed, phase ${state.phase}`)
+  } else if (
+    state.result.distance <= 0 ||
+    state.result.distance > LONGEST_JUMP
+  ) {
+    problems.push(`${label}: length ${state.result.distance}`)
+  }
+}
+
+function percentile(sorted: number[], share: number): number {
+  return sorted[Math.floor((sorted.length - 1) * share)] ?? NaN
+}
+
+const rows = []
+for (const wind of WIND_SETTINGS) {
+  for (const skill of Object.values(TEST_PLAYERS)) {
+    const distances: number[] = []
+    const styles: Record<string, number> = {}
+    let edgeSpeeds = 0
+    let hardestImpact = 0
+    for (let seed = 1; seed <= JUMPS_PER_GROUP; seed++) {
+      const label = `${skill.id}, ${wind.id}, seed ${seed}`
+      const { state } = playJump(
+        { hill, tuning: TUNING, wind, seed },
+        skill,
+      ).jump
+      checkState(state, label)
+      checkEnd(state, label)
+      if (state.result) {
+        distances.push(state.result.distance)
+        styles[state.result.landingStyle] =
+          (styles[state.result.landingStyle] ?? 0) + 1
+        hardestImpact = Math.max(hardestImpact, state.result.impactSpeed)
+      }
+      edgeSpeeds += state.edgeSpeed
+    }
+    distances.sort((shorter, longer) => shorter - longer)
+    rows.push({
+      wind: wind.id,
+      player: skill.id,
+      shortest: distances[0],
+      p10: percentile(distances, 0.1),
+      median: percentile(distances, 0.5),
+      p90: percentile(distances, 0.9),
+      longest: distances.at(-1),
+      'edge km/h': Number(((edgeSpeeds / JUMPS_PER_GROUP) * 3.6).toFixed(1)),
+      impact: Number(hardestImpact.toFixed(1)),
+      landings: Object.entries(styles)
+        .map(([style, count]) => `${style} ${count}`)
+        .join(', '),
+    })
+  }
+}
+console.table(rows)
+
+for (let seed = 1; seed <= RANDOM_JUMPS; seed++) {
+  const random = createRandom(seed)
+  const wind = WIND_SETTINGS[seed % WIND_SETTINGS.length]
+  if (!wind) {
+    continue
+  }
+  const jump = createJump({ hill, tuning: TUNING, wind, seed })
+  const label = `random commands, seed ${seed}`
+  const command = { press: false, pull: 0, side: 0 }
+  for (let time = 0; time < LONGEST_TIME; time += STEP) {
+    if (random() < 0.02) {
+      command.press = !command.press
+    }
+    command.pull += (random() - 0.5) * 0.4
+    command.side += (random() - 0.5) * 0.4
+    jump.advance(command)
+    if (!checkState(jump.state, label) || jump.state.phase === 'finished') {
+      break
+    }
+  }
+  checkEnd(jump.state, label)
+}
+
+const jumpCount =
+  WIND_SETTINGS.length * Object.keys(TEST_PLAYERS).length * JUMPS_PER_GROUP +
+  RANDOM_JUMPS
+if (problems.length > 0) {
+  console.error(problems.slice(0, 20).join('\n'))
+  console.error(`${problems.length} problems in ${jumpCount} jumps`)
+  process.exitCode = 1
+} else {
+  console.log(`${jumpCount} jumps without errors`)
+}

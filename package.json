@@ -15,6 +15,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "simulate": "node scripts/simulate-jumps.ts",
     "e2e": "playwright test"
   },
   "dependencies": {

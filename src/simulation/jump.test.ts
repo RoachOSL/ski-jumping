@@ -1,0 +1,190 @@
+import { describe, expect, test } from 'vitest'
+import { LARGE_HILL } from '../content/hill.ts'
+import { TUNING } from '../content/tuning.ts'
+import { CALM, type WindSetting } from '../content/wind.ts'
+import { createHill } from './hill.ts'
+import {
+  createJump,
+  STEP,
+  type Command,
+  type JumpResult,
+  type JumpSetup,
+  type Perfection,
+} from './jump.ts'
+import { playJump, replayJump, TEST_PLAYERS } from './testPlayers.ts'
+
+const hill = createHill(LARGE_HILL)
+const ALL_PERFECT: Perfection = {
+  inrun: true,
+  takeOff: true,
+  flight: true,
+  landing: true,
+}
+const GUSTS: WindSetting = { id: 'gusts', headwind: 0.5, gustStrength: 1.5 }
+
+function setupOf(changes: Partial<JumpSetup> = {}): JumpSetup {
+  return { hill, tuning: TUNING, wind: CALM, seed: 1, ...changes }
+}
+
+function headwindOf(headwind: number): WindSetting {
+  return { id: 'steady', headwind, gustStrength: 0 }
+}
+
+function runToResult(
+  setup: JumpSetup,
+  commandAt: (time: number) => Command = () => IDLE,
+): JumpResult {
+  const jump = createJump(setup)
+  jump.advance({ ...IDLE, press: true })
+  while (!jump.state.result) {
+    jump.advance(commandAt(jump.state.time))
+  }
+  return jump.state.result
+}
+
+const IDLE: Command = { press: false, pull: 0, side: 0 }
+
+function medianDistance(skill: keyof typeof TEST_PLAYERS): number {
+  const distances: number[] = []
+  for (let seed = 1; seed <= 41; seed++) {
+    const { state } = playJump(setupOf({ seed }), TEST_PLAYERS[skill]).jump
+    distances.push(state.result?.distance ?? NaN)
+  }
+  distances.sort((shorter, longer) => shorter - longer)
+  return distances[20] ?? NaN
+}
+
+describe('jump', () => {
+  test('keeps the energy without friction and air', () => {
+    const jump = createJump(
+      setupOf({
+        tuning: { ...TUNING, inrunFriction: 0, airDensity: 0 },
+      }),
+    )
+    const drop = hill.inrun.heightAt(hill.inrun.startX)
+    jump.advance({ ...IDLE, press: true })
+    while (jump.state.phase === 'inrun') {
+      jump.advance(IDLE)
+    }
+    const expected = Math.sqrt(2 * TUNING.gravity * drop)
+    expect(Math.abs(jump.state.edgeSpeed - expected)).toBeLessThan(0.05)
+  })
+
+  test('reaches a real inrun speed', () => {
+    const { state } = playJump(setupOf(), TEST_PLAYERS.perfect).jump
+
+    expect(state.edgeSpeed * 3.6).toBeGreaterThan(90)
+    expect(state.edgeSpeed * 3.6).toBeLessThan(97)
+  })
+
+  test('is exact enough with the chosen step', () => {
+    const distance = runToResult(
+      setupOf({ perfect: ALL_PERFECT }),
+    ).exactDistance
+    const finer = runToResult(
+      setupOf({ perfect: ALL_PERFECT, step: STEP / 10 }),
+    ).exactDistance
+
+    expect(Math.abs(distance - finer)).toBeLessThan(0.1)
+  })
+
+  test('goes further with headwind and shorter with tailwind', () => {
+    const [tailwind, calm, headwind] = [-2, 0, 2].map(
+      (speed) =>
+        runToResult(setupOf({ perfect: ALL_PERFECT, wind: headwindOf(speed) }))
+          .exactDistance,
+    )
+
+    expect(calm).toBeGreaterThan(Number(tailwind) + 5)
+    expect(headwind).toBeGreaterThan(Number(calm) + 5)
+  })
+
+  test('replays to exactly the same state', () => {
+    const setup = setupOf({ wind: GUSTS, seed: 12 })
+    const { jump, commands } = playJump(setup, TEST_PLAYERS.average)
+
+    expect(replayJump(setup, commands).state).toEqual(jump.state)
+  })
+
+  test('without a landing press ends with a fall', () => {
+    expect(runToResult(setupOf()).landingStyle).toBe('fall')
+  })
+
+  test('rewards a push close to the edge', () => {
+    const edgeTime = playJump(setupOf(), TEST_PLAYERS.perfect).jump.state
+      .edgeTime
+    const [early, slightlyEarly, exact, late] = [-0.2, -0.05, 0, 0.2].map(
+      (error) =>
+        runToResult(
+          setupOf({
+            perfect: { inrun: true, flight: true, landing: true },
+          }),
+          (time) => ({
+            ...IDLE,
+            press: Math.abs(time - edgeTime - error) < 0.02,
+          }),
+        ).exactDistance,
+    )
+
+    expect(exact).toBeGreaterThan(Number(slightlyEarly))
+    expect(slightlyEarly).toBeGreaterThan(Number(early))
+    expect(exact).toBeGreaterThan(Number(late))
+  })
+
+  test('stays valid with extreme commands', () => {
+    const extremes = [-1e6, 0, 1e6]
+    for (const pull of extremes) {
+      for (const side of extremes) {
+        const jump = createJump(setupOf({ wind: GUSTS }))
+        for (let index = 0; index < 40 / STEP; index++) {
+          const isFlipped = Math.floor(index / 50) % 2 === 0
+          jump.advance({
+            press: isFlipped,
+            pull: isFlipped ? pull : -pull,
+            side: isFlipped ? side : -side,
+          })
+          expect(Number.isFinite(jump.state.x + jump.state.y)).toBe(true)
+        }
+        expect(jump.state.phase).toBe('finished')
+      }
+    }
+  })
+})
+
+describe('test players', () => {
+  test.each([
+    ['basic', 80, 100],
+    ['average', 105, 120],
+    ['very-good', 125, 135],
+    ['perfect', 136, 143],
+  ] as const)('%s lands between %i and %i m', (skill, shortest, longest) => {
+    const distance = medianDistance(skill)
+
+    expect(distance).toBeGreaterThanOrEqual(shortest)
+    expect(distance).toBeLessThanOrEqual(longest)
+  })
+
+  test('land where they landed before the last change', () => {
+    const distances = Object.values(TEST_PLAYERS).map((skill) => {
+      const { state } = playJump(setupOf({ wind: GUSTS, seed: 7 }), skill).jump
+      return state.result?.exactDistance.toFixed(6)
+    })
+
+    expect(distances).toMatchInlineSnapshot(`
+      [
+        "88.420735",
+        "117.859496",
+        "133.203166",
+        "139.198305",
+      ]
+    `)
+  })
+
+  test('the basic player lands safely every time', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const { state } = playJump(setupOf({ seed }), TEST_PLAYERS.basic).jump
+      expect(state.result?.landingStyle).toBe('two-feet')
+      expect(state.result?.distance).toBeLessThan(120)
+    }
+  })
+})

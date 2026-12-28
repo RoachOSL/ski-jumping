@@ -1,0 +1,171 @@
+import { clamp, PI } from './exactMath.ts'
+import {
+  createJump,
+  STEP,
+  type Command,
+  type Jump,
+  type JumpSetup,
+  type JumpState,
+} from './jump.ts'
+import { createRandom } from './random.ts'
+
+export type PlayerSkill = {
+  id: 'basic' | 'average' | 'very-good' | 'perfect'
+  reactionDelay: number
+  takeOffSpread: number
+  landingLead: number
+  landingSpread: number
+  aimSpread: number
+  correctsFlight: boolean
+  correctsInrun: boolean
+}
+
+export const TEST_PLAYERS: Record<PlayerSkill['id'], PlayerSkill> = {
+  basic: {
+    id: 'basic',
+    reactionDelay: 0.25,
+    takeOffSpread: 0.06,
+    landingLead: 0.7,
+    landingSpread: 0.15,
+    aimSpread: 0,
+    correctsFlight: false,
+    correctsInrun: false,
+  },
+  average: {
+    id: 'average',
+    reactionDelay: 0.25,
+    takeOffSpread: 0.075,
+    landingLead: 0.6,
+    landingSpread: 0.12,
+    aimSpread: 0.6,
+    correctsFlight: true,
+    correctsInrun: true,
+  },
+  'very-good': {
+    id: 'very-good',
+    reactionDelay: 0.18,
+    takeOffSpread: 0.022,
+    landingLead: 0.48,
+    landingSpread: 0.05,
+    aimSpread: 0.14,
+    correctsFlight: true,
+    correctsInrun: true,
+  },
+  perfect: {
+    id: 'perfect',
+    reactionDelay: 0,
+    takeOffSpread: 0,
+    landingLead: 0.4,
+    landingSpread: 0,
+    aimSpread: 0,
+    correctsFlight: true,
+    correctsInrun: true,
+  },
+}
+
+const PRESS_DURATION = 0.08
+const TELEMARK_PULL_CHANGE = 0.3
+const AIM_CHANGE_INTERVAL = 0.5
+const LONGEST_JUMP_TIME = 60
+
+export type JumpRecording = { jump: Jump; commands: Command[] }
+
+export function playJump(setup: JumpSetup, skill: PlayerSkill): JumpRecording {
+  const jump = createJump(setup)
+  const decide = createPlayer(setup, skill)
+  const commands: Command[] = []
+  while (
+    jump.state.phase !== 'finished' &&
+    commands.length * STEP < LONGEST_JUMP_TIME
+  ) {
+    const command = decide(jump.state)
+    commands.push(command)
+    jump.advance(command)
+  }
+  return { jump, commands }
+}
+
+export function replayJump(setup: JumpSetup, commands: Command[]): Jump {
+  const jump = createJump(setup)
+  for (const command of commands) {
+    jump.advance(command)
+  }
+  return jump
+}
+
+function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
+  const { hill, tuning } = setup
+  const random = createRandom(setup.seed + 7919)
+  const spread = (range: number) => (random() + random() - 1) * range
+  const takeOffError = spread(skill.takeOffSpread * 2)
+  const landingLead = skill.landingLead + spread(skill.landingSpread)
+  const delaySteps = Math.round(skill.reactionDelay / STEP)
+  const seenLeans: number[] = []
+  const seenBalances: number[] = []
+  const leanRange =
+    (tuning.uprightLeanDegrees - tuning.flattestLeanDegrees) * (PI / 180)
+  const uprightLean = tuning.uprightLeanDegrees * (PI / 180)
+
+  let pull = 0
+  let side = 0
+  let aimError = 0
+  let nextAimChange = 0
+  let pressUntil = 0
+  let hasTakenOff = false
+  let isLanding = false
+
+  return (state: JumpState): Command => {
+    const now = state.time
+    const seenBestLean = delayed(seenLeans, state.bestLean)
+    const seenBalance = delayed(seenBalances, state.balance)
+
+    if (state.phase === 'gate') {
+      return { press: true, pull, side }
+    }
+    if (skill.correctsInrun) {
+      side = clamp(side - seenBalance * STEP * 3, -1, 1)
+    }
+
+    if (!hasTakenOff && timeSinceEdge(state) >= takeOffError) {
+      hasTakenOff = true
+      pressUntil = now + PRESS_DURATION
+    }
+    if (state.phase === 'flight' && hasTakenOff) {
+      if (now >= nextAimChange) {
+        aimError = spread(skill.aimSpread)
+        nextAimChange = now + AIM_CHANGE_INTERVAL
+      }
+      if (!isLanding && timeToGround(state) <= landingLead) {
+        isLanding = true
+        pressUntil = now + PRESS_DURATION
+        pull -= skill.correctsFlight ? TELEMARK_PULL_CHANGE : 0
+      }
+      if (!isLanding && skill.correctsFlight && seenBestLean > 0) {
+        const wanted = (uprightLean - seenBestLean) / leanRange + aimError
+        pull += clamp(wanted - pull, -5 * STEP, 5 * STEP)
+      }
+    }
+    return { press: now < pressUntil, pull, side }
+  }
+
+  function delayed(history: number[], value: number): number {
+    history.push(value)
+    return history[Math.max(0, history.length - 1 - delaySteps)] ?? value
+  }
+
+  function timeSinceEdge(state: JumpState): number {
+    if (state.phase === 'inrun') {
+      const remaining = hill.inrun.length - state.trackLength
+      return state.speed > 1 ? STEP - remaining / state.speed : -Infinity
+    }
+    return state.phase === 'flight'
+      ? state.time + STEP - state.edgeTime
+      : -Infinity
+  }
+
+  function timeToGround(state: JumpState): number {
+    const closing =
+      state.velocityX * hill.landing.slopeAt(state.x) - state.velocityY
+    return closing > 0 ? state.height / closing : Infinity
+  }
+}

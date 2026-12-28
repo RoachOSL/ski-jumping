@@ -1,0 +1,474 @@
+import type { Tuning } from '../content/tuning.ts'
+import type { WindSetting } from '../content/wind.ts'
+import { clamp, cosine, PI, sine } from './exactMath.ts'
+import type { Hill } from './hill.ts'
+import { createOscillation, createRandom } from './random.ts'
+import type { TrackSample } from './track.ts'
+
+export const SIMULATION_VERSION = 1
+export const STEP = 1 / 240
+
+const DEGREE = PI / 180
+
+export type Command = {
+  press: boolean
+  pull: number
+  side: number
+}
+
+export type Phase = 'gate' | 'inrun' | 'flight' | 'outrun' | 'finished'
+
+export type LandingStyle = 'telemark' | 'two-feet' | 'touch' | 'fall'
+
+export type JumpResult = {
+  distance: number
+  exactDistance: number
+  landingStyle: LandingStyle
+  impactSpeed: number
+  flightTime: number
+}
+
+export type Perfection = {
+  inrun: boolean
+  takeOff: boolean
+  flight: boolean
+  landing: boolean
+}
+
+export type JumpSetup = {
+  hill: Hill
+  tuning: Tuning
+  wind: WindSetting
+  seed: number
+  step?: number
+  perfect?: Partial<Perfection>
+}
+
+export type JumpState = {
+  phase: Phase
+  time: number
+  x: number
+  y: number
+  velocityX: number
+  velocityY: number
+  trackLength: number
+  speed: number
+  slope: number
+  lean: number
+  bestLean: number
+  balance: number
+  headwind: number
+  sideGust: number
+  height: number
+  edgeSpeed: number
+  edgeTime: number
+  takeOffPressTime: number | null
+  takeOffError: number | null
+  takeOffSpeed: number
+  landingPressTime: number | null
+  landingProgress: number
+  isTelemark: boolean
+  result: JumpResult | null
+}
+
+export type Jump = {
+  setup: JumpSetup
+  state: JumpState
+  advance: (command: Command) => void
+}
+
+export function createJump(setup: JumpSetup): Jump {
+  const { hill, tuning, wind } = setup
+  const step = setup.step ?? STEP
+  const perfect: Perfection = {
+    inrun: false,
+    takeOff: false,
+    flight: false,
+    landing: false,
+    ...setup.perfect,
+  }
+  const random = createRandom(setup.seed)
+  const inrunDrift = createOscillation(random)
+  const flightDrift = createOscillation(random)
+  const headGust = createOscillation(random)
+  const sideGust = createOscillation(random)
+
+  const position: TrackSample = { x: 0, y: 0, slope: 0, curvature: 0 }
+  const state = createState(hill)
+  const uprightLean = tuning.uprightLeanDegrees * DEGREE
+  const leanRange =
+    (tuning.uprightLeanDegrees - tuning.flattestLeanDegrees) * DEGREE
+
+  let isPressHeld = false
+  let pullOrigin = 0
+  let sideOrigin = 0
+  let recentPull = 0
+  let accelerationX = 0
+  let accelerationY = 0
+  let windSlope = 0
+  let windAcross = 1
+
+  function advance(command: Command) {
+    const isPressed = command.press && !isPressHeld
+    isPressHeld = command.press
+    state.time += step
+    updateWind()
+
+    if (state.phase === 'gate') {
+      sideOrigin = command.side
+      if (isPressed) {
+        state.phase = 'inrun'
+        state.time = 0
+      }
+    } else if (state.phase === 'inrun') {
+      advanceInrun(command, isPressed)
+    } else if (state.phase === 'flight') {
+      advanceFlight(command, isPressed)
+    } else if (state.phase === 'outrun') {
+      advanceOutrun()
+    }
+  }
+
+  function updateWind() {
+    state.headwind = wind.headwind + wind.gustStrength * headGust(state.time)
+    state.sideGust = wind.gustStrength * sideGust(state.time)
+  }
+
+  function advanceInrun(command: Command, isPressed: boolean) {
+    const remaining = hill.inrun.length - state.trackLength
+    const calming =
+      clamp(state.time, 0, 1) *
+      clamp(remaining / tuning.inrunDriftFadeDistance, 0, 1)
+    steerBalance(
+      command.side,
+      tuning.inrunDrift * calming * inrunDrift(state.time),
+      perfect.inrun,
+    )
+    if (isPressed && !perfect.takeOff) {
+      pressTakeOff(command)
+    }
+
+    hill.inrun.sampleAtLength(
+      state.trackLength + 0.5 * state.speed * step,
+      position,
+    )
+    const acceleration = trackAcceleration(
+      state.speed,
+      tuning.crouchDragArea +
+        tuning.inrunImbalanceDragArea * state.balance * state.balance,
+    )
+    const travelled = state.speed * step + 0.5 * acceleration * step * step
+    if (travelled < remaining) {
+      state.speed += acceleration * step
+      state.trackLength += travelled
+      placeOnTrack()
+      return
+    }
+
+    const inrunShare = clamp(remaining / travelled, 0, 1)
+    state.speed += acceleration * step * inrunShare
+    leaveEdge(state.time - step * (1 - inrunShare))
+    moveInAir(step * (1 - inrunShare))
+  }
+
+  function pressTakeOff(command: Command) {
+    const remaining = hill.inrun.length - state.trackLength
+    const isInWindow =
+      state.phase === 'flight' || remaining < state.speed * tuning.takeOffWindow
+    if (state.takeOffPressTime === null && isInWindow) {
+      state.takeOffPressTime = state.time
+      pullOrigin = command.pull
+      recentPull = 0
+    }
+  }
+
+  function leaveEdge(edgeTime: number) {
+    state.phase = 'flight'
+    state.edgeTime = edgeTime
+    state.edgeSpeed = state.speed
+    state.trackLength = 0
+    state.x = 0
+    state.y = 0
+    state.velocityX = state.speed * cosine(hill.tableAngle)
+    state.velocityY = -state.speed * sine(hill.tableAngle)
+    state.lean = uprightLean
+    if (perfect.takeOff) {
+      state.takeOffPressTime = edgeTime
+    }
+    if (state.takeOffPressTime !== null) {
+      pushOff(state.takeOffPressTime)
+    }
+  }
+
+  function pushOff(pressTime: number) {
+    const error = pressTime - state.edgeTime
+    const relativeError = error / tuning.takeOffErrorTolerance
+    const timing = 1 / (1 + relativeError * relativeError)
+    const steadiness =
+      1 - tuning.takeOffImbalanceLoss * state.balance * state.balance
+    state.takeOffError = error
+    state.takeOffSpeed =
+      steadiness *
+      (tuning.weakestTakeOffSpeed +
+        (tuning.bestTakeOffSpeed - tuning.weakestTakeOffSpeed) * timing)
+    state.velocityX += state.takeOffSpeed * sine(hill.tableAngle)
+    state.velocityY += state.takeOffSpeed * cosine(hill.tableAngle)
+  }
+
+  function advanceFlight(command: Command, isPressed: boolean) {
+    const flightTime = state.time - state.edgeTime
+    const pull = readPull(command)
+    updateBestLean(flightTime)
+    steerLean(pull)
+    steerBalance(
+      command.side,
+      (tuning.calmFlightDrift * flightDrift(state.time) +
+        tuning.gustDrift * state.sideGust) *
+        clamp(flightTime, 0, 1),
+      perfect.flight,
+    )
+
+    if (isPressed) {
+      if (
+        state.takeOffPressTime === null &&
+        flightTime < tuning.takeOffWindow
+      ) {
+        pressTakeOff(command)
+        pushOff(state.time)
+      } else if (state.landingPressTime === null) {
+        state.landingPressTime = state.time
+      }
+    }
+    prepareLanding(pull)
+    moveInAir(step)
+  }
+
+  function readPull(command: Command): number {
+    if (state.takeOffPressTime === null) {
+      pullOrigin = command.pull
+      return 0
+    }
+    pullOrigin = clamp(pullOrigin, command.pull - 1, command.pull)
+    return command.pull - pullOrigin
+  }
+
+  function updateBestLean(flightTime: number) {
+    const rise = clamp(flightTime / tuning.bestLeanRiseTime, 0, 1)
+    state.bestLean =
+      DEGREE *
+      (tuning.earlyBestLeanDegrees +
+        (tuning.lateBestLeanDegrees - tuning.earlyBestLeanDegrees) * rise +
+        tuning.headwindLeanShiftDegrees * state.headwind)
+  }
+
+  function steerLean(pull: number) {
+    if (state.landingProgress > 0 && !perfect.landing) {
+      return
+    }
+    const target = perfect.flight
+      ? state.bestLean
+      : uprightLean - leanRange * pull
+    state.lean += (target - state.lean) * responseShare(tuning.leanResponseTime)
+  }
+
+  function steerBalance(side: number, drift: number, isPerfect: boolean) {
+    sideOrigin = clamp(sideOrigin, side - 1, side + 1)
+    const target = isPerfect ? 0 : clamp(drift + side - sideOrigin, -1, 1)
+    state.balance +=
+      (target - state.balance) * responseShare(tuning.balanceResponseTime)
+  }
+
+  function responseShare(responseTime: number): number {
+    return step / (responseTime + 0.5 * step)
+  }
+
+  function prepareLanding(pull: number) {
+    recentPull = Math.max(pull, recentPull - tuning.telemarkMemorySpeed * step)
+    if (state.landingPressTime === null) {
+      return
+    }
+    const sincePress = state.time - state.landingPressTime
+    if (
+      sincePress <= tuning.telemarkLateWindow &&
+      recentPull - pull >= tuning.telemarkMovement
+    ) {
+      state.isTelemark = true
+    }
+    state.landingProgress = clamp(sincePress / tuning.landingTime, 0, 1)
+  }
+
+  function moveInAir(duration: number) {
+    const startX = state.x
+    const startY = state.y
+    windSlope = hill.landing.slopeAt(startX)
+    windAcross = 1 / lengthOf(1, windSlope)
+    accelerateInAir(state.velocityX, state.velocityY)
+    accelerateInAir(
+      state.velocityX + 0.5 * duration * accelerationX,
+      state.velocityY + 0.5 * duration * accelerationY,
+    )
+    state.x += duration * (state.velocityX + 0.5 * duration * accelerationX)
+    state.y += duration * (state.velocityY + 0.5 * duration * accelerationY)
+    state.velocityX += duration * accelerationX
+    state.velocityY += duration * accelerationY
+    state.speed = lengthOf(state.velocityX, state.velocityY)
+    state.slope = state.velocityY / state.velocityX
+    state.height = state.y - hill.landing.heightAt(state.x)
+    if (state.height <= 0 || state.x >= hill.landing.endX) {
+      touchDown(startX, startY)
+    }
+  }
+
+  function accelerateInAir(velocityX: number, velocityY: number) {
+    const airX = velocityX + state.headwind * windAcross
+    const airY = velocityY + state.headwind * windAcross * windSlope
+    const airSpeed = lengthOf(airX, airY)
+    const pressure = (0.5 * tuning.airDensity * airSpeed) / tuning.mass
+    const drag = pressure * dragArea()
+    const lift = pressure * liftArea()
+    accelerationX = -drag * airX - lift * airY
+    accelerationY = -drag * airY + lift * airX - tuning.gravity
+  }
+
+  function liftArea(): number {
+    const error =
+      (state.lean - state.bestLean) / (tuning.liftLossAngleDegrees * DEGREE)
+    const steadiness =
+      1 - tuning.imbalanceLiftLoss * state.balance * state.balance
+    const flying = (tuning.bestLiftArea * steadiness) / (1 + error * error)
+    return blendLanding(flying, tuning.landingLiftArea)
+  }
+
+  function dragArea(): number {
+    const error =
+      (state.lean - state.bestLean) / (tuning.uprightDragAngleDegrees * DEGREE)
+    const excess = Math.max(0, error)
+    return blendLanding(
+      tuning.bestDragArea * (1 + excess * excess),
+      tuning.landingDragArea,
+    )
+  }
+
+  function blendLanding(flying: number, standing: number): number {
+    const progress = perfect.landing ? 0 : state.landingProgress
+    return flying + (standing - flying) * progress
+  }
+
+  function touchDown(startX: number, startY: number) {
+    const startHeight = startY - hill.landing.heightAt(startX)
+    const share = clamp(startHeight / (startHeight - state.height), 0, 1)
+    const x = startX + (state.x - startX) * share
+    const slope = hill.landing.slopeAt(x)
+    const stretch = lengthOf(1, slope)
+    const impactSpeed = (state.velocityX * slope - state.velocityY) / stretch
+    const exactDistance = hill.distanceAt(x)
+
+    state.result = {
+      exactDistance,
+      distance: Math.floor(exactDistance * 2) / 2,
+      landingStyle: judgeLanding(impactSpeed),
+      impactSpeed,
+      flightTime: state.time - state.edgeTime,
+    }
+    state.speed = (state.velocityX + state.velocityY * slope) / stretch
+    state.trackLength = hill.landing.lengthAt(x)
+    state.height = 0
+    state.phase = 'outrun'
+    hill.landing.sampleAtLength(state.trackLength, position)
+    placeOnTrack(hill.landing)
+  }
+
+  function judgeLanding(impactSpeed: number): LandingStyle {
+    if (perfect.landing) {
+      return 'telemark'
+    }
+    const hardestImpact = state.isTelemark
+      ? tuning.hardestTelemarkImpact
+      : tuning.hardestTwoFootImpact
+    if (
+      state.landingProgress < tuning.fallLandingProgress ||
+      impactSpeed > hardestImpact
+    ) {
+      return 'fall'
+    }
+    if (state.landingProgress < tuning.safeLandingProgress) {
+      return 'touch'
+    }
+    return state.isTelemark ? 'telemark' : 'two-feet'
+  }
+
+  function advanceOutrun() {
+    hill.landing.sampleAtLength(state.trackLength, position)
+    const isOnFlat = position.slope > -0.02
+    const acceleration =
+      trackAcceleration(state.speed, tuning.outrunDragArea) -
+      (isOnFlat ? tuning.brakingDeceleration : 0)
+    state.speed = Math.max(0, state.speed + acceleration * step)
+    state.trackLength += state.speed * step
+    placeOnTrack(hill.landing)
+    if (
+      state.speed < tuning.uprightSpeed ||
+      state.trackLength >= hill.landing.length
+    ) {
+      state.phase = 'finished'
+    }
+  }
+
+  function trackAcceleration(speed: number, area: number): number {
+    const stretch = lengthOf(1, position.slope)
+    const pressing = Math.max(
+      0,
+      tuning.gravity / stretch + speed * speed * position.curvature,
+    )
+    return (
+      (-tuning.gravity * position.slope) / stretch -
+      tuning.inrunFriction * pressing -
+      (0.5 * tuning.airDensity * area * speed * speed) / tuning.mass
+    )
+  }
+
+  function placeOnTrack(track = hill.inrun) {
+    track.sampleAtLength(state.trackLength, position)
+    const stretch = lengthOf(1, position.slope)
+    state.x = position.x
+    state.y = position.y
+    state.slope = position.slope
+    state.velocityX = state.speed / stretch
+    state.velocityY = (state.speed * position.slope) / stretch
+  }
+
+  return { setup, state, advance }
+}
+
+function lengthOf(x: number, y: number): number {
+  return Math.sqrt(x * x + y * y)
+}
+
+function createState(hill: Hill): JumpState {
+  return {
+    phase: 'gate',
+    time: 0,
+    x: hill.inrun.startX,
+    y: hill.inrun.heightAt(hill.inrun.startX),
+    velocityX: 0,
+    velocityY: 0,
+    trackLength: 0,
+    speed: 0,
+    slope: hill.inrun.slopeAt(hill.inrun.startX),
+    lean: 0,
+    bestLean: 0,
+    balance: 0,
+    headwind: 0,
+    sideGust: 0,
+    height: 0,
+    edgeSpeed: 0,
+    edgeTime: 0,
+    takeOffPressTime: null,
+    takeOffError: null,
+    takeOffSpeed: 0,
+    landingPressTime: null,
+    landingProgress: 0,
+    isTelemark: false,
+    result: null,
+  }
+}

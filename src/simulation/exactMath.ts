@@ -1,0 +1,33 @@
+export const PI = 3.141592653589793
+const TWO_PI = 2 * PI
+const HALF_PI = PI / 2
+const SINE_TERMS = 9
+
+export function sine(angle: number): number {
+  let reduced = angle - TWO_PI * Math.floor(angle / TWO_PI + 0.5)
+  if (reduced > HALF_PI) {
+    reduced = PI - reduced
+  } else if (reduced < -HALF_PI) {
+    reduced = -PI - reduced
+  }
+  const square = reduced * reduced
+  let term = reduced
+  let sum = reduced
+  for (let index = 1; index < SINE_TERMS; index++) {
+    term *= -square / (2 * index * (2 * index + 1))
+    sum += term
+  }
+  return sum
+}
+
+export function cosine(angle: number): number {
+  return sine(angle + HALF_PI)
+}
+
+export function tangent(angle: number): number {
+  return sine(angle) / cosine(angle)
+}
+
+export function clamp(value: number, lowest: number, highest: number): number {
+  return Math.min(highest, Math.max(lowest, value))
+}
