@@ -144,7 +144,7 @@ export function createGame(
       clock.runSteps(time, advanceJump)
     }
     blendFrame(drawn, before, jump.state, clock.shareOfNextStep())
-    scene.draw(drawn, isPaused ? 0 : elapsed)
+    scene.draw(drawn, isPaused ? 0 : elapsed, jump.state)
     events.onFrame(jump.state)
   }
 

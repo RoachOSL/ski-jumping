@@ -1,11 +1,11 @@
 import { useImperativeHandle, useRef, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { JumpState } from '../simulation/jump.ts'
-import { flagAngle, flagLength, windKind, windSpeed } from './windFlag.ts'
+import { windSpeed, type WindVector } from '../simulation/wind.ts'
+import { flagAngle, flagLength, windKind } from './windFlag.ts'
 import { writeText } from './writeText.ts'
 
 export type WindGaugeHandle = {
-  update: (state: Pick<JumpState, 'headwind' | 'sideGust'>) => void
+  update: (wind: WindVector) => void
 }
 
 export function WindGauge({ ref }: { ref: Ref<WindGaugeHandle> }) {
@@ -18,19 +18,20 @@ export function WindGauge({ ref }: { ref: Ref<WindGaugeHandle> }) {
     calm: t('hud.windKind.calm'),
     headwind: t('hud.windKind.headwind'),
     tailwind: t('hud.windKind.tailwind'),
-    side: t('hud.windKind.side'),
+    fromLeft: t('hud.windKind.fromLeft'),
+    fromRight: t('hud.windKind.fromRight'),
   }
 
   useImperativeHandle(ref, () => ({
-    update({ headwind, sideGust }) {
-      const kind = windKind(headwind, sideGust)
+    update({ headwind, crosswind }) {
+      const kind = windKind(headwind, crosswind)
       gaugeRef.current?.setAttribute('data-kind', kind)
       flagRef.current?.setAttribute(
         'transform',
-        `rotate(${flagAngle(headwind, sideGust)}) scale(${flagLength(headwind, sideGust)})`,
+        `rotate(${flagAngle(headwind, crosswind)}) scale(${flagLength(headwind, crosswind)})`,
       )
       writeText(kindRef.current, kindTexts[kind])
-      writeText(speedRef.current, windSpeed(headwind, sideGust).toFixed(1))
+      writeText(speedRef.current, windSpeed(headwind, crosswind).toFixed(1))
     },
   }))
 

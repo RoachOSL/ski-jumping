@@ -50,7 +50,7 @@ export const TUNING = {
   inrunFullDriftSpeed: 10,
   inrunDriftFadeDistance: 30,
   calmFlightDriftShare: 0.12,
-  gustDriftShare: 0.35, // for each m/s of side gust
+  crosswindDriftShare: 0.35, // for each m/s of crosswind
 
   landingTime: 0.4,
   landingLiftArea: 0.35,

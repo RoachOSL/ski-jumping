@@ -1,0 +1,31 @@
+import type { WindSetting } from '../content/wind.ts'
+import { vectorLength } from './exactMath.ts'
+import { createOscillation, type Oscillation, type Random } from './random.ts'
+
+export type WindVector = { headwind: number; crosswind: number }
+
+export function windSpeed(headwind: number, crosswind: number): number {
+  return vectorLength(headwind, crosswind)
+}
+
+const DRIFT_RATE = 0.18
+
+export function createWindField(
+  { headwind, crosswind, gustStrength, driftStrength }: WindSetting,
+  random: Random,
+) {
+  const along = createOscillation(random)
+  const across = createOscillation(random)
+
+  function variation(wave: Oscillation, time: number): number {
+    const gust = gustStrength === 0 ? 0 : gustStrength * wave(time)
+    const drift =
+      driftStrength === 0 ? 0 : driftStrength * wave(time * DRIFT_RATE)
+    return gust + drift
+  }
+
+  return (time: number, target: WindVector) => {
+    target.headwind = headwind + variation(along, time)
+    target.crosswind = crosswind + variation(across, time)
+  }
+}

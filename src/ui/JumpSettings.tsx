@@ -26,16 +26,25 @@ export function JumpSettings({
       role="group"
       aria-label={t('jumpSettings')}
     >
-      {WIND_SETTINGS.map((setting) => (
-        <Button
-          key={setting.id}
-          type="button"
-          aria-pressed={setting.id === wind.id}
-          onClick={() => onWindChange(setting)}
+      <label className="flex items-center gap-2 rounded-lg border border-border bg-background px-3 text-foreground">
+        {t('windPreset')}
+        <select
+          className="rounded border border-border bg-background px-2 py-1 text-foreground focus-visible:outline-ring"
+          value={wind.id}
+          onChange={(event) => {
+            const setting = WIND_SETTINGS.find(
+              ({ id }) => id === event.target.value,
+            )
+            if (setting) onWindChange(setting)
+          }}
         >
-          {t(`wind.${setting.id}`)}
-        </Button>
-      ))}
+          {WIND_SETTINGS.map(({ id }) => (
+            <option key={id} value={id}>
+              {t(`wind.${id}`)}
+            </option>
+          ))}
+        </select>
+      </label>
       {AIDS.map((aid) => (
         <Button
           key={aid}

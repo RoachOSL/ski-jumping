@@ -9,6 +9,7 @@ import {
 } from 'three'
 import type { CameraSettings } from '../content/camera.ts'
 import type { Hill } from '../simulation/hill.ts'
+import type { WindVector } from '../simulation/wind.ts'
 import { createCameraRig } from './cameraRig.ts'
 import { createHillView } from './hillView.ts'
 import { createJumperView, type JumperFrame } from './jumperView.ts'
@@ -19,7 +20,7 @@ const SHADOW_BOX = 7
 const SUN = { side: 6, height: 30, back: 9 }
 
 export type GameScene = {
-  draw: (frame: JumperFrame, elapsed: number) => void
+  draw: (frame: JumperFrame, elapsed: number, wind: WindVector) => void
   startJump: () => void
   showRecord: (distance: number | null) => void
   showClickMark: (x: number | null) => void
@@ -64,10 +65,11 @@ export function createGameScene(
   }
 
   return {
-    draw(frame, elapsed) {
+    draw(frame, elapsed, wind) {
       jumper.update(frame, elapsed)
       rig.update(frame, elapsed)
       moveSun(frame.x)
+      hillView.updateWind(wind)
       renderer.render(scene, rig.camera)
     },
     startJump: () => rig.snapToJumper(),

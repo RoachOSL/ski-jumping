@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { LARGE_HILL } from '../content/hill.ts'
 import { TUNING } from '../content/tuning.ts'
-import { CALM, type WindSetting } from '../content/wind.ts'
+import { CALM, CHANGING_WIND, type WindSetting } from '../content/wind.ts'
 import { DEGREE, KILOMETRES_PER_HOUR } from './exactMath.ts'
 import { createHill } from './hill.ts'
 import {
@@ -24,14 +24,13 @@ const ALL_PERFECT: Perfection = {
   flight: true,
   landing: true,
 }
-const GUSTS: WindSetting = { id: 'gusts', headwind: 0.5, gustStrength: 1.5 }
 
 function setupOf(changes: Partial<JumpSetup> = {}): JumpSetup {
   return { hill, tuning: TUNING, wind: CALM, seed: 1, ...changes }
 }
 
 function headwindOf(headwind: number): WindSetting {
-  return { id: 'steady', headwind, gustStrength: 0 }
+  return { ...CALM, id: 'steady', headwind }
 }
 
 function runToResult(
@@ -92,10 +91,31 @@ describe('jump', () => {
   })
 
   test('replays to exactly the same state', () => {
-    const setup = setupOf({ wind: GUSTS, seed: 12 })
+    const setup = setupOf({ wind: CHANGING_WIND, seed: 12 })
     const { jump, commands } = playJump(setup, TEST_PLAYERS.average)
 
     expect(replayJump(setup, commands).state).toEqual(jump.state)
+  })
+
+  test('a steady crosswind pushes the balance in its direction', () => {
+    function balanceAfterTakeOff(crosswind: number, side: number) {
+      const { state, advance } = createJump(
+        setupOf({
+          wind: { ...CALM, id: 'side', crosswind },
+          tuning: { ...TUNING, calmFlightDriftShare: 0 },
+          perfect: { inrun: true, takeOff: true },
+        }),
+      )
+      advance({ ...NO_COMMAND, press: true })
+      while (state.phase === 'inrun') advance(NO_COMMAND)
+      while (state.time - state.edgeTime < 1) advance({ ...NO_COMMAND, side })
+      return state.balance
+    }
+
+    const pushedRight = balanceAfterTakeOff(1.5, 0)
+    expect(pushedRight).toBeGreaterThan(0.1)
+    expect(balanceAfterTakeOff(-1.5, 0)).toBeCloseTo(-pushedRight)
+    expect(Math.abs(balanceAfterTakeOff(1.5, -0.15))).toBeLessThan(pushedRight)
   })
 
   test('without a landing press ends with a fall', () => {
@@ -487,7 +507,7 @@ describe('jump', () => {
     const extremes = [-1e6, 0, 1e6]
     for (const pull of extremes) {
       for (const side of extremes) {
-        const jump = createJump(setupOf({ wind: GUSTS }))
+        const jump = createJump(setupOf({ wind: CHANGING_WIND }))
         for (let index = 0; index < 40 / STEP; index++) {
           const isFlipped = Math.floor(index / 50) % 2 === 0
           jump.advance({
@@ -526,7 +546,7 @@ describe('fixed recordings', () => {
   const ONE_MOVEMENT: Movement[] = [[6.4, 0.5, 0]]
 
   function replayRecording(clicks: number[], movements: Movement[]) {
-    const jump = createJump(setupOf({ wind: GUSTS, seed: 7 }))
+    const jump = createJump(setupOf({ wind: CHANGING_WIND, seed: 7 }))
     for (let step = 0; !jump.state.result; step++) {
       const time = step * STEP
       const [, pull, side] = movements.findLast(([start]) => start <= time) ?? [
@@ -540,18 +560,22 @@ describe('fixed recordings', () => {
   }
 
   test('land where they landed before the last change of the physics', () => {
+    const telemarkPress = 10
     expect({
       telemark: replayRecording(
-        [0, 6.17, 10.2],
-        [...CORRECTED_FLIGHT, [10.2, 0, 0]],
+        [0, 6.17, telemarkPress],
+        [
+          ...CORRECTED_FLIGHT.filter(([time]) => time < telemarkPress),
+          [telemarkPress, 0, 0],
+        ],
       ),
       twoFeet: replayRecording([0, 6.1, 9.9], ONE_MOVEMENT),
       noLanding: replayRecording([0, 6.25], CORRECTED_FLIGHT),
     }).toMatchInlineSnapshot(`
       {
-        "noLanding": "115.579553 fall",
-        "telemark": "109.039743 telemark",
-        "twoFeet": "121.853841 two-feet",
+        "noLanding": "110.222135 fall",
+        "telemark": "102.851828 telemark",
+        "twoFeet": "122.545734 two-feet",
       }
     `)
   })

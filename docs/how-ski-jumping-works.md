@@ -140,6 +140,7 @@ The player cannot lean flatter than 20°, so −10° is reached only in the late
 - A lean that is 5° too flat only in the first second gives 139.4 m, still less than the best 140.4 m.
 - **Take-off timing.** The game accepts a click from about 500 ms before the edge until 150 ms after it. Timing within 30 ms of the edge gives full strength for the current balance. A click 100 ms too early costs 3–7 m.
 - **Ski position after take-off.** In version 9, the first 50 ms after the push are free of lean penalties. The penalty starts to build after 50 ms and takes full effect at 100 ms.
+- **Wind direction in version 10.** The part along the hill changes the speed of the air and the best lean. Wind across the hill pushes the jumper off balance and calls for a mouse correction in the opposite direction. Changing wind adds slow variation and shorter gusts in both directions. The wind moves while the jumper waits on the bar, and a recording keeps the time at which the jumper started so a replay gets the same wind.
 - **Close to reality:** the best lean rises during the flight and is smaller in a headwind. The effect of the wind has a similar size, between 8 and 10 m for 2 m/s here and 12 to 16 m in the study.
 - **Different from reality:** the loss around the best lean is steeper than measured, on purpose, because the flight has to need constant attention. A flatter position never lowers the drag below that of the best lean, so it never pays off, not even in the first second. The best lean is also one curve for everybody, without styles.
 

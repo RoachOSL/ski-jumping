@@ -27,6 +27,7 @@ export const en = {
     you: 'you',
   },
   jumpSettings: 'Jump settings',
+  windPreset: 'Wind preset',
   paused: 'Paused – click to go on',
   hud: {
     speed: 'Speed',
@@ -37,7 +38,8 @@ export const en = {
       calm: 'calm',
       headwind: 'headwind',
       tailwind: 'tailwind',
-      side: 'from the side',
+      fromLeft: 'from the left',
+      fromRight: 'from the right',
     },
     balance: 'Balance',
     position: 'Flight position',
@@ -47,9 +49,12 @@ export const en = {
   },
   wind: {
     none: 'No wind',
+    light: 'Light wind',
     steady: 'Headwind',
-    gusts: 'Gusts',
-    strong: 'Strong wind',
+    tailwind: 'Tailwind',
+    side: 'Crosswind',
+    gusts: 'Changing wind',
+    strong: 'Strong gusts',
   },
   result: {
     title: 'Result',

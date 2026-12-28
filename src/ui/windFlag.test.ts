@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { STRONG_WIND } from '../content/wind.ts'
-import { flagAngle, flagLength, windKind, windSpeed } from './windFlag.ts'
+import { windSpeed } from '../simulation/wind.ts'
+import { flagAngle, flagLength, windKind } from './windFlag.ts'
 
 test('a headwind blows the flag towards the player', () => {
   expect(flagAngle(2, 0)).toBe(180)
@@ -43,7 +44,8 @@ test('a calm shows no flag, so it points nowhere', () => {
 test('the name and the speed describe the same wind as the flag', () => {
   expect(windKind(1.4, 0.5)).toBe('headwind')
   expect(windKind(-1.4, 0.5)).toBe('tailwind')
-  expect(windKind(0.5, -1.4)).toBe('side')
+  expect(windKind(0.5, -1.4)).toBe('fromRight')
+  expect(windKind(0.5, 1.4)).toBe('fromLeft')
   expect(windSpeed(3, -4)).toBe(5)
 })
 
