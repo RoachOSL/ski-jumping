@@ -50,149 +50,127 @@ export function createHillView(hill: Hill): HillView {
   const { inrun, landing } = hill
   const group = new Group()
   const disposables: { dispose: () => void }[] = []
-
-  const landingHalfWidth = (x: number) => 6 + Math.min(x, 130) * 0.07
-  const groundAt = (x: number) =>
-    x < 0
-      ? inrun.heightAt(x) - 3.4 + Math.max(x, -40) * 0.1
-      : landing.heightAt(x) - 0.4
-
-  function add(geometry: BufferGeometry, material: Material) {
-    const mesh = new Mesh(geometry, material)
-    mesh.receiveShadow = true
-    mesh.matrixAutoUpdate = false
-    group.add(mesh)
-    disposables.push(geometry, material)
-    return mesh
-  }
-
-  function surfaceMaterial(color: number) {
-    return new MeshStandardMaterial({
-      color,
-      roughness: 0.95,
-      side: DoubleSide,
-    })
-  }
-
-  function addLine(distance: number, thickness: number, color: number) {
-    const x = hill.xAtDistance(distance)
-    const heightAt = (position: number) =>
-      landing.heightAt(position) + LINE_LIFT
-    return add(
-      createSurface(
-        [x - thickness / 2, x + thickness / 2],
-        (position) => ({
-          side: -landingHalfWidth(position),
-          height: heightAt(position),
-        }),
-        (position) => ({
-          side: landingHalfWidth(position),
-          height: heightAt(position),
-        }),
-      ),
-      new MeshBasicMaterial({ color, side: DoubleSide }),
-    )
-  }
-
   const farEnd = landing.endX + 150
-  add(
-    createSurface(
-      spread(inrun.startX - 60, farEnd, 2),
-      (x) => ({ side: -TERRAIN_HALF_WIDTH, height: groundAt(x) }),
-      (x) => ({ side: TERRAIN_HALF_WIDTH, height: groundAt(x) }),
-    ),
-    surfaceMaterial(COLOURS.terrain),
-  )
-  add(
-    createSurface(
-      spread(0, farEnd, 1),
-      (x) => ({ side: -landingHalfWidth(x), height: landing.heightAt(x) }),
-      (x) => ({ side: landingHalfWidth(x), height: landing.heightAt(x) }),
-    ),
-    surfaceMaterial(COLOURS.snow),
-  )
-
   const inrunPositions = [
     inrun.startX - PLATFORM_LENGTH,
     ...spread(inrun.startX, 0, 0.5),
   ]
-  const inrunHeightAt = (x: number) => inrun.heightAt(Math.max(x, inrun.startX))
-  add(
-    createSurface(
+  let recordLine: Mesh | null = null
+
+  addTerrain()
+  addLandingSlope()
+  addInrun()
+  addTakeOffEdge()
+  addStartBar()
+  addDistanceMarks()
+  addTrees()
+
+  function addTerrain() {
+    addFlatSurface(
+      spread(inrun.startX - 60, farEnd, 2),
+      () => TERRAIN_HALF_WIDTH,
+      terrainHeightAt,
+      createSurfaceMaterial(COLOURS.terrain),
+    )
+  }
+
+  function addLandingSlope() {
+    addFlatSurface(
+      spread(0, farEnd, 1),
+      landingHalfWidth,
+      landing.heightAt,
+      createSurfaceMaterial(COLOURS.snow),
+    )
+  }
+
+  function addInrun() {
+    addFlatSurface(
       inrunPositions,
-      (x) => ({ side: -INRUN_HALF_WIDTH, height: inrunHeightAt(x) }),
-      (x) => ({ side: INRUN_HALF_WIDTH, height: inrunHeightAt(x) }),
-    ),
-    surfaceMaterial(COLOURS.inrun),
-  )
-  for (const direction of [-1, 1]) {
-    add(
-      createSurface(
-        inrunPositions,
-        (x) => ({
-          side: direction * INRUN_HALF_WIDTH,
-          height: inrunHeightAt(x) - 2,
-        }),
-        (x) => ({
-          side: direction * INRUN_HALF_WIDTH,
-          height: inrunHeightAt(x) + 0.45,
-        }),
-      ),
-      surfaceMaterial(COLOURS.wall),
+      () => INRUN_HALF_WIDTH,
+      inrunHeightAt,
+      createSurfaceMaterial(COLOURS.inrun),
     )
-    add(
-      createSurface(
-        inrunPositions,
-        (x) => ({
-          side: direction * 0.17 - 0.07,
-          height: inrunHeightAt(x) + 0.015,
-        }),
-        (x) => ({
-          side: direction * 0.17 + 0.07,
-          height: inrunHeightAt(x) + 0.015,
-        }),
-      ),
-      surfaceMaterial(COLOURS.groove),
-    )
-  }
-  add(
-    createSurface(
-      [-0.5, 0],
-      (x) => ({
-        side: -INRUN_HALF_WIDTH,
-        height: inrunHeightAt(x) + LINE_LIFT,
-      }),
-      (x) => ({
-        side: INRUN_HALF_WIDTH,
-        height: inrunHeightAt(x) + LINE_LIFT,
-      }),
-    ),
-    new MeshBasicMaterial({ color: COLOURS.edge, side: DoubleSide }),
-  )
-  add(
-    createSurface(
-      [-INRUN_HALF_WIDTH, INRUN_HALF_WIDTH],
-      () => ({ side: 0, height: 0 }),
-      () => ({ side: 0, height: -3.2 }),
-    ).rotateY(Math.PI / 2),
-    surfaceMaterial(COLOURS.wall),
-  )
-
-  const bar = add(
-    new BoxGeometry(INRUN_HALF_WIDTH * 2, 0.08, 0.2),
-    surfaceMaterial(COLOURS.edge),
-  )
-  bar.position.set(0, inrun.heightAt(inrun.startX) + 0.5, -inrun.startX + 0.45)
-  bar.updateMatrix()
-
-  for (let distance = 60; distance <= 150; distance += 10) {
-    if (distance !== hill.kPoint) {
-      addLine(distance, 0.15, COLOURS.metreLine)
+    for (const direction of [-1, 1]) {
+      addInrunWall(direction)
+      addGroove(direction)
     }
-    addBoards(distance)
   }
-  addLine(hill.kPoint, 0.4, COLOURS.kLine)
-  addLine(hill.hillSize, 0.4, COLOURS.hillSizeLine)
+
+  function addInrunWall(direction: number) {
+    const side = direction * INRUN_HALF_WIDTH
+    add(
+      createSurface(
+        inrunPositions,
+        (x) => ({ side, height: inrunHeightAt(x) - 2 }),
+        (x) => ({ side, height: inrunHeightAt(x) + 0.45 }),
+      ),
+      createSurfaceMaterial(COLOURS.wall),
+    )
+  }
+
+  function addGroove(direction: number) {
+    const middle = direction * 0.17
+    const heightAt = (x: number) => inrunHeightAt(x) + 0.015
+    add(
+      createSurface(
+        inrunPositions,
+        (x) => ({ side: middle - 0.07, height: heightAt(x) }),
+        (x) => ({ side: middle + 0.07, height: heightAt(x) }),
+      ),
+      createSurfaceMaterial(COLOURS.groove),
+    )
+  }
+
+  function addTakeOffEdge() {
+    addFlatSurface(
+      [-0.5, 0],
+      () => INRUN_HALF_WIDTH,
+      (x) => inrunHeightAt(x) + LINE_LIFT,
+      createLineMaterial(COLOURS.edge),
+    )
+    add(
+      createSurface(
+        [-INRUN_HALF_WIDTH, INRUN_HALF_WIDTH],
+        () => ({ side: 0, height: 0 }),
+        () => ({ side: 0, height: -3.2 }),
+      ).rotateY(Math.PI / 2),
+      createSurfaceMaterial(COLOURS.wall),
+    )
+  }
+
+  function addStartBar() {
+    const bar = add(
+      new BoxGeometry(INRUN_HALF_WIDTH * 2, 0.08, 0.2),
+      createSurfaceMaterial(COLOURS.edge),
+    )
+    bar.position.set(
+      0,
+      inrun.heightAt(inrun.startX) + 0.5,
+      -inrun.startX + 0.45,
+    )
+    bar.updateMatrix()
+  }
+
+  function addDistanceMarks() {
+    for (let distance = 60; distance <= 150; distance += 10) {
+      if (distance !== hill.kPoint) {
+        addLine(distance, 0.15, COLOURS.metreLine)
+      }
+      addBoards(distance)
+    }
+    addLine(hill.kPoint, 0.4, COLOURS.kLine)
+    addLine(hill.hillSize, 0.4, COLOURS.hillSizeLine)
+  }
+
+  function addLine(distance: number, thickness: number, color: number) {
+    const x = hill.xAtDistance(distance)
+    return addFlatSurface(
+      [x - thickness / 2, x + thickness / 2],
+      landingHalfWidth,
+      (position) => landing.heightAt(position) + LINE_LIFT,
+      createLineMaterial(color),
+    )
+  }
 
   function addBoards(distance: number) {
     const texture = createNumberTexture(String(distance))
@@ -211,27 +189,62 @@ export function createHillView(hill: Hill): HillView {
     }
   }
 
-  const treeGeometry = new ConeGeometry(1.6, 7, 6).translate(0, 3.5, 0)
-  const treeMaterial = new MeshStandardMaterial({
-    color: COLOURS.tree,
-    roughness: 1,
-  })
-  const trees = new InstancedMesh(treeGeometry, treeMaterial, TREE_COUNT)
-  const random = createRandom(TREE_SEED)
-  const matrix = new Matrix4()
-  for (let index = 0; index < TREE_COUNT; index++) {
-    const x = inrun.startX + random() * (farEnd - inrun.startX)
-    const side = (random() < 0.5 ? -1 : 1) * (24 + random() * random() * 180)
-    const size = 0.7 + random() * 0.9
-    matrix.makeScale(size, size, size)
-    matrix.setPosition(side, groundAt(x), -x)
-    trees.setMatrixAt(index, matrix)
+  function addTrees() {
+    const geometry = new ConeGeometry(1.6, 7, 6).translate(0, 3.5, 0)
+    const material = new MeshStandardMaterial({
+      color: COLOURS.tree,
+      roughness: 1,
+    })
+    const trees = new InstancedMesh(geometry, material, TREE_COUNT)
+    const random = createRandom(TREE_SEED)
+    const matrix = new Matrix4()
+    for (let index = 0; index < TREE_COUNT; index++) {
+      const x = inrun.startX + random() * (farEnd - inrun.startX)
+      const side = (random() < 0.5 ? -1 : 1) * (24 + random() * random() * 180)
+      const size = 0.7 + random() * 0.9
+      matrix.makeScale(size, size, size)
+      matrix.setPosition(side, terrainHeightAt(x), -x)
+      trees.setMatrixAt(index, matrix)
+    }
+    trees.computeBoundingSphere()
+    group.add(trees)
+    disposables.push(trees, geometry, material)
   }
-  trees.computeBoundingSphere()
-  group.add(trees)
-  disposables.push(trees, treeGeometry, treeMaterial)
 
-  let recordLine: Mesh | null = null
+  function addFlatSurface(
+    positions: number[],
+    halfWidthAt: (x: number) => number,
+    heightAt: (x: number) => number,
+    material: Material,
+  ) {
+    return add(
+      createSurface(
+        positions,
+        (x) => ({ side: -halfWidthAt(x), height: heightAt(x) }),
+        (x) => ({ side: halfWidthAt(x), height: heightAt(x) }),
+      ),
+      material,
+    )
+  }
+
+  function add(geometry: BufferGeometry, material: Material) {
+    const mesh = new Mesh(geometry, material)
+    mesh.receiveShadow = true
+    mesh.matrixAutoUpdate = false
+    group.add(mesh)
+    disposables.push(geometry, material)
+    return mesh
+  }
+
+  function terrainHeightAt(x: number): number {
+    return x < 0
+      ? inrun.heightAt(x) - 3.4 + Math.max(x, -40) * 0.1
+      : landing.heightAt(x) - 0.4
+  }
+
+  function inrunHeightAt(x: number): number {
+    return inrun.heightAt(Math.max(x, inrun.startX))
+  }
 
   return {
     group,
@@ -250,6 +263,18 @@ export function createHillView(hill: Hill): HillView {
       disposables.forEach((item) => item.dispose())
     },
   }
+}
+
+function landingHalfWidth(x: number): number {
+  return 6 + Math.min(x, 130) * 0.07
+}
+
+function createSurfaceMaterial(color: number): MeshStandardMaterial {
+  return new MeshStandardMaterial({ color, roughness: 0.95, side: DoubleSide })
+}
+
+function createLineMaterial(color: number): MeshBasicMaterial {
+  return new MeshBasicMaterial({ color, side: DoubleSide })
 }
 
 function createNumberTexture(text: string): CanvasTexture {

@@ -29,6 +29,15 @@ export function createCameraRig(
   let mustJump = true
 
   function update(frame: JumperFrame, elapsed: number) {
+    approachView(frame, elapsed)
+    placeCamera(frame)
+    camera.fov = hasReducedMotion()
+      ? settings.inrun.fieldOfView
+      : view.fieldOfView
+    camera.updateProjectionMatrix()
+  }
+
+  function approachView(frame: JumperFrame, elapsed: number) {
     const target = viewOf(settings, frame)
     const share = mustJump ? 1 : 1 - Math.exp(-settings.smoothing * elapsed)
     mustJump = false
@@ -36,28 +45,22 @@ export function createCameraRig(
       view[name] += (target[name] - view[name]) * share
     }
     direction += (Math.atan(frame.slope) - direction) * share
-
-    const ahead = Math.cos(direction)
-    const upward = Math.sin(direction)
-    const cameraX = frame.x - view.distance * ahead
-    const cameraHeight = frame.y - view.distance * upward + view.height
-    camera.position.set(
-      0,
-      Math.max(cameraHeight, groundAt(cameraX) + LOWEST_ABOVE_GROUND),
-      -cameraX,
-    )
-    lookTarget.set(
-      0,
-      frame.y + view.lookAhead * upward + view.lookHeight,
-      -(frame.x + view.lookAhead * ahead),
-    )
-    camera.lookAt(lookTarget)
-    camera.fov = hasReducedMotion()
-      ? settings.inrun.fieldOfView
-      : view.fieldOfView
-    camera.updateProjectionMatrix()
   }
 
+  function placeCamera({ x, y }: JumperFrame) {
+    const ahead = Math.cos(direction)
+    const upward = Math.sin(direction)
+    const cameraX = x - view.distance * ahead
+    const cameraHeight = y - view.distance * upward + view.height
+    const lowestHeight = groundAt(cameraX) + LOWEST_ABOVE_GROUND
+    camera.position.set(0, Math.max(cameraHeight, lowestHeight), -cameraX)
+    lookTarget.set(
+      0,
+      y + view.lookAhead * upward + view.lookHeight,
+      -(x + view.lookAhead * ahead),
+    )
+    camera.lookAt(lookTarget)
+  }
   return {
     camera,
     update,
