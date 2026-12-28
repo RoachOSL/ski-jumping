@@ -6,6 +6,7 @@ import { DEGREE, KILOMETRES_PER_HOUR } from './exactMath.ts'
 import { createHill } from './hill.ts'
 import {
   createJump,
+  leanLimits,
   LONGEST_JUMP_TIME,
   NO_COMMAND,
   STEP,
@@ -126,7 +127,11 @@ describe('jump', () => {
     const rideWith = (side: number) => {
       const jump = createJump(
         setupOf({
-          tuning: { ...TUNING, inrunDriftShare: 0 },
+          tuning: {
+            ...TUNING,
+            inrunDriftShare: 0,
+            inrunTugChance: 0,
+          },
           perfect: { takeOff: true, flight: true, landing: true },
         }),
       )
@@ -145,6 +150,76 @@ describe('jump', () => {
     expect(straight.result?.distance).toBeGreaterThan(
       Number(crooked.result?.distance) + 12,
     )
+  })
+
+  test('the inrun tugs only in some jumps, at a random moment and gently', () => {
+    const rides = Array.from({ length: 200 }, (_, index) => {
+      const jump = createJump(setupOf({ seed: index + 1 }))
+      jump.advance({ ...NO_COMMAND, press: true })
+      let strongest = 0
+      let moment = 0
+      while (jump.state.phase === 'inrun') {
+        jump.advance(NO_COMMAND)
+        if (Math.abs(jump.state.balance) > strongest) {
+          strongest = Math.abs(jump.state.balance)
+          moment = jump.state.time
+        }
+      }
+      return { strongest, moment }
+    })
+    const calmRides = rides.filter(({ strongest }) => strongest < 0.12)
+    const tuggedRides = rides.filter(({ strongest }) => strongest > 0.16)
+    const earlyTugs = tuggedRides.filter(({ moment }) => moment < 3.2)
+    const lateTugs = tuggedRides.filter(({ moment }) => moment > 3.8)
+
+    expect(Math.max(...rides.map(({ strongest }) => strongest))).toBeLessThan(
+      0.42,
+    )
+    expect(calmRides.length).toBeGreaterThan(rides.length * 0.35)
+    expect(tuggedRides.length).toBeGreaterThan(rides.length * 0.35)
+    expect(earlyTugs.length).toBeGreaterThan(tuggedRides.length * 0.2)
+    expect(lateTugs.length).toBeGreaterThan(tuggedRides.length * 0.2)
+  })
+
+  test('nothing tugs right after the start from the bar', () => {
+    const balanceAfterStart = (seed: number, inrunTugChance: number) => {
+      const jump = createJump(
+        setupOf({ seed, tuning: { ...TUNING, inrunTugChance } }),
+      )
+      jump.advance({ ...NO_COMMAND, press: true })
+      while (jump.state.time < 1.4) {
+        jump.advance(NO_COMMAND)
+      }
+      return jump.state.balance
+    }
+
+    for (let seed = 1; seed <= 200; seed++) {
+      expect(balanceAfterStart(seed, 1)).toBe(balanceAfterStart(seed, 0))
+    }
+  })
+
+  test('a lean too flat costs clearly less than one equally too upright', () => {
+    const flyWithLeanError = (errorDegrees: number) => {
+      const { uprightLean, leanRange } = leanLimits(TUNING)
+      const jump = createJump(
+        setupOf({ perfect: { inrun: true, takeOff: true, landing: true } }),
+      )
+      jump.advance({ ...NO_COMMAND, press: true })
+      while (!jump.state.result) {
+        const { phase, bestLean, time, edgeTime } = jump.state
+        const isSteering = phase === 'flight' && time - edgeTime > 0.2
+        const lean = bestLean + errorDegrees * DEGREE
+        const pull = isSteering ? (uprightLean - lean) / leanRange : 0
+        jump.advance({ ...NO_COMMAND, pull })
+      }
+      return jump.state.result.exactDistance
+    }
+    const best = flyWithLeanError(0)
+    const lossWhenFlat = best - flyWithLeanError(-5)
+    const lossWhenUpright = best - flyWithLeanError(5)
+
+    expect(lossWhenFlat).toBeGreaterThan(3)
+    expect(lossWhenFlat).toBeLessThan(lossWhenUpright * 0.7)
   })
 
   test('a late push fades and then does not happen at all', () => {
@@ -339,9 +414,9 @@ describe('fixed recordings', () => {
       noLanding: replayRecording([0, 6.25], CORRECTED_FLIGHT),
     }).toMatchInlineSnapshot(`
       {
-        "noLanding": "110.123534 fall",
-        "telemark": "127.581890 telemark",
-        "twoFeet": "115.320138 two-feet",
+        "noLanding": "113.208986 fall",
+        "telemark": "129.354898 telemark",
+        "twoFeet": "118.001983 two-feet",
       }
     `)
   })

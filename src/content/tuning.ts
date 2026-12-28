@@ -7,7 +7,7 @@ export const TUNING = {
 
   inrunFriction: 0.0175,
   crouchDragArea: 0.2,
-  inrunImbalanceDragArea: 0.22,
+  inrunImbalanceDragArea: 0.3,
 
   bestTakeOffSpeed: 2.8,
   weakestTakeOffSpeed: 1.2,
@@ -20,7 +20,8 @@ export const TUNING = {
   bestLiftArea: 0.88,
   bestDragArea: 0.64,
   wrongLeanLiftShare: 0.79, // kept however wrong the lean is
-  liftLossAngleDegrees: 6, // a lean error that takes half of the lift that can be lost
+  uprightLiftLossAngleDegrees: 6, // a lean error that takes half of the lift that can be lost
+  flatLiftLossAngleDegrees: 9,
   uprightDragAngleDegrees: 70, // a lean error that doubles the drag
   imbalanceLiftLossShare: 0.35,
 
@@ -33,8 +34,14 @@ export const TUNING = {
   leanResponseTime: 0.14,
   balanceResponseTime: 0.12,
 
-  inrunDriftShare: 0.65,
-  inrunFullDriftSpeed: 20,
+  inrunDriftShare: 0.12,
+  inrunTugChance: 0.5,
+  weakestInrunTugShare: 0.2,
+  strongestInrunTugShare: 0.35,
+  earliestInrunTugTime: 2.2,
+  latestInrunTugTime: 5,
+  inrunTugDuration: 1.4,
+  inrunFullDriftSpeed: 10,
   inrunDriftFadeDistance: 30,
   calmFlightDriftShare: 0.12,
   gustDriftShare: 0.35, // for each m/s of side gust

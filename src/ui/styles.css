@@ -182,6 +182,10 @@ button.primary {
   background: rgb(255 255 255 / 45%);
 }
 
+.balance[data-phase='inrun'] .balance-centre {
+  inset-inline: 41%;
+}
+
 .balance-marker {
   position: absolute;
   top: -5px;

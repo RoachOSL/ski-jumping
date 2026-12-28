@@ -47,6 +47,7 @@ export function Hud({ ref, phase, isTraining }: HudProps) {
       </div>
       <div
         className="balance"
+        data-phase={phase}
         hidden={!isRiding(phase)}
         role="img"
         aria-label={t('hud.balance')}

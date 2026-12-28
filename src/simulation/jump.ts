@@ -2,10 +2,11 @@ import type { Tuning } from '../content/tuning.ts'
 import type { WindSetting } from '../content/wind.ts'
 import { clamp, cosine, DEGREE, mix, sine, vectorLength } from './exactMath.ts'
 import type { Hill } from './hill.ts'
+import { createInrunTug } from './inrunTug.ts'
 import { createOscillation, createRandom } from './random.ts'
 import type { TrackSample } from './track.ts'
 
-export const SIMULATION_VERSION = 6
+export const SIMULATION_VERSION = 7
 export const STEP = 1 / 240
 export const LONGEST_JUMP_TIME = 60
 
@@ -112,6 +113,7 @@ export function createJump(setup: JumpSetup): Jump {
   const flightDrift = createOscillation(random)
   const headGust = createOscillation(random)
   const sideGust = createOscillation(random)
+  const inrunTug = createInrunTug(random, tuning)
 
   const position: TrackSample = { x: 0, y: 0, slope: 0, curvature: 0 }
   const state = createState(hill, setup.windStart ?? 0)
@@ -192,7 +194,9 @@ export function createJump(setup: JumpSetup): Jump {
     const calming =
       clamp(state.speed / tuning.inrunFullDriftSpeed, 0, 1) *
       clamp(remaining / tuning.inrunDriftFadeDistance, 0, 1)
-    return tuning.inrunDriftShare * calming * inrunDrift(state.time)
+    const drift =
+      tuning.inrunDriftShare * inrunDrift(state.time) + inrunTug(state.time)
+    return calming * drift
   }
 
   function inrunAcceleration(): number {
@@ -391,8 +395,11 @@ export function createJump(setup: JumpSetup): Jump {
   }
 
   function liftArea(): number {
-    const error =
-      (state.lean - state.bestLean) / (tuning.liftLossAngleDegrees * DEGREE)
+    const isTooFlat = state.lean < state.bestLean
+    const lossAngleDegrees = isTooFlat
+      ? tuning.flatLiftLossAngleDegrees
+      : tuning.uprightLiftLossAngleDegrees
+    const error = (state.lean - state.bestLean) / (lossAngleDegrees * DEGREE)
     const steadiness =
       1 - tuning.imbalanceLiftLossShare * state.balance * state.balance
     const accuracy = 1 / (1 + error * error)
