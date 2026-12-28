@@ -10,15 +10,15 @@ export const TUNING = {
   inrunFreeBalanceShare: 0.18,
   inrunImbalanceDragArea: 0.5,
 
-  bestTakeOffSpeed: 2.8,
-  weakestTakeOffSpeed: 1.2,
+  bestTakeOffSpeed: 3.1,
+  weakestTakeOffSpeed: 0.5,
   takeOffTimeTolerance: 0.09, // an error that halves the push
   earliestTakeOffPressBeforeEdge: 0.5,
   earliestLandingPressAfterEdge: 0.5,
   lateTakeOffTimeLimit: 0.15,
   takeOffImbalanceLossShare: 0.15,
 
-  bestLiftArea: 0.88,
+  bestLiftArea: 0.87,
   bestDragArea: 0.64,
   wrongLeanLiftShare: 0.79, // kept however wrong the lean is
   uprightLiftLossAngleDegrees: 6, // a lean error that takes half of the lift that can be lost

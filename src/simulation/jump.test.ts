@@ -319,11 +319,28 @@ describe('jump', () => {
       return jump.state
     }
 
+    test('a good take-off is soon clearly higher than a spoiled one', () => {
+      const heightAfterHalfSecond = (offset: number) => {
+        const jump = createJump(setup)
+        jump.advance({ ...NO_COMMAND, press: true })
+        while (jump.state.time < edgeTime + 0.5) {
+          const sinceEdge = jump.state.time - edgeTime
+          const press = Math.abs(sinceEdge - offset) < 0.02
+          jump.advance({ ...NO_COMMAND, press })
+        }
+        return jump.state.height
+      }
+
+      expect(
+        heightAfterHalfSecond(0) - heightAfterHalfSecond(-0.4),
+      ).toBeGreaterThan(1)
+    })
+
     test('a click 0.4 s before the edge is an early take-off', () => {
       const { takeOffError, takeOffSpeed } = clickAt(-0.4)
 
       expect(takeOffError).toBeCloseTo(-0.4, 1)
-      expect(takeOffSpeed).toBeGreaterThan(1)
+      expect(takeOffSpeed).toBeGreaterThan(TUNING.weakestTakeOffSpeed)
     })
 
     test('a click 0.7 s before the edge does not use up the take-off', () => {
@@ -453,9 +470,9 @@ describe('fixed recordings', () => {
       noLanding: replayRecording([0, 6.25], CORRECTED_FLIGHT),
     }).toMatchInlineSnapshot(`
       {
-        "noLanding": "112.668739 fall",
-        "telemark": "122.538416 touch",
-        "twoFeet": "119.120564 two-feet",
+        "noLanding": "111.054155 fall",
+        "telemark": "122.185305 touch",
+        "twoFeet": "117.292298 two-feet",
       }
     `)
   })
