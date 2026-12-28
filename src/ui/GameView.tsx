@@ -14,12 +14,17 @@ import { Hud, type HudHandle } from './Hud.tsx'
 import { Notice } from './Notice.tsx'
 import { ResultPanel } from './ResultPanel.tsx'
 
+const SEED_COUNT = 2 ** 32
+
+function drawSeed(): number {
+  return Math.floor(Math.random() * SEED_COUNT)
+}
+
 export function GameView() {
   const { t } = useTranslation()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const hudRef = useRef<HudHandle>(null)
   const gameRef = useRef<Game>(null)
-  const jumpCountRef = useRef(0)
   const [phase, setPhase] = useState<Phase>('gate')
   const [explanation, setExplanation] = useState<JumpExplanation | null>(null)
   const [longest, setLongest] = useState<number | null>(null)
@@ -50,7 +55,7 @@ export function GameView() {
       return
     }
     gameRef.current = game
-    game.startJump('gate', CALM, nextSeed())
+    game.startJump('gate', CALM, drawSeed())
     return () => {
       gameRef.current = null
       game.dispose()
@@ -61,15 +66,10 @@ export function GameView() {
     gameRef.current?.showRecord(longest)
   }, [longest])
 
-  function nextSeed(): number {
-    jumpCountRef.current += 1
-    return jumpCountRef.current
-  }
-
   function startJump(start: JumpStart, chosenWind = wind) {
     setExplanation(null)
     setIsPaused(false)
-    gameRef.current?.startJump(start, chosenWind, nextSeed())
+    gameRef.current?.startJump(start, chosenWind, drawSeed())
   }
 
   function resume() {
