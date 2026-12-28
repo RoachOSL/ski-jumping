@@ -2,7 +2,7 @@
 
 A single-player ski jumping game in the browser: one jumper's way from junior to champion, seen from behind the jumper's back, with a realistic look. All names are invented.
 
-**Status: stage 1, the first playable jump with grey shapes.** The stages and the user's decisions are in `D:/Projekty/agent-kit/plans/ski-jumping/long-term-plan.md`; read it before any work here. The sources and formulas are in `game-dev-research.md` next to it.
+**Status: stage 1, the first playable jump with grey shapes.** The stages and the user's decisions are in `D:/Projekty/agent-kit/plans/ski-jumping/long-term-plan.md`; read it before any work here. Research on building the game (engine, graphics, sound, similar games) is in `game-dev-research.md` next to it.
 
 ## Stack file
 
@@ -55,6 +55,7 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 - **A new player reaches the first jump without any settings**, and the jump screen has no control that can break the hill.
 - **Easy to play, hard to master.** After every change of the physics or the controls, the test players must still jump the lengths given in the plan; a player who knows only the basics flies about 90 m on the K 120 hill, never 120 m.
 - **The gauge of the best flight position is shown only in training jumps.** In a normal jump it would make the game too easy.
+- **Knowledge about the physics goes to `docs/ski-jumping-physics.md`:** research on real ski jumping, hills, and results measured with our simulation, with the date and the `SIMULATION_VERSION`. Read it before changing the flight, and update its last section when the version changes.
 - **The numbers of the simulation are plain values.** Which of them come from a source is in `docs/physics-sources.md`; all others may be tuned freely. Change that page together with a number it names.
 - **After the user has changed a `.blend` file by hand, that file is the source.** A script must not overwrite it.
 - The interface exists in Polish and English.
