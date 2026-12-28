@@ -1,12 +1,6 @@
-import {
-  confirmed,
-  estimated,
-  firstGuess,
-  valuesOf,
-  type MarkedValue,
-} from './markedValue.ts'
-
-export type HillShape = {
+export type HillDefinition = {
+  id: string
+  name: string
   kPoint: number
   heightToLength: number
   inrunAngleDegrees: number
@@ -20,24 +14,19 @@ export type HillShape = {
   outrunLength: number
 }
 
-export type HillDefinition = HillShape & { id: string; name: string }
-
-const MARKED_LARGE_HILL = {
-  kPoint: confirmed(120, 'm, a large hill of the FIS norm'),
-  heightToLength: estimated(0.575, 'inside the range of the norm'),
-  inrunAngleDegrees: estimated(35, 'at most 37 in the norm'),
-  inrunLength: firstGuess(95, 'm, chosen for about 93 km/h at the edge'),
-  inrunCurveRadius: estimated(100, 'm'),
-  tableLength: estimated(6.6, 'm'),
-  tableHeight: estimated(3, 'm'),
-  landingAngleDegrees: estimated(33.5, 'at the K point'),
-  landingAreaRadius: estimated(330, 'm'),
-  transitionRadius: estimated(110, 'm'),
-  outrunLength: firstGuess(120, 'm, at least 45 in the check'),
-} satisfies Record<keyof HillShape, MarkedValue>
-
+// Lengths, heights and radii are in metres.
 export const LARGE_HILL: HillDefinition = {
   id: 'wolf-ridge',
   name: 'Wolf Ridge',
-  ...valuesOf(MARKED_LARGE_HILL),
+  kPoint: 120,
+  heightToLength: 0.575,
+  inrunAngleDegrees: 35,
+  inrunLength: 95,
+  inrunCurveRadius: 100,
+  tableLength: 6.6,
+  tableHeight: 3,
+  landingAngleDegrees: 33.5,
+  landingAreaRadius: 330,
+  transitionRadius: 110,
+  outrunLength: 120,
 }

@@ -5,7 +5,7 @@ import type { Hill } from './hill.ts'
 import { createOscillation, createRandom } from './random.ts'
 import type { TrackSample } from './track.ts'
 
-export const SIMULATION_VERSION = 1
+export const SIMULATION_VERSION = 2
 export const STEP = 1 / 240
 
 const DEGREE = PI / 180
@@ -140,7 +140,7 @@ export function createJump(setup: JumpSetup): Jump {
   function advanceInrun(command: Command, isPressed: boolean) {
     const remaining = hill.inrun.length - state.trackLength
     const calming =
-      clamp(state.time, 0, 1) *
+      clamp(state.speed / tuning.inrunFullDriftSpeed, 0, 1) *
       clamp(remaining / tuning.inrunDriftFadeDistance, 0, 1)
     steerBalance(
       command.side,
@@ -177,7 +177,9 @@ export function createJump(setup: JumpSetup): Jump {
   function pressTakeOff(command: Command) {
     const remaining = hill.inrun.length - state.trackLength
     const isInWindow =
-      state.phase === 'flight' || remaining < state.speed * tuning.takeOffWindow
+      state.phase === 'flight'
+        ? state.time - state.edgeTime < tuning.lateTakeOffLimit
+        : remaining < state.speed * tuning.takeOffWindow
     if (state.takeOffPressTime === null && isInWindow) {
       state.takeOffPressTime = state.time
       pullOrigin = command.pull
@@ -207,11 +209,13 @@ export function createJump(setup: JumpSetup): Jump {
     const error = pressTime - state.edgeTime
     const relativeError = error / tuning.takeOffErrorTolerance
     const timing = 1 / (1 + relativeError * relativeError)
+    const remainingPush = 1 - clamp(error / tuning.lateTakeOffLimit, 0, 1)
     const steadiness =
       1 - tuning.takeOffImbalanceLoss * state.balance * state.balance
     state.takeOffError = error
     state.takeOffSpeed =
       steadiness *
+      remainingPush *
       (tuning.weakestTakeOffSpeed +
         (tuning.bestTakeOffSpeed - tuning.weakestTakeOffSpeed) * timing)
     state.velocityX += state.takeOffSpeed * sine(hill.tableAngle)
@@ -245,7 +249,9 @@ export function createJump(setup: JumpSetup): Jump {
   function pressAfterEdge(command: Command) {
     if (state.takeOffPressTime === null) {
       pressTakeOff(command)
-      pushOff(state.time)
+      if (state.takeOffPressTime !== null) {
+        pushOff(state.takeOffPressTime)
+      }
     } else if (perfect.takeOff) {
       pullOrigin = command.pull
       recentPull = 0

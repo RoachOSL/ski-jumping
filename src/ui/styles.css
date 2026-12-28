@@ -167,6 +167,7 @@ button.primary {
 
 .lean-best {
   position: absolute;
+  top: 50%;
   left: 0;
   width: 14px;
   height: 36px;

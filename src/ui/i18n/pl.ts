@@ -15,10 +15,14 @@ export const pl: typeof en = {
   hint: {
     gate: 'Kliknij, aby ruszyć z belki',
     inrun:
-      'Trzymaj znacznik na środku, kliknij na czerwonej linii i pociągnij mysz do siebie',
+      'Kontruj drżenie nart, bo zwalnia. Kliknij na czerwonej linii i pociągnij mysz do siebie',
     flight:
-      'Trzymaj znacznik w jasnym polu. Przed ziemią popchnij mysz do przodu i kliknij',
+      'Pociągnij mysz, aby rozłożyć narty. Przed ziemią popchnij ją i kliknij',
+    trainingFlight:
+      'Pociągnij mysz i trzymaj znacznik w jasnym polu. Przed ziemią popchnij ją i kliknij',
   },
+  training: 'Trening: pokaż pozycję w locie',
+  jumpSettings: 'Ustawienia skoku',
   paused: 'Pauza – kliknij, aby grać dalej',
   hud: {
     speed: 'Prędkość',
@@ -50,7 +54,7 @@ export const pl: typeof en = {
     early: '{{milliseconds}} ms za wcześnie',
     late: '{{milliseconds}} ms za późno',
     onTime: 'idealnie na progu',
-    noTakeOff: 'brak kliknięcia na progu',
+    noTakeOff: 'brak, kliknięcie nie trafiło w próg',
     position: 'Pozycja w locie',
     upright: 'średnio o {{degrees}}° za prosto',
     flat: 'średnio o {{degrees}}° za płasko',
@@ -58,6 +62,7 @@ export const pl: typeof en = {
     good: 'bardzo dobra',
     metres: 'Gdzie uciekły metry?',
     part: {
+      inrun: 'Rozbieg',
       takeOff: 'Wybicie',
       flight: 'Pozycja w locie',
       landing: 'Lądowanie',

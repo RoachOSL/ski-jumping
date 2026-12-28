@@ -7,6 +7,7 @@ import {
   SphereGeometry,
   type BufferGeometry,
 } from 'three'
+import { TUNING } from '../content/tuning.ts'
 import type { LandingStyle, Phase } from '../simulation/jump.ts'
 
 const SHIN = 0.45
@@ -18,6 +19,13 @@ const SKI_HEIGHT = 0.03
 const ANKLE_HEIGHT = 0.06
 const STRIDE_LENGTH = 0.42
 const POSE_SPEED = 11
+const FULL_SKI_OPENING = 0.28
+const UPRIGHT_LEAN = (TUNING.uprightLeanDegrees * Math.PI) / 180
+const OPEN_SKIS_LEAN = (TUNING.earlyBestLeanDegrees * Math.PI) / 180
+const CALM_SHAKE = 0.012
+const UNBALANCED_SHAKE = 0.05
+const SHAKE_SPEED = 55
+const FULL_SHAKE_AFTER = 40
 
 export type JumperFrame = {
   phase: Phase
@@ -59,7 +67,7 @@ export type JumperView = {
   dispose: () => void
 }
 
-export function createJumperView(): JumperView {
+export function createJumperView(hasReducedMotion: () => boolean): JumperView {
   const suit = new MeshStandardMaterial({ color: 0x39434d, roughness: 0.8 })
   const helmet = new MeshStandardMaterial({ color: 0xe07a1f, roughness: 0.5 })
   const wood = new MeshStandardMaterial({ color: 0xe07a1f, roughness: 0.6 })
@@ -120,6 +128,8 @@ export function createJumperView(): JumperView {
 
   const pose: Pose = createPose()
   const target: Pose = createPose()
+  let shakeTime = 0
+  let inrunStart = 0
 
   function update(frame: JumperFrame, elapsed: number) {
     setTarget(target, frame)
@@ -127,6 +137,16 @@ export function createJumperView(): JumperView {
     for (const name of POSE_NAMES) {
       pose[name] += (target[name] - pose[name]) * share
     }
+
+    if (frame.phase === 'gate') {
+      inrunStart = frame.x
+    }
+    shakeTime += elapsed
+    const shake =
+      frame.phase === 'inrun' && !hasReducedMotion()
+        ? (CALM_SHAKE + UNBALANCED_SHAKE * Math.abs(frame.balance)) *
+          Math.min(1, (frame.x - inrunStart) / FULL_SHAKE_AFTER)
+        : 0
 
     const isFallen = frame.landingStyle === 'fall' && frame.phase !== 'flight'
     const sideways =
@@ -140,7 +160,14 @@ export function createJumperView(): JumperView {
       const step = direction * pose.stride * STRIDE_LENGTH
       const footForward = step * Math.cos(pose.ski)
       const footUp = step * Math.sin(pose.ski)
-      ski.rotation.set(pose.ski, -direction * pose.skiOpening, 0, 'YXZ')
+      const skiShake =
+        shake * Math.sin(shakeTime * SHAKE_SPEED + direction * 0.9)
+      ski.rotation.set(
+        pose.ski,
+        skiShake - direction * pose.skiOpening,
+        0,
+        'YXZ',
+      )
       ski.position.set(
         direction * (SKI_SPACING + pose.skiOpening * SKI_SHIFT_WHEN_OPEN),
         SKI_HEIGHT + footUp,
@@ -204,7 +231,11 @@ function setTarget(target: Pose, frame: JumperFrame) {
     target.torso = mix(tilt + 0.12, 0.4, landing)
     target.arm = mix(3, 1.7, landing)
     target.ski = mix(direction + frame.lean * 0.6, direction, landing)
-    target.skiOpening = mix(0.24, 0, landing)
+    target.skiOpening = mix(
+      FULL_SKI_OPENING * openShare(frame.lean),
+      0,
+      landing,
+    )
     target.stride = frame.isTelemark ? landing : 0
     return
   } else {
@@ -216,6 +247,11 @@ function setTarget(target: Pose, frame: JumperFrame) {
   }
   target.skiOpening = 0
   target.stride = 0
+}
+
+function openShare(lean: number): number {
+  const share = (UPRIGHT_LEAN - lean) / (UPRIGHT_LEAN - OPEN_SKIS_LEAN)
+  return Math.min(1, Math.max(0, share))
 }
 
 function setBodyPose(

@@ -10,7 +10,7 @@ type ResultPanelProps = {
   onFromTop: () => void
 }
 
-const PARTS = ['takeOff', 'flight', 'landing', 'wind'] as const
+const PARTS = ['inrun', 'takeOff', 'flight', 'landing', 'wind'] as const
 const ON_TIME_MILLISECONDS = 15
 const GOOD_LEAN_DEGREES = 3
 const DEGREES = 180 / Math.PI

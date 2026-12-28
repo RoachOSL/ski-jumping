@@ -1,23 +1,25 @@
 import { useImperativeHandle, useRef, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TUNING } from '../content/tuning.ts'
 import type { JumpState, Phase } from '../simulation/jump.ts'
 
 export type HudHandle = { update: (state: JumpState) => void }
 
-type HudProps = { ref: Ref<HudHandle>; phase: Phase }
+type HudProps = {
+  ref: Ref<HudHandle>
+  phase: Phase
+  isTraining: boolean
+}
 
 const KILOMETRES_PER_HOUR = 3.6
 const DEGREES = 180 / Math.PI
-const LEAN_RANGE = TUNING.uprightLeanDegrees - TUNING.flattestLeanDegrees
+const SHOWN_LEAN_ERROR = 20
 
-export function Hud({ ref, phase }: HudProps) {
+export function Hud({ ref, phase, isTraining }: HudProps) {
   const { t } = useTranslation()
   const speedRef = useRef<HTMLSpanElement>(null)
   const windRef = useRef<HTMLSpanElement>(null)
   const balanceRef = useRef<HTMLDivElement>(null)
   const leanRef = useRef<HTMLDivElement>(null)
-  const bestLeanRef = useRef<HTMLDivElement>(null)
 
   useImperativeHandle(ref, () => ({
     update(state) {
@@ -27,8 +29,7 @@ export function Hud({ ref, phase }: HudProps) {
       )
       writeText(windRef.current, state.headwind.toFixed(1))
       move(balanceRef.current, 'left', 50 + state.balance * 50)
-      move(leanRef.current, 'top', leanShare(state.lean))
-      move(bestLeanRef.current, 'top', leanShare(state.bestLean))
+      move(leanRef.current, 'top', leanShare(state.lean - state.bestLean))
     },
   }))
 
@@ -53,10 +54,10 @@ export function Hud({ ref, phase }: HudProps) {
         <div className="balance-centre" />
         <div ref={balanceRef} className="balance-marker" />
       </div>
-      <div className="lean" hidden={phase !== 'flight'}>
+      <div className="lean" hidden={!isTraining || phase !== 'flight'}>
         <span>{t('hud.tooUpright')}</span>
         <div className="lean-scale" role="img" aria-label={t('hud.position')}>
-          <div ref={bestLeanRef} className="lean-best" />
+          <div className="lean-best" />
           <div ref={leanRef} className="lean-marker" />
         </div>
         <span>{t('hud.tooFlat')}</span>
@@ -65,8 +66,8 @@ export function Hud({ ref, phase }: HudProps) {
   )
 }
 
-function leanShare(lean: number): number {
-  const share = (TUNING.uprightLeanDegrees - lean * DEGREES) / LEAN_RANGE
+function leanShare(leanError: number): number {
+  const share = 0.5 - (leanError * DEGREES) / (2 * SHOWN_LEAN_ERROR)
   return Math.min(1, Math.max(0, share)) * 100
 }
 

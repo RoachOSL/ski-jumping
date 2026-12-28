@@ -1,4 +1,4 @@
 export const CONTROL_SETTINGS = {
-  pixelsForFullPull: 260,
-  pixelsForFullSide: 260,
+  pixelsForFullPull: 306,
+  pixelsForFullSide: 306,
 }

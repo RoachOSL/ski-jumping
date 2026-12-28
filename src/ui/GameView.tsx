@@ -31,6 +31,7 @@ export function GameView() {
   const [isPaused, setIsPaused] = useState(false)
   const [hasLostGraphics, setHasLostGraphics] = useState(false)
   const [wind, setWind] = useState(CALM)
+  const [isTraining, setIsTraining] = useState(false)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -90,14 +91,19 @@ export function GameView() {
     )
   }
 
+  const flightHint = isTraining ? 'trainingFlight' : 'flight'
   const isWaiting = phase === 'gate' && !explanation
 
   return (
     <div className="game">
       <canvas ref={canvasRef} className="game-canvas" />
-      <Hud ref={hudRef} phase={phase} />
+      <Hud ref={hudRef} phase={phase} isTraining={isTraining} />
       {isWaiting && (
-        <div className="wind-choice" role="group" aria-label={t('hud.wind')}>
+        <div
+          className="wind-choice"
+          role="group"
+          aria-label={t('jumpSettings')}
+        >
           {WIND_SETTINGS.map((setting) => (
             <button
               key={setting.id}
@@ -111,10 +117,20 @@ export function GameView() {
               {t(`wind.${setting.id}`)}
             </button>
           ))}
+          <button
+            type="button"
+            className="training"
+            aria-pressed={isTraining}
+            onClick={() => setIsTraining(!isTraining)}
+          >
+            {t('training')}
+          </button>
         </div>
       )}
       {(phase === 'gate' || phase === 'inrun' || phase === 'flight') && (
-        <p className="hint">{t(`hint.${phase}`)}</p>
+        <p className="hint">
+          {t(`hint.${phase === 'flight' ? flightHint : phase}`)}
+        </p>
       )}
       {isPaused && (
         <button type="button" className="pause" onClick={resume}>

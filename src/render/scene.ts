@@ -55,7 +55,7 @@ export function createGameScene(
   scene.add(sun, sun.target)
 
   const hillView = createHillView(hill)
-  const jumper = createJumperView()
+  const jumper = createJumperView(hasReducedMotion)
   const rig = createCameraRig(
     cameraSettings,
     hillView.groundAt,

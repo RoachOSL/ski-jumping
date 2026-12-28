@@ -11,6 +11,26 @@ function collectErrors(page: Page): string[] {
   return errors
 }
 
+function simulatePointerLock() {
+  let lockedElement: Element | null = null
+  const setLocked = (element: Element | null) => {
+    lockedElement = element
+    document.dispatchEvent(new Event('pointerlockchange'))
+  }
+  Object.defineProperty(document, 'pointerLockElement', {
+    get: () => lockedElement,
+  })
+  Element.prototype.requestPointerLock = function () {
+    setLocked(this)
+    return Promise.resolve()
+  }
+  document.exitPointerLock = () => setLocked(null)
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(simulatePointerLock)
+})
+
 test('a jump ends with a result and the next one starts at once', async ({
   page,
 }) => {
@@ -19,18 +39,20 @@ test('a jump ends with a result and the next one starts at once', async ({
   await page.getByText('Click to leave the bar').waitFor()
 
   await page.locator('canvas').click()
-  await expect(page.getByText('click on the red line')).toBeVisible()
+  await expect(page.getByText('Click on the red line')).toBeVisible()
 
   const result = page.getByRole('region', { name: 'Result' })
   await expect(result).toBeVisible({ timeout: 60_000 })
-  await expect(result.getByText('no click at the edge')).toBeVisible()
+  await expect(
+    result.getByText('none, the click missed the edge'),
+  ).toBeVisible()
   await expect(
     result.getByText('You did not click before the ground'),
   ).toBeVisible()
 
   await result.getByRole('button', { name: 'Jump again' }).click()
   await expect(result).toBeHidden()
-  await expect(page.getByText('click on the red line')).toBeVisible()
+  await expect(page.getByText('Click on the red line')).toBeVisible()
   expect(errors).toEqual([])
 })
 
@@ -40,7 +62,7 @@ test('the jump waits after the mouse is released with Escape', async ({
   const speed = page.getByRole('definition').first()
   await page.goto('/')
   await page.locator('canvas').click()
-  await expect(page.getByText('click on the red line')).toBeVisible()
+  await expect(page.getByText('Click on the red line')).toBeVisible()
   await page.waitForFunction(() => document.pointerLockElement !== null)
   await expect(speed).not.toHaveText('0 km/h')
 
@@ -86,4 +108,21 @@ test('a small window shows a message instead of the game', async ({ page }) => {
 
   await expect(page.getByText('The game needs a larger window')).toBeVisible()
   await expect(page.locator('canvas')).toHaveCount(0)
+})
+
+test('the flight position is shown only in a training jump', async ({
+  page,
+}) => {
+  const position = page.getByRole('img', { name: 'Flight position' })
+  const flightHint = page.getByText(/^Pull the mouse/)
+  await page.goto('/')
+  await page.locator('canvas').click()
+  await expect(flightHint).toBeVisible({ timeout: 30_000 })
+  await expect(position).toBeHidden()
+
+  await page.reload()
+  await page.getByRole('button', { name: 'Training' }).click()
+  await page.locator('canvas').click()
+  await expect(flightHint).toBeVisible({ timeout: 30_000 })
+  await expect(position).toBeVisible()
 })

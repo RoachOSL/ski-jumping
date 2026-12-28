@@ -131,6 +131,56 @@ describe('jump', () => {
     expect(exact).toBeGreaterThan(Number(late))
   })
 
+  test('loses speed and metres when the skis are not kept straight', () => {
+    const rideWith = (side: number) => {
+      const jump = createJump(
+        setupOf({
+          tuning: { ...TUNING, inrunDrift: 0 },
+          perfect: { takeOff: true, flight: true, landing: true },
+        }),
+      )
+      jump.advance({ ...IDLE, press: true })
+      while (!jump.state.result) {
+        jump.advance({ ...IDLE, side })
+      }
+      return jump.state
+    }
+    const straight = rideWith(0)
+    const crooked = rideWith(0.6)
+
+    expect((straight.edgeSpeed - crooked.edgeSpeed) * 3.6).toBeGreaterThan(3)
+    expect(straight.result?.distance).toBeGreaterThan(
+      Number(crooked.result?.distance) + 12,
+    )
+  })
+
+  test('a late push fades and then does not happen at all', () => {
+    const pushAfterEdge = (delay: number) => {
+      const jump = createJump(setupOf({ perfect: { inrun: true } }))
+      jump.advance({ ...IDLE, press: true })
+      while (!jump.state.result) {
+        const { phase, time, edgeTime } = jump.state
+        const sinceEdge = time + STEP - edgeTime
+        const press =
+          phase === 'flight' && sinceEdge >= delay && sinceEdge < delay + 0.05
+        jump.advance({ ...IDLE, press })
+      }
+      return jump.state
+    }
+    const [exact, slightlyLate, late, missed] = [0, 0.03, 0.1, 0.2].map(
+      pushAfterEdge,
+    )
+
+    expect(slightlyLate?.takeOffSpeed).toBeLessThan(Number(exact?.takeOffSpeed))
+    expect(slightlyLate?.takeOffSpeed).toBeGreaterThan(1.5)
+    expect(late?.takeOffSpeed).toBeGreaterThan(0)
+    expect(late?.takeOffSpeed).toBeLessThan(0.8)
+    expect(missed?.takeOffSpeed).toBe(0)
+    expect(missed?.takeOffError).toBeNull()
+    expect(missed?.landingPressTime).toBeNull()
+    expect(missed?.result?.distance).toBeLessThan(60)
+  })
+
   test('does not take a second click at the edge for a landing', () => {
     const jump = createJump(setupOf())
     jump.advance({ ...IDLE, press: true })
@@ -186,10 +236,10 @@ describe('test players', () => {
 
     expect(distances).toMatchInlineSnapshot(`
       [
-        "88.420735",
-        "117.859496",
-        "133.203166",
-        "139.198305",
+        "87.084885",
+        "115.647054",
+        "132.018011",
+        "138.065909",
       ]
     `)
   })

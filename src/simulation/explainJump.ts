@@ -16,7 +16,13 @@ export type JumpExplanation = {
   takeOffError: number | null
   meanLeanError: number
   meanLeanErrorSize: number
-  metres: { takeOff: number; flight: number; landing: number; wind: number }
+  metres: {
+    inrun: number
+    takeOff: number
+    flight: number
+    landing: number
+    wind: number
+  }
   path: PathPoint[]
   bestPath: PathPoint[]
 }
@@ -35,10 +41,11 @@ export function explainJump(
   const distanceWith = (perfect: Partial<Perfection>) =>
     trace({ ...setup, perfect }, commands)
   const withLanding = distanceWith({ landing: true })
-  const withTakeOff = distanceWith({
+  const withTakeOff = distanceWith({ landing: true, takeOff: true })
+  const withInrun = distanceWith({
     landing: true,
-    inrun: true,
     takeOff: true,
+    inrun: true,
   })
   const best = distanceWith({
     landing: true,
@@ -55,7 +62,8 @@ export function explainJump(
     meanLeanErrorSize: actual.meanLeanErrorSize,
     metres: {
       takeOff: lengthOf(withLanding) - lengthOf(withTakeOff),
-      flight: lengthOf(withTakeOff) - lengthOf(best),
+      inrun: lengthOf(withTakeOff) - lengthOf(withInrun),
+      flight: lengthOf(withInrun) - lengthOf(best),
       landing: lengthOf(actual) - lengthOf(withLanding),
       wind: lengthOf(actual) - lengthOf(withoutWind),
     },

@@ -39,6 +39,18 @@ test('a perfect player loses almost nothing', () => {
   expect(metres.wind).toBe(0)
 })
 
+test('names the metres lost on the inrun', () => {
+  const setup: JumpSetup = { hill, tuning: TUNING, wind: CALM, seed: 3 }
+  const { commands } = playJump(setup, TEST_PLAYERS.perfect)
+  const crooked = commands.map((command, index) =>
+    index === 0 ? command : { ...command, side: 0.7 },
+  )
+  const straight = explainJump(setup, commands).metres
+
+  expect(straight.inrun).toBeGreaterThan(-1)
+  expect(explainJump(setup, crooked).metres.inrun).toBeLessThan(-8)
+})
+
 test('shows the metres given by the wind', () => {
   const headwind: WindSetting = { id: 'steady', headwind: 2, gustStrength: 0 }
 

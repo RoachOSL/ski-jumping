@@ -13,10 +13,14 @@ export const en = {
   hint: {
     gate: 'Click to leave the bar',
     inrun:
-      'Keep the marker in the middle, click on the red line and pull the mouse back',
+      'Counter the shaking of the skis, it slows you down. Click on the red line and pull the mouse back',
     flight:
-      'Keep the marker in the bright field. Before the ground push the mouse forward and click',
+      'Pull the mouse to open the skis. Before the ground push it and click',
+    trainingFlight:
+      'Pull the mouse, keep the marker in the bright field. Before the ground push it and click',
   },
+  training: 'Training: show the flight position',
+  jumpSettings: 'Jump settings',
   paused: 'Paused – click to go on',
   hud: {
     speed: 'Speed',
@@ -48,7 +52,7 @@ export const en = {
     early: '{{milliseconds}} ms too early',
     late: '{{milliseconds}} ms too late',
     onTime: 'on the edge',
-    noTakeOff: 'no click at the edge',
+    noTakeOff: 'none, the click missed the edge',
     position: 'Flight position',
     upright: 'on average {{degrees}}° too upright',
     flat: 'on average {{degrees}}° too flat',
@@ -56,6 +60,7 @@ export const en = {
     good: 'very good',
     metres: 'Where did the metres go?',
     part: {
+      inrun: 'Inrun',
       takeOff: 'Take-off',
       flight: 'Flight position',
       landing: 'Landing',
