@@ -1,22 +1,22 @@
-import { clamp, DEGREE, vectorLength } from '../simulation/exactMath.ts'
+import { DEGREE, vectorLength } from '../simulation/exactMath.ts'
 
 export type WindKind = 'calm' | 'headwind' | 'tailwind' | 'side'
 
 const WEAKEST_NAMED_WIND = 0.2
 const WIND_FOR_FULL_FLAG = 2
-const SHORTEST_FLAG = 0.4
 
-export function windKind(headwind: number, sideGust: number): WindKind {
-  if (Math.abs(headwind) >= WEAKEST_NAMED_WIND) {
-    return headwind > 0 ? 'headwind' : 'tailwind'
-  }
-  return Math.abs(sideGust) >= WEAKEST_NAMED_WIND ? 'side' : 'calm'
+export function windSpeed(headwind: number, sideGust: number): number {
+  return vectorLength(headwind, sideGust)
 }
 
-export function shownWindSpeed(headwind: number, sideGust: number): number {
-  return windKind(headwind, sideGust) === 'side'
-    ? Math.abs(sideGust)
-    : Math.abs(headwind)
+export function windKind(headwind: number, sideGust: number): WindKind {
+  if (windSpeed(headwind, sideGust) < WEAKEST_NAMED_WIND) {
+    return 'calm'
+  }
+  if (Math.abs(sideGust) > Math.abs(headwind)) {
+    return 'side'
+  }
+  return headwind > 0 ? 'headwind' : 'tailwind'
 }
 
 export function flagAngle(headwind: number, sideGust: number): number {
@@ -24,6 +24,8 @@ export function flagAngle(headwind: number, sideGust: number): number {
 }
 
 export function flagLength(headwind: number, sideGust: number): number {
-  const strength = vectorLength(headwind, sideGust) / WIND_FOR_FULL_FLAG
-  return clamp(strength, SHORTEST_FLAG, 1)
+  if (windKind(headwind, sideGust) === 'calm') {
+    return 0
+  }
+  return Math.min(windSpeed(headwind, sideGust) / WIND_FOR_FULL_FLAG, 1)
 }

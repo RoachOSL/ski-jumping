@@ -1,7 +1,7 @@
 import { useImperativeHandle, useRef, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { JumpState } from '../simulation/jump.ts'
-import { flagAngle, flagLength, shownWindSpeed, windKind } from './windFlag.ts'
+import { flagAngle, flagLength, windKind, windSpeed } from './windFlag.ts'
 import { writeText } from './writeText.ts'
 
 export type WindGaugeHandle = {
@@ -27,10 +27,10 @@ export function WindGauge({ ref }: { ref: Ref<WindGaugeHandle> }) {
       gaugeRef.current?.setAttribute('data-kind', kind)
       flagRef.current?.setAttribute(
         'transform',
-        `rotate(${flagAngle(headwind, sideGust)}) scale(1 ${flagLength(headwind, sideGust)})`,
+        `rotate(${flagAngle(headwind, sideGust)}) scale(${flagLength(headwind, sideGust)})`,
       )
       writeText(kindRef.current, kindTexts[kind])
-      writeText(speedRef.current, shownWindSpeed(headwind, sideGust).toFixed(1))
+      writeText(speedRef.current, windSpeed(headwind, sideGust).toFixed(1))
     },
   }))
 
