@@ -35,7 +35,7 @@ export const TUNING = {
   leanResponseTime: 0.08,
   balanceResponseTime: 0.12,
 
-  inrunDriftShare: 0.24,
+  inrunDriftShare: 0.21,
   inrunTugChance: 0.65,
   weakestInrunTugShare: 0.25,
   strongestInrunTugShare: 0.4,
