@@ -51,6 +51,7 @@ export function createGame(
   )
   const mouse = createMouseInput(canvas, pause)
   const listeners = new AbortController()
+  const { signal } = listeners
 
   let jump: Jump | null = null
   let commands: Command[] = []
@@ -103,15 +104,19 @@ export function createGame(
     commands.push(command)
     current.advance(command)
     if (current.state.phase !== phase) {
-      phase = current.state.phase
-      events.onPhase(phase)
-      if (phase === 'inrun') {
-        mouse.capture()
-      }
-      if (phase === 'outrun') {
-        mouse.release()
-        events.onResult(explainJump(current.setup, commands, CALM))
-      }
+      changePhase(current)
+    }
+  }
+
+  function changePhase(current: Jump) {
+    phase = current.state.phase
+    events.onPhase(phase)
+    if (phase === 'inrun') {
+      mouse.capture()
+    }
+    if (phase === 'outrun') {
+      mouse.release()
+      events.onResult(explainJump(current.setup, commands, CALM))
     }
   }
 
@@ -136,26 +141,22 @@ export function createGame(
     events.onFrame(jump.state)
   }
 
-  window.addEventListener('blur', pause, { signal: listeners.signal })
-  document.addEventListener(
-    'visibilitychange',
-    () => {
-      if (document.hidden) {
-        pause()
-      }
-    },
-    { signal: listeners.signal },
-  )
-  canvas.addEventListener(
-    'webglcontextlost',
-    (event) => {
-      event.preventDefault()
-      scene.setLoop(null)
-      mouse.release()
-      events.onGraphicsLost()
-    },
-    { signal: listeners.signal },
-  )
+  function pauseWhenHidden() {
+    if (document.hidden) {
+      pause()
+    }
+  }
+
+  function stopAfterLostGraphics(event: Event) {
+    event.preventDefault()
+    scene.setLoop(null)
+    mouse.release()
+    events.onGraphicsLost()
+  }
+
+  window.addEventListener('blur', pause, { signal })
+  document.addEventListener('visibilitychange', pauseWhenHidden, { signal })
+  canvas.addEventListener('webglcontextlost', stopAfterLostGraphics, { signal })
   scene.setLoop(drawFrame)
 
   return {
