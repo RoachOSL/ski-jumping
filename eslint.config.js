@@ -44,6 +44,7 @@ const HARDCODED_TEXTS = [
 
 const LONGEST_FUNCTION = 45
 const LONGEST_COMPONENT = 70
+const CLEAR_NUMBERS = [0, 0.5, 1, 2, 3, 100, 1000]
 
 function isNamedStep(node) {
   return (
@@ -93,6 +94,47 @@ const shortFunctions = {
     }
   },
 }
+
+function isWholeConstant(node) {
+  let outer = node.parent
+  while (['BinaryExpression', 'UnaryExpression'].includes(outer.type)) {
+    outer = outer.parent
+  }
+  return (
+    outer.type === 'VariableDeclarator' &&
+    ['Program', 'ExportNamedDeclaration'].includes(outer.parent.parent.type)
+  )
+}
+
+const namedNumbers = {
+  meta: {
+    type: 'suggestion',
+    schema: [],
+    messages: {
+      unnamed: 'Give {{number}} a name that says what it means here.',
+    },
+  },
+  create(context) {
+    return {
+      ':matches(BinaryExpression, BinaryExpression > UnaryExpression) > Literal'(
+        node,
+      ) {
+        if (
+          typeof node.value === 'number' &&
+          !CLEAR_NUMBERS.includes(node.value) &&
+          !isWholeConstant(node)
+        ) {
+          context.report({
+            node,
+            messageId: 'unnamed',
+            data: { number: node.raw },
+          })
+        }
+      },
+    }
+  },
+}
+
 function forbidImports(folder, patterns) {
   return {
     files: [`src/${folder}/**/*.{ts,tsx}`],
@@ -127,12 +169,24 @@ export default defineConfig([
   {
     files: ['**/*.{ts,tsx}'],
     ignores: ['**/*.test.ts', 'e2e/**'],
-    plugins: { local: { rules: { 'short-functions': shortFunctions } } },
+    plugins: {
+      local: {
+        rules: {
+          'short-functions': shortFunctions,
+          'named-numbers': namedNumbers,
+        },
+      },
+    },
     rules: { 'local/short-functions': ['error', LONGEST_FUNCTION] },
   },
   {
     files: ['src/ui/**/*.tsx'],
     rules: { 'local/short-functions': ['error', LONGEST_COMPONENT] },
+  },
+  {
+    files: ['src/**/*.ts'],
+    ignores: ['**/*.test.ts', 'src/simulation/random.ts'],
+    rules: { 'local/named-numbers': 'error' },
   },
   {
     files: ['src/**/*.tsx'],
