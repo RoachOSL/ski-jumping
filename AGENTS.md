@@ -17,7 +17,7 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 
 ## Layout
 
-- `src/simulation` calculates the jump without Three.js, React or the browser. `jump.ts` is the jump itself, `explainJump.ts` replays the recorded commands with one part made perfect at a time, `testPlayers.ts` plays without a person.
+- `src/simulation` calculates the jump without Three.js, React or the browser. `jump.ts` is the jump itself, `explainJump.ts` replays the recorded commands with one part made perfect at a time, `testPlayers.ts` plays without a person, and `balance.ts` holds the lengths those players must reach, for the tests and `npm run simulate` alike.
 - `src/content` holds the data: the hill, the wind, every number of the simulation (`tuning.ts`), the camera and the controls.
 - `src/render`, `src/input` and `src/ui` are the scene, the mouse and the menus. `src/game.ts` joins them and owns the loop. ESLint reports an import that breaks these borders.
 - ESLint reports a function longer than 45 lines, or 70 in `src/ui`. Named inner functions and blank lines do not count, so a `create…` function with many small steps passes. Split the function instead of raising the limit.
@@ -35,7 +35,7 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 ## How to verify a change
 
 - All of the commands above; CI runs the same ones.
-- After a change of the physics or the controls compare `npm run simulate` with the lengths in the plan. The test of stored results fails on every change of the calculation; update it only for an intended one, and raise `SIMULATION_VERSION` with it.
+- After a change of the physics or the controls compare `npm run simulate` with the lengths in the plan. The fixed recordings in `jump.test.ts` fail on every change of the calculation, but not on a change of the test players; update them only for an intended one, and raise `SIMULATION_VERSION` with it.
 - After a visual change look at screenshots of the inrun, the flight and the landing. The browser tests do not judge the look.
 
 ## Traps
