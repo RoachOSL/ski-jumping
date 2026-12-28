@@ -2,7 +2,7 @@
 
 A single-player ski jumping game in the browser: one jumper's way from junior to champion, seen from behind the jumper's back, with a realistic look. All names are invented.
 
-**Status: planning. There is no code yet, and none is written until the user says so.** The stages and the user's decisions are in `D:/Projekty/agent-kit/plans/ski-jumping/long-term-plan.md`; read it before any work here. The sources and formulas are in `game-dev-research.md` next to it.
+**Status: stage 1, the first playable jump with grey shapes.** The stages and the user's decisions are in `D:/Projekty/agent-kit/plans/ski-jumping/long-term-plan.md`; read it before any work here. The sources and formulas are in `game-dev-research.md` next to it.
 
 ## Stack file
 
@@ -13,7 +13,37 @@ The files are in `D:/Projekty/agent-kit`.
 
 ## Versions
 
-Three.js with the WebGL renderer, TypeScript, Vite, and React for the menus only. The exact versions, the package manager settings and the commands are not chosen yet. Write them here when the project is set up.
+TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for the menus only, Vite 8, Vitest 5, Playwright 1.66 with the installed Edge, Node 26 (`.nvmrc`). The exact versions are pinned in `package.json`.
+
+## Layout
+
+- `src/simulation` calculates the jump without Three.js, React or the browser. `jump.ts` is the jump itself, `explainJump.ts` replays the recorded commands with one part made perfect at a time, `testPlayers.ts` plays without a person.
+- `src/content` holds the data: the hill, the wind, every number of the simulation (`tuning.ts`), the camera and the controls.
+- `src/render`, `src/input` and `src/ui` are the scene, the mouse and the menus. `src/game.ts` joins them and owns the loop. ESLint reports an import that breaks these borders.
+- ESLint reports a function longer than 45 lines, or 70 in `src/ui`. Named inner functions and blank lines do not count, so a `create…` function with many small steps passes. Split the function instead of raising the limit.
+- ESLint reports an unnamed number in a calculation (`x * 0.35`). Obvious numbers (`CLEAR_NUMBERS` in `eslint.config.js`), plain arguments such as the sizes of a box, the menus and the bit mixing in `random.ts` need no name.
+- Shared formulas are in `src/simulation/exactMath.ts` (`clamp`, `mix`, `vectorLength`, `DEGREE`), and ESLint reports a second copy of them. When a new formula appears twice, move it there and teach the rule `shared-helpers` to recognize it.
+- In `simulation` x points forward, y points up and the edge of the take-off is (0, 0). In the scene forward is −z.
+
+## Commands
+
+- `npm run dev` starts the game. Only there is a "Camera" panel, on the start and the result screen, that changes the camera while the game runs.
+- `npm run lint`, `npm run format:check`, `npm test`, `npm run build`; one test file: `npm test -- src/simulation/jump.test.ts`
+- `npm run simulate` lets the test players make thousands of jumps and prints the lengths, in about 15 seconds.
+- `npm run e2e` builds the game and plays it in Edge.
+
+## How to verify a change
+
+- All of the commands above; CI runs the same ones.
+- After a change of the physics or the controls compare `npm run simulate` with the lengths in the plan. The test of stored results fails on every change of the calculation; update it only for an intended one, and raise `SIMULATION_VERSION` with it.
+- After a visual change look at screenshots of the inrun, the flight and the landing. The browser tests do not judge the look.
+
+## Traps
+
+- Files in `simulation`, `content` and `scripts` import each other with a relative path and the `.ts` extension, because Node runs them directly.
+- The browser tests only simulate the pointer lock, because a real one can take the cursor away from the person at the computer. Check the real lock by playing.
+- The browser tests draw with the processor (`--use-angle=swiftshader`), at about 11 frames a second. They say nothing about performance.
+- `Math.sin` and similar functions may differ between browsers, so the simulation uses `exactMath.ts`.
 
 ## Decisions that change the code
 
@@ -24,12 +54,14 @@ Three.js with the WebGL renderer, TypeScript, Vite, and React for the menus only
 - **Camera distance, height, angle and smoothing are values in one settings file** and can be changed while the game runs. The user chooses the final ones by playing.
 - **A new player reaches the first jump without any settings**, and the jump screen has no control that can break the hill.
 - **Easy to play, hard to master.** After every change of the physics or the controls, the test players must still jump the lengths given in the plan; a player who knows only the basics flies about 90 m on the K 120 hill, never 120 m.
-- **Every number of the simulation has a mark:** confirmed by a source, estimated, or a first guess.
+- **The gauge of the best flight position is shown only in training jumps.** In a normal jump it would make the game too easy.
+- **The numbers of the simulation are plain values.** Which of them come from a source is in `docs/physics-sources.md`; all others may be tuned freely. Change that page together with a number it names.
 - **After the user has changed a `.blend` file by hand, that file is the source.** A script must not overwrite it.
 - The interface exists in Polish and English.
 
 ## Overrides
 
+- **Override of `rules/general.md` §8 (no comments):** `src/content/tuning.ts` and `hill.ts` state their units once, at the top. A unit that differs is in the name (`…Degrees`, `…Share`). A single number gets a short comment only when its name cannot say what it does.
 - **Override of `domains/frontend.md` (every screen works from 320 px):** the play view supports computers only, from 1280 × 720, played with a mouse; the keyboard comes later. On a smaller screen it shows a message instead of the game. The menus follow the original rule.
 
 ## Performance

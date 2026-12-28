@@ -1,0 +1,85 @@
+import { PerspectiveCamera, Vector3 } from 'three'
+import type { CameraSettings, CameraView } from '../content/camera.ts'
+import { mix } from '../simulation/exactMath.ts'
+import type { JumperFrame } from './jumperView.ts'
+
+const LOWEST_ABOVE_GROUND = 0.9
+const VIEW_NAMES: (keyof CameraView)[] = [
+  'distance',
+  'height',
+  'lookAhead',
+  'lookHeight',
+  'fieldOfView',
+]
+
+export type CameraRig = {
+  camera: PerspectiveCamera
+  update: (frame: JumperFrame, elapsed: number) => void
+  snapToJumper: () => void
+}
+
+export function createCameraRig(
+  settings: CameraSettings,
+  groundAt: (x: number) => number,
+  hasReducedMotion: () => boolean,
+): CameraRig {
+  const camera = new PerspectiveCamera(settings.inrun.fieldOfView, 1, 0.1, 900)
+  const view = { ...settings.inrun }
+  const lookTarget = new Vector3()
+  let direction = 0
+  let mustSnap = true
+
+  function update(frame: JumperFrame, elapsed: number) {
+    approachView(frame, elapsed)
+    placeCamera(frame)
+    camera.fov = hasReducedMotion()
+      ? settings.inrun.fieldOfView
+      : view.fieldOfView
+    camera.updateProjectionMatrix()
+  }
+
+  function approachView(frame: JumperFrame, elapsed: number) {
+    const target = viewForPhase(settings, frame)
+    const share = mustSnap ? 1 : 1 - Math.exp(-settings.smoothing * elapsed)
+    mustSnap = false
+    for (const name of VIEW_NAMES) {
+      view[name] = mix(view[name], target[name], share)
+    }
+    direction = mix(direction, Math.atan(frame.slope), share)
+  }
+
+  function placeCamera({ x, y }: JumperFrame) {
+    const ahead = Math.cos(direction)
+    const upward = Math.sin(direction)
+    const cameraX = x - view.distance * ahead
+    const cameraHeight = y - view.distance * upward + view.height
+    const lowestHeight = groundAt(cameraX) + LOWEST_ABOVE_GROUND
+    camera.position.set(0, Math.max(cameraHeight, lowestHeight), -cameraX)
+    lookTarget.set(
+      0,
+      y + view.lookAhead * upward + view.lookHeight,
+      -(x + view.lookAhead * ahead),
+    )
+    camera.lookAt(lookTarget)
+  }
+  return {
+    camera,
+    update,
+    snapToJumper() {
+      mustSnap = true
+    },
+  }
+}
+
+function viewForPhase(
+  settings: CameraSettings,
+  frame: JumperFrame,
+): CameraView {
+  if (frame.phase === 'flight') {
+    return settings.flight
+  }
+  if (frame.phase === 'outrun' || frame.phase === 'finished') {
+    return settings.landing
+  }
+  return settings.inrun
+}

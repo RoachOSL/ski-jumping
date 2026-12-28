@@ -1,0 +1,94 @@
+import type { en } from './en.ts'
+
+export const pl: typeof en = {
+  title: 'Skoki narciarskie',
+  switchLanguage: 'EN – switch to English',
+  smallScreen: {
+    title: 'Gra potrzebuje większego okna',
+    description: 'Zagraj na komputerze, w oknie co najmniej 1280 × 720.',
+  },
+  graphicsLost: {
+    title: 'Grafika przestała działać',
+    description: 'Przeglądarka nie mogła narysować gry.',
+    reload: 'Odśwież stronę',
+  },
+  hint: {
+    gate: 'Kliknij, aby ruszyć z belki',
+    inrun:
+      'Kontruj drżenie nart, bo zwalnia. Kliknij na czerwonej linii i pociągnij mysz do siebie',
+    flight:
+      'Pociągnij mysz, aby rozłożyć narty. Przed ziemią popchnij ją i kliknij',
+    trainingFlight:
+      'Pociągnij mysz i trzymaj znacznik w jasnym polu. Przed ziemią popchnij ją i kliknij',
+  },
+  training: 'Trening: pokaż pozycję w locie',
+  jumpSettings: 'Ustawienia skoku',
+  paused: 'Pauza – kliknij, aby grać dalej',
+  hud: {
+    speed: 'Prędkość',
+    speedUnit: 'km/h',
+    wind: 'Wiatr',
+    windUnit: 'm/s',
+    balance: 'Równowaga',
+    position: 'Pozycja w locie',
+    tooFlat: 'płasko',
+    tooUpright: 'prosto',
+  },
+  wind: { none: 'Bez wiatru', steady: 'Pod narty', gusts: 'Podmuchy' },
+  result: {
+    title: 'Wynik',
+    length: '{{metres}} m',
+    record: 'Nowy najdłuższy skok',
+    landing: {
+      telemark: 'Telemark',
+      'two-feet': 'Lądowanie na dwie nogi',
+      touch: 'Lądowanie za późno, podpórka',
+      fall: 'Upadek',
+    },
+    fallCause: {
+      'no-landing': 'Zabrakło kliknięcia przed ziemią',
+      'late-landing': 'Kliknięcie za późno, tuż nad ziemią',
+      'hard-landing': 'Zbyt mocne uderzenie o ziemię',
+    },
+    takeOff: 'Wybicie',
+    early: '{{milliseconds}} ms za wcześnie',
+    late: '{{milliseconds}} ms za późno',
+    onTime: 'idealnie na progu',
+    noTakeOff: 'brak, kliknięcie nie trafiło w próg',
+    position: 'Pozycja w locie',
+    noPosition: 'zbyt krótki lot, by ją ocenić',
+    upright: 'średnio o {{degrees}}° za prosto',
+    flat: 'średnio o {{degrees}}° za płasko',
+    unsteady: 'niespokojna, średnio {{degrees}}° błędu',
+    good: 'bardzo dobra',
+    metres: 'Gdzie uciekły metry?',
+    part: {
+      inrun: 'Rozbieg',
+      takeOff: 'Wybicie',
+      flight: 'Pozycja w locie',
+      landing: 'Lądowanie',
+      wind: 'Wiatr',
+    },
+    again: 'Jeszcze raz',
+    fromTop: 'Od belki',
+  },
+  camera: {
+    title: 'Kamera',
+    view: { inrun: 'Najazd', flight: 'Lot', landing: 'Lądowanie' },
+    field: {
+      distance: 'Odległość',
+      height: 'Wysokość',
+      lookAhead: 'Patrzy przed siebie',
+      lookHeight: 'Patrzy w górę lub w dół',
+      fieldOfView: 'Kąt widzenia',
+    },
+    smoothing: 'Szybkość podążania',
+    copy: 'Skopiuj wartości',
+  },
+  graph: {
+    title: 'Wysokość nad zeskokiem',
+    yours: 'Twój skok',
+    best: 'Najlepszy możliwy',
+    point: '{{distance}} m: {{height}} m nad zeskokiem',
+  },
+}

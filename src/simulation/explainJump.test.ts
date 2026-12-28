@@ -1,0 +1,160 @@
+import { expect, test } from 'vitest'
+import { LARGE_HILL } from '../content/hill.ts'
+import { TUNING } from '../content/tuning.ts'
+import { CALM, type WindSetting } from '../content/wind.ts'
+import { explainJump } from './explainJump.ts'
+import { createHill } from './hill.ts'
+import { createJump, STEP, type Command, type JumpSetup } from './jump.ts'
+import { playJump, TEST_PLAYERS } from './testPlayers.ts'
+
+const LATE_CLICK_STEPS = 12
+const hill = createHill(LARGE_HILL)
+const setup: JumpSetup = { hill, tuning: TUNING, wind: CALM, seed: 3 }
+
+function explain(skill: keyof typeof TEST_PLAYERS, wind: WindSetting = CALM) {
+  const windySetup = { ...setup, wind }
+  const { jump, commands } = playJump(windySetup, TEST_PLAYERS[skill])
+  return {
+    state: jump.state,
+    explanation: explainJump(windySetup, commands, CALM),
+  }
+}
+
+test('explains the jump that was played', () => {
+  const { state, explanation } = explain('average')
+
+  expect(explanation.result).toEqual(state.result)
+  expect(explanation.takeOffError).toBe(state.takeOffError)
+})
+
+test('a basic player loses the most in the flight position', () => {
+  const { metres, meanLeanError } = explain('basic').explanation
+
+  expect(metres.flight).toBeLessThan(-25)
+  expect(metres.flight).toBeLessThan(metres.takeOff)
+  expect(meanLeanError).toBeGreaterThan(0)
+})
+
+test('a perfect player loses almost nothing', () => {
+  const { metres } = explain('perfect').explanation
+
+  expect(metres.takeOff).toBeGreaterThan(-1)
+  expect(metres.flight).toBeGreaterThan(-3)
+  expect(metres.wind).toBe(0)
+})
+
+test('names the metres lost on the inrun', () => {
+  const { commands } = playJump(setup, TEST_PLAYERS.perfect)
+  const crooked = commands.map((command, index) =>
+    index === 0 ? command : { ...command, side: 0.7 },
+  )
+  const straight = explainJump(setup, commands, CALM).metres
+
+  expect(straight.inrun).toBeGreaterThan(-1)
+  expect(explainJump(setup, crooked, CALM).metres.inrun).toBeLessThan(-8)
+})
+
+test('shows the metres given by the wind', () => {
+  const headwind: WindSetting = { id: 'steady', headwind: 2, gustStrength: 0 }
+
+  expect(
+    explain('very-good', headwind).explanation.metres.wind,
+  ).toBeGreaterThan(3)
+})
+
+test('a fall names its cause', () => {
+  const { commands } = playJump(setup, TEST_PLAYERS.perfect)
+  const landingPress = commands.findLastIndex(
+    ({ press }, index) => press && !commands[index - 1]?.press,
+  )
+  const flying = commands.slice(0, landingPress)
+  const last = flying.at(-1)
+  if (!last) {
+    throw new Error('The perfect player has to fly before landing')
+  }
+  const untilGround = [...flying]
+  const { state, advance } = createJump(setup)
+  flying.forEach(advance)
+  while (!state.result) {
+    advance(last)
+    untilGround.push(last)
+  }
+  const lateClick = untilGround.map((command, index) =>
+    index >= untilGround.length - LATE_CLICK_STEPS
+      ? { ...command, press: true }
+      : command,
+  )
+
+  expect(explainJump(setup, untilGround, CALM).result).toMatchObject({
+    landingStyle: 'fall',
+    fallCause: 'no-landing',
+  })
+  expect(explainJump(setup, lateClick, CALM).result).toMatchObject({
+    landingStyle: 'fall',
+    fallCause: 'late-landing',
+  })
+})
+
+test('the path begins at the edge and ends on the snow', () => {
+  const { path, result } = explain('average').explanation
+
+  expect(path[0]?.height).toBeGreaterThan(2)
+  expect(path.at(-1)).toEqual({ distance: result.exactDistance, height: 0 })
+})
+
+function recordWithoutTakeOffPress(pullOffset: number): Command[] {
+  const { jump, commands } = playJump(setup, TEST_PLAYERS.perfect)
+  const lastTakeOffStep = Math.round((jump.state.edgeTime + 0.2) / STEP)
+  return commands.map((command, index) => ({
+    ...command,
+    press: command.press && (index === 0 || index > lastTakeOffStep),
+    pull: command.pull + pullOffset,
+  }))
+}
+
+test('a missed take-off costs the same wherever the mouse was', () => {
+  const { metres } = explainJump(setup, recordWithoutTakeOffPress(0), CALM)
+  const moved = explainJump(setup, recordWithoutTakeOffPress(0.8), CALM)
+
+  expect(metres.takeOff).toBeLessThan(-20)
+  expect(moved.metres.takeOff).toBeCloseTo(metres.takeOff, 6)
+  expect(moved.metres.flight).toBeCloseTo(metres.flight, 6)
+})
+
+test('a second click after the edge changes nothing', () => {
+  const { jump, commands } = playJump(setup, TEST_PLAYERS.perfect)
+  const secondClick = Math.round((jump.state.edgeTime + 0.25) / STEP)
+  const clickedTwice = commands.map((command, index) =>
+    index === secondClick ? { ...command, press: true } : command,
+  )
+
+  expect(explainJump(setup, clickedTwice, CALM).metres).toEqual(
+    explainJump(setup, commands, CALM).metres,
+  )
+})
+
+test('a slow inrun does not count as a bad flight', () => {
+  const slowSetup = {
+    ...setup,
+    tuning: { ...TUNING, inrunDriftShare: 3, inrunImbalanceDragArea: 1 },
+  }
+  const { commands } = playJump(slowSetup, {
+    ...TEST_PLAYERS.perfect,
+    correctsInrun: false,
+  })
+  const { metres } = explainJump(slowSetup, commands, CALM)
+
+  expect(metres.inrun).toBeLessThan(-20)
+  expect(metres.flight).toBeGreaterThan(-5)
+})
+
+test('does not judge the position in a flight that was too short', () => {
+  const { jump, commands } = playJump(setup, TEST_PLAYERS.perfect)
+  const landingPress = Math.round((jump.state.edgeTime + 0.52) / STEP)
+  const landedAtOnce = commands.map((command, index) => ({
+    ...command,
+    press: command.press || index >= landingPress,
+  }))
+
+  expect(explainJump(setup, landedAtOnce, CALM).meanLeanError).toBeNull()
+})
