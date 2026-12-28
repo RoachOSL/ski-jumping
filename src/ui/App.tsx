@@ -1,5 +1,6 @@
 import { useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Button } from './Button.tsx'
 import { GameView } from './GameView.tsx'
 import { chooseLanguage } from './i18n/i18n.ts'
 import { Notice } from './Notice.tsx'
@@ -26,7 +27,7 @@ export function App() {
 
   return (
     <main>
-      <h1 className="visually-hidden">{t('title')}</h1>
+      <h1 className="sr-only">{t('title')}</h1>
       {hasOpenedGame && <GameView isCovered={!isLargeScreen} />}
       {!isLargeScreen && (
         <Notice
@@ -34,15 +35,15 @@ export function App() {
           description={t('smallScreen.description')}
         />
       )}
-      <button
+      <Button
         type="button"
-        className="language-button"
+        className="absolute top-4 right-4"
         onClick={() =>
           void chooseLanguage(i18n.language === 'pl' ? 'en' : 'pl')
         }
       >
         {t('switchLanguage')}
-      </button>
+      </Button>
     </main>
   )
 }

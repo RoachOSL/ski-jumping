@@ -4,6 +4,7 @@ import { CALM, type WindSetting } from '../content/wind.ts'
 import { createGame, type Game, type GameEvents } from '../game.ts'
 import type { JumpExplanation } from '../simulation/explainJump.ts'
 import type { Phase } from '../simulation/jump.ts'
+import { Button } from './Button.tsx'
 import { CameraPanel } from './CameraPanel.tsx'
 import { Hud, type HudHandle } from './Hud.tsx'
 import { JumpSettings } from './JumpSettings.tsx'
@@ -43,8 +44,8 @@ export function GameView({ isCovered }: GameViewProps) {
   const isWaiting = phase === 'gate' && !explanation
 
   return (
-    <div className="game" inert={isCovered}>
-      <canvas ref={canvasRef} className="game-canvas" />
+    <div className="relative h-dvh overflow-hidden" inert={isCovered}>
+      <canvas ref={canvasRef} className="block size-full" />
       <Hud ref={hudRef} phase={phase} isTraining={aids.training} />
       {isWaiting && (
         <JumpSettings
@@ -58,14 +59,17 @@ export function GameView({ isCovered }: GameViewProps) {
         />
       )}
       {(phase === 'gate' || phase === 'inrun' || phase === 'flight') && (
-        <p className="hint">
+        <p
+          data-phase={phase}
+          className="pointer-events-none absolute bottom-5 left-1/2 m-0 max-w-[60%] -translate-x-1/2 rounded-[10px] bg-panel px-4.5 py-3 text-center data-[phase=inrun]:max-w-[46%]"
+        >
           {t(`hint.${phase === 'flight' ? flightHint : phase}`)}
         </p>
       )}
       {isPaused && (
-        <button type="button" className="pause" onClick={resume}>
+        <Button type="button" variant="overlay" onClick={resume}>
           {t('paused')}
-        </button>
+        </Button>
       )}
       {import.meta.env.DEV && (isWaiting || explanation) && <CameraPanel />}
       {explanation && (
@@ -167,9 +171,9 @@ function GraphicsLostNotice() {
       title={t('graphicsLost.title')}
       description={t('graphicsLost.description')}
     >
-      <button type="button" onClick={() => window.location.reload()}>
+      <Button type="button" onClick={() => window.location.reload()}>
         {t('graphicsLost.reload')}
-      </button>
+      </Button>
     </Notice>
   )
 }

@@ -35,15 +35,22 @@ export function WindGauge({ ref }: { ref: Ref<WindGaugeHandle> }) {
   }))
 
   return (
-    <div ref={gaugeRef} className="wind-gauge">
-      <svg viewBox="-40 -40 80 80" aria-hidden="true">
-        <circle className="wind-rim" r="38" />
-        <path ref={flagRef} className="wind-flag" d="M-13 0 L0 -37 L13 0 Z" />
-        <circle className="wind-pole" r="4" />
+    <div
+      ref={gaugeRef}
+      className="flex items-center gap-3 [--flag-color:var(--color-foreground)] data-[kind=headwind]:[--flag-color:var(--color-wind-helps)] data-[kind=tailwind]:[--flag-color:var(--color-wind-harms)]"
+    >
+      <svg className="size-18" viewBox="-40 -40 80 80" aria-hidden="true">
+        <circle className="fill-none stroke-border stroke-2" r="38" />
+        <path
+          ref={flagRef}
+          className="fill-(--flag-color)"
+          d="M-13 0 L0 -37 L13 0 Z"
+        />
+        <circle className="fill-foreground" r="4" />
       </svg>
-      <p>
-        <span className="wind-label">{t('hud.wind')}</span>
-        <strong ref={kindRef} />
+      <p className="m-0 grid min-w-27 text-foreground">
+        <span className="text-muted-foreground">{t('hud.wind')}</span>
+        <strong ref={kindRef} className="text-(--flag-color)" />
         <span>
           <span ref={speedRef} /> {t('hud.windUnit')}
         </span>
