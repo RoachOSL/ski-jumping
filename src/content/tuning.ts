@@ -22,7 +22,7 @@ export const TUNING = {
   bestDragArea: 0.64,
   wrongLeanLiftShare: 0.79, // kept however wrong the lean is
   uprightLiftLossAngleDegrees: 6, // a lean error that takes half of the lift that can be lost
-  flatLiftLossAngleDegrees: 9,
+  flatLiftLossAngleDegrees: 9.8,
   uprightDragAngleDegrees: 70, // a lean error that doubles the drag
   imbalanceLiftLossShare: 0.35,
 
