@@ -3,3 +3,5 @@ export const CONTROL_SETTINGS = {
   pixelsForFullSideOnInrun: 383,
   pixelsForFullSideInFlight: 306,
 }
+
+export type ControlSettings = typeof CONTROL_SETTINGS

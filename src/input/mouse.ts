@@ -1,4 +1,4 @@
-import { CONTROL_SETTINGS } from '../content/controls.ts'
+import { CONTROL_SETTINGS, type ControlSettings } from '../content/controls.ts'
 import type { Command } from '../simulation/jump.ts'
 
 const LEFT_BUTTON = 0
@@ -6,6 +6,7 @@ const LEFT_BUTTON = 0
 export type MouseInput = {
   readCommand: (stepEnd: number) => Command
   resetSteering: () => void
+  setControls: (settings: ControlSettings) => void
   startFlight: () => void
   capture: () => void
   release: () => void
@@ -20,7 +21,8 @@ export function createMouseInput(
   const { signal } = listeners
   let pull = 0
   let side = 0
-  let pixelsForFullSide = CONTROL_SETTINGS.pixelsForFullSideOnInrun
+  let controls = CONTROL_SETTINGS
+  let isInFlight = false
   let isSteering = false
   let isHeld = false
   let waitingEvents: PointerEvent[] = []
@@ -60,7 +62,10 @@ export function createMouseInput(
   }
 
   function steer(event: PointerEvent) {
-    pull += event.movementY / CONTROL_SETTINGS.pixelsForFullPull
+    const pixelsForFullSide = isInFlight
+      ? controls.pixelsForFullSideInFlight
+      : controls.pixelsForFullSideOnInrun
+    pull += event.movementY / controls.pixelsForFullPull
     side += event.movementX / pixelsForFullSide
   }
 
@@ -83,12 +88,15 @@ export function createMouseInput(
     resetSteering() {
       pull = 0
       side = 0
-      pixelsForFullSide = CONTROL_SETTINGS.pixelsForFullSideOnInrun
+      isInFlight = false
       isHeld = false
       waitingEvents = []
     },
+    setControls(settings) {
+      controls = { ...settings }
+    },
     startFlight() {
-      pixelsForFullSide = CONTROL_SETTINGS.pixelsForFullSideInFlight
+      isInFlight = true
     },
     capture() {
       isSteering = true

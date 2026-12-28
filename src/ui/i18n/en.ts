@@ -108,3 +108,27 @@ export const en = {
     point: '{{distance}} m: {{height}} m above the slope',
   },
 }
+
+export const enTuning = {
+  title: 'Jump tuning',
+  nextJump:
+    'Changes apply from the next jump and are cleared on reload. Tuned jumps are excluded from records.',
+  physics: 'Jump',
+  controls: 'Mouse movement (lower means more sensitive)',
+  field: {
+    inrunDriftShare: 'Ski shake on the inrun',
+    inrunTugChance: 'Chance of a ski tug',
+    lateTakeOffTimeLimit: 'Latest take-off after the edge',
+    fullLeanPenaltyTime: 'Full lean penalty after take-off',
+    leanResponseTime: 'Lean response time',
+    pixelsForFullPull: 'Forward and back',
+    pixelsForFullSideOnInrun: 'Sideways on the inrun',
+    pixelsForFullSideInFlight: 'Sideways in flight',
+  },
+  ms: '{{value}} ms',
+  px: '{{value}} px',
+  copy: 'Copy changes',
+  reset: 'Restore defaults',
+  copied: 'Changes copied.',
+  manual: 'Clipboard unavailable. Select and copy the values below.',
+}

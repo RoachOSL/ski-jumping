@@ -1,4 +1,4 @@
-import type { en } from './en.ts'
+import type { en, enTuning } from './en.ts'
 
 export const pl: typeof en = {
   title: 'Skoki narciarskie',
@@ -109,4 +109,28 @@ export const pl: typeof en = {
     best: 'Najlepszy możliwy',
     point: '{{distance}} m: {{height}} m nad zeskokiem',
   },
+}
+
+export const plTuning: typeof enTuning = {
+  title: 'Strojenie skoku',
+  nextJump:
+    'Zmiany działają od następnego skoku i znikają po odświeżeniu. Skoki po strojeniu nie liczą się do rekordu.',
+  physics: 'Skok',
+  controls: 'Ruch myszy (mniej = większa czułość)',
+  field: {
+    inrunDriftShare: 'Drżenie nart na rozbiegu',
+    inrunTugChance: 'Szansa na szarpnięcie nart',
+    lateTakeOffTimeLimit: 'Najpóźniejsze wybicie za progiem',
+    fullLeanPenaltyTime: 'Pełna kara za pozycję po wybiciu',
+    leanResponseTime: 'Czas reakcji na wychylenie',
+    pixelsForFullPull: 'W przód i w tył',
+    pixelsForFullSideOnInrun: 'Na boki na rozbiegu',
+    pixelsForFullSideInFlight: 'Na boki w locie',
+  },
+  ms: '{{value}} ms',
+  px: '{{value}} px',
+  copy: 'Skopiuj zmiany',
+  reset: 'Przywróć domyślne',
+  copied: 'Zmiany skopiowane.',
+  manual: 'Schowek jest niedostępny. Zaznacz i skopiuj wartości poniżej.',
 }

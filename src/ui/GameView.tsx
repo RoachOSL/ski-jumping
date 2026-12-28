@@ -8,6 +8,8 @@ import { Button } from './Button.tsx'
 import { CameraPanel } from './CameraPanel.tsx'
 import { Hud, type HudHandle } from './Hud.tsx'
 import { JumpSettings } from './JumpSettings.tsx'
+import { readJumpParameters } from './jumpTuning.ts'
+import { JumpTuningPanel } from './JumpTuningPanel.tsx'
 import { updateLongestJump, type LongestJump } from './longestJump.ts'
 import { Notice } from './Notice.tsx'
 import { ResultPanel } from './ResultPanel.tsx'
@@ -71,7 +73,12 @@ export function GameView({ isCovered }: GameViewProps) {
           {t('paused')}
         </Button>
       )}
-      {import.meta.env.DEV && (isWaiting || explanation) && <CameraPanel />}
+      {import.meta.env.DEV && (isWaiting || explanation) && (
+        <aside className="absolute top-18 left-4 grid max-h-[calc(100dvh-190px)] w-100 content-start gap-2 overflow-auto">
+          <CameraPanel />
+          <JumpTuningPanel />
+        </aside>
+      )}
       {explanation && (
         <ResultPanel
           explanation={explanation}
@@ -109,10 +116,12 @@ function useGame(
     const game = startGame(canvas, {
       onPhase: setPhase,
       onFrame: (state) => hudRef.current?.update(state),
-      onResult: (result) => {
+      onResult: (result, countsForRecord) => {
         setExplanation(result)
         setClickX(result.takeOffClick?.x ?? null)
-        setLongest((previous) => updateLongestJump(previous, result.result))
+        setLongest((previous) =>
+          updateLongestJump(previous, result.result, countsForRecord),
+        )
       },
       onPause: () => setIsPaused(true),
       onGraphicsLost: () => setHasLostGraphics(true),
@@ -180,7 +189,11 @@ function GraphicsLostNotice() {
 
 function startGame(canvas: HTMLCanvasElement, events: GameEvents): Game | null {
   try {
-    return createGame(canvas, events)
+    return createGame(
+      canvas,
+      events,
+      import.meta.env.DEV ? readJumpParameters : undefined,
+    )
   } catch (error) {
     console.error(error)
     events.onGraphicsLost()

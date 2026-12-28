@@ -1,6 +1,7 @@
 import { CAMERA_SETTINGS } from './content/camera.ts'
 import { LARGE_HILL } from './content/hill.ts'
-import { TUNING } from './content/tuning.ts'
+import { CONTROL_SETTINGS, type ControlSettings } from './content/controls.ts'
+import { TUNING, type Tuning } from './content/tuning.ts'
 import { CALM, type WindSetting } from './content/wind.ts'
 import { createMouseInput } from './input/mouse.ts'
 import { createGameScene } from './render/scene.ts'
@@ -19,10 +20,15 @@ import { createStepClock } from './simulation/stepClock.ts'
 export type GameEvents = {
   onPhase: (phase: Phase) => void
   onFrame: (state: JumpState) => void
-  onResult: (explanation: JumpExplanation) => void
+  onResult: (explanation: JumpExplanation, countsForRecord: boolean) => void
   onPause: () => void
   onGraphicsLost: () => void
 }
+
+export type JumpParameters = Readonly<{
+  tuning: Readonly<Tuning>
+  controls: Readonly<ControlSettings>
+}>
 
 export type Game = {
   startJump: (wind: WindSetting, seed: number) => void
@@ -36,6 +42,7 @@ export type Game = {
 export function createGame(
   canvas: HTMLCanvasElement,
   events: GameEvents,
+  readParameters?: () => JumpParameters,
 ): Game {
   const hill = createHill(LARGE_HILL)
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -53,6 +60,7 @@ export function createGame(
   let jump: RecordedJump | null = null
   let phase: Phase = 'gate'
   let isPaused = false
+  let countsForRecord = true
   const before = createFrame()
   const drawn = createFrame()
 
@@ -62,6 +70,7 @@ export function createGame(
     phase = jump.state.phase
     clock.restart()
     isPaused = false
+    countsForRecord = true
     copyFrame(before, jump.state)
     scene.startJump()
     events.onPhase(phase)
@@ -79,11 +88,33 @@ export function createGame(
     if (!jump) {
       return
     }
+    const command = mouse.readCommand(stepEnd)
+    if (readParameters && phase === 'gate' && command.press) {
+      jump = prepareJump(jump, readParameters())
+    }
     copyFrame(before, jump.state)
-    jump.advance(mouse.readCommand(stepEnd))
+    jump.advance(command)
     if (jump.state.phase !== phase) {
       handlePhaseChange(jump)
     }
+  }
+
+  function prepareJump(
+    current: RecordedJump,
+    { tuning, controls }: JumpParameters,
+  ): RecordedJump {
+    mouse.setControls(controls)
+    countsForRecord =
+      matchesDefaults(tuning, TUNING) &&
+      matchesDefaults(controls, CONTROL_SETTINGS)
+    if (countsForRecord) {
+      return current
+    }
+    return createRecordedJump({
+      ...current.setup,
+      tuning: { ...tuning },
+      windStart: current.state.windTime,
+    })
   }
 
   function handlePhaseChange(current: RecordedJump) {
@@ -97,7 +128,10 @@ export function createGame(
     }
     if (phase === 'outrun') {
       mouse.release()
-      events.onResult(explainJump(current.setup, current.commands, CALM))
+      events.onResult(
+        explainJump(current.setup, current.commands, CALM),
+        countsForRecord,
+      )
     }
   }
 
@@ -147,6 +181,18 @@ export function createGame(
       scene.dispose()
     },
   }
+}
+
+function matchesDefaults<Settings extends Record<string, number>>(
+  settings: Settings,
+  defaults: Settings,
+): boolean {
+  for (const key in defaults) {
+    if (settings[key] !== defaults[key]) {
+      return false
+    }
+  }
+  return true
 }
 
 function createFrame(): JumperFrame {
