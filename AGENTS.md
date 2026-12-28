@@ -55,7 +55,8 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 - **A new player reaches the first jump without any settings**, and the jump screen has no control that can break the hill.
 - **Easy to play, hard to master.** After every change of the physics or the controls, the test players must still jump the lengths given in the plan; a player who knows only the basics flies about 90 m on the K 120 hill, never 120 m.
 - **The gauge of the best flight position is shown only in training jumps.** In a normal jump it would make the game too easy.
-- **Knowledge about the physics goes to `docs/ski-jumping-physics.md`:** research on real ski jumping, hills, and results measured with our simulation, with the date and the `SIMULATION_VERSION`. Read it before changing the flight, and update its last section when the version changes.
+- **Everything learned about real ski jumping goes to `docs/how-ski-jumping-works.md`, with its source, so that nobody searches for it again:** physics, styles of jumpers, hills, rules and curiosities, and results measured with our simulation, with the date and the `SIMULATION_VERSION`. Look there before searching the web and before changing the flight, and update its last section when the version changes.
+- **A change of `uprightLeanDegrees` or `flattestLeanDegrees` also changes the feel of the mouse, the telemark and the test players,** because the pull is a share of that range. Scale `pixelsForFullPull`, the `telemark…Share` values and the numbers in `testPlayers.ts` with it.
 - **The numbers of the simulation are plain values.** Which of them come from a source is in `docs/physics-sources.md`; all others may be tuned freely. Change that page together with a number it names.
 - **After the user has changed a `.blend` file by hand, that file is the source.** A script must not overwrite it.
 - The interface exists in Polish and English.

@@ -114,15 +114,25 @@ The norm gives no example of the table length, the table height and the angle β
 
 **For the game:** a hill that breaks the norm is rejected, unless it is marked as a fantasy hill. Each hill needs an automatic trial jump, because a slope that is too flat ends every jump at the same place.
 
+## Scoring
+
+- A jump to the K point is worth 60 points, on flying hills 120. Each metre more or less changes it by 2.0 points on normal, 1.8 on large and 1.2 on flying hills.
+- Five judges give up to 20 points each. The highest and the lowest note are dropped.
+- A headwind takes points away and a tailwind adds them. A lower gate adds points.
+
+The official table of deductions for style was not found.
+
 ## What our simulation does
 
-Measured on 2026-12-28 with `SIMULATION_VERSION` 4 on the K 120 hill, with a perfect take-off and landing. The jumper keeps the same distance from the best lean through the whole flight, and minus means flatter.
+Measured on 2026-12-28 on the K 120 hill (`SIMULATION_VERSION` 4, the forces are the same in 5), with a perfect take-off and landing. The jumper keeps the same distance from the best lean through the whole flight, and minus means flatter.
 
 | Lean from the best | −15°    | −10°    | −5°     | 0°      | +5°     | +10°    | +15°    |
 | ------------------ | ------- | ------- | ------- | ------- | ------- | ------- | ------- |
 | Headwind 2 m/s     | 114.8 m | 129.5 m | 140.3 m | 143.9 m | 138.8 m | 124.3 m | 104.9 m |
 | Calm               | 108.8 m | 122.1 m | 131.9 m | 135.5 m | 130.7 m | 117.8 m | 101.8 m |
 | Tailwind 2 m/s     | 101.6 m | 113.9 m | 122.7 m | 125.9 m | 121.7 m | 110.6 m | 99.0 m  |
+
+From version 5 on the player cannot lean flatter than 20°, because a flatter position only shortened the jump. So the columns −10° and −15° are possible only late in the flight.
 
 A lean that is too flat only in the first second gives 134.1 m, still less than the best 135.5 m.
 
