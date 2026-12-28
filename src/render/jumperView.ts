@@ -51,6 +51,22 @@ type Pose = {
 
 type PoseName = keyof Pose
 
+type BodyPose = Pick<Pose, 'shin' | 'thigh' | 'torso' | 'arm'>
+
+const GATE_POSE: BodyPose = { shin: 0.3, thigh: -1.2, torso: 0.5, arm: 2.6 }
+const INRUN_POSE: BodyPose = { shin: 0.65, thigh: -0.95, torso: 1.4, arm: 3.05 }
+const LANDING_POSE: BodyPose = { shin: 0.35, thigh: 0.1, torso: 0.4, arm: 1.7 }
+const OUTRUN_POSE: BodyPose = {
+  shin: 0.55,
+  thigh: -0.45,
+  torso: 0.25,
+  arm: 1.7,
+}
+const FLIGHT_ARM = 3
+const FLIGHT_TORSO_BEND = 0.12
+const FLIGHT_SKI_LIFT = 0.6
+const TELEMARK_STRIDE = 0.8
+
 const POSE_NAMES: PoseName[] = [
   'shin',
   'thigh',
@@ -216,56 +232,57 @@ function createPose(): Pose {
 }
 
 function setTarget(target: Pose, frame: JumperFrame) {
-  const direction = Math.atan(frame.slope)
-  if (frame.phase === 'gate') {
-    setBodyPose(target, -direction, 0.3, -1.2, 0.5, 2.6)
-    target.ski = direction
-  } else if (frame.phase === 'inrun') {
-    setBodyPose(target, -direction, 0.65, -0.95, 1.4, 3.05)
-    target.ski = direction
-  } else if (frame.phase === 'flight') {
-    const tilt = Math.PI / 2 - (direction + frame.lean)
-    const landing = frame.landingProgress
-    target.shin = mix(tilt, 0.35, landing)
-    target.thigh = mix(tilt, 0.1, landing)
-    target.torso = mix(tilt + 0.12, 0.4, landing)
-    target.arm = mix(3, 1.7, landing)
-    target.ski = mix(direction + frame.lean * 0.6, direction, landing)
-    target.skiOpening = mix(
-      FULL_SKI_OPENING * openShare(frame.lean),
-      0,
-      landing,
-    )
-    target.stride = frame.isTelemark ? landing : 0
-    return
-  } else {
-    setBodyPose(target, -direction, 0.55, -0.45, 0.25, 1.7)
-    target.ski = direction
-    target.stride = frame.landingStyle === 'telemark' ? 0.8 : 0
-    target.skiOpening = 0
-    return
+  switch (frame.phase) {
+    case 'gate':
+      setTrackPose(target, GATE_POSE, frame.slope)
+      break
+    case 'inrun':
+      setTrackPose(target, INRUN_POSE, frame.slope)
+      break
+    case 'flight':
+      setFlightPose(target, frame)
+      break
+    case 'outrun':
+    case 'finished':
+      setTrackPose(target, OUTRUN_POSE, frame.slope)
+      target.stride = frame.landingStyle === 'telemark' ? TELEMARK_STRIDE : 0
+      break
   }
+}
+
+function setTrackPose(target: Pose, body: BodyPose, slope: number) {
+  const direction = Math.atan(slope)
+  target.shin = body.shin - direction
+  target.thigh = body.thigh - direction
+  target.torso = body.torso - direction
+  target.arm = body.arm
+  target.ski = direction
   target.skiOpening = 0
   target.stride = 0
 }
 
+function setFlightPose(target: Pose, frame: JumperFrame) {
+  const { lean, landingProgress } = frame
+  const direction = Math.atan(frame.slope)
+  const tilt = Math.PI / 2 - (direction + lean)
+  const skiInFlight = direction + lean * FLIGHT_SKI_LIFT
+  const openingInFlight = FULL_SKI_OPENING * openShare(lean)
+
+  target.shin = mix(tilt, LANDING_POSE.shin, landingProgress)
+  target.thigh = mix(tilt, LANDING_POSE.thigh, landingProgress)
+  target.torso = mix(
+    tilt + FLIGHT_TORSO_BEND,
+    LANDING_POSE.torso,
+    landingProgress,
+  )
+  target.arm = mix(FLIGHT_ARM, LANDING_POSE.arm, landingProgress)
+  target.ski = mix(skiInFlight, direction, landingProgress)
+  target.skiOpening = mix(openingInFlight, 0, landingProgress)
+  target.stride = frame.isTelemark ? landingProgress : 0
+}
 function openShare(lean: number): number {
   const share = (UPRIGHT_LEAN - lean) / (UPRIGHT_LEAN - OPEN_SKIS_LEAN)
   return Math.min(1, Math.max(0, share))
-}
-
-function setBodyPose(
-  target: Pose,
-  tilt: number,
-  shin: number,
-  thigh: number,
-  torso: number,
-  arm: number,
-) {
-  target.shin = tilt + shin
-  target.thigh = tilt + thigh
-  target.torso = tilt + torso
-  target.arm = arm
 }
 
 function mix(from: number, to: number, share: number): number {
