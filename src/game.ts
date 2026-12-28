@@ -8,18 +8,12 @@ import type { JumperFrame } from './render/jumperView.ts'
 import { explainJump, type JumpExplanation } from './simulation/explainJump.ts'
 import { createHill } from './simulation/hill.ts'
 import { mix } from './simulation/exactMath.ts'
-import {
-  isRiding,
-  STEP,
-  type JumpState,
-  type Phase,
-} from './simulation/jump.ts'
+import { isRiding, type JumpState, type Phase } from './simulation/jump.ts'
 import {
   createRecordedJump,
   type RecordedJump,
 } from './simulation/recordedJump.ts'
-
-const LONGEST_CATCH_UP = 0.25
+import { createStepClock } from './simulation/stepClock.ts'
 
 export type GameEvents = {
   onPhase: (phase: Phase) => void
@@ -50,14 +44,13 @@ export function createGame(
     () => reducedMotion.matches,
   )
   const mouse = createMouseInput(canvas, pause)
+  const clock = createStepClock()
   const listeners = new AbortController()
   const { signal } = listeners
 
   let jump: RecordedJump | null = null
   let phase: Phase = 'gate'
   let isPaused = false
-  let accumulated = 0
-  let previousTime: number | null = null
   const before = createFrame()
   const drawn = createFrame()
 
@@ -65,7 +58,7 @@ export function createGame(
     jump = createRecordedJump({ hill, tuning: TUNING, wind, seed })
     mouse.resetSteering()
     phase = jump.state.phase
-    accumulated = 0
+    clock.restart()
     isPaused = false
     copyFrame(before, jump.state)
     scene.startJump()
@@ -80,11 +73,14 @@ export function createGame(
     }
   }
 
-  function advanceJump(current: RecordedJump) {
-    copyFrame(before, current.state)
-    current.advance(mouse.readCommand())
-    if (current.state.phase !== phase) {
-      handlePhaseChange(current)
+  function advanceJump(stepEnd: number) {
+    if (!jump) {
+      return
+    }
+    copyFrame(before, jump.state)
+    jump.advance(mouse.readCommand(stepEnd))
+    if (jump.state.phase !== phase) {
+      handlePhaseChange(jump)
     }
   }
 
@@ -104,22 +100,14 @@ export function createGame(
   }
 
   function drawFrame(time: number) {
-    const elapsed = Math.min(
-      (time - (previousTime ?? time)) / 1000,
-      LONGEST_CATCH_UP,
-    )
-    previousTime = time
+    const elapsed = clock.passTime(time)
     if (!jump) {
       return
     }
     if (!isPaused) {
-      accumulated += elapsed
-      while (accumulated >= STEP) {
-        advanceJump(jump)
-        accumulated -= STEP
-      }
+      clock.runSteps(time, advanceJump)
     }
-    blendFrame(drawn, before, jump.state, accumulated / STEP)
+    blendFrame(drawn, before, jump.state, clock.shareOfNextStep())
     scene.draw(drawn, isPaused ? 0 : elapsed)
     events.onFrame(jump.state)
   }
