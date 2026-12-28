@@ -152,7 +152,7 @@ export function createJump(setup: JumpSetup): Jump {
     const remaining = hill.inrun.length - state.trackLength
     steerBalance(command.side, inrunDriftBefore(remaining), perfect.inrun)
     if (isPressed) {
-      pressTakeOff(command)
+      registerTakeOffPress(command)
     }
 
     const acceleration = inrunAcceleration()
@@ -188,7 +188,7 @@ export function createJump(setup: JumpSetup): Jump {
     )
   }
 
-  function pressTakeOff(command: Command) {
+  function registerTakeOffPress(command: Command) {
     const remaining = hill.inrun.length - state.trackLength
     const isInWindow =
       state.phase === 'flight'
@@ -215,11 +215,11 @@ export function createJump(setup: JumpSetup): Jump {
       state.takeOffPressTime = edgeTime
     }
     if (state.takeOffPressTime !== null) {
-      pushOff(state.takeOffPressTime)
+      applyTakeOffPush(state.takeOffPressTime)
     }
   }
 
-  function pushOff(pressTime: number) {
+  function applyTakeOffPush(pressTime: number) {
     const error = pressTime - state.edgeTime
     const relativeError = error / tuning.takeOffTimeTolerance
     const timing = 1 / (1 + relativeError * relativeError)
@@ -238,7 +238,7 @@ export function createJump(setup: JumpSetup): Jump {
 
   function advanceFlight(command: Command, isPressed: boolean) {
     const flightTime = state.time - state.edgeTime
-    const pull = readPull(command)
+    const pull = updatePullSinceTakeOff(command)
     updateBestLean(flightTime)
     steerLean(pull)
     steerBalance(
@@ -251,20 +251,20 @@ export function createJump(setup: JumpSetup): Jump {
 
     if (isPressed) {
       if (flightTime < tuning.takeOffTimeWindow) {
-        pressAfterEdge(command)
+        handleLateTakeOffPress(command)
       } else if (state.landingPressTime === null) {
         state.landingPressTime = state.time
       }
     }
-    prepareLanding(pull)
+    updateLandingProgress(pull)
     moveInAir(step)
   }
 
-  function pressAfterEdge(command: Command) {
+  function handleLateTakeOffPress(command: Command) {
     if (state.takeOffPressTime === null) {
-      pressTakeOff(command)
+      registerTakeOffPress(command)
       if (state.takeOffPressTime !== null) {
-        pushOff(state.takeOffPressTime)
+        applyTakeOffPush(state.takeOffPressTime)
       }
     } else if (perfect.takeOff) {
       pullOrigin = command.pull
@@ -272,7 +272,7 @@ export function createJump(setup: JumpSetup): Jump {
     }
   }
 
-  function readPull(command: Command): number {
+  function updatePullSinceTakeOff(command: Command): number {
     if (state.takeOffPressTime === null) {
       pullOrigin = command.pull
       return 0
@@ -311,7 +311,7 @@ export function createJump(setup: JumpSetup): Jump {
     return step / (responseTime + 0.5 * step)
   }
 
-  function prepareLanding(pull: number) {
+  function updateLandingProgress(pull: number) {
     recentPull = Math.max(
       pull,
       recentPull - tuning.telemarkForgottenSharePerSecond * step,
@@ -333,7 +333,7 @@ export function createJump(setup: JumpSetup): Jump {
     const startX = state.x
     const startY = state.y
     windSlope = hill.landing.slopeAt(startX)
-    windAcross = 1 / lengthOf(1, windSlope)
+    windAcross = 1 / vectorLength(1, windSlope)
     accelerateInAir(state.velocityX, state.velocityY)
     accelerateInAir(
       state.velocityX + 0.5 * duration * accelerationX,
@@ -343,7 +343,7 @@ export function createJump(setup: JumpSetup): Jump {
     state.y += duration * (state.velocityY + 0.5 * duration * accelerationY)
     state.velocityX += duration * accelerationX
     state.velocityY += duration * accelerationY
-    state.speed = lengthOf(state.velocityX, state.velocityY)
+    state.speed = vectorLength(state.velocityX, state.velocityY)
     state.slope = state.velocityY / state.velocityX
     state.height = state.y - hill.landing.heightAt(state.x)
     if (state.height <= 0 || state.x >= hill.landing.endX) {
@@ -354,7 +354,7 @@ export function createJump(setup: JumpSetup): Jump {
   function accelerateInAir(velocityX: number, velocityY: number) {
     const airX = velocityX + state.headwind * windAcross
     const airY = velocityY + state.headwind * windAcross * windSlope
-    const airSpeed = lengthOf(airX, airY)
+    const airSpeed = vectorLength(airX, airY)
     const pressure = (0.5 * tuning.airDensity * airSpeed) / tuning.mass
     const drag = pressure * dragArea()
     const lift = pressure * liftArea()
@@ -391,7 +391,7 @@ export function createJump(setup: JumpSetup): Jump {
     const share = clamp(startHeight / (startHeight - state.height), 0, 1)
     const x = startX + (state.x - startX) * share
     const slope = hill.landing.slopeAt(x)
-    const stretch = lengthOf(1, slope)
+    const stretch = vectorLength(1, slope)
     const impactSpeed = (state.velocityX * slope - state.velocityY) / stretch
     const exactDistance = hill.distanceAt(x)
     const fallCause = findFallCause(impactSpeed)
@@ -456,7 +456,7 @@ export function createJump(setup: JumpSetup): Jump {
   }
 
   function trackAcceleration(speed: number, area: number): number {
-    const stretch = lengthOf(1, position.slope)
+    const stretch = vectorLength(1, position.slope)
     const pressing = Math.max(
       0,
       tuning.gravity / stretch + speed * speed * position.curvature,
@@ -470,7 +470,7 @@ export function createJump(setup: JumpSetup): Jump {
 
   function placeOnTrack(track = hill.inrun) {
     track.sampleAtLength(state.trackLength, position)
-    const stretch = lengthOf(1, position.slope)
+    const stretch = vectorLength(1, position.slope)
     state.x = position.x
     state.y = position.y
     state.slope = position.slope
@@ -481,7 +481,7 @@ export function createJump(setup: JumpSetup): Jump {
   return { setup, state, advance }
 }
 
-function lengthOf(x: number, y: number): number {
+function vectorLength(x: number, y: number): number {
   return Math.sqrt(x * x + y * y)
 }
 

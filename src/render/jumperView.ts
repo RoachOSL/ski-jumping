@@ -108,7 +108,7 @@ export function createJumperView(hasReducedMotion: () => boolean): JumperView {
       inrunStart = frame.x
     }
     shakeTime += elapsed
-    setTarget(target, frame)
+    updateTargetPose(target, frame)
     approachTarget(elapsed)
     placeJumper(frame)
     placeHip()
@@ -279,26 +279,26 @@ function createPose(): Pose {
   }
 }
 
-function setTarget(target: Pose, frame: JumperFrame) {
+function updateTargetPose(target: Pose, frame: JumperFrame) {
   switch (frame.phase) {
     case 'gate':
-      setTrackPose(target, GATE_POSE, frame.slope)
+      setPoseOnSnow(target, GATE_POSE, frame.slope)
       break
     case 'inrun':
-      setTrackPose(target, INRUN_POSE, frame.slope)
+      setPoseOnSnow(target, INRUN_POSE, frame.slope)
       break
     case 'flight':
       setFlightPose(target, frame)
       break
     case 'outrun':
     case 'finished':
-      setTrackPose(target, OUTRUN_POSE, frame.slope)
+      setPoseOnSnow(target, OUTRUN_POSE, frame.slope)
       target.stride = frame.landingStyle === 'telemark' ? TELEMARK_STRIDE : 0
       break
   }
 }
 
-function setTrackPose(target: Pose, body: BodyPose, slope: number) {
+function setPoseOnSnow(target: Pose, body: BodyPose, slope: number) {
   const direction = Math.atan(slope)
   target.shin = body.shin - direction
   target.thigh = body.thigh - direction

@@ -14,7 +14,7 @@ const VIEW_NAMES: (keyof CameraView)[] = [
 export type CameraRig = {
   camera: PerspectiveCamera
   update: (frame: JumperFrame, elapsed: number) => void
-  jumpToTarget: () => void
+  snapToJumper: () => void
 }
 
 export function createCameraRig(
@@ -26,7 +26,7 @@ export function createCameraRig(
   const view = { ...settings.inrun }
   const lookTarget = new Vector3()
   let direction = 0
-  let mustJump = true
+  let mustSnap = true
 
   function update(frame: JumperFrame, elapsed: number) {
     approachView(frame, elapsed)
@@ -38,9 +38,9 @@ export function createCameraRig(
   }
 
   function approachView(frame: JumperFrame, elapsed: number) {
-    const target = viewOf(settings, frame)
-    const share = mustJump ? 1 : 1 - Math.exp(-settings.smoothing * elapsed)
-    mustJump = false
+    const target = viewForPhase(settings, frame)
+    const share = mustSnap ? 1 : 1 - Math.exp(-settings.smoothing * elapsed)
+    mustSnap = false
     for (const name of VIEW_NAMES) {
       view[name] += (target[name] - view[name]) * share
     }
@@ -64,13 +64,16 @@ export function createCameraRig(
   return {
     camera,
     update,
-    jumpToTarget() {
-      mustJump = true
+    snapToJumper() {
+      mustSnap = true
     },
   }
 }
 
-function viewOf(settings: CameraSettings, frame: JumperFrame): CameraView {
+function viewForPhase(
+  settings: CameraSettings,
+  frame: JumperFrame,
+): CameraView {
   if (frame.phase === 'flight') {
     return settings.flight
   }

@@ -75,13 +75,13 @@ export type JumpRecording = { jump: Jump; commands: Command[] }
 
 export function playJump(setup: JumpSetup, skill: PlayerSkill): JumpRecording {
   const jump = createJump(setup)
-  const decide = createPlayer(setup, skill)
+  const nextCommand = createPlayer(setup, skill)
   const commands: Command[] = []
   while (
     jump.state.phase !== 'finished' &&
     commands.length * STEP < LONGEST_JUMP_TIME
   ) {
-    const command = decide(jump.state)
+    const command = nextCommand(jump.state)
     commands.push(command)
     jump.advance(command)
   }
@@ -117,7 +117,7 @@ function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
   let hasTakenOff = false
   let isLanding = false
 
-  function decide(state: JumpState): Command {
+  function nextCommand(state: JumpState): Command {
     const seenBestLean = delayed(seenLeans, state.bestLean)
     const seenBalance = delayed(seenBalances, state.balance)
     if (state.phase === 'gate') {
@@ -131,7 +131,7 @@ function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
       press(state.time)
     }
     if (state.phase === 'flight' && hasTakenOff) {
-      fly(state, seenBestLean)
+      steerInFlight(state, seenBestLean)
     }
     return { press: state.time < pressUntil, pull, side }
   }
@@ -140,7 +140,7 @@ function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
     pressUntil = now + PRESS_DURATION
   }
 
-  function fly(state: JumpState, seenBestLean: number) {
+  function steerInFlight(state: JumpState, seenBestLean: number) {
     if (state.time >= nextAimChange) {
       aimError = spread(skill.aimSpread)
       nextAimChange = state.time + AIM_CHANGE_INTERVAL
@@ -180,5 +180,5 @@ function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
     return closing > 0 ? state.height / closing : Infinity
   }
 
-  return decide
+  return nextCommand
 }

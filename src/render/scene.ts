@@ -69,7 +69,7 @@ export function createGameScene(
       moveSun(frame.x)
       renderer.render(scene, rig.camera)
     },
-    startJump: () => rig.jumpToTarget(),
+    startJump: () => rig.snapToJumper(),
     showRecord: (distance) => hillView.showRecord(distance),
     setLoop(loop) {
       void renderer.setAnimationLoop(loop)

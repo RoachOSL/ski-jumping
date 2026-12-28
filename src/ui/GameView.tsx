@@ -16,7 +16,7 @@ import { ResultPanel } from './ResultPanel.tsx'
 
 const SEED_COUNT = 2 ** 32
 
-function drawSeed(): number {
+function randomSeed(): number {
   return Math.floor(Math.random() * SEED_COUNT)
 }
 
@@ -51,11 +51,11 @@ export function GameView() {
         <JumpSettings
           wind={wind}
           isTraining={isTraining}
-          onWind={(setting) => {
+          onWindChange={(setting) => {
             setWind(setting)
             startJump('gate', setting)
           }}
-          onTraining={setIsTraining}
+          onTrainingChange={setIsTraining}
         />
       )}
       {(phase === 'gate' || phase === 'inrun' || phase === 'flight') && (
@@ -114,7 +114,7 @@ function useGame(
       return
     }
     gameRef.current = game
-    game.startJump('gate', CALM, drawSeed())
+    game.startJump('gate', CALM, randomSeed())
     return () => {
       gameRef.current = null
       game.dispose()
@@ -128,7 +128,7 @@ function useGame(
   function startJump(start: JumpStart, wind: WindSetting) {
     setExplanation(null)
     setIsPaused(false)
-    gameRef.current?.startJump(start, wind, drawSeed())
+    gameRef.current?.startJump(start, wind, randomSeed())
   }
 
   function resume() {
@@ -150,15 +150,15 @@ function useGame(
 type JumpSettingsProps = {
   wind: WindSetting
   isTraining: boolean
-  onWind: (wind: WindSetting) => void
-  onTraining: (isTraining: boolean) => void
+  onWindChange: (wind: WindSetting) => void
+  onTrainingChange: (isTraining: boolean) => void
 }
 
 function JumpSettings({
   wind,
   isTraining,
-  onWind,
-  onTraining,
+  onWindChange,
+  onTrainingChange,
 }: JumpSettingsProps) {
   const { t } = useTranslation()
   return (
@@ -168,7 +168,7 @@ function JumpSettings({
           key={setting.id}
           type="button"
           aria-pressed={setting.id === wind.id}
-          onClick={() => onWind(setting)}
+          onClick={() => onWindChange(setting)}
         >
           {t(`wind.${setting.id}`)}
         </button>
@@ -177,7 +177,7 @@ function JumpSettings({
         type="button"
         className="training"
         aria-pressed={isTraining}
-        onClick={() => onTraining(!isTraining)}
+        onClick={() => onTrainingChange(!isTraining)}
       >
         {t('training')}
       </button>

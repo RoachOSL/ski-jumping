@@ -39,38 +39,38 @@ export function explainJump(
   commands: Command[],
   calmWind: WindSetting,
 ): JumpExplanation {
-  const actual = trace(setup, commands)
-  const distanceWith = (perfect: Partial<Perfection>) =>
-    trace({ ...setup, perfect }, commands)
-  const withLanding = distanceWith({ landing: true })
-  const withTakeOff = distanceWith({ landing: true, takeOff: true })
-  const withInrun = distanceWith({
+  const actual = replayAndMeasure(setup, commands)
+  const replayWithPerfect = (perfect: Partial<Perfection>) =>
+    replayAndMeasure({ ...setup, perfect }, commands)
+  const withLanding = replayWithPerfect({ landing: true })
+  const withTakeOff = replayWithPerfect({ landing: true, takeOff: true })
+  const withInrun = replayWithPerfect({
     landing: true,
     takeOff: true,
     inrun: true,
   })
-  const best = distanceWith({
+  const best = replayWithPerfect({
     landing: true,
     inrun: true,
     takeOff: true,
     flight: true,
   })
-  const withoutWind = trace({ ...setup, wind: calmWind }, commands)
+  const withoutWind = replayAndMeasure({ ...setup, wind: calmWind }, commands)
 
   return {
     ...actual,
     metres: {
-      takeOff: lengthOf(withLanding) - lengthOf(withTakeOff),
-      inrun: lengthOf(withTakeOff) - lengthOf(withInrun),
-      flight: lengthOf(withInrun) - lengthOf(best),
-      landing: lengthOf(actual) - lengthOf(withLanding),
-      wind: lengthOf(actual) - lengthOf(withoutWind),
+      takeOff: distanceOf(withLanding) - distanceOf(withTakeOff),
+      inrun: distanceOf(withTakeOff) - distanceOf(withInrun),
+      flight: distanceOf(withInrun) - distanceOf(best),
+      landing: distanceOf(actual) - distanceOf(withLanding),
+      wind: distanceOf(actual) - distanceOf(withoutWind),
     },
     bestPath: best.path,
   }
 }
 
-function trace(setup: JumpSetup, commands: Command[]): Trace {
+function replayAndMeasure(setup: JumpSetup, commands: Command[]): Trace {
   const { state, advance } = createJump(setup)
   const lastCommand = commands.at(-1) ?? NO_COMMAND
   const path: PathPoint[] = []
@@ -111,6 +111,6 @@ function isSettledInFlight(state: JumpState): boolean {
   )
 }
 
-function lengthOf(jump: Trace): number {
+function distanceOf(jump: Trace): number {
   return jump.result.exactDistance
 }

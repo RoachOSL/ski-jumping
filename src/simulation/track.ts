@@ -20,7 +20,7 @@ export type Track = {
 const SPACING = 0.1
 
 export function createTrack(points: Point[]): Track {
-  const heights = resample(points)
+  const heights = heightsAtEqualSpacing(points)
   const startX = firstOf(points).x
   const endX = startX + (heights.length - 1) * SPACING
   const slopes = differentiate(heights)
@@ -59,7 +59,7 @@ export function createTrack(points: Point[]): Track {
   }
 }
 
-function resample(points: Point[]): number[] {
+function heightsAtEqualSpacing(points: Point[]): number[] {
   const startX = firstOf(points).x
   const count = Math.round((lastOf(points).x - startX) / SPACING) + 1
   const heights: number[] = []

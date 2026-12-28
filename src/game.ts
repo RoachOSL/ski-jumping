@@ -66,7 +66,7 @@ export function createGame(
     jump = createJump({ hill, tuning: TUNING, wind, seed })
     commands = []
     const side = start === 'close-to-edge' ? rideTowardsEdge(jump) : 0
-    mouse.restart(side)
+    mouse.resetSteering(side)
     phase = jump.state.phase
     accumulated = 0
     isPaused = false
@@ -104,11 +104,11 @@ export function createGame(
     commands.push(command)
     current.advance(command)
     if (current.state.phase !== phase) {
-      changePhase(current)
+      handlePhaseChange(current)
     }
   }
 
-  function changePhase(current: Jump) {
+  function handlePhaseChange(current: Jump) {
     phase = current.state.phase
     events.onPhase(phase)
     if (phase === 'inrun') {

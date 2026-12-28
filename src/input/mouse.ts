@@ -5,7 +5,7 @@ const LEFT_BUTTON = 0
 
 export type MouseInput = {
   readCommand: () => Command
-  restart: (side: number) => void
+  resetSteering: (side: number) => void
   capture: () => void
   release: () => void
   dispose: () => void
@@ -65,7 +65,7 @@ export function createMouseInput(
       hasNewPress = false
       return { press, pull, side }
     },
-    restart(newSide) {
+    resetSteering(newSide) {
       pull = 0
       side = newSide
       isHeld = false
