@@ -7,6 +7,8 @@ import type {
   ExplainedClick,
   JumpExplanation,
 } from '../simulation/explainJump.ts'
+import { Button } from './Button.tsx'
+import { Panel } from './Panel.tsx'
 import { FlightGraph } from './FlightGraph.tsx'
 import { TakeOffStrip } from './TakeOffStrip.tsx'
 
@@ -39,38 +41,43 @@ export function ResultPanel({
   }, [])
 
   return (
-    <section className="result" aria-labelledby="result-title">
-      <h2 id="result-title" className="visually-hidden">
+    <Panel
+      className="absolute top-18 right-4 max-h-[calc(100dvh-88px)] w-100 overflow-auto rounded-[14px] p-5"
+      aria-labelledby="result-title"
+    >
+      <h2 id="result-title" className="sr-only">
         {t('result.title')}
       </h2>
-      <p className="result-distance">
+      <p className="m-0 text-5xl/[1.1] font-bold">
         {t('result.length', { metres: distanceFormat.format(result.distance) })}
       </p>
-      <p className="result-landing">
-        {t(`result.landing.${result.landingStyle}`)}
-      </p>
-      {result.fallCause && <p>{t(`result.fallCause.${result.fallCause}`)}</p>}
-      {isRecord && <p className="result-record">{t('result.record')}</p>}
-      <dl className="result-facts">
-        <dt>{t('result.takeOff')}</dt>
-        <dd>{describeTakeOff(takeOffClick, distanceFormat, t)}</dd>
-        <dt>{t('result.position')}</dt>
-        <dd>{describePosition(explanation, t)}</dd>
+      <p className="m-0">{t(`result.landing.${result.landingStyle}`)}</p>
+      {result.fallCause && (
+        <p className="m-0">{t(`result.fallCause.${result.fallCause}`)}</p>
+      )}
+      {isRecord && <p className="m-0 text-primary">{t('result.record')}</p>}
+      <dl className="my-3.5 grid grid-cols-[auto_1fr] gap-x-3.5 gap-y-1">
+        <dt className="text-muted-foreground">{t('result.takeOff')}</dt>
+        <dd className="m-0 text-right">
+          {describeTakeOff(takeOffClick, distanceFormat, t)}
+        </dd>
+        <dt className="text-muted-foreground">{t('result.position')}</dt>
+        <dd className="m-0 text-right">{describePosition(explanation, t)}</dd>
       </dl>
       {showsClickMark && takeOffClick && <TakeOffStrip x={takeOffClick.x} />}
       <MetresTable metres={explanation.metres} />
       <FlightGraph path={explanation.path} bestPath={explanation.bestPath} />
-      <div className="result-actions">
-        <button
+      <div className="sticky -bottom-5 -mx-5 -mb-5 bg-background px-5 pt-2.5 pb-5">
+        <Button
           ref={againRef}
           type="button"
-          className="primary"
+          variant="primary"
           onClick={onAgain}
         >
           {t('result.again')}
-        </button>
+        </Button>
       </div>
-    </section>
+    </Panel>
   )
 }
 
@@ -83,13 +90,20 @@ function MetresTable({ metres }: Pick<JumpExplanation, 'metres'>) {
   })
 
   return (
-    <table>
-      <caption>{t('result.metres')}</caption>
+    <table className="w-full border-collapse tabular-nums">
+      <caption className="pb-1 text-left font-semibold">
+        {t('result.metres')}
+      </caption>
       <tbody>
         {PARTS.map((part) => (
           <tr key={part}>
-            <th scope="row">{t(`result.part.${part}`)}</th>
-            <td>
+            <th
+              className="px-0 py-0.75 text-left font-normal text-muted-foreground"
+              scope="row"
+            >
+              {t(`result.part.${part}`)}
+            </th>
+            <td className="text-right">
               {t('result.length', { metres: metreFormat.format(metres[part]) })}
             </td>
           </tr>

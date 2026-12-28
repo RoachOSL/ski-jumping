@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { WIND_SETTINGS, type WindSetting } from '../content/wind.ts'
 
+import { Button } from './Button.tsx'
 export type JumpAids = { training: boolean; clickMark: boolean }
 
 const AIDS = ['training', 'clickMark'] as const
@@ -20,27 +21,30 @@ export function JumpSettings({
 }: JumpSettingsProps) {
   const { t } = useTranslation()
   return (
-    <div className="wind-choice" role="group" aria-label={t('jumpSettings')}>
+    <div
+      className="absolute top-4 left-4 flex flex-wrap gap-2"
+      role="group"
+      aria-label={t('jumpSettings')}
+    >
       {WIND_SETTINGS.map((setting) => (
-        <button
+        <Button
           key={setting.id}
           type="button"
           aria-pressed={setting.id === wind.id}
           onClick={() => onWindChange(setting)}
         >
           {t(`wind.${setting.id}`)}
-        </button>
+        </Button>
       ))}
       {AIDS.map((aid) => (
-        <button
+        <Button
           key={aid}
           type="button"
-          className="jump-aid"
           aria-pressed={aids[aid]}
           onClick={() => onAidsChange({ ...aids, [aid]: !aids[aid] })}
         >
           {t(aid)}
-        </button>
+        </Button>
       ))}
     </div>
   )

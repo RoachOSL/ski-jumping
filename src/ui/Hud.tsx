@@ -43,33 +43,47 @@ export function Hud({ ref, phase, isTraining }: HudProps) {
   }))
 
   return (
-    <div className="hud">
-      <div className="readings">
+    <div className="pointer-events-none absolute inset-0">
+      <div className="absolute bottom-5 left-5 flex items-center gap-6 rounded-[10px] bg-panel py-2.5 pr-4.5 pl-3 tabular-nums">
         <WindGauge ref={windRef} />
-        <dl>
-          <dt>{t('hud.speed')}</dt>
-          <dd>
+        <dl className="m-0">
+          <dt className="text-muted-foreground">{t('hud.speed')}</dt>
+          <dd className="m-0">
             <span ref={speedRef} /> {t('hud.speedUnit')}
           </dd>
         </dl>
       </div>
       <div
-        className="balance"
+        className="absolute bottom-21 left-1/2 h-3.5 w-65 -translate-x-1/2 rounded-full bg-panel data-[phase=inrun]:bottom-25"
+        data-phase={phase}
         hidden={!isRiding(phase)}
         role="img"
         aria-label={t('hud.balance')}
       >
         <div
-          className="balance-centre"
+          className="absolute inset-y-0 inset-x-[39.5%] rounded-full bg-gauge-track"
           style={phase === 'inrun' ? INRUN_FIELD : undefined}
         />
-        <div ref={balanceRef} className="balance-marker" />
+        <div
+          ref={balanceRef}
+          className="absolute -top-1.25 left-1/2 h-6 w-2 -translate-x-1/2 rounded-sm border border-background bg-primary"
+        />
       </div>
-      <div className="lean" hidden={!isTraining || phase !== 'flight'}>
+      <div
+        className="absolute top-1/2 right-10 grid -translate-y-1/2 justify-items-center gap-2 rounded-[10px] bg-panel px-3 py-2.5"
+        hidden={!isTraining || phase !== 'flight'}
+      >
         <span>{t('hud.tooUpright')}</span>
-        <div className="lean-scale" role="img" aria-label={t('hud.position')}>
-          <div className="lean-best" />
-          <div ref={leanRef} className="lean-marker" />
+        <div
+          className="relative h-65 w-3.5 rounded-full bg-border"
+          role="img"
+          aria-label={t('hud.position')}
+        >
+          <div className="absolute top-1/2 left-0 h-9 w-3.5 -translate-y-1/2 rounded-full bg-gauge-target" />
+          <div
+            ref={leanRef}
+            className="absolute -left-1.5 h-2 w-6.5 -translate-y-1/2 rounded-sm border border-background bg-primary"
+          />
         </div>
         <span>{t('hud.tooFlat')}</span>
       </div>
