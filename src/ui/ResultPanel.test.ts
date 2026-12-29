@@ -71,8 +71,8 @@ test.each([
   {
     language: 'en',
     texts: [
-      'on average 6° too upright',
-      'too far to the left',
+      '>too upright<',
+      '>too far to the left<',
       '-7.5 m',
       'At the end of the flight you leaned too far to the left.',
     ],
@@ -80,8 +80,8 @@ test.each([
   {
     language: 'pl',
     texts: [
-      'średnio o 6° za prosto',
-      'za bardzo w lewo',
+      '>za prosto<',
+      '>za bardzo w lewo<',
       '-7,5 m',
       'Pod koniec lotu przechył w lewo był za duży.',
     ],

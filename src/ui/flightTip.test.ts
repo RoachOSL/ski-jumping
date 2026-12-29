@@ -97,7 +97,10 @@ test.each([
     'a position that kept changing',
     { position: errorsOf({ start: { mean: 0, size: UPRIGHT.size } }) },
   ],
-  ['a small mistake', { position: errorsOf({ start: steadyError(DEGREE) }) }],
+  [
+    'a small mistake',
+    { position: errorsOf({ start: steadyError(2.9 * DEGREE) }) },
+  ],
 ])('gives no tip for %s', (_, jump) => {
   expect(tipFor({ positionMetres: -5, ...jump })).toBeNull()
 })

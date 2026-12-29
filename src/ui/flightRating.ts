@@ -5,30 +5,49 @@ export const FLIGHT_PARTS = ['position', 'balance'] as const
 
 export type FlightPart = (typeof FLIGHT_PARTS)[number]
 
+export type FlightMistake =
+  'unsteady' | 'swaying' | 'upright' | 'flat' | 'left' | 'right'
+
 export type FlightRating =
-  'good' | 'unsteady' | 'swaying' | 'upright' | 'flat' | 'left' | 'right'
+  | { grade: 'veryGood' | 'good'; mistake: null }
+  | { grade: 'slight' | 'clear' | 'strong'; mistake: FlightMistake }
 
-const POSITION_ERROR_LIMIT_DEGREES = 1.5
+const LIMITED_GRADES = ['veryGood', 'good', 'slight', 'clear'] as const
 
-const ERROR_LIMIT = {
-  position: POSITION_ERROR_LIMIT_DEGREES * DEGREE,
-  balance: 0.15,
+const GRADE_LIMITS = {
+  position: { veryGood: 1.5, good: 3, slight: 5, clear: 9 },
+  balance: { veryGood: 0.1, good: 0.2, slight: 0.3, clear: 0.5 },
 }
 
-const RATINGS = {
+const LIMIT_UNITS = { position: DEGREE, balance: 1 }
+
+const MISTAKES = {
   position: { changing: 'unsteady', positive: 'upright', negative: 'flat' },
   balance: { changing: 'swaying', positive: 'right', negative: 'left' },
 } as const
 
-export function rateError(
+export function rateError(error: FlightError, part: FlightPart): FlightRating {
+  const grade = findGrade(error.size, part)
+  if (grade === 'veryGood' || grade === 'good') {
+    return { grade, mistake: null }
+  }
+  return { grade, mistake: findMistake(error, part) }
+}
+
+function findGrade(size: number, part: FlightPart): FlightRating['grade'] {
+  const sizeInUnits = size / LIMIT_UNITS[part]
+  return (
+    LIMITED_GRADES.find((grade) => sizeInUnits < GRADE_LIMITS[part][grade]) ??
+    'strong'
+  )
+}
+
+function findMistake(
   { mean, size }: FlightError,
   part: FlightPart,
-): FlightRating {
-  if (size < ERROR_LIMIT[part]) {
-    return 'good'
-  }
+): FlightMistake {
   if (Math.abs(mean) < size / 2) {
-    return RATINGS[part].changing
+    return MISTAKES[part].changing
   }
-  return mean > 0 ? RATINGS[part].positive : RATINGS[part].negative
+  return mean > 0 ? MISTAKES[part].positive : MISTAKES[part].negative
 }

@@ -7,8 +7,8 @@ import {
 import type { LandingStyle } from '../simulation/jump.ts'
 import {
   rateError,
+  type FlightMistake,
   type FlightPart,
-  type FlightRating,
 } from './flightRating.ts'
 
 const SMALLEST_COUNTED_LOSS = 1
@@ -18,7 +18,7 @@ type FlightMetres = Pick<JumpExplanation['metres'], FlightPart>
 
 type FlightTip = {
   moment: FlightMoment
-  mistake: Exclude<FlightRating, 'good' | 'unsteady' | 'swaying'>
+  mistake: Exclude<FlightMistake, 'unsteady' | 'swaying'>
 }
 
 export function chooseFlightTip(
@@ -34,10 +34,10 @@ export function chooseFlightTip(
   const moment = findWorstMoment(errors)
   const standsOut =
     errors[moment].size >= errors.whole.size * SHARE_OF_AVERAGE_THAT_STANDS_OUT
-  const mistake = rateError(errors[moment], part)
+  const { mistake } = rateError(errors[moment], part)
   if (
     !standsOut ||
-    mistake === 'good' ||
+    !mistake ||
     mistake === 'unsteady' ||
     mistake === 'swaying'
   ) {

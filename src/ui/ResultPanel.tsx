@@ -2,7 +2,6 @@ import type { TFunction } from 'i18next'
 import { Fragment, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TUNING } from '../content/tuning.ts'
-import { DEGREE } from '../simulation/exactMath.ts'
 import type {
   ExplainedClick,
   JumpExplanation,
@@ -167,11 +166,8 @@ function describeFlightPart(
   if (!errors) {
     return t('result.notRated')
   }
-  const { mean, size } = errors.whole
-  const rating = rateError(errors.whole, part)
-  if (rating === 'unsteady' || rating === 'upright' || rating === 'flat') {
-    const error = rating === 'unsteady' ? size : Math.abs(mean)
-    return t(`result.rating.${rating}`, { degrees: Math.round(error / DEGREE) })
-  }
-  return t(`result.rating.${rating}`)
+  const { grade, mistake } = rateError(errors.whole, part)
+  return mistake
+    ? t(`result.rating.${grade}.${mistake}`)
+    : t(`result.rating.${grade}`)
 }
