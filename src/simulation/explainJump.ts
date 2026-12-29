@@ -1,6 +1,8 @@
+import type { Tuning } from '../content/tuning.ts'
 import type { WindSetting } from '../content/wind.ts'
 import {
   createJump,
+  leanLimits,
   LONGEST_JUMP_TIME,
   NO_COMMAND,
   STEP,
@@ -10,6 +12,7 @@ import {
   type JumpState,
   type Perfection,
 } from './jump.ts'
+import { summarizeErrors, type FlightErrors } from './flightErrors.ts'
 
 export type PathPoint = { distance: number; height: number }
 
@@ -18,8 +21,9 @@ export type ExplainedClick = { error: number; x: number; isCounted: boolean }
 type Trace = {
   result: JumpResult
   takeOffClick: ExplainedClick | null
-  meanLeanError: number | null
-  meanLeanErrorSize: number | null
+  leanDelay: number | null
+  position: FlightErrors | null
+  balance: FlightErrors | null
   path: PathPoint[]
 }
 
@@ -27,7 +31,8 @@ export type JumpExplanation = Trace & {
   metres: {
     inrun: number
     takeOff: number
-    flight: number
+    position: number
+    balance: number
     landing: number
     wind: number
   }
@@ -36,6 +41,12 @@ export type JumpExplanation = Trace & {
 
 const LEAN_SETTLING_TIME = 0.6
 const PATH_INTERVAL = 12
+
+const PERFECT_LANDING = { landing: true }
+const PERFECT_TAKE_OFF_TOO = { ...PERFECT_LANDING, takeOff: true }
+const PERFECT_INRUN_TOO = { ...PERFECT_TAKE_OFF_TOO, inrun: true }
+const PERFECT_POSITION_TOO = { ...PERFECT_INRUN_TOO, position: true }
+const PERFECT_BALANCE_TOO = { ...PERFECT_POSITION_TOO, balance: true }
 
 export function explainJump(
   setup: JumpSetup,
@@ -49,19 +60,11 @@ export function explainJump(
       { ...setup, perfect },
       perfect.inrun ? inTimeWithPerfectInrun : commands,
     )
-  const withLanding = replayWithPerfect({ landing: true })
-  const withTakeOff = replayWithPerfect({ landing: true, takeOff: true })
-  const withInrun = replayWithPerfect({
-    landing: true,
-    takeOff: true,
-    inrun: true,
-  })
-  const best = replayWithPerfect({
-    landing: true,
-    inrun: true,
-    takeOff: true,
-    flight: true,
-  })
+  const withLanding = replayWithPerfect(PERFECT_LANDING)
+  const withTakeOff = replayWithPerfect(PERFECT_TAKE_OFF_TOO)
+  const withInrun = replayWithPerfect(PERFECT_INRUN_TOO)
+  const withPosition = replayWithPerfect(PERFECT_POSITION_TOO)
+  const best = replayWithPerfect(PERFECT_BALANCE_TOO)
   const withoutWind = replayAndMeasure({ ...setup, wind: calmWind }, commands)
 
   return {
@@ -69,7 +72,8 @@ export function explainJump(
     metres: {
       takeOff: distanceOf(withLanding) - distanceOf(withTakeOff),
       inrun: distanceOf(withTakeOff) - distanceOf(withInrun),
-      flight: distanceOf(withInrun) - distanceOf(best),
+      position: Math.min(0, distanceOf(withInrun) - distanceOf(withPosition)),
+      balance: distanceOf(withPosition) - distanceOf(best),
       landing: distanceOf(actual) - distanceOf(withLanding),
       wind: distanceOf(actual) - distanceOf(withoutWind),
     },
@@ -97,6 +101,8 @@ function replayAndMeasure(setup: JumpSetup, commands: Command[]): Trace {
   const lastCommand = commands.at(-1) ?? NO_COMMAND
   const path: PathPoint[] = []
   const leanErrors: number[] = []
+  const balanceErrors: number[] = []
+  let leanDelay: number | null = null
   for (let index = 0; index * STEP < LONGEST_JUMP_TIME; index++) {
     advance(commands[index] ?? lastCommand)
     if (state.result) {
@@ -104,8 +110,9 @@ function replayAndMeasure(setup: JumpSetup, commands: Command[]): Trace {
       return {
         result: state.result,
         takeOffClick: explainTakeOffClick(state),
-        meanLeanError: meanOf(leanErrors),
-        meanLeanErrorSize: meanOf(leanErrors.map(Math.abs)),
+        leanDelay,
+        position: summarizeErrors(leanErrors),
+        balance: summarizeErrors(balanceErrors),
         path,
       }
     }
@@ -113,8 +120,12 @@ function replayAndMeasure(setup: JumpSetup, commands: Command[]): Trace {
       const distance = setup.hill.distanceAt(state.x)
       path.push({ distance, height: state.height })
     }
+    if (leanDelay === null && hasLeanedForward(state, setup.tuning)) {
+      leanDelay = state.time - state.edgeTime
+    }
     if (isSettledInFlight(state)) {
       leanErrors.push(state.lean - state.bestLean)
+      balanceErrors.push(state.balance)
     }
   }
   throw new Error('The recorded commands do not end with a landing')
@@ -134,9 +145,10 @@ function explainTakeOffClick({
   )
 }
 
-function meanOf(values: number[]): number | null {
-  const sum = values.reduce((total, value) => total + value, 0)
-  return values.length > 0 ? sum / values.length : null
+function hasLeanedForward(state: JumpState, tuning: Tuning): boolean {
+  const { uprightLean } = leanLimits(tuning)
+  const isCloserToBest = state.lean - state.bestLean < uprightLean - state.lean
+  return state.phase === 'flight' && isCloserToBest
 }
 
 function isSettledInFlight(state: JumpState): boolean {

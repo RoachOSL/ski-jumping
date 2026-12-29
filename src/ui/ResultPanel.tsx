@@ -1,8 +1,7 @@
 import type { TFunction } from 'i18next'
-import { useEffect, useRef } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TUNING } from '../content/tuning.ts'
-import { DEGREE } from '../simulation/exactMath.ts'
 import type {
   ExplainedClick,
   JumpExplanation,
@@ -11,6 +10,13 @@ import { Button } from './Button.tsx'
 import { Panel } from './Panel.tsx'
 import { FlightGraph } from './FlightGraph.tsx'
 import { TakeOffStrip } from './TakeOffStrip.tsx'
+import {
+  FLIGHT_PARTS,
+  isLeanLate,
+  rateError,
+  type FlightPart,
+} from './flightRating.ts'
+import { chooseFlightTip } from './flightTip.ts'
 
 type ResultPanelProps = {
   explanation: JumpExplanation
@@ -19,8 +25,13 @@ type ResultPanelProps = {
   onAgain: () => void
 }
 
-const PARTS = ['inrun', 'takeOff', 'flight', 'landing', 'wind'] as const
-const GOOD_LEAN_DEGREES = 1
+const EXPLAINED_PARTS = [
+  'inrun',
+  'takeOff',
+  ...FLIGHT_PARTS,
+  'landing',
+  'wind',
+] as const
 
 export function ResultPanel({
   explanation,
@@ -61,11 +72,20 @@ export function ResultPanel({
         <dd className="m-0 text-right">
           {describeTakeOff(takeOffClick, distanceFormat, t)}
         </dd>
-        <dt className="text-muted-foreground">{t('result.position')}</dt>
-        <dd className="m-0 text-right">{describePosition(explanation, t)}</dd>
+        {FLIGHT_PARTS.map((part) => (
+          <Fragment key={part}>
+            <dt className="text-muted-foreground">
+              {t(`result.part.${part}`)}
+            </dt>
+            <dd className="m-0 text-right">
+              {describeFlightPart(explanation, part, t)}
+            </dd>
+          </Fragment>
+        ))}
       </dl>
       {showsClickMark && takeOffClick && <TakeOffStrip x={takeOffClick.x} />}
       <MetresTable metres={explanation.metres} />
+      <FlightTip explanation={explanation} />
       <FlightGraph path={explanation.path} bestPath={explanation.bestPath} />
       <div className="sticky -bottom-5 -mx-5 -mb-5 bg-background px-5 pt-2.5 pb-5">
         <Button
@@ -79,6 +99,16 @@ export function ResultPanel({
       </div>
     </Panel>
   )
+}
+
+function FlightTip({ explanation }: Pick<ResultPanelProps, 'explanation'>) {
+  const { t } = useTranslation()
+  const tip = chooseFlightTip(explanation, explanation.result.landingStyle)
+  if (!tip) {
+    return null
+  }
+  const moment = t(`result.tip.moment.${tip.moment}`)
+  return <p className="my-3.5">{t(`result.tip.${tip.mistake}`, { moment })}</p>
 }
 
 function MetresTable({ metres }: Pick<JumpExplanation, 'metres'>) {
@@ -95,7 +125,7 @@ function MetresTable({ metres }: Pick<JumpExplanation, 'metres'>) {
         {t('result.metres')}
       </caption>
       <tbody>
-        {PARTS.map((part) => (
+        {EXPLAINED_PARTS.map((part) => (
           <tr key={part}>
             <th
               className="px-0 py-0.75 text-left font-normal text-muted-foreground"
@@ -132,22 +162,21 @@ function describeTakeOff(
   return click.isCounted ? text : t('result.withoutPush', { text })
 }
 
-function describePosition(
-  { meanLeanError, meanLeanErrorSize }: JumpExplanation,
+function describeFlightPart(
+  explanation: JumpExplanation,
+  part: FlightPart,
   t: TFunction,
 ): string {
-  if (meanLeanError === null || meanLeanErrorSize === null) {
-    return t('result.noPosition')
+  const errors = explanation[part]
+  if (!errors) {
+    return t('result.notRated')
   }
-  const degrees = Math.round(meanLeanError / DEGREE)
-  const errorSize = Math.round(meanLeanErrorSize / DEGREE)
-  if (errorSize <= GOOD_LEAN_DEGREES) {
-    return t('result.good')
+  const rating = rateError(errors.whole, part)
+  if (rating.mistake) {
+    return t(`result.rating.${rating.grade}.${rating.mistake}`)
   }
-  if (Math.abs(degrees) < errorSize / 2) {
-    return t('result.unsteady', { degrees: errorSize })
-  }
-  return degrees > 0
-    ? t('result.upright', { degrees })
-    : t('result.flat', { degrees: -degrees })
+  const text = t(`result.rating.${rating.grade}`)
+  return part === 'position' && isLeanLate(explanation.leanDelay, rating)
+    ? t('result.rating.late', { text })
+    : text
 }

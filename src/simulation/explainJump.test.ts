@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { LARGE_HILL } from '../content/hill.ts'
 import { TUNING } from '../content/tuning.ts'
-import { CALM, type WindSetting } from '../content/wind.ts'
+import { CALM, WIND_SETTINGS, type WindSetting } from '../content/wind.ts'
 import { explainJump } from './explainJump.ts'
 import { createHill } from './hill.ts'
 import { createJump, STEP, type Command, type JumpSetup } from './jump.ts'
@@ -60,19 +60,83 @@ test('tells that there was no click at the edge', () => {
 })
 
 test('a basic player loses the most in the flight position', () => {
-  const { metres, meanLeanError } = explain('basic').explanation
+  const { metres, position } = explain('basic').explanation
 
-  expect(metres.flight).toBeLessThan(-25)
-  expect(metres.flight).toBeLessThan(metres.takeOff)
-  expect(meanLeanError).toBeGreaterThan(0)
+  expect(metres.position).toBeLessThan(-25)
+  expect(metres.position).toBeLessThan(metres.takeOff)
+  expect(position?.whole.mean).toBeGreaterThan(0)
+})
+
+test.each([
+  { direction: 'left', side: -0.6 },
+  { direction: 'right', side: 0.6 },
+])('separates a lean to the $direction from the position', ({ side }) => {
+  const { jump, commands } = playJump(setup, TEST_PLAYERS.perfect)
+  const edgeStep = Math.round(jump.state.edgeTime / STEP)
+  const leaning = commands.map((command, index) =>
+    index > edgeStep ? { ...command, side: command.side + side } : command,
+  )
+  const straight = explainJump(setup, commands, CALM)
+  const crooked = explainJump(setup, leaning, CALM)
+
+  expect(straight.metres.balance).toBeGreaterThan(-1)
+  expect(crooked.metres.balance).toBeLessThan(-3)
+  expect(crooked.metres.position).toBeCloseTo(straight.metres.position, 0)
+  expect(Math.sign(crooked.balance?.whole.mean ?? 0)).toBe(Math.sign(side))
+})
+
+test('does not count balance after the click for landing', () => {
+  const gusts = WIND_SETTINGS.find(({ id }) => id === 'gusts') ?? CALM
+  const gusty = { ...setup, wind: gusts, seed: 88 }
+  const { commands } = playJump(gusty, TEST_PLAYERS.average)
+  const { metres, balance } = explainJump(gusty, commands, CALM)
+
+  expect(balance?.whole.size).toBeLessThan(0.15)
+  expect(metres.balance).toBeGreaterThan(-1)
 })
 
 test('a perfect player loses almost nothing', () => {
   const { metres } = explain('perfect').explanation
 
   expect(metres.takeOff).toBeGreaterThan(-1)
-  expect(metres.flight).toBeGreaterThan(-3)
+  expect(metres.position).toBeGreaterThan(-3)
+  expect(metres.balance).toBeGreaterThan(-1)
   expect(metres.wind).toBe(0)
+})
+
+test.each([
+  { reactionDelay: 0, atLeast: 0, atMost: 0 },
+  { reactionDelay: 0.18, atLeast: -1, atMost: 0 },
+  { reactionDelay: 0.5, atLeast: -20, atMost: -3 },
+])(
+  'compares a pull started $reactionDelay s after the edge with a good player',
+  ({ reactionDelay, atLeast, atMost }) => {
+    const skill = { ...TEST_PLAYERS.perfect, reactionDelay }
+    const { commands } = playJump(setup, skill)
+    const { position } = explainJump(setup, commands, CALM).metres
+
+    expect(position).toBeGreaterThanOrEqual(atLeast)
+    expect(position).toBeLessThanOrEqual(atMost)
+  },
+)
+
+test('measures how long after the edge the jumper leaned forward', () => {
+  const measureDelay = (reactionDelay: number) => {
+    const skill = { ...TEST_PLAYERS.perfect, reactionDelay }
+    return explainJump(setup, playJump(setup, skill).commands, CALM).leanDelay
+  }
+  const delay = measureDelay(0.2) ?? NaN
+
+  expect(delay).toBeGreaterThan(0.2)
+  expect(delay).toBeLessThan(0.4)
+  expect(measureDelay(0.5)).toBeCloseTo(delay + 0.3, 1)
+})
+
+test('has no lean delay when the jumper never leaned forward', () => {
+  const { commands } = playJump(setup, TEST_PLAYERS.perfect)
+  const upright = commands.map((command) => ({ ...command, pull: 0 }))
+
+  expect(explainJump(setup, upright, CALM).leanDelay).toBeNull()
 })
 
 test('names the metres lost on the inrun', () => {
@@ -150,7 +214,7 @@ test('a missed take-off costs the same wherever the mouse was', () => {
 
   expect(metres.takeOff).toBeLessThan(-20)
   expect(moved.metres.takeOff).toBeCloseTo(metres.takeOff, 6)
-  expect(moved.metres.flight).toBeCloseTo(metres.flight, 6)
+  expect(moved.metres.position).toBeCloseTo(metres.position, 6)
 })
 
 test('a second click after the edge changes nothing', () => {
@@ -177,7 +241,7 @@ test('a slow inrun does not count as a bad flight', () => {
   const { metres } = explainJump(slowSetup, commands, CALM)
 
   expect(metres.inrun).toBeLessThan(-20)
-  expect(metres.flight).toBeGreaterThan(-5)
+  expect(metres.position).toBeGreaterThan(-5)
 })
 
 test('does not judge the position in a flight that was too short', () => {
@@ -188,5 +252,7 @@ test('does not judge the position in a flight that was too short', () => {
     press: command.press || index >= landingPress,
   }))
 
-  expect(explainJump(setup, landedAtOnce, CALM).meanLeanError).toBeNull()
+  const { position, balance } = explainJump(setup, landedAtOnce, CALM)
+  expect(position).toBeNull()
+  expect(balance).toBeNull()
 })
