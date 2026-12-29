@@ -11,6 +11,7 @@ import { Button } from './Button.tsx'
 import { Panel } from './Panel.tsx'
 import { FlightGraph } from './FlightGraph.tsx'
 import { TakeOffStrip } from './TakeOffStrip.tsx'
+import { chooseTip, JUMP_PARTS } from './mainLoss.ts'
 
 type ResultPanelProps = {
   explanation: JumpExplanation
@@ -19,7 +20,7 @@ type ResultPanelProps = {
   onAgain: () => void
 }
 
-const PARTS = ['inrun', 'takeOff', 'flight', 'landing', 'wind'] as const
+const EXPLAINED_PARTS = [...JUMP_PARTS, 'wind'] as const
 const GOOD_LEAN_DEGREES = 1
 
 export function ResultPanel({
@@ -66,6 +67,7 @@ export function ResultPanel({
       </dl>
       {showsClickMark && takeOffClick && <TakeOffStrip x={takeOffClick.x} />}
       <MetresTable metres={explanation.metres} />
+      <MetresTip metres={explanation.metres} result={result} />
       <FlightGraph path={explanation.path} bestPath={explanation.bestPath} />
       <div className="sticky -bottom-5 -mx-5 -mb-5 bg-background px-5 pt-2.5 pb-5">
         <Button
@@ -79,6 +81,15 @@ export function ResultPanel({
       </div>
     </Panel>
   )
+}
+
+function MetresTip({
+  metres,
+  result,
+}: Pick<JumpExplanation, 'metres' | 'result'>) {
+  const { t } = useTranslation()
+  const tip = chooseTip(metres, result.landingStyle)
+  return tip && <p className="my-3.5">{t(`result.tip.${tip}`)}</p>
 }
 
 function MetresTable({ metres }: Pick<JumpExplanation, 'metres'>) {
@@ -95,7 +106,7 @@ function MetresTable({ metres }: Pick<JumpExplanation, 'metres'>) {
         {t('result.metres')}
       </caption>
       <tbody>
-        {PARTS.map((part) => (
+        {EXPLAINED_PARTS.map((part) => (
           <tr key={part}>
             <th
               className="px-0 py-0.75 text-left font-normal text-muted-foreground"

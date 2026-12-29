@@ -93,6 +93,19 @@ export const pl: typeof en = {
       landing: 'Lądowanie',
       wind: 'Wiatr',
     },
+    tip: {
+      inrun: 'Najwięcej metrów uciekło na rozbiegu. Kontruj drżenie nart.',
+      takeOff:
+        'Najwięcej metrów uciekło przy wybiciu. ' +
+        'Kliknij na czerwonej linii.',
+      flight:
+        'Najwięcej metrów uciekło w locie. ' +
+        'Trzymaj najlepszą pozycję i równowagę.',
+      landing:
+        'Najwięcej metrów uciekło przy lądowaniu. Kliknij nieco później.',
+      touch: 'Uciekło bardzo mało metrów, ale przed ziemią kliknij wcześniej.',
+      none: 'Uciekło bardzo mało metrów. Świetny skok!',
+    },
     again: 'Jeszcze raz',
   },
   camera: {

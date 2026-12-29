@@ -91,6 +91,16 @@ export const en = {
       landing: 'Landing',
       wind: 'Wind',
     },
+    tip: {
+      inrun: 'Most metres were lost on the inrun. Keep the skis steady.',
+      takeOff: 'Most metres were lost at the take-off. Click on the red line.',
+      flight:
+        'Most metres were lost in flight. Hold the best position and your balance.',
+      landing: 'Most metres were lost at the landing. Click a little later.',
+      touch:
+        'Hardly any metres were lost, but click earlier before the ground.',
+      none: 'Hardly any metres were lost. Great jump!',
+    },
     again: 'Jump again',
   },
   camera: {

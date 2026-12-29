@@ -47,12 +47,36 @@ test('a jump ends with a result and the next one starts from the bar', async ({
   await expect(
     result.getByText('You did not click before the ground'),
   ).toBeVisible()
+  await expect(
+    result.getByText(/Most metres were lost|Hardly any metres were lost/),
+  ).toHaveCount(0)
 
   await result.getByRole('button', { name: 'Jump again' }).click()
   await expect(result).toBeHidden()
   await expect(page.getByText('Click to leave the bar')).toBeVisible()
   await expect(page.getByText('calm', { exact: true })).toBeVisible()
   expect(errors).toEqual([])
+})
+
+test('a landed jump shows a tip in English and Polish', async ({ page }) => {
+  const hint = page.getByText(/Before the ground push it and click/)
+  await page.goto('/')
+  await page.locator('canvas').click()
+  await hint.waitFor({ timeout: 30_000 })
+  await expect(async () => {
+    await page.mouse.down()
+    await page.mouse.up()
+    await expect(hint).toBeHidden({ timeout: 200 })
+  }).toPass({ intervals: [100] })
+
+  const result = page.getByRole('region', { name: 'Result' })
+  await expect(result).toBeVisible({ timeout: 60_000 })
+  await expect(result.getByText(/Most metres were lost/)).toBeVisible()
+
+  await page.getByRole('button', { name: 'przełącz na polski' }).click()
+  const polishResult = page.getByRole('region', { name: 'Wynik' })
+  await expect(polishResult).toBeVisible()
+  await expect(polishResult.getByText(/Najwięcej metrów uciekło/)).toBeVisible()
 })
 
 test('the jump waits after the mouse is released with Escape', async ({
