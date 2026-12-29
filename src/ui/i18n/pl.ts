@@ -79,32 +79,35 @@ export const pl: typeof en = {
     onTime: 'idealnie na progu',
     withoutPush: '{{text}}, bez wybicia',
     noTakeOff: 'brak, nie było kliknięcia przy progu',
-    position: 'Pozycja w locie',
-    noPosition: 'zbyt krótki lot, by ją ocenić',
-    upright: 'średnio o {{degrees}}° za prosto',
-    flat: 'średnio o {{degrees}}° za płasko',
-    unsteady: 'niespokojna, średnio {{degrees}}° błędu',
-    good: 'bardzo dobra',
+    notRated: 'zbyt krótki lot, by ją ocenić',
+    rating: {
+      good: 'bardzo dobra',
+      unsteady: 'niespokojna, średnio {{degrees}}° błędu',
+      swaying: 'kołysanie na boki',
+      upright: 'średnio o {{degrees}}° za prosto',
+      flat: 'średnio o {{degrees}}° za płasko',
+      left: 'za bardzo w lewo',
+      right: 'za bardzo w prawo',
+    },
     metres: 'Gdzie uciekły metry?',
     part: {
       inrun: 'Rozbieg',
       takeOff: 'Wybicie',
-      flight: 'Pozycja w locie',
+      position: 'Pozycja w locie',
+      balance: 'Równowaga w locie',
       landing: 'Lądowanie',
       wind: 'Wiatr',
     },
     tip: {
-      inrun: 'Najwięcej metrów uciekło na rozbiegu. Kontruj drżenie nart.',
-      takeOff:
-        'Najwięcej metrów uciekło przy wybiciu. ' +
-        'Kliknij na czerwonej linii.',
-      flight:
-        'Najwięcej metrów uciekło w locie. ' +
-        'Trzymaj najlepszą pozycję i równowagę.',
-      landing:
-        'Najwięcej metrów uciekło przy lądowaniu. Kliknij nieco później.',
-      touch: 'Uciekło bardzo mało metrów, ale przed ziemią kliknij wcześniej.',
-      none: 'Uciekło bardzo mało metrów. Świetny skok!',
+      moment: {
+        start: 'Na początku lotu',
+        middle: 'W środku lotu',
+        end: 'Pod koniec lotu',
+      },
+      upright: '{{moment}} sylwetka była za prosta.',
+      flat: '{{moment}} sylwetka była za płaska.',
+      left: '{{moment}} przechył w lewo był za duży.',
+      right: '{{moment}} przechył w prawo był za duży.',
     },
     again: 'Jeszcze raz',
   },

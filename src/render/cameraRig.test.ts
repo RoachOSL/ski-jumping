@@ -17,7 +17,7 @@ function heightOnScreen(takeOffTuning: Partial<typeof TUNING>, delay: number) {
     tuning: { ...TUNING, ...takeOffTuning },
     wind: CALM,
     seed: 1,
-    perfect: { inrun: true, takeOff: true, flight: true },
+    perfect: { inrun: true, takeOff: true, position: true, balance: true },
   })
   const { camera, update } = createCameraRig(
     CAMERA_SETTINGS,

@@ -39,7 +39,8 @@ export type JumpResult = {
 export type Perfection = {
   inrun: boolean
   takeOff: boolean
-  flight: boolean
+  position: boolean
+  balance: boolean
   landing: boolean
 }
 
@@ -114,7 +115,8 @@ export function createJump(setup: JumpSetup): Jump {
   const perfect: Perfection = {
     inrun: false,
     takeOff: false,
-    flight: false,
+    position: false,
+    balance: false,
     landing: false,
     ...setup.perfect,
   }
@@ -303,12 +305,14 @@ export function createJump(setup: JumpSetup): Jump {
     const pull = updatePullSinceTakeOff(command, flightTime)
     updateBestLean(flightTime)
     steerLean(pull)
+    const isLandingPerfectly =
+      perfect.landing && state.landingPressTime !== null
     steerBalance(
       command.side,
       (tuning.calmFlightDriftShare * flightDrift(state.time) +
         tuning.crosswindDriftShare * state.crosswind) *
         clamp(flightTime, 0, 1),
-      perfect.flight,
+      perfect.balance || isLandingPerfectly,
     )
 
     if (isPressed) {
@@ -364,10 +368,10 @@ export function createJump(setup: JumpSetup): Jump {
   }
 
   function steerLean(pull: number) {
-    if (state.landingProgress > 0 && !perfect.flight) {
+    if (state.landingProgress > 0 && !perfect.position) {
       return
     }
-    const target = perfect.flight
+    const target = perfect.position
       ? state.bestLean
       : uprightLean - leanRange * pull
     state.lean = mix(state.lean, target, responseShare(tuning.leanResponseTime))

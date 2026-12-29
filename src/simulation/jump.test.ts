@@ -21,7 +21,8 @@ const hill = createHill(LARGE_HILL)
 const ALL_PERFECT: Perfection = {
   inrun: true,
   takeOff: true,
-  flight: true,
+  position: true,
+  balance: true,
   landing: true,
 }
 
@@ -129,7 +130,12 @@ describe('jump', () => {
       (error) =>
         runToResult(
           setupOf({
-            perfect: { inrun: true, flight: true, landing: true },
+            perfect: {
+              inrun: true,
+              position: true,
+              balance: true,
+              landing: true,
+            },
           }),
           (time) => ({
             ...NO_COMMAND,
@@ -153,7 +159,12 @@ describe('jump', () => {
             inrunTugChance: 0,
             inrunSlipSharePerSecond: 0,
           },
-          perfect: { takeOff: true, flight: true, landing: true },
+          perfect: {
+            takeOff: true,
+            position: true,
+            balance: true,
+            landing: true,
+          },
         }),
       )
       jump.advance({ ...NO_COMMAND, press: true })
@@ -411,7 +422,12 @@ describe('jump', () => {
 
     test('a click 0.1 s too early costs a perfect flight only a few metres', () => {
       const lengthAfterClick = (offset: number) => {
-        const perfect = { inrun: true, flight: true, landing: true }
+        const perfect = {
+          inrun: true,
+          position: true,
+          balance: true,
+          landing: true,
+        }
         return runToResult(setupOf({ perfect }), (time) => ({
           ...NO_COMMAND,
           press: Math.abs(time - edgeTime - offset) < 0.012,

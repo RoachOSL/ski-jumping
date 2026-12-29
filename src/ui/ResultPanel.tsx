@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import { useEffect, useRef } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TUNING } from '../content/tuning.ts'
 import { DEGREE } from '../simulation/exactMath.ts'
@@ -7,11 +7,13 @@ import type {
   ExplainedClick,
   JumpExplanation,
 } from '../simulation/explainJump.ts'
+import type { FlightErrors } from '../simulation/flightErrors.ts'
 import { Button } from './Button.tsx'
 import { Panel } from './Panel.tsx'
 import { FlightGraph } from './FlightGraph.tsx'
 import { TakeOffStrip } from './TakeOffStrip.tsx'
-import { chooseTip, JUMP_PARTS } from './mainLoss.ts'
+import { FLIGHT_PARTS, rateError, type FlightPart } from './flightRating.ts'
+import { chooseFlightTip } from './flightTip.ts'
 
 type ResultPanelProps = {
   explanation: JumpExplanation
@@ -20,8 +22,13 @@ type ResultPanelProps = {
   onAgain: () => void
 }
 
-const EXPLAINED_PARTS = [...JUMP_PARTS, 'wind'] as const
-const GOOD_LEAN_DEGREES = 1
+const EXPLAINED_PARTS = [
+  'inrun',
+  'takeOff',
+  ...FLIGHT_PARTS,
+  'landing',
+  'wind',
+] as const
 
 export function ResultPanel({
   explanation,
@@ -62,12 +69,20 @@ export function ResultPanel({
         <dd className="m-0 text-right">
           {describeTakeOff(takeOffClick, distanceFormat, t)}
         </dd>
-        <dt className="text-muted-foreground">{t('result.position')}</dt>
-        <dd className="m-0 text-right">{describePosition(explanation, t)}</dd>
+        {FLIGHT_PARTS.map((part) => (
+          <Fragment key={part}>
+            <dt className="text-muted-foreground">
+              {t(`result.part.${part}`)}
+            </dt>
+            <dd className="m-0 text-right">
+              {describeFlightPart(explanation[part], part, t)}
+            </dd>
+          </Fragment>
+        ))}
       </dl>
       {showsClickMark && takeOffClick && <TakeOffStrip x={takeOffClick.x} />}
       <MetresTable metres={explanation.metres} />
-      <MetresTip metres={explanation.metres} result={result} />
+      <FlightTip explanation={explanation} />
       <FlightGraph path={explanation.path} bestPath={explanation.bestPath} />
       <div className="sticky -bottom-5 -mx-5 -mb-5 bg-background px-5 pt-2.5 pb-5">
         <Button
@@ -83,13 +98,14 @@ export function ResultPanel({
   )
 }
 
-function MetresTip({
-  metres,
-  result,
-}: Pick<JumpExplanation, 'metres' | 'result'>) {
+function FlightTip({ explanation }: Pick<ResultPanelProps, 'explanation'>) {
   const { t } = useTranslation()
-  const tip = chooseTip(metres, result.landingStyle)
-  return tip && <p className="my-3.5">{t(`result.tip.${tip}`)}</p>
+  const tip = chooseFlightTip(explanation, explanation.result.landingStyle)
+  if (!tip) {
+    return null
+  }
+  const moment = t(`result.tip.moment.${tip.moment}`)
+  return <p className="my-3.5">{t(`result.tip.${tip.mistake}`, { moment })}</p>
 }
 
 function MetresTable({ metres }: Pick<JumpExplanation, 'metres'>) {
@@ -143,22 +159,19 @@ function describeTakeOff(
   return click.isCounted ? text : t('result.withoutPush', { text })
 }
 
-function describePosition(
-  { meanLeanError, meanLeanErrorSize }: JumpExplanation,
+function describeFlightPart(
+  errors: FlightErrors | null,
+  part: FlightPart,
   t: TFunction,
 ): string {
-  if (meanLeanError === null || meanLeanErrorSize === null) {
-    return t('result.noPosition')
+  if (!errors) {
+    return t('result.notRated')
   }
-  const degrees = Math.round(meanLeanError / DEGREE)
-  const errorSize = Math.round(meanLeanErrorSize / DEGREE)
-  if (errorSize <= GOOD_LEAN_DEGREES) {
-    return t('result.good')
+  const { mean, size } = errors.whole
+  const rating = rateError(errors.whole, part)
+  if (rating === 'unsteady' || rating === 'upright' || rating === 'flat') {
+    const error = rating === 'unsteady' ? size : Math.abs(mean)
+    return t(`result.rating.${rating}`, { degrees: Math.round(error / DEGREE) })
   }
-  if (Math.abs(degrees) < errorSize / 2) {
-    return t('result.unsteady', { degrees: errorSize })
-  }
-  return degrees > 0
-    ? t('result.upright', { degrees })
-    : t('result.flat', { degrees: -degrees })
+  return t(`result.rating.${rating}`)
 }
