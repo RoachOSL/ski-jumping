@@ -14,7 +14,7 @@ export const PHYSICS_SLIDERS = [
   { key: 'inrunDriftShare', min: 0, max: 0.6, step: 0.01, unit: 'share' },
   { key: 'inrunTugChance', min: 0, max: 1, step: 0.05, unit: 'share' },
   { key: 'lateTakeOffTimeLimit', min: 40, max: 300, step: 5, unit: 'ms' },
-  { key: 'fullLeanPenaltyTime', min: 55, max: 250, step: 5, unit: 'ms' },
+  { key: 'fullLeanPenaltyTime', min: 105, max: 250, step: 5, unit: 'ms' },
   { key: 'leanResponseTime', min: 20, max: 250, step: 5, unit: 'ms' },
 ] as const satisfies readonly TuningSlider<keyof Tuning>[]
 

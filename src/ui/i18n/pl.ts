@@ -83,6 +83,7 @@ export const pl: typeof en = {
     rating: {
       veryGood: 'bardzo dobra',
       good: 'dobra',
+      late: '{{text}}, ale za późno',
       slight: {
         unsteady: 'trochę niespokojna',
         swaying: 'lekkie kołysanie na boki',
@@ -146,7 +147,7 @@ export const pl: typeof en = {
   graph: {
     title: 'Wysokość nad zeskokiem',
     yours: 'Twój skok',
-    best: 'Najlepszy możliwy',
+    best: 'Bardzo dobry skok',
     point: '{{distance}} m: {{height}} m nad zeskokiem',
   },
 }

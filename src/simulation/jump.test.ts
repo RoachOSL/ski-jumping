@@ -282,7 +282,31 @@ describe('jump', () => {
     expect(uprightLean - jump.state.lean).toBeGreaterThan(leanRange * 0.7)
   })
 
-  test('the ski position penalty grows from 50 to 100 ms after take-off', () => {
+  test('the mouse moved between the click and the edge does not move the jumper', () => {
+    const { uprightLean } = leanLimits(TUNING)
+    const flyAfterPulling = (pullBeforeEdge: number, pullAfterEdge: number) => {
+      const jump = createJump(setupOf({ perfect: { inrun: true } }))
+      const { edgeTime } = playJump(jump.setup, TEST_PLAYERS.perfect).jump.state
+      jump.advance({ ...NO_COMMAND, press: true })
+      while (jump.state.phase === 'inrun') {
+        const press = jump.state.time > edgeTime - 0.2
+        const pull = jump.state.time > edgeTime - 0.1 ? pullBeforeEdge : 0
+        jump.advance({ ...NO_COMMAND, press, pull })
+      }
+      while (jump.state.time < edgeTime + 0.4) {
+        jump.advance({ ...NO_COMMAND, pull: pullAfterEdge })
+      }
+      return jump.state
+    }
+
+    expect(flyAfterPulling(0.8, 0.8).lean).toBeCloseTo(uprightLean, 6)
+    expect(flyAfterPulling(0.8, 1.6).lean).toBeCloseTo(
+      flyAfterPulling(0, 0.8).lean,
+      6,
+    )
+  })
+
+  test('the ski position costs nothing in the first 100 ms after take-off', () => {
     const fallingSpeedAfter = (
       duration: number,
       pull: number,
@@ -305,12 +329,12 @@ describe('jump', () => {
       return -jump.state.velocityY
     }
 
-    expect(fallingSpeedAfter(0.045, 0)).toBe(fallingSpeedAfter(0.045, 1))
-    expect(fallingSpeedAfter(0.09, 0)).toBeLessThan(
-      fallingSpeedAfter(0.09, 0, 0.075),
+    expect(fallingSpeedAfter(0.095, 0)).toBe(fallingSpeedAfter(0.095, 1))
+    expect(fallingSpeedAfter(0.19, 0)).toBeLessThan(
+      fallingSpeedAfter(0.19, 0, 0.12),
     )
-    expect(fallingSpeedAfter(0.11, 0)).toBeGreaterThan(
-      fallingSpeedAfter(0.11, 1),
+    expect(fallingSpeedAfter(0.21, 0)).toBeGreaterThan(
+      fallingSpeedAfter(0.21, 1),
     )
   })
 
@@ -589,9 +613,9 @@ describe('fixed recordings', () => {
       noLanding: replayRecording([0, 6.25], CORRECTED_FLIGHT),
     }).toMatchInlineSnapshot(`
       {
-        "noLanding": "110.222135 fall",
-        "telemark": "102.851828 telemark",
-        "twoFeet": "122.545734 two-feet",
+        "noLanding": "110.570526 fall",
+        "telemark": "103.314545 telemark",
+        "twoFeet": "122.778759 two-feet",
       }
     `)
   })

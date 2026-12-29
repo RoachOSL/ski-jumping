@@ -19,7 +19,7 @@ export const TUNING = {
   lateTakeOffTimeLimit: 0.15,
   takeOffImbalanceLossShare: 0.15,
 
-  bestLiftArea: 0.858,
+  bestLiftArea: 0.855,
   bestDragArea: 0.64,
   wrongLeanLiftShare: 0.77, // kept however wrong the lean is
   uprightLiftLossAngleDegrees: 6, // a lean error that takes half of the lift that can be lost
@@ -34,8 +34,9 @@ export const TUNING = {
   bestLeanRiseTime: 4,
   headwindLeanShiftDegrees: -1.2, // for each m/s of headwind
   leanResponseTime: 0.08,
-  freeLeanTime: 0.05,
-  fullLeanPenaltyTime: 0.1,
+  freeLeanTime: 0.1,
+  fullLeanPenaltyTime: 0.2,
+  goodReactionTime: 0.18,
   balanceResponseTime: 0.12,
 
   inrunDriftShare: 0.19,

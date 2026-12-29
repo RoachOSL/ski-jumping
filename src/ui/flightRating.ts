@@ -19,6 +19,8 @@ const GRADE_LIMITS = {
   balance: { veryGood: 0.1, good: 0.2, slight: 0.3, clear: 0.5 },
 }
 
+const LATE_LEAN_DELAY = 0.4
+
 const LIMIT_UNITS = { position: DEGREE, balance: 1 }
 
 const MISTAKES = {
@@ -50,4 +52,11 @@ function findMistake(
     return MISTAKES[part].changing
   }
   return mean > 0 ? MISTAKES[part].positive : MISTAKES[part].negative
+}
+
+export function isLeanLate(
+  leanDelay: number | null,
+  { mistake }: FlightRating,
+): boolean {
+  return mistake === null && leanDelay !== null && leanDelay > LATE_LEAN_DELAY
 }

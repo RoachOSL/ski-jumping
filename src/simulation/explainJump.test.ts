@@ -104,6 +104,41 @@ test('a perfect player loses almost nothing', () => {
   expect(metres.wind).toBe(0)
 })
 
+test.each([
+  { reactionDelay: 0, atLeast: 0, atMost: 0 },
+  { reactionDelay: 0.18, atLeast: -1, atMost: 0 },
+  { reactionDelay: 0.5, atLeast: -20, atMost: -3 },
+])(
+  'compares a pull started $reactionDelay s after the edge with a good player',
+  ({ reactionDelay, atLeast, atMost }) => {
+    const skill = { ...TEST_PLAYERS.perfect, reactionDelay }
+    const { commands } = playJump(setup, skill)
+    const { position } = explainJump(setup, commands, CALM).metres
+
+    expect(position).toBeGreaterThanOrEqual(atLeast)
+    expect(position).toBeLessThanOrEqual(atMost)
+  },
+)
+
+test('measures how long after the edge the jumper leaned forward', () => {
+  const measureDelay = (reactionDelay: number) => {
+    const skill = { ...TEST_PLAYERS.perfect, reactionDelay }
+    return explainJump(setup, playJump(setup, skill).commands, CALM).leanDelay
+  }
+  const delay = measureDelay(0.2) ?? NaN
+
+  expect(delay).toBeGreaterThan(0.2)
+  expect(delay).toBeLessThan(0.4)
+  expect(measureDelay(0.5)).toBeCloseTo(delay + 0.3, 1)
+})
+
+test('has no lean delay when the jumper never leaned forward', () => {
+  const { commands } = playJump(setup, TEST_PLAYERS.perfect)
+  const upright = commands.map((command) => ({ ...command, pull: 0 }))
+
+  expect(explainJump(setup, upright, CALM).leanDelay).toBeNull()
+})
+
 test('names the metres lost on the inrun', () => {
   const { commands } = playJump(setup, TEST_PLAYERS.perfect)
   const crooked = commands.map((command, index) =>

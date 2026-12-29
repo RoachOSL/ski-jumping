@@ -7,7 +7,7 @@ import { createOscillation, createRandom } from './random.ts'
 import type { TrackSample } from './track.ts'
 import { createWindField, type WindVector } from './wind.ts'
 
-export const SIMULATION_VERSION = 10
+export const SIMULATION_VERSION = 11
 export const STEP = 1 / 240
 export const LONGEST_JUMP_TIME = 60
 
@@ -184,7 +184,7 @@ export function createJump(setup: JumpSetup): Jump {
     steerBalance(command.side, inrunDriftBefore(remaining), perfect.inrun)
     updateInrunSlip()
     if (isPressed) {
-      registerTakeOffPress(command)
+      registerTakeOffPress()
     }
 
     const acceleration = inrunAcceleration()
@@ -198,6 +198,9 @@ export function createJump(setup: JumpSetup): Jump {
 
     const inrunShare = clamp(remaining / travelled, 0, 1)
     state.speed += acceleration * step * inrunShare
+    if (state.takeOffPressTime !== null) {
+      startPull(command)
+    }
     leaveEdge(state.time - step * (1 - inrunShare))
     moveInAir(step * (1 - inrunShare))
   }
@@ -237,7 +240,7 @@ export function createJump(setup: JumpSetup): Jump {
     return Math.max(0, Math.abs(state.balance) - freeShare) / (1 - freeShare)
   }
 
-  function registerTakeOffPress(command: Command) {
+  function registerTakeOffPress() {
     if (state.takeOffPressTime !== null) {
       return
     }
@@ -245,7 +248,6 @@ export function createJump(setup: JumpSetup): Jump {
     const remaining = hill.inrun.length - state.trackLength
     if (remaining < state.speed * tuning.earliestTakeOffPressBeforeEdge) {
       state.takeOffPressTime = state.time
-      startPull(command)
     }
   }
 
@@ -372,9 +374,14 @@ export function createJump(setup: JumpSetup): Jump {
       return
     }
     const target = perfect.position
-      ? state.bestLean
+      ? leanOfGoodPlayer()
       : uprightLean - leanRange * pull
     state.lean = mix(state.lean, target, responseShare(tuning.leanResponseTime))
+  }
+
+  function leanOfGoodPlayer(): number {
+    const hasReacted = state.time - state.edgeTime >= tuning.goodReactionTime
+    return hasReacted ? state.bestLean : uprightLean
   }
 
   function steerBalance(side: number, drift: number, isPerfect: boolean) {

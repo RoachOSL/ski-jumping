@@ -1,6 +1,8 @@
+import type { Tuning } from '../content/tuning.ts'
 import type { WindSetting } from '../content/wind.ts'
 import {
   createJump,
+  leanLimits,
   LONGEST_JUMP_TIME,
   NO_COMMAND,
   STEP,
@@ -19,6 +21,7 @@ export type ExplainedClick = { error: number; x: number; isCounted: boolean }
 type Trace = {
   result: JumpResult
   takeOffClick: ExplainedClick | null
+  leanDelay: number | null
   position: FlightErrors | null
   balance: FlightErrors | null
   path: PathPoint[]
@@ -69,7 +72,7 @@ export function explainJump(
     metres: {
       takeOff: distanceOf(withLanding) - distanceOf(withTakeOff),
       inrun: distanceOf(withTakeOff) - distanceOf(withInrun),
-      position: distanceOf(withInrun) - distanceOf(withPosition),
+      position: Math.min(0, distanceOf(withInrun) - distanceOf(withPosition)),
       balance: distanceOf(withPosition) - distanceOf(best),
       landing: distanceOf(actual) - distanceOf(withLanding),
       wind: distanceOf(actual) - distanceOf(withoutWind),
@@ -99,6 +102,7 @@ function replayAndMeasure(setup: JumpSetup, commands: Command[]): Trace {
   const path: PathPoint[] = []
   const leanErrors: number[] = []
   const balanceErrors: number[] = []
+  let leanDelay: number | null = null
   for (let index = 0; index * STEP < LONGEST_JUMP_TIME; index++) {
     advance(commands[index] ?? lastCommand)
     if (state.result) {
@@ -106,6 +110,7 @@ function replayAndMeasure(setup: JumpSetup, commands: Command[]): Trace {
       return {
         result: state.result,
         takeOffClick: explainTakeOffClick(state),
+        leanDelay,
         position: summarizeErrors(leanErrors),
         balance: summarizeErrors(balanceErrors),
         path,
@@ -114,6 +119,9 @@ function replayAndMeasure(setup: JumpSetup, commands: Command[]): Trace {
     if (state.phase === 'flight' && index % PATH_INTERVAL === 0) {
       const distance = setup.hill.distanceAt(state.x)
       path.push({ distance, height: state.height })
+    }
+    if (leanDelay === null && hasLeanedForward(state, setup.tuning)) {
+      leanDelay = state.time - state.edgeTime
     }
     if (isSettledInFlight(state)) {
       leanErrors.push(state.lean - state.bestLean)
@@ -135,6 +143,12 @@ function explainTakeOffClick({
       isCounted: takeOffPressTime !== null,
     }
   )
+}
+
+function hasLeanedForward(state: JumpState, tuning: Tuning): boolean {
+  const { uprightLean } = leanLimits(tuning)
+  const isCloserToBest = state.lean - state.bestLean < uprightLean - state.lean
+  return state.phase === 'flight' && isCloserToBest
 }
 
 function isSettledInFlight(state: JumpState): boolean {

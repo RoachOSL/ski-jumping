@@ -23,6 +23,7 @@ const explanation: JumpExplanation = {
     flightTime: 4,
   },
   takeOffClick: null,
+  leanDelay: 0.6,
   position: { whole: UPRIGHT, start: UPRIGHT, middle: UPRIGHT, end: UPRIGHT },
   balance: {
     whole: { mean: -0.2, size: 0.35 },
@@ -91,6 +92,43 @@ test.each([
 
   texts.forEach((text) => expect(panel).toContain(text))
 })
+
+test.each([
+  {
+    language: 'en',
+    text: '>very good, but reached too late<',
+    balance: '>very good<',
+  },
+  {
+    language: 'pl',
+    text: '>bardzo dobra, ale za późno<',
+    balance: '>bardzo dobra<',
+  },
+] as const)(
+  'tells in $language that a good position came too late',
+  async ({ language, text, balance }) => {
+    const steadyFlight = {
+      whole: STEADY,
+      start: STEADY,
+      middle: STEADY,
+      end: STEADY,
+    }
+    const late = await renderPanel(language, {
+      ...explanation,
+      position: steadyFlight,
+      balance: steadyFlight,
+    })
+    const inTime = await renderPanel(language, {
+      ...explanation,
+      position: steadyFlight,
+      leanDelay: 0.3,
+    })
+
+    expect(late).toContain(text)
+    expect(late).toContain(balance)
+    expect(inTime).not.toContain(text)
+  },
+)
 
 test('shows no tip when the loss in flight is small', async () => {
   const metres = { ...explanation.metres, position: -0.5, balance: -0.5 }

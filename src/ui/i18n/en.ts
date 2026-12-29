@@ -81,6 +81,7 @@ export const en = {
     rating: {
       veryGood: 'very good',
       good: 'good',
+      late: '{{text}}, but reached too late',
       slight: {
         unsteady: 'slightly unsteady',
         swaying: 'swaying slightly from side to side',
@@ -144,7 +145,7 @@ export const en = {
   graph: {
     title: 'Height above the slope',
     yours: 'Your jump',
-    best: 'The best possible',
+    best: 'A very good jump',
     point: '{{distance}} m: {{height}} m above the slope',
   },
 }

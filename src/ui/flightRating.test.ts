@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { DEGREE } from '../simulation/exactMath.ts'
-import { rateError } from './flightRating.ts'
+import { isLeanLate, rateError } from './flightRating.ts'
 
 test.each([
   { mean: 1.4, size: 1.4, grade: 'veryGood', mistake: null },
@@ -38,5 +38,23 @@ test.each([
   'rates a balance off by $mean with the size $size as $grade $mistake',
   ({ mean, size, grade, mistake }) => {
     expect(rateError({ mean, size }, 'balance')).toEqual({ grade, mistake })
+  },
+)
+
+const VERY_GOOD = { grade: 'veryGood', mistake: null } as const
+const GOOD = { grade: 'good', mistake: null } as const
+const TOO_UPRIGHT = { grade: 'slight', mistake: 'upright' } as const
+
+test.each([
+  { leanDelay: 0.41, rating: VERY_GOOD, isLate: true },
+  { leanDelay: 0.41, rating: GOOD, isLate: true },
+  { leanDelay: 0.4, rating: GOOD, isLate: false },
+  { leanDelay: 0.3, rating: VERY_GOOD, isLate: false },
+  { leanDelay: null, rating: GOOD, isLate: false },
+  { leanDelay: 0.6, rating: TOO_UPRIGHT, isLate: false },
+])(
+  'a $rating.grade position reached after $leanDelay s is late: $isLate',
+  ({ leanDelay, rating, isLate }) => {
+    expect(isLeanLate(leanDelay, rating)).toBe(isLate)
   },
 )

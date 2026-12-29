@@ -6,12 +6,16 @@ import type {
   ExplainedClick,
   JumpExplanation,
 } from '../simulation/explainJump.ts'
-import type { FlightErrors } from '../simulation/flightErrors.ts'
 import { Button } from './Button.tsx'
 import { Panel } from './Panel.tsx'
 import { FlightGraph } from './FlightGraph.tsx'
 import { TakeOffStrip } from './TakeOffStrip.tsx'
-import { FLIGHT_PARTS, rateError, type FlightPart } from './flightRating.ts'
+import {
+  FLIGHT_PARTS,
+  isLeanLate,
+  rateError,
+  type FlightPart,
+} from './flightRating.ts'
 import { chooseFlightTip } from './flightTip.ts'
 
 type ResultPanelProps = {
@@ -74,7 +78,7 @@ export function ResultPanel({
               {t(`result.part.${part}`)}
             </dt>
             <dd className="m-0 text-right">
-              {describeFlightPart(explanation[part], part, t)}
+              {describeFlightPart(explanation, part, t)}
             </dd>
           </Fragment>
         ))}
@@ -159,15 +163,20 @@ function describeTakeOff(
 }
 
 function describeFlightPart(
-  errors: FlightErrors | null,
+  explanation: JumpExplanation,
   part: FlightPart,
   t: TFunction,
 ): string {
+  const errors = explanation[part]
   if (!errors) {
     return t('result.notRated')
   }
-  const { grade, mistake } = rateError(errors.whole, part)
-  return mistake
-    ? t(`result.rating.${grade}.${mistake}`)
-    : t(`result.rating.${grade}`)
+  const rating = rateError(errors.whole, part)
+  if (rating.mistake) {
+    return t(`result.rating.${rating.grade}.${rating.mistake}`)
+  }
+  const text = t(`result.rating.${rating.grade}`)
+  return part === 'position' && isLeanLate(explanation.leanDelay, rating)
+    ? t('result.rating.late', { text })
+    : text
 }
