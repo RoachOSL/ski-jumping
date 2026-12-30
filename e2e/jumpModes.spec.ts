@@ -104,6 +104,28 @@ test('a fall in a competition is shown with the marks of the judges', async ({
   ).toHaveCount(5)
 })
 
+test('a landed competition jump is not on the training list', async ({
+  page,
+}) => {
+  const result = page.getByRole('region', { name: 'Result' })
+  await page.goto('/')
+  await chooseMode(page, 'Competition')
+  await leaveTheBar(page)
+  await expect(async () => {
+    await page.mouse.down()
+    await page.mouse.up()
+    await expect(result).toBeVisible({ timeout: 100 })
+  }).toPass({ intervals: [100], timeout: 60_000 })
+  await expect(result.getByText('New longest jump')).toBeVisible()
+
+  await result.getByRole('button', { name: 'Next' }).click()
+  await chooseMode(page, 'Training')
+
+  await expect(
+    page.getByRole('region', { name: 'Your best jumps' }).getByRole('listitem'),
+  ).toHaveCount(0)
+})
+
 test('the next jump of a competition is also a competition jump', async ({
   page,
 }) => {
