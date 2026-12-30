@@ -120,6 +120,16 @@ test.each([
   },
 )
 
+test('a click just after the edge never adds metres', () => {
+  const takeOffs = Array.from({ length: 20 }, (_, index) => {
+    const seededSetup = { ...setup, seed: index + 1 }
+    const { commands } = playJump(seededSetup, TEST_PLAYERS['very-good'])
+    return explainJump(seededSetup, commands, CALM).metres.takeOff
+  })
+
+  expect(Math.max(...takeOffs)).toBeLessThanOrEqual(0)
+})
+
 test('measures how long after the edge the jumper leaned forward', () => {
   const measureDelay = (reactionDelay: number) => {
     const skill = { ...TEST_PLAYERS.perfect, reactionDelay }
