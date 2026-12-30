@@ -8,6 +8,13 @@ export const GUSTY_WIND: WindSetting = {
   gustStrength: 0.85,
 }
 
+export const STEADY_LIGHT_WIND: WindSetting = {
+  ...CALM,
+  id: 'light',
+  headwind: 0.5,
+  crosswind: 0.2,
+}
+
 export function steadyHeadwind(headwind: number): WindSetting {
   return { ...CALM, id: 'medium', headwind }
 }

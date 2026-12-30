@@ -24,13 +24,6 @@ export const CALM: WindSetting = {
   gustStrength: 0,
 }
 
-export const COMPETITION_WIND: WindSetting = {
-  ...CALM,
-  id: 'light',
-  headwind: 0.5,
-  crosswind: 0.2,
-}
-
 export const WIND_DAYS: WindDay[] = [
   {
     id: 'almostCalm',

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CALM, COMPETITION_WIND, type WindSetting } from '../content/wind.ts'
+import { CALM, type WindSetting } from '../content/wind.ts'
 import { createGame, type Game, type GameEvents } from '../game.ts'
 import type { JumpExplanation } from '../simulation/explainJump.ts'
 import { isRiding, type Phase } from '../simulation/jump.ts'
 import { createRandom } from '../simulation/random.ts'
 import { Button } from './Button.tsx'
 import { CompetitionResult } from './CompetitionResult.tsx'
+import { drawCompetitionWind } from './competitionWind.ts'
 import { GateScreen } from './GateScreen.tsx'
 import type { GaugeHandle } from './gaugeHandle.ts'
 import { Hud } from './Hud.tsx'
@@ -35,10 +36,11 @@ export function GameView({ isCovered }: GameViewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const hudRef = useRef<GaugeHandle>(null)
   const [mode, setMode] = useState<JumpMode>('training')
-  const [wind, setWind] = useState(CALM)
+  const [trainingWind, setTrainingWind] = useState(CALM)
+  const [competitionWind, setCompetitionWind] = useState(CALM)
   const [aids, setAids] = useState<JumpAids>(NO_AIDS)
   const isTraining = mode === 'training'
-  const nextWind = isTraining ? wind : COMPETITION_WIND
+  const nextWind = isTraining ? trainingWind : competitionWind
   const activeAids = isTraining ? aids : NO_AIDS
   const {
     phase,
@@ -54,12 +56,18 @@ export function GameView({ isCovered }: GameViewProps) {
 
   function changeMode(nextMode: JumpMode) {
     setMode(nextMode)
-    startJump(nextMode === 'training' ? wind : COMPETITION_WIND, nextMode)
+    if (nextMode === 'training') {
+      startJump(trainingWind, nextMode)
+      return
+    }
+    const drawnWind = drawCompetitionWind(createRandom(randomSeed()))
+    setCompetitionWind(drawnWind)
+    startJump(drawnWind, nextMode)
   }
 
   function changeWind(id: WindSetting['id']) {
     const drawnWind = drawTrainingWind(id, createRandom(randomSeed()))
-    setWind(drawnWind)
+    setTrainingWind(drawnWind)
     startJump(drawnWind, mode)
   }
 
@@ -79,7 +87,7 @@ export function GameView({ isCovered }: GameViewProps) {
         <GateScreen
           mode={mode}
           jumps={bestJumps.list}
-          windId={wind.id}
+          windId={trainingWind.id}
           aids={aids}
           onModeChange={changeMode}
           onWindChange={changeWind}
