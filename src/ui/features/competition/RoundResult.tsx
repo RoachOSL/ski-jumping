@@ -1,0 +1,28 @@
+import { useTranslation } from 'react-i18next'
+import {
+  findNextJump,
+  rankAthletes,
+  type Competition,
+} from '@/competition/competition.ts'
+import { CompetitionTable } from './CompetitionTable.tsx'
+
+type RoundResultProps = { competition: Competition; onNext: () => void }
+
+export function RoundResult({ competition, onNext }: RoundResultProps) {
+  const { t } = useTranslation()
+  const isFinal = findNextJump(competition) === null
+  const round = competition.jumps.at(-1)?.round
+
+  return (
+    <CompetitionTable
+      standings={rankAthletes(competition)}
+      title={
+        isFinal ? t('standings.final') : t('standings.afterRound', { round })
+      }
+      nextLabel={
+        isFinal ? t('standings.newCompetition') : t('competitionResult.next')
+      }
+      onNext={onNext}
+    />
+  )
+}

@@ -379,8 +379,8 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/simulation/**/*.ts'],
-    ignores: ['src/simulation/**/*.test.ts'],
+    files: ['src/{simulation,competition}/**/*.ts'],
+    ignores: ['src/{simulation,competition}/**/*.test.ts'],
     rules: {
       'no-restricted-globals': [
         'error',
@@ -430,6 +430,16 @@ export default defineConfig([
     ]),
     ignores: ['src/simulation/**/*.test.ts'],
   },
+  forbidImports('competition', [
+    forbidFolders(
+      ['render', 'input', 'audio', 'ui'],
+      'The competition joins content with the simulation and shows nothing.',
+    ),
+    {
+      group: ['three', 'three/**', 'react', 'react-dom', 'react/**'],
+      message: 'The competition is plain TypeScript.',
+    },
+  ]),
   forbidImports('content', [
     forbidFolders(
       ['simulation', 'render', 'input', 'audio', 'ui'],

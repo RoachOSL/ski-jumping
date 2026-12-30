@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { expect, test } from 'vitest'
 import type { JumpResult } from '@/simulation/jump/jump.ts'
-import type { CompetitionScore } from './competitionScore.ts'
+import type { JumpScore } from '@/competition/scoreJump.ts'
 import { CompetitionBar } from './CompetitionBar.tsx'
 import { renderInLanguage } from '@/test/renderInLanguage.ts'
 
@@ -10,13 +10,12 @@ const RESULT: Pick<JumpResult, 'distance' | 'landingStyle'> = {
   landingStyle: 'telemark',
 }
 
-const SCORE: CompetitionScore = {
+const SCORE: JumpScore = {
   marks: [],
   judgesPoints: 54.5,
   distancePoints: 75.3,
   windPoints: 0,
   total: 129.8,
-  place: 1,
 }
 
 test.each([
@@ -33,6 +32,7 @@ test.each([
       createElement(CompetitionBar, {
         result: RESULT,
         score: SCORE,
+        place: 1,
         isRecord: false,
       }),
     )
@@ -55,6 +55,7 @@ test.each([
       createElement(CompetitionBar, {
         result: RESULT,
         score: { ...SCORE, windPoints },
+        place: 1,
         isRecord: false,
       }),
     )
@@ -92,6 +93,7 @@ test.each([
       createElement(CompetitionBar, {
         result: { ...RESULT, landingStyle },
         score: SCORE,
+        place: 1,
         isRecord,
       }),
     )

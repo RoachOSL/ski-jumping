@@ -76,6 +76,12 @@ export function sumCountedMarks(marks: JudgedMark[]): number {
   )
 }
 
+export function sumPoints(points: number[]): number {
+  return (
+    points.reduce((sum, value) => sum + toTenths(value), 0) / TENTHS_PER_UNIT
+  )
+}
+
 export function placeAmong(points: number, otherPoints: number[]): number {
   return otherPoints.filter((other) => other > points).length + 1
 }

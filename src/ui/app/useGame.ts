@@ -1,0 +1,134 @@
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
+import { CALM } from '@/content/wind.ts'
+import { createGame, type Game, type GameEvents } from '@/game.ts'
+import type { JumpStart } from '@/competition/competition.ts'
+import type { JumpExplanation } from '@/simulation/jump/explainJump.ts'
+import type { Phase } from '@/simulation/jump/jump.ts'
+import type { GaugeHandle } from '@/ui/features/hud/gaugeHandle.ts'
+import { readJumpParameters } from '@/ui/features/settings/jumpTuning.ts'
+import type { BestJumps } from '@/ui/features/training/bestJumps.ts'
+import type { JumpMode } from './JumpModeSwitch.tsx'
+import { randomSeed } from './randomSeed.ts'
+import { useBestJumps, type CurrentJump } from './useBestJumps.ts'
+
+export function useGame(
+  canvasRef: RefObject<HTMLCanvasElement | null>,
+  hudRef: RefObject<GaugeHandle | null>,
+  isCovered: boolean,
+  mode: JumpMode,
+  showsClickMark: boolean,
+) {
+  const gameRef = useRef<Game>(null)
+  const [phase, setPhase] = useState<Phase>('gate')
+  const [isPaused, setIsPaused] = useState(false)
+  const [hasLostGraphics, setHasLostGraphics] = useState(false)
+  const { explanation, clickMarkX, bestJumps, showResult, clearResult } =
+    useJumpResult(mode, showsClickMark)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) {
+      return
+    }
+    const game = startGame(canvas, {
+      onPhase: setPhase,
+      onFrame: (state) => hudRef.current?.update(state),
+      onResult: showResult,
+      onPause: () => setIsPaused(true),
+      onGraphicsLost: () => setHasLostGraphics(true),
+    })
+    if (!game) {
+      return
+    }
+    gameRef.current = game
+    return () => {
+      gameRef.current = null
+      game.dispose()
+    }
+  }, [canvasRef, hudRef, showResult])
+
+  useGameView(gameRef, bestJumps, clickMarkX, isCovered)
+
+  function startJump(start: JumpStart, mode: JumpMode) {
+    clearResult({ windId: start.wind.id, mode })
+    setIsPaused(false)
+    gameRef.current?.startJump(start)
+  }
+
+  function resume() {
+    setIsPaused(false)
+    gameRef.current?.resume()
+  }
+
+  return {
+    phase,
+    explanation,
+    bestJumps,
+    isPaused,
+    hasLostGraphics,
+    startJump,
+    resume,
+  }
+}
+
+function useJumpResult(mode: JumpMode, showsClickMark: boolean) {
+  const [explanation, setExplanation] = useState<JumpExplanation | null>(null)
+  const [clickX, setClickX] = useState<number | null>(null)
+  const { bestJumps, setCurrentJump, addResult } = useBestJumps(mode)
+
+  const showResult = useCallback(
+    (result: JumpExplanation, countsForRecord: boolean) => {
+      setExplanation(result)
+      setClickX(result.takeOffClick?.x ?? null)
+      addResult(result.result, countsForRecord)
+    },
+    [addResult],
+  )
+
+  function clearResult(nextJump: CurrentJump) {
+    setCurrentJump(nextJump)
+    setExplanation(null)
+  }
+
+  const clickMarkX = showsClickMark ? clickX : null
+  return { explanation, clickMarkX, bestJumps, showResult, clearResult }
+}
+
+function useGameView(
+  gameRef: RefObject<Game | null>,
+  bestJumps: BestJumps,
+  clickMarkX: number | null,
+  isCovered: boolean,
+) {
+  const bestDistance = bestJumps.list[0]?.distance ?? null
+
+  useEffect(() => {
+    gameRef.current?.showRecord(bestDistance)
+  }, [gameRef, bestDistance])
+
+  useEffect(() => {
+    gameRef.current?.showClickMark(clickMarkX)
+  }, [gameRef, clickMarkX])
+
+  useEffect(() => {
+    if (isCovered) {
+      gameRef.current?.pause()
+    }
+  }, [gameRef, isCovered])
+}
+
+function startGame(canvas: HTMLCanvasElement, events: GameEvents): Game | null {
+  try {
+    const game = createGame(
+      canvas,
+      events,
+      import.meta.env.DEV ? readJumpParameters : undefined,
+    )
+    game.startJump({ wind: CALM, seed: randomSeed() })
+    return game
+  } catch (error) {
+    console.error(error)
+    events.onGraphicsLost()
+    return null
+  }
+}

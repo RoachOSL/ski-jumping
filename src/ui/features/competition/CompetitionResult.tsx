@@ -1,29 +1,32 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CountryCode } from '@/content/competition.ts'
-import type { JumpExplanation } from '@/simulation/jump/explainJump.ts'
+import type { JumpScore } from '@/competition/scoreJump.ts'
+import type { JumpResult } from '@/simulation/jump/jump.ts'
 import { Button } from '@/ui/shared/Button.tsx'
 import { CompetitionBar } from './CompetitionBar.tsx'
-import { scoreCompetitionJump } from './competitionScore.ts'
 import { JudgesMarks } from './JudgesMarks.tsx'
 import { NEXT_KEY } from '@/ui/shared/useGameKey.ts'
 
 type CompetitionResultProps = {
   judges: CountryCode[]
-  explanation: JumpExplanation
+  result: Pick<JumpResult, 'distance' | 'landingStyle'>
+  score: JumpScore
+  place: number
   isRecord: boolean
   onNext: () => void
 }
 
 export function CompetitionResult({
   judges,
-  explanation,
+  result,
+  score,
+  place,
   isRecord,
   onNext,
 }: CompetitionResultProps) {
   const { t } = useTranslation()
   const nextRef = useRef<HTMLButtonElement>(null)
-  const score = scoreCompetitionJump(explanation)
 
   useEffect(() => {
     nextRef.current?.focus()
@@ -35,8 +38,9 @@ export function CompetitionResult({
         {t('result.title')}
       </h2>
       <CompetitionBar
-        result={explanation.result}
+        result={result}
         score={score}
+        place={place}
         isRecord={isRecord}
       />
       <JudgesMarks judges={judges} marks={score.marks} />

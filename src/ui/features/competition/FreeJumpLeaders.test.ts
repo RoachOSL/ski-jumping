@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { expect, test } from 'vitest'
 import { renderInLanguage } from '@/test/renderInLanguage.ts'
-import { LeadersPanel } from './LeadersPanel.tsx'
+import { FreeJumpLeaders } from './FreeJumpLeaders.tsx'
 
 test.each([
   { name: 'no wind', averageHeadwind: 0, length: '129.0 m' },
@@ -12,7 +12,7 @@ test.each([
   async ({ averageHeadwind, length }) => {
     const panel = await renderInLanguage(
       'en',
-      createElement(LeadersPanel, { averageHeadwind }),
+      createElement(FreeJumpLeaders, { averageHeadwind }),
     )
 
     expect(panel).toContain(`>${length}</strong>`)

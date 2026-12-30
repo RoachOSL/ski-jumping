@@ -1,0 +1,158 @@
+import { describe, expect, test } from 'vitest'
+import { PLAYER, RIVALS } from '../content/competition.ts'
+import { TEST_PLAYERS } from '../simulation/jump/testPlayers.ts'
+import {
+  addJump,
+  createCompetition,
+  findNextJump,
+  playRivals,
+  rankAthletes,
+  type Competition,
+} from './competition.ts'
+import { playCompetition } from './competitionBalance.ts'
+import type { ScoredJump } from './scoreJump.ts'
+
+const ATHLETE_COUNT = RIVALS.length + 1
+
+function jumpOf(distance: number): ScoredJump {
+  return {
+    seed: 1,
+    result: { distance, landingStyle: 'telemark' },
+    position: null,
+    balance: null,
+    flightWind: [{ distance, headwind: 0 }],
+  }
+}
+
+function addJumps(competition: Competition, distances: number[]): Competition {
+  return distances.reduce(
+    (current, distance) => addJump(current, jumpOf(distance)),
+    competition,
+  )
+}
+
+const namesOf = (rows: { athlete: { name: string } }[]) =>
+  rows.map(({ athlete }) => athlete.name)
+
+const FIRST_ROUND = Array.from(
+  { length: ATHLETE_COUNT },
+  (_, index) => 100 + index,
+)
+
+describe('the order of the starts', () => {
+  test('everybody jumps once in the first round', () => {
+    const { firstRoundOrder } = createCompetition(1)
+
+    expect(firstRoundOrder.map(({ name }) => name).sort()).toEqual(
+      [PLAYER, ...RIVALS].map(({ name }) => name).sort(),
+    )
+  })
+
+  test('the second round goes from the last place to the first', () => {
+    const afterFirstRound = addJumps(createCompetition(1), FIRST_ROUND)
+    const finished = addJumps(afterFirstRound, FIRST_ROUND)
+
+    expect(namesOf(finished.jumps.slice(ATHLETE_COUNT))).toEqual(
+      namesOf(rankAthletes(afterFirstRound)).reverse(),
+    )
+  })
+
+  test('nobody jumps after the second round', () => {
+    const finished = addJumps(createCompetition(1), [
+      ...FIRST_ROUND,
+      ...FIRST_ROUND,
+    ])
+
+    expect(findNextJump(finished)).toBeNull()
+    expect(() => addJump(finished, jumpOf(120))).toThrow('already finished')
+  })
+})
+
+describe('the ranking', () => {
+  test('a longer jump takes a better place', () => {
+    const competition = addJumps(createCompetition(1), [110, 130, 120])
+
+    expect(
+      rankAthletes(competition).map(({ place, distances }) => ({
+        place,
+        distances,
+      })),
+    ).toEqual([
+      { place: 1, distances: [130] },
+      { place: 2, distances: [120] },
+      { place: 3, distances: [110] },
+    ])
+  })
+
+  test('equal points share a place', () => {
+    const competition = addJumps(createCompetition(1), [120, 130, 120])
+
+    expect(rankAthletes(competition).map(({ place }) => place)).toEqual([
+      1, 2, 2,
+    ])
+  })
+
+  test('the second round adds the points of both jumps', () => {
+    const afterFirstRound = addJumps(createCompetition(1), FIRST_ROUND)
+    const [firstJump] = rankAthletes(afterFirstRound).slice(-1)
+    const competition = addJumps(afterFirstRound, [130])
+    const [standing] = rankAthletes(competition)
+
+    expect(standing?.athlete).toEqual(firstJump?.athlete)
+    expect(standing?.distances).toEqual([100, 130])
+    expect(standing?.points).toBeCloseTo(
+      (firstJump?.points ?? 0) + (competition.jumps.at(-1)?.points ?? 0),
+      6,
+    )
+  })
+
+  test('the second round ranks only those who have jumped in it', () => {
+    const competition = addJumps(createCompetition(1), [
+      ...FIRST_ROUND,
+      130,
+      120,
+    ])
+
+    expect(rankAthletes(competition)).toHaveLength(2)
+  })
+})
+
+describe('the jumps of the rivals', () => {
+  const SEEDS = [1, 2, 3, 4, 5]
+
+  test.each(SEEDS)('they stop when the player is next, seed %i', (seed) => {
+    const competition = playRivals(createCompetition(seed), 1)
+
+    expect(findNextJump(competition)?.athlete).toBe(PLAYER)
+  })
+
+  test('they do not start the next round', () => {
+    const beforePlayer = playRivals(createCompetition(1), 1)
+    const competition = playRivals(addJump(beforePlayer, jumpOf(120)), 1)
+
+    expect(competition.jumps).toHaveLength(ATHLETE_COUNT)
+  })
+
+  test('the same seed gives the same competition', () => {
+    const [competition, otherCompetition] = [1, 1].map((seed) =>
+      playCompetition(seed, TEST_PLAYERS.average),
+    )
+
+    expect(competition).toEqual(otherCompetition)
+  })
+})
+
+test('all jumps of a competition share one wind that goes on', () => {
+  let competition = createCompetition(1)
+  const starts = FIRST_ROUND.map((distance) => {
+    const next = findNextJump(competition)
+    competition = addJump(competition, jumpOf(distance))
+    return next?.start
+  })
+
+  expect(new Set(starts.map((start) => start?.windSeed)).size).toBe(1)
+  expect(starts.map((start) => start?.windStart)).toEqual(
+    FIRST_ROUND.map((_, index) => index * 3),
+  )
+  expect(new Set(starts.map((start) => start?.seed)).size).toBe(ATHLETE_COUNT)
+})

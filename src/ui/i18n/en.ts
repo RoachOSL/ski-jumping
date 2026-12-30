@@ -23,13 +23,26 @@ export const en = {
   },
   mode: {
     title: 'Kind of jump',
+    'free-jump': 'Free jump',
     competition: 'Competition',
     training: 'Training',
   },
   leaders: {
-    title: 'Leaders of the competition',
+    title: 'The best jumps to beat',
+    round: 'Round {{round}}: the best so far',
+    playerOpens: 'You open the competition',
     toLead: 'To lead you need about',
     points: '{{points}} pts',
+  },
+  standings: {
+    afterRound: 'Results after round {{round}}',
+    final: 'Final results',
+    newCompetition: 'New competition',
+    place: 'Place',
+    athlete: 'Name',
+    country: 'Country',
+    jump: 'Jump {{round}}',
+    points: 'Points',
   },
   country: {
     AUT: 'Austria',

@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest'
-import type { FlightErrors } from '@/simulation/jump/flightErrors.ts'
-import type { LandingStyle } from '@/simulation/jump/jump.ts'
-import { sumCountedMarks } from '@/simulation/scoring/scoring.ts'
-import { scoreCompetitionJump } from './competitionScore.ts'
+import type { FlightErrors } from '../simulation/jump/flightErrors.ts'
+import type { LandingStyle } from '../simulation/jump/jump.ts'
+import { sumCountedMarks } from '../simulation/scoring/scoring.ts'
+import { scoreJump } from './scoreJump.ts'
 
 const CLEAN_POSITION = 0.01
 const CLEAN_BALANCE = 0.05
@@ -42,9 +42,7 @@ test.each([
     expectedDistancePoints: 75.3,
   },
 ])('$name adds the distance points to the judge points', (jump) => {
-  const score = scoreCompetitionJump(
-    cleanJump(jump.distance, jump.landingStyle),
-  )
+  const score = scoreJump(cleanJump(jump.distance, jump.landingStyle))
 
   expect(score.judgesPoints).toBe(sumCountedMarks(score.marks))
   expect(score.total).toBeCloseTo(
@@ -57,28 +55,9 @@ test.each([
   { name: 'a headwind takes points away', headwind: 1, points: -7.4 },
   { name: 'a tailwind adds points', headwind: -1, points: 8.1 },
 ])('$name', ({ headwind, points }) => {
-  const calm = scoreCompetitionJump(cleanJump(128.5, 'telemark'))
-  const windy = scoreCompetitionJump(cleanJump(128.5, 'telemark', headwind))
+  const calm = scoreJump(cleanJump(128.5, 'telemark'))
+  const windy = scoreJump(cleanJump(128.5, 'telemark', headwind))
 
   expect(windy.windPoints).toBe(points)
   expect(windy.total).toBeCloseTo(calm.total + points, 6)
-})
-
-test('a strong headwind can take the lead away', () => {
-  const places = [0, 2].map(
-    (headwind) =>
-      scoreCompetitionJump(cleanJump(132, 'telemark', headwind)).place,
-  )
-
-  expect(places[0]).toBe(1)
-  expect(places[1]).toBeGreaterThan(1)
-})
-
-test('a very good jump leads and a fall does not', () => {
-  const places = [
-    scoreCompetitionJump(cleanJump(135, 'telemark')).place,
-    scoreCompetitionJump(cleanJump(135, 'fall')).place,
-  ]
-
-  expect(places).toEqual([1, 6])
 })
