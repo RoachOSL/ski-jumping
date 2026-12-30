@@ -148,6 +148,7 @@ test.each([
   { name: 'too upright in a tailwind', headwind: -1, degrees: 2.5 },
   { name: 'far too upright in a light wind', headwind: 0.6, degrees: 12 },
   { name: 'following most of a headwind', headwind: 1.5, degrees: 1.5 },
+  { name: 'in a very good position', headwind: -0.6, degrees: -1.4 },
 ])('does not blame the wind when the jumper was $name', (jump) => {
   const position = wholeFlight(jump.degrees)
   expect(

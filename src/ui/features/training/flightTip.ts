@@ -66,12 +66,14 @@ export function chooseFlightTip(
 }
 
 function findIgnoredWind(
-  { mean, size }: FlightError,
+  positionError: FlightError,
   flightWind: WindSample[],
 ): IgnoredWind | null {
-  if (flightWind.length === 0) {
+  const { grade } = rateError(positionError, 'position')
+  if (flightWind.length === 0 || grade === 'veryGood') {
     return null
   }
+  const { mean, size } = positionError
   const headwind = meanOf(flightWind.map((sample) => sample.headwind))
   const errorOfIgnoring = -TUNING.headwindLeanShiftDegrees * DEGREE * headwind
   const sizeWithoutWind = Math.sqrt(
