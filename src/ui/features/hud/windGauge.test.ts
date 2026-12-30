@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 import { STRONGEST_WIND, windSpeed } from '@/simulation/wind/wind.ts'
 import {
   needleAngle,
+  needleHalfWidth,
   needleLength,
   isStrongWind,
   windKind,
@@ -74,6 +75,12 @@ test.each([
     expect(windKind(headwind, sidewind)).toBe(kind)
   },
 )
+
+test('the needle of a strong wind is at least twice as thick', () => {
+  expect(needleHalfWidth(0, 2)).toBeGreaterThanOrEqual(
+    2 * needleHalfWidth(1.9, 0),
+  )
+})
 
 test('the speed joins the headwind and the side wind', () => {
   expect(windSpeed(3, -4)).toBe(5)

@@ -13,6 +13,11 @@ const BACK_ARC_SHARE = 1.05
 const BACK_PATH = arcPath(BACK_ARC_SHARE)
 const TRACK_PATH = arcPath(1)
 const FREE_PATH = arcPath(FREE_BALANCE_SHARE)
+const FREE_ENDS = [-FREE_BALANCE_SHARE, FREE_BALANCE_SHARE]
+
+function rotationOf(balance: number): string {
+  return `rotate(${balanceAngle(balance)} ${ARC_CENTRE_X} ${ARC_CENTRE_Y})`
+}
 
 export function BalanceGauge({ ref }: { ref: Ref<GaugeHandle> }) {
   const { t } = useTranslation()
@@ -25,10 +30,7 @@ export function BalanceGauge({ ref }: { ref: Ref<GaugeHandle> }) {
         'data-active',
         Math.abs(balance) <= FREE_BALANCE_SHARE,
       )
-      markerRef.current?.setAttribute(
-        'transform',
-        `rotate(${balanceAngle(balance)} ${ARC_CENTRE_X} ${ARC_CENTRE_Y})`,
-      )
+      markerRef.current?.setAttribute('transform', rotationOf(balance))
     },
   }))
 
@@ -61,6 +63,17 @@ export function BalanceGauge({ ref }: { ref: Ref<GaugeHandle> }) {
         strokeWidth="14"
         d={FREE_PATH}
       />
+      {FREE_ENDS.map((balance) => (
+        <rect
+          key={balance}
+          className="fill-foreground"
+          x="198.5"
+          y="46"
+          width="3"
+          height="20"
+          transform={rotationOf(balance)}
+        />
+      ))}
       <rect
         ref={markerRef}
         className="fill-foreground"
