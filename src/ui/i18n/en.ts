@@ -161,7 +161,12 @@ export const en = {
   },
   camera: {
     title: 'Camera',
-    view: { inrun: 'Inrun', flight: 'Flight', landing: 'Landing' },
+    view: {
+      inrun: 'Inrun',
+      flight: 'Flight',
+      beforeLanding: 'Before the landing',
+      landing: 'After the landing',
+    },
     field: {
       distance: 'Distance',
       height: 'Height',

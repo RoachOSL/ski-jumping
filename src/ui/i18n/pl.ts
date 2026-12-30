@@ -163,7 +163,12 @@ export const pl: typeof en = {
   },
   camera: {
     title: 'Kamera',
-    view: { inrun: 'Najazd', flight: 'Lot', landing: 'Lądowanie' },
+    view: {
+      inrun: 'Najazd',
+      flight: 'Lot',
+      beforeLanding: 'Przed lądowaniem',
+      landing: 'Po lądowaniu',
+    },
     field: {
       distance: 'Odległość',
       height: 'Wysokość',
