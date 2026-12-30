@@ -191,6 +191,26 @@ test.each([
   },
 )
 
+test.each([
+  { language: 'en', text: 'a telemark needs a steadier balance' },
+  { language: 'pl', text: 'telemark wymaga lepszej równowagi' },
+] as const)(
+  'promises no clean telemark after a fall off balance ($language)',
+  async ({ language, text }) => {
+    const panel = await renderPanel(language, {
+      ...explanation,
+      result: {
+        ...explanation.result,
+        landingStyle: 'fall',
+        landingFault: 'unsteady-telemark',
+      },
+    })
+
+    expect(panel).toContain(text)
+    expect(panel).not.toMatch(/clean telemark|czysty telemark/)
+  },
+)
+
 const TWO_FEET_ADVICE = 'Two feet are safer here'
 
 test.each([
