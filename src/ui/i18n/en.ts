@@ -16,14 +16,18 @@ export const en = {
     inrun: 'Click on the red line and pull the mouse towards you',
     flight: 'Before the ground push the mouse and click',
   },
-  training: 'Training: show the flight position',
-  clickMark: 'Click mark: show it on the inrun',
+  bestJumps: {
+    title: 'Your best jumps',
+    empty: 'Your jumps will appear here.',
+  },
+  trainingTitle: 'Training',
+  training: 'Show the flight position',
+  clickMark: 'Click mark on the inrun',
   takeOffStrip: {
     title: 'Where you clicked',
     edge: 'edge',
     you: 'you',
   },
-  jumpSettings: 'Jump settings',
   windPreset: 'Wind preset',
   paused: 'Paused – click to go on',
   hud: {
@@ -140,10 +144,11 @@ export const en = {
     copy: 'Copy the values',
   },
   graph: {
-    title: 'Height above the slope',
+    title: 'The jump from the side',
     yours: 'Your jump',
-    best: 'A very good jump',
-    point: '{{distance}} m: {{height}} m above the slope',
+    best: 'A very good jump in this wind',
+    kPoint: 'K-point',
+    hillSize: 'hill size',
   },
 }
 

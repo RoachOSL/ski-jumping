@@ -18,14 +18,18 @@ export const pl: typeof en = {
     inrun: 'Kliknij na czerwonej linii i pociągnij mysz do siebie',
     flight: 'Przed ziemią popchnij mysz i kliknij',
   },
-  training: 'Trening: pokaż pozycję w locie',
-  clickMark: 'Ślad kliknięcia: pokaż na rozbiegu',
+  bestJumps: {
+    title: 'Twoje najlepsze skoki',
+    empty: 'Tu pojawią się Twoje skoki.',
+  },
+  trainingTitle: 'Trening',
+  training: 'Pokaż pozycję w locie',
+  clickMark: 'Ślad kliknięcia na rozbiegu',
   takeOffStrip: {
     title: 'Gdzie było kliknięcie',
     edge: 'próg',
     you: 'ty',
   },
-  jumpSettings: 'Ustawienia skoku',
   windPreset: 'Tryb wiatru',
   paused: 'Pauza – kliknij, aby grać dalej',
   hud: {
@@ -142,10 +146,11 @@ export const pl: typeof en = {
     copy: 'Skopiuj wartości',
   },
   graph: {
-    title: 'Wysokość nad zeskokiem',
+    title: 'Skok z boku',
     yours: 'Twój skok',
-    best: 'Bardzo dobry skok',
-    point: '{{distance}} m: {{height}} m nad zeskokiem',
+    best: 'Bardzo dobry skok przy tym wietrze',
+    kPoint: 'punkt K',
+    hillSize: 'rozmiar skoczni',
   },
 }
 

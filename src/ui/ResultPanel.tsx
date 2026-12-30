@@ -1,21 +1,12 @@
-import type { TFunction } from 'i18next'
-import { Fragment, useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TUNING } from '../content/tuning.ts'
-import type {
-  ExplainedClick,
-  JumpExplanation,
-} from '../simulation/explainJump.ts'
+import type { JumpExplanation } from '../simulation/explainJump.ts'
 import { Button } from './Button.tsx'
+import { JumpProfile } from './JumpProfile.tsx'
+import { MetreTiles } from './MetreTiles.tsx'
+import { createOneDecimalFormat } from './oneDecimalFormat.ts'
 import { Panel } from './Panel.tsx'
-import { FlightGraph } from './FlightGraph.tsx'
 import { TakeOffStrip } from './TakeOffStrip.tsx'
-import {
-  FLIGHT_PARTS,
-  isLeanLate,
-  rateError,
-  type FlightPart,
-} from './flightRating.ts'
 import { chooseFlightTip } from './flightTip.ts'
 
 type ResultPanelProps = {
@@ -25,15 +16,36 @@ type ResultPanelProps = {
   onAgain: () => void
 }
 
-const EXPLAINED_PARTS = [
-  'inrun',
-  'takeOff',
-  ...FLIGHT_PARTS,
-  'landing',
-  'wind',
-] as const
-
 export function ResultPanel({
+  explanation,
+  isRecord,
+  showsClickMark,
+  onAgain,
+}: ResultPanelProps) {
+  return (
+    <Panel
+      className="absolute inset-0 grid grid-cols-[26.875rem_1fr]"
+      aria-labelledby="result-title"
+    >
+      <ResultSide
+        explanation={explanation}
+        isRecord={isRecord}
+        showsClickMark={showsClickMark}
+        onAgain={onAgain}
+      />
+      <div className="grid min-h-0 grid-rows-[1fr_auto]">
+        <JumpProfile
+          path={explanation.path}
+          bestPath={explanation.bestPath}
+          distance={explanation.result.distance}
+        />
+        <MetreTiles explanation={explanation} />
+      </div>
+    </Panel>
+  )
+}
+
+function ResultSide({
   explanation,
   isRecord,
   showsClickMark,
@@ -42,62 +54,49 @@ export function ResultPanel({
   const { t, i18n } = useTranslation()
   const againRef = useRef<HTMLButtonElement>(null)
   const { result, takeOffClick } = explanation
-  const distanceFormat = new Intl.NumberFormat(i18n.language, {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  })
+  const distanceFormat = createOneDecimalFormat(i18n.language)
 
   useEffect(() => {
     againRef.current?.focus()
   }, [])
 
   return (
-    <Panel
-      className="absolute top-18 right-4 max-h-[calc(100dvh-88px)] w-100 overflow-auto rounded-[14px] p-5"
-      aria-labelledby="result-title"
-    >
+    <div className="flex min-h-0 flex-col gap-5 overflow-auto px-7.5 py-8">
       <h2 id="result-title" className="sr-only">
         {t('result.title')}
       </h2>
-      <p className="m-0 text-5xl/[1.1] font-bold">
-        {t('result.length', { metres: distanceFormat.format(result.distance) })}
+      <p className="m-0 text-[5.75rem]/none font-extrabold italic tabular-nums whitespace-nowrap">
+        {t('result.length', {
+          metres: distanceFormat.format(result.distance),
+        })}
       </p>
-      <p className="m-0">{t(`result.landing.${result.landingStyle}`)}</p>
+      <p className="m-0 text-2xl font-bold">
+        {t(`result.landing.${result.landingStyle}`)}
+      </p>
       {result.fallCause && (
-        <p className="m-0">{t(`result.fallCause.${result.fallCause}`)}</p>
+        <p className="m-0 text-lg">
+          {t(`result.fallCause.${result.fallCause}`)}
+        </p>
       )}
-      {isRecord && <p className="m-0 text-primary">{t('result.record')}</p>}
-      <dl className="my-3.5 grid grid-cols-[auto_1fr] gap-x-3.5 gap-y-1">
-        <dt className="text-muted-foreground">{t('result.takeOff')}</dt>
-        <dd className="m-0 text-right">
-          {describeTakeOff(takeOffClick, distanceFormat, t)}
-        </dd>
-        {FLIGHT_PARTS.map((part) => (
-          <Fragment key={part}>
-            <dt className="text-muted-foreground">
-              {t(`result.part.${part}`)}
-            </dt>
-            <dd className="m-0 text-right">
-              {describeFlightPart(explanation, part, t)}
-            </dd>
-          </Fragment>
-        ))}
-      </dl>
+      {isRecord && (
+        <p className="m-0 w-fit bg-primary px-4 py-1.5 text-lg font-bold text-primary-foreground">
+          {t('result.record')}
+        </p>
+      )}
       {showsClickMark && takeOffClick && <TakeOffStrip x={takeOffClick.x} />}
-      <MetresTable metres={explanation.metres} />
       <FlightTip explanation={explanation} />
-      <FlightGraph path={explanation.path} bestPath={explanation.bestPath} />
-      <div className="sticky -bottom-5 -mx-5 -mb-5 bg-background px-5 pt-2.5 pb-5">
+      <div className="mt-auto">
         <Button
           ref={againRef}
           type="button"
           variant="primary"
+          className="h-16 w-full text-xl"
           onClick={onAgain}
         >
           {t('result.again')}
         </Button>
       </div>
-    </Panel>
+    </div>
   )
 }
 
@@ -108,75 +107,7 @@ function FlightTip({ explanation }: Pick<ResultPanelProps, 'explanation'>) {
     return null
   }
   const moment = t(`result.tip.moment.${tip.moment}`)
-  return <p className="my-3.5">{t(`result.tip.${tip.mistake}`, { moment })}</p>
-}
-
-function MetresTable({ metres }: Pick<JumpExplanation, 'metres'>) {
-  const { t, i18n } = useTranslation()
-  const metreFormat = new Intl.NumberFormat(i18n.language, {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-    signDisplay: 'exceptZero',
-  })
-
   return (
-    <table className="w-full border-collapse tabular-nums">
-      <caption className="pb-1 text-left font-semibold">
-        {t('result.metres')}
-      </caption>
-      <tbody>
-        {EXPLAINED_PARTS.map((part) => (
-          <tr key={part}>
-            <th
-              className="px-0 py-0.75 text-left font-normal text-muted-foreground"
-              scope="row"
-            >
-              {t(`result.part.${part}`)}
-            </th>
-            <td className="text-right">
-              {t('result.length', { metres: metreFormat.format(metres[part]) })}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <p className="m-0 text-lg">{t(`result.tip.${tip.mistake}`, { moment })}</p>
   )
-}
-
-function describeTakeOff(
-  click: ExplainedClick | null,
-  distanceFormat: Intl.NumberFormat,
-  t: TFunction,
-): string {
-  if (!click) {
-    return t('result.noTakeOff')
-  }
-  if (Math.abs(click.error) <= TUNING.perfectTakeOffTimeError) {
-    return t('result.onTime')
-  }
-  const timing = click.error < 0 ? 'early' : 'late'
-  const text = t(`result.${timing}`, {
-    metres: distanceFormat.format(Math.abs(click.x)),
-    milliseconds: Math.round(Math.abs(click.error) * 1000),
-  })
-  return click.isCounted ? text : t('result.withoutPush', { text })
-}
-
-function describeFlightPart(
-  explanation: JumpExplanation,
-  part: FlightPart,
-  t: TFunction,
-): string {
-  const errors = explanation[part]
-  if (!errors) {
-    return t('result.notRated')
-  }
-  const rating = rateError(errors.whole, part)
-  if (rating.mistake) {
-    return t(`result.rating.${rating.grade}.${rating.mistake}`)
-  }
-  const text = t(`result.rating.${rating.grade}`)
-  return part === 'position' && isLeanLate(explanation.leanDelay, rating)
-    ? t('result.rating.late', { text })
-    : text
 }
