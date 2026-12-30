@@ -7,6 +7,11 @@ const CROSS_PATH = 'M11 0V20M0 10H30'
 const CROSS_WIDTH = 5
 const INNER_CROSS_WIDTH = 2.4
 
+const FLAG_SIZES = {
+  normal: 'h-5.5 w-8.25',
+  large: 'h-7.5 w-11.25',
+}
+
 type FlagDrawing =
   | { stripes: string[]; shield?: boolean }
   | { ground: string; cross: string; innerCross?: string }
@@ -20,13 +25,15 @@ const FLAGS: Record<CountryCode, FlagDrawing> = {
   SLO: { stripes: ['#fff', '#005da4', '#ed1c24'], shield: true },
 }
 
-export function Country({ code }: { code: CountryCode }) {
+type CountryProps = { code: CountryCode; size?: keyof typeof FLAG_SIZES }
+
+export function Country({ code, size = 'normal' }: CountryProps) {
   const { t } = useTranslation()
   return (
     <span className="inline-flex items-center gap-2.5 align-middle">
       <svg
         viewBox="0 0 30 20"
-        className="h-5.5 w-8.25 shrink-0 outline-1 outline-foreground/25"
+        className={`shrink-0 outline-1 outline-foreground/25 ${FLAG_SIZES[size]}`}
         role="img"
         aria-label={t(`country.${code}`)}
       >

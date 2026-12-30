@@ -89,15 +89,28 @@ test('a competition jump gives no training help', async ({ page }) => {
   expect(await flightHelp.evaluate(({ wasShown }) => wasShown)).toBe(false)
 })
 
+test('a fall in a competition is shown with the marks of the judges', async ({
+  page,
+}) => {
+  const result = page.getByRole('region', { name: 'Result' })
+  await page.goto('/')
+  await chooseMode(page, 'Competition')
+  await leaveTheBar(page)
+
+  await expect(result).toBeVisible({ timeout: 60_000 })
+  await expect(result.getByText('Fall', { exact: true })).toBeVisible()
+  await expect(
+    page.getByRole('list', { name: 'Judges’ marks' }).getByRole('listitem'),
+  ).toHaveCount(5)
+})
+
 test('the next jump of a competition is also a competition jump', async ({
   page,
 }) => {
   await page.goto('/')
   await chooseMode(page, 'Competition')
   await leaveTheBar(page)
-  await page
-    .getByRole('button', { name: 'Jump again' })
-    .click({ timeout: 60_000 })
+  await page.getByRole('button', { name: 'Next' }).click({ timeout: 60_000 })
 
   await expect(leadersOf(page)).toBeVisible()
   await expect(page.getByText(/^\d+\.\d m\/s$/)).toHaveText('0.5 m/s')
