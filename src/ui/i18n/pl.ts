@@ -93,9 +93,9 @@ export const pl: typeof en = {
       'late-landing': 'Kliknięcie za późno, tuż nad ziemią',
       'hard-landing': 'Zbyt mocne uderzenie o ziemię',
       'hard-telemark':
-        'Za mocne uderzenie na telemark: skok był bardzo długi albo kliknięcie za wczesne. Taki skok ląduj na dwie nogi: kliknij bez ruchu myszą do przodu',
+        'Za mocne uderzenie na telemark, nawet przy idealnej równowadze. Taki skok ląduj na dwie nogi: kliknij bez ruchu myszą do przodu',
       'unsteady-telemark':
-        'Telemark przy tak mocnym uderzeniu wymaga prawie idealnej równowagi. Wyrównaj ją przed ziemią albo ląduj na dwie nogi',
+        'Za duże wychylenie na telemark przy tak mocnym uderzeniu. Wyrównaj równowagę przed ziemią albo ląduj na dwie nogi',
     },
     early: '{{milliseconds}} ms za wcześnie, {{metres}} m przed progiem',
     late: 'próg przestrzelony o {{metres}} m, {{milliseconds}} ms za późno',
