@@ -28,7 +28,7 @@ export function JumpModeSwitch({ mode, onChange }: JumpModeSwitchProps) {
               onChange(option)
             }
           }}
-          className="cursor-pointer border-0 bg-transparent px-5 text-lg font-bold text-foreground hover:bg-highlight aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:outline-3 focus-visible:outline-ring"
+          className="cursor-pointer border-0 bg-transparent px-5 text-lg font-bold text-foreground hover:bg-highlight aria-pressed:bg-primary aria-pressed:text-primary-foreground forced-colors:aria-pressed:underline focus-visible:outline-3 focus-visible:outline-ring"
         >
           {t(`mode.${option}`)}
         </button>
