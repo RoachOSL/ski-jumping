@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { LARGE_HILL } from '../../content/hill.ts'
 import { TUNING } from '../../content/tuning.ts'
 import { CALM, WIND_DAYS } from '../../content/wind.ts'
-import { STRONG_WIND } from '../../test/winds.ts'
+import { steadyHeadwind, STRONG_WIND } from '../../test/winds.ts'
 import {
   findLengthProblems,
   measureLengths,
@@ -41,6 +41,44 @@ test('one pull held through the whole flight is clearly shorter than corrections
 
   expect(medianOf(null) - bestHeld).toBeGreaterThanOrEqual(
     SMALLEST_GAIN_FROM_CORRECTIONS,
+  )
+})
+
+describe('ignoring the wind', () => {
+  const medianLoss = (headwind: number) => {
+    const windySetup = { ...setup, wind: steadyHeadwind(headwind) }
+    const medianOf = (ignoresWind: boolean) =>
+      measureLengths(
+        playManyJumps(
+          windySetup,
+          { ...TEST_PLAYERS.perfect, ignoresWind },
+          JUMPS_PER_PULL,
+        ),
+      ).median
+    return medianOf(false) - medianOf(true)
+  }
+
+  test.each([
+    { wind: 'a medium headwind', headwind: 1.5 },
+    { wind: 'a strong tailwind', headwind: -1.5 },
+  ])('costs a few metres in $wind', ({ headwind }) => {
+    const loss = medianLoss(headwind)
+
+    expect(loss).toBeGreaterThanOrEqual(2)
+    expect(loss).toBeLessThanOrEqual(12)
+  })
+
+  test('costs nothing without wind', () => {
+    expect(medianLoss(0)).toBe(0)
+  })
+})
+
+test('a jumper in the best position can still make a telemark in a strong tailwind', () => {
+  const windySetup = { ...setup, wind: steadyHeadwind(-2.5) }
+  const jumps = playManyJumps(windySetup, TEST_PLAYERS.perfect, JUMPS_PER_PULL)
+
+  expect(new Set(jumps.map((jump) => jump.result?.landingStyle))).toEqual(
+    new Set(['telemark']),
   )
 })
 

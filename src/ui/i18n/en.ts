@@ -141,6 +141,12 @@ export const en = {
         middle: 'In the middle of the flight',
         end: 'At the end of the flight',
       },
+      ignoredWind: {
+        headwind:
+          'There was a headwind. In such a wind pull the mouse further back than without wind.',
+        tailwind:
+          'There was a tailwind. In such a wind pull the mouse back less than without wind.',
+      },
       upright: '{{moment}} you were too upright.',
       flat: '{{moment}} you were too flat.',
       left: '{{moment}} you leaned too far to the left.',

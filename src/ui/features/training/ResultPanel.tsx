@@ -106,8 +106,11 @@ function FlightTip({ explanation }: Pick<ResultPanelProps, 'explanation'>) {
   if (!tip) {
     return null
   }
-  const moment = t(`result.tip.moment.${tip.moment}`)
-  return (
-    <p className="m-0 text-lg">{t(`result.tip.${tip.mistake}`, { moment })}</p>
-  )
+  const text =
+    'ignoredWind' in tip
+      ? t(`result.tip.ignoredWind.${tip.ignoredWind}`)
+      : t(`result.tip.${tip.mistake}`, {
+          moment: t(`result.tip.moment.${tip.moment}`),
+        })
+  return <p className="m-0 text-lg">{text}</p>
 }

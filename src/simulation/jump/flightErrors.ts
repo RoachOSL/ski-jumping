@@ -24,6 +24,6 @@ function summarize(errors: number[]): FlightError {
   return { mean: meanOf(errors), size: Math.sqrt(meanSquare) }
 }
 
-function meanOf(values: number[]): number {
+export function meanOf(values: number[]): number {
   return values.reduce((total, value) => total + value, 0) / values.length
 }
