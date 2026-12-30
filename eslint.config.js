@@ -262,7 +262,7 @@ const folderSize = {
     return {
       Program(node) {
         const codeFiles = readdirSync(path.dirname(context.filename))
-          .filter((name) => /(?<!\.test)\.tsx?$/.test(name))
+          .filter((name) => /(?<!\.(test|spec))\.tsx?$/.test(name))
           .sort()
         const isFirstFile = path.basename(context.filename) === codeFiles[0]
         if (isFirstFile && codeFiles.length > limit) {
@@ -285,6 +285,16 @@ function forbidImports(folder, patterns) {
       '@typescript-eslint/no-restricted-imports': ['error', { patterns }],
     },
   }
+}
+
+function forbidOtherFeatures(folder, wayOut) {
+  return forbidImports(folder, [
+    {
+      group: ['**/features/**', '**/app/**', wayOut],
+      message:
+        'A feature knows no other feature. Share it or join them in app.',
+    },
+  ])
 }
 
 function forbidFolders(folders, message, allowTypeImports = false) {
@@ -429,13 +439,8 @@ export default defineConfig([
       'Drawing only reads the simulation.',
     ),
   ]),
-  forbidImports('ui/features', [
-    {
-      group: ['**/features/**', '**/app/**', '../**'],
-      message:
-        'A feature knows no other feature. Share it or join them in app.',
-    },
-  ]),
+  forbidOtherFeatures('ui/features', '../**'),
+  forbidOtherFeatures('ui/features/*/*', '../../**'),
   forbidImports('ui/shared', [
     forbidFolders(['features', 'app'], 'Shared parts know no feature.'),
   ]),
