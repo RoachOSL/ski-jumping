@@ -37,12 +37,13 @@ export function App() {
       )}
       <Button
         type="button"
-        className="absolute top-4 right-4"
+        className="absolute top-6 right-6 h-12 min-w-14"
+        aria-label={t('switchLanguage')}
         onClick={() =>
           void chooseLanguage(i18n.language === 'pl' ? 'en' : 'pl')
         }
       >
-        {t('switchLanguage')}
+        {t('otherLanguage')}
       </Button>
     </main>
   )

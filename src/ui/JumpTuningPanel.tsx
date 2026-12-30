@@ -87,14 +87,14 @@ export function JumpTuningPanel() {
   }
 
   return (
-    <Panel as="details" className="rounded-[10px] px-4 py-2.5 text-sm/normal">
+    <Panel as="details" className="px-4 py-2.5 text-sm/normal">
       <summary className="cursor-pointer">{t('tuning.title')}</summary>
       <p className="my-2 text-muted-foreground">{t('tuning.nextJump')}</p>
-      <fieldset className="my-2 grid gap-2 rounded-lg border border-border">
+      <fieldset className="my-2 grid gap-2 border border-border">
         <legend>{t('tuning.physics')}</legend>
         {physicsSliders()}
       </fieldset>
-      <fieldset className="my-2 grid gap-2 rounded-lg border border-border">
+      <fieldset className="my-2 grid gap-2 border border-border">
         <legend>{t('tuning.controls')}</legend>
         {controlSliders()}
       </fieldset>
@@ -114,7 +114,7 @@ export function JumpTuningPanel() {
       {copyStatus === 'manual' && (
         <textarea
           aria-label={t('tuning.copy')}
-          className="w-full rounded-lg border border-border bg-background p-2 font-mono"
+          className="w-full border border-border bg-background p-2 font-mono"
           rows={6}
           value={exportText}
           readOnly

@@ -89,7 +89,7 @@ export type Jump = {
   advance: (command: Command) => void
 }
 
-export function isRiding(phase: Phase): boolean {
+export function isRiding(phase: Phase): phase is 'inrun' | 'flight' {
   return phase === 'inrun' || phase === 'flight'
 }
 

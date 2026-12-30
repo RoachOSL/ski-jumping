@@ -1,5 +1,6 @@
 export const en = {
   title: 'Ski jumping',
+  otherLanguage: 'PL',
   switchLanguage: 'PL – przełącz na polski',
   smallScreen: {
     title: 'The game needs a larger window',
@@ -12,12 +13,8 @@ export const en = {
   },
   hint: {
     gate: 'Click to leave the bar',
-    inrun:
-      'Counter the shaking of the skis, it slows you down. Click on the red line and pull the mouse back',
-    flight:
-      'Pull the mouse to open the skis. Before the ground push it and click',
-    trainingFlight:
-      'Pull the mouse, keep the marker in the bright field. Before the ground push it and click',
+    inrun: 'Click on the red line and pull the mouse towards you',
+    flight: 'Before the ground push the mouse and click',
   },
   training: 'Training: show the flight position',
   clickMark: 'Click mark: show it on the inrun',

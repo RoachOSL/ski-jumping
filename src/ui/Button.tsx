@@ -6,11 +6,11 @@ type ButtonProps = ComponentProps<'button'> & {
 
 const VARIANTS = {
   default:
-    'rounded-lg border border-border bg-background px-4.5 py-2.5 text-foreground hover:border-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground',
+    'border-0 bg-panel px-4.5 py-2.5 font-bold text-foreground backdrop-blur-[9px] hover:bg-highlight hover:bg-none',
   primary:
-    'rounded-lg border border-primary bg-primary px-4.5 py-2.5 text-primary-foreground',
+    'border-0 bg-primary px-4.5 py-2.5 font-extrabold text-primary-foreground hover:brightness-90',
   overlay:
-    'absolute inset-0 w-full border-0 bg-overlay px-4.5 py-2.5 text-[28px] text-foreground',
+    'absolute inset-0 w-full border-0 bg-overlay px-4.5 py-2.5 text-3xl font-bold text-primary-foreground',
 }
 
 export function Button({

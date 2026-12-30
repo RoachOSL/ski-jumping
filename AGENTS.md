@@ -27,7 +27,7 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 
 ## Commands
 
-- `npm run dev` starts the game. Only there is a "Camera" panel, on the start and the result screen, that changes the camera while the game runs.
+- `npm run dev` starts the game. Only there is a "Camera" panel, on the start screen, that changes the camera while the game runs.
 - `npm run lint`, `npm run format:check`, `npm test`, `npm run build`; one test file: `npm test -- src/simulation/jump.test.ts`
 - `npm run simulate` lets the test players make thousands of jumps and prints the lengths, in about 15 seconds.
 - `npm run e2e` builds the game and plays it in Edge.

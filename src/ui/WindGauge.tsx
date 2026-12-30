@@ -1,14 +1,11 @@
 import { useImperativeHandle, useRef, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { windSpeed, type WindVector } from '../simulation/wind.ts'
+import { windSpeed } from '../simulation/wind.ts'
+import type { GaugeHandle } from './gaugeHandle.ts'
 import { flagAngle, flagLength, windKind } from './windFlag.ts'
 import { writeText } from './writeText.ts'
 
-export type WindGaugeHandle = {
-  update: (wind: WindVector) => void
-}
-
-export function WindGauge({ ref }: { ref: Ref<WindGaugeHandle> }) {
+export function WindGauge({ ref }: { ref: Ref<GaugeHandle> }) {
   const { t } = useTranslation()
   const gaugeRef = useRef<HTMLDivElement>(null)
   const flagRef = useRef<SVGPathElement>(null)

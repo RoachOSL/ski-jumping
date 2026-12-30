@@ -2,6 +2,7 @@ import type { en, enTuning } from './en.ts'
 
 export const pl: typeof en = {
   title: 'Skoki narciarskie',
+  otherLanguage: 'EN',
   switchLanguage: 'EN – switch to English',
   smallScreen: {
     title: 'Gra potrzebuje większego okna',
@@ -14,12 +15,8 @@ export const pl: typeof en = {
   },
   hint: {
     gate: 'Kliknij, aby ruszyć z belki',
-    inrun:
-      'Kontruj drżenie nart, bo zwalnia. Kliknij na czerwonej linii i pociągnij mysz do siebie',
-    flight:
-      'Pociągnij mysz, aby rozłożyć narty. Przed ziemią popchnij ją i kliknij',
-    trainingFlight:
-      'Pociągnij mysz i trzymaj znacznik w jasnym polu. Przed ziemią popchnij ją i kliknij',
+    inrun: 'Kliknij na czerwonej linii i pociągnij mysz do siebie',
+    flight: 'Przed ziemią popchnij mysz i kliknij',
   },
   training: 'Trening: pokaż pozycję w locie',
   clickMark: 'Ślad kliknięcia: pokaż na rozbiegu',
