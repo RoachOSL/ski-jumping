@@ -5,7 +5,8 @@ import { steadyHeadwind } from '../../test/winds.ts'
 import { createHill } from './hill.ts'
 import type { JumpResult, JumpSetup } from './jump.ts'
 import { judgeTelemark } from './telemark.ts'
-import { playJump, replayJump, TEST_PLAYERS } from './testPlayers.ts'
+import { playJump } from './computerPlayer.ts'
+import { replayJump, TEST_PLAYERS } from './testPlayers.ts'
 
 const hill = createHill(LARGE_HILL)
 const STEADY = 0

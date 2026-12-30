@@ -19,7 +19,7 @@ export type PathPoint = { distance: number; height: number }
 
 export type ExplainedClick = { error: number; x: number; isCounted: boolean }
 
-type Trace = {
+export type MeasuredJump = {
   result: JumpResult
   takeOffClick: ExplainedClick | null
   leanDelay: number | null
@@ -29,7 +29,7 @@ type Trace = {
   path: PathPoint[]
 }
 
-export type JumpExplanation = Trace & {
+export type JumpExplanation = MeasuredJump & {
   seed: number
   metres: {
     inrun: number
@@ -56,10 +56,10 @@ export function explainJump(
   commands: Command[],
   calmWind: WindSetting,
 ): JumpExplanation {
-  const actual = replayAndMeasure(setup, commands)
+  const actual = measureJump(setup, commands)
   const inTimeWithPerfectInrun = skipLostInrunTime(setup, commands)
   const replayWithPerfect = (perfect: Partial<Perfection>) =>
-    replayAndMeasure(
+    measureJump(
       { ...setup, perfect },
       perfect.inrun ? inTimeWithPerfectInrun : commands,
     )
@@ -68,7 +68,7 @@ export function explainJump(
   const withInrun = replayWithPerfect(PERFECT_INRUN_TOO)
   const withPosition = replayWithPerfect(PERFECT_POSITION_TOO)
   const best = replayWithPerfect(PERFECT_BALANCE_TOO)
-  const bestWithoutWind = replayAndMeasure(
+  const bestWithoutWind = measureJump(
     { ...setup, wind: calmWind, perfect: PERFECT_BALANCE_TOO },
     inTimeWithPerfectInrun,
   )
@@ -103,7 +103,10 @@ function countStepsToEdge(setup: JumpSetup, commands: Command[]): number {
   })
 }
 
-function replayAndMeasure(setup: JumpSetup, commands: Command[]): Trace {
+export function measureJump(
+  setup: JumpSetup,
+  commands: Command[],
+): MeasuredJump {
   const { state, advance } = createJump(setup)
   const lastCommand = commands.at(-1) ?? NO_COMMAND
   const path: PathPoint[] = []
@@ -173,10 +176,10 @@ function isSettledInFlight(state: JumpState): boolean {
   )
 }
 
-function lossBetween(jump: Trace, improvedJump: Trace): number {
+function lossBetween(jump: MeasuredJump, improvedJump: MeasuredJump): number {
   return Math.min(0, distanceOf(jump) - distanceOf(improvedJump))
 }
 
-function distanceOf(jump: Trace): number {
+function distanceOf(jump: MeasuredJump): number {
   return jump.result.exactDistance
 }

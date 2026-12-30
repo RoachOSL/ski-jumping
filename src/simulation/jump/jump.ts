@@ -71,6 +71,7 @@ export type JumpSetup = {
   wind: WindSetting
   seed: number
   windStart?: number
+  windSeed?: number
   step?: number
   perfect?: Partial<Perfection>
 }
@@ -160,7 +161,9 @@ export function createJump(setup: JumpSetup): Jump {
   const random = createRandom(setup.seed)
   const inrunDrift = createOscillation(random)
   const flightDrift = createOscillation(random)
-  const sampleWind = createWindField(wind, random)
+  const windRandom =
+    setup.windSeed === undefined ? random : createRandom(setup.windSeed)
+  const sampleWind = createWindField(wind, windRandom)
   const inrunTug = createInrunTug(random, tuning)
 
   const position: TrackSample = { x: 0, y: 0, slope: 0, curvature: 0 }

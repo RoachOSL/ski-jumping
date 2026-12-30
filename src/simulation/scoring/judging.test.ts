@@ -10,7 +10,8 @@ import type { FlightErrors } from '../jump/flightErrors.ts'
 import { createHill } from '../jump/hill.ts'
 import type { JumpSetup, LandingStyle } from '../jump/jump.ts'
 import { giveMarks, type JudgedJump } from './judging.ts'
-import { playJump, TEST_PLAYERS } from '../jump/testPlayers.ts'
+import { playJump } from '../jump/computerPlayer.ts'
+import { TEST_PLAYERS } from '../jump/testPlayers.ts'
 
 const JUDGE_COUNT = 5
 const NO_JUDGE_DIFFERENCE = { ...JUDGING, largestJudgeDifference: 0 }

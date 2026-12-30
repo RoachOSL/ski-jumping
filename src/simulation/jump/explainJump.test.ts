@@ -6,7 +6,8 @@ import { GUSTY_WIND, steadyHeadwind } from '../../test/winds.ts'
 import { explainJump } from './explainJump.ts'
 import { createHill } from './hill.ts'
 import { createJump, STEP, type Command, type JumpSetup } from './jump.ts'
-import { playJump, TEST_PLAYERS } from './testPlayers.ts'
+import { playJump } from './computerPlayer.ts'
+import { TEST_PLAYERS } from './testPlayers.ts'
 
 const LATE_CLICK_STEPS = 12
 const hill = createHill(LARGE_HILL)

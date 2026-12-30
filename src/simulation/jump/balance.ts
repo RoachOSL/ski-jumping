@@ -1,7 +1,8 @@
 import type { WindDay } from '../../content/wind.ts'
 import type { JumpSetup, JumpState } from './jump.ts'
 import { createRandom } from '../random.ts'
-import { playJump, type PlayerSkill } from './testPlayers.ts'
+import { playJump, type PlayerSkill } from './computerPlayer.ts'
+import type { TestPlayerId } from './testPlayers.ts'
 import { drawWindOfDay } from '../wind/windDay.ts'
 
 export const JUMPS_PER_PLAYER = 250
@@ -24,7 +25,7 @@ type ExpectedLengths = {
   bestTenth: number
 }
 
-const EXPECTED_WITHOUT_WIND: Record<PlayerSkill['id'], ExpectedLengths> = {
+const EXPECTED_WITHOUT_WIND: Record<TestPlayerId, ExpectedLengths> = {
   basic: {
     worstTenth: 60,
     shortestMedian: 80,
@@ -91,7 +92,7 @@ export function measureLengths(jumps: JumpState[]): Lengths {
 }
 
 export function findLengthProblems(
-  id: PlayerSkill['id'],
+  id: TestPlayerId,
   { worstTenth, median, bestTenth }: Lengths,
 ): string[] {
   const expected = EXPECTED_WITHOUT_WIND[id]
