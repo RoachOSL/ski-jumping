@@ -9,6 +9,7 @@ import {
 
 const ONE_RIVAL_BEFORE_PLAYER = 0.85
 const TWO_RIVALS_BEFORE_PLAYER = 0.35
+const LONGER_THAN_RESULT_VIEW_MILLISECONDS = 6000
 const SHORTEST_OWN_JUMP_MILLISECONDS = 6000
 
 async function startCompetition(page: Page, draw: number) {
@@ -54,6 +55,24 @@ test('the next rival jumps after the result of the previous one', async ({
   await expect(
     page.getByRole('button', { name: 'Skip this jump' }),
   ).toBeVisible()
+  await expect(rival).not.toHaveText(firstRival)
+})
+
+test('the next rival starts without a key when the window has focus', async ({
+  page,
+}) => {
+  await startCompetition(page, TWO_RIVALS_BEFORE_PLAYER)
+  const rival = page.getByRole('heading', { level: 2 }).first()
+  const firstRival = await rival.innerText()
+  await skipJump(page)
+  await expect(resultOf(page)).toBeVisible()
+
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+  await page.waitForTimeout(LONGER_THAN_RESULT_VIEW_MILLISECONDS)
+  await expect(resultOf(page)).toBeVisible()
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+
+  await expect(resultOf(page)).toBeHidden({ timeout: 15_000 })
   await expect(rival).not.toHaveText(firstRival)
 })
 

@@ -125,6 +125,20 @@ test('a competition waits while the player trains', async ({ page }) => {
   expect(await leaders.innerText()).toBe(shownLeaders)
 })
 
+test('a competition goes on when the player does not confirm its end', async ({
+  page,
+}) => {
+  await startCompetition(page)
+  await skipToOwnJump(page)
+  const dialog = page.getByRole('dialog', { name: 'End this competition?' })
+  await page.getByRole('button', { name: 'End competition' }).click()
+
+  await dialog.getByRole('button', { name: 'Keep jumping' }).click()
+
+  await expect(dialog).toBeHidden()
+  await leaveTheBar(page)
+})
+
 test('an ended competition leads to a free jump and the next one is new', async ({
   page,
 }) => {
@@ -135,6 +149,7 @@ test('an ended competition leads to a free jump and the next one is new', async 
   await skipToOwnJump(page)
 
   await page.getByRole('button', { name: 'End competition' }).click()
+  await page.getByRole('button', { name: 'End it' }).click()
   await expect(tableOf(page, 'Your best free jumps')).toBeVisible()
   await chooseMode(page, 'Competition')
   await skipToOwnJump(page)

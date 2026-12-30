@@ -12,6 +12,7 @@ import { JumpEnd } from './JumpEnd.tsx'
 import type { JumpMode } from './JumpModeSwitch.tsx'
 import { Notice } from './Notice.tsx'
 import { RestartHint } from './RestartHint.tsx'
+import { useAutomaticNext } from './useAutomaticNext.ts'
 import { useGame } from './useGame.ts'
 import { drawFreeJump, useJumpModes } from './useJumpModes.ts'
 import { useShownExplanation } from './useShownExplanation.ts'
@@ -22,7 +23,6 @@ const NO_AIDS: JumpAids = { training: false, clickMark: false }
 type GameViewProps = { isCovered: boolean }
 
 export function GameView({ isCovered }: GameViewProps) {
-  const { t } = useTranslation()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const hudRef = useRef<GaugeHandle>(null)
   const [mode, setMode] = useState<JumpMode>('free-jump')
@@ -43,7 +43,9 @@ export function GameView({ isCovered }: GameViewProps) {
   const showsRidingHints = isTraining && isRiding(phase)
   const goOn = () => modes.goOn(shownExplanation)
   useGameKey(RESTART_KEY, showsRidingHints && !isCovered, goOn)
-  useGameKey(NEXT_KEY, shownExplanation !== null && !isCovered, goOn)
+  const canGoOn = shownExplanation !== null && !isCovered
+  useGameKey(NEXT_KEY, canGoOn, goOn)
+  useAutomaticNext(canGoOn && modes.goesOnByItself, goOn)
 
   if (game.hasLostGraphics) {
     return <GraphicsLostNotice />
@@ -85,13 +87,20 @@ export function GameView({ isCovered }: GameViewProps) {
         />
       )}
       {isPaused ? (
-        <Button type="button" variant="overlay" onClick={game.resume}>
-          {t('paused')}
-        </Button>
+        <PausedOverlay onResume={game.resume} />
       ) : (
         <WatchControls watching={game} modes={modes} isJumping={!explanation} />
       )}
     </div>
+  )
+}
+
+function PausedOverlay({ onResume }: { onResume: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <Button variant="overlay" onClick={onResume}>
+      {t('paused')}
+    </Button>
   )
 }
 

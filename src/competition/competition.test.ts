@@ -14,6 +14,7 @@ import {
   createCompetition,
   findNextJump,
   isPlayerStillToJump,
+  isRivalFollowedByRival,
   isRoundFinished,
   placeOfLastJump,
   playRivals,
@@ -88,6 +89,32 @@ describe('the order of the starts', () => {
 
     expect(findNextJump(finished)).toBeNull()
     expect(() => addJump(finished, jumpOf(120))).toThrow('already finished')
+  })
+})
+
+describe('a rival followed by a rival', () => {
+  const [rival, otherRival] = RIVALS
+
+  test.each([
+    { order: [rival, otherRival, PLAYER], expected: true, next: 'a rival' },
+    { order: [rival, PLAYER, otherRival], expected: false, next: 'the player' },
+    { order: [rival], expected: false, next: 'the end of the round' },
+  ])('after a rival comes $next', ({ order, expected }) => {
+    const competition = {
+      ...createCompetition(1),
+      firstRoundOrder: order.filter((athlete) => athlete !== undefined),
+    }
+
+    expect(isRivalFollowedByRival(competition)).toBe(expected)
+  })
+
+  test('the jump of the player does not count as a jump of a rival', () => {
+    const competition = {
+      ...createCompetition(1),
+      firstRoundOrder: [PLAYER, ...RIVALS],
+    }
+
+    expect(isRivalFollowedByRival(competition)).toBe(false)
   })
 })
 

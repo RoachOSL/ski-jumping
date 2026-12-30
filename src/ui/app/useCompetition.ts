@@ -5,6 +5,7 @@ import {
   findNextJump,
   isPlayerStillToJump,
   isRival,
+  isRivalFollowedByRival,
   isRoundFinished,
   playRivals,
   recordRivalJump,
@@ -75,6 +76,10 @@ export function useCompetition(game: CompetitionGame) {
     isRoundOver,
     watchedRival:
       next && !isRoundOver && isRival(next.athlete) ? next.athlete : null,
+    goesOnByItself:
+      competition !== null &&
+      !isRoundOver &&
+      isRivalFollowedByRival(competition),
     isPlayerStillToJump:
       competition !== null && isPlayerStillToJump(competition),
     enterCompetition,
