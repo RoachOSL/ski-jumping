@@ -93,7 +93,7 @@ export const en = {
       'hard-telemark':
         'Too hard for a telemark: the jump was very long or the click came too early. Land such a jump on two feet: click without moving the mouse forward',
       'unsteady-telemark':
-        'This far down the hill a telemark needs almost perfect balance. Centre it before the ground or land on two feet',
+        'A telemark with such a hard impact needs almost perfect balance. Centre it before the ground or land on two feet',
     },
     early: '{{milliseconds}} ms too early, {{metres}} m before the edge',
     late: 'overshot the edge by {{metres}} m, {{milliseconds}} ms too late',

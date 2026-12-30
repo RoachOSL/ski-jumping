@@ -95,7 +95,7 @@ export const pl: typeof en = {
       'hard-telemark':
         'Za mocne uderzenie na telemark: skok był bardzo długi albo kliknięcie za wczesne. Taki skok ląduj na dwie nogi: kliknij bez ruchu myszą do przodu',
       'unsteady-telemark':
-        'Tak daleki telemark wymaga prawie idealnej równowagi. Wyrównaj ją przed ziemią albo ląduj na dwie nogi',
+        'Telemark przy tak mocnym uderzeniu wymaga prawie idealnej równowagi. Wyrównaj ją przed ziemią albo ląduj na dwie nogi',
     },
     early: '{{milliseconds}} ms za wcześnie, {{metres}} m przed progiem',
     late: 'próg przestrzelony o {{metres}} m, {{milliseconds}} ms za późno',
