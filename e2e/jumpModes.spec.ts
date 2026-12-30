@@ -53,6 +53,26 @@ async function clearWindSpeed(page: Page) {
   })
 }
 
+function resultOf(page: Page) {
+  return page.getByRole('region', { name: 'Result' })
+}
+
+async function jumpAndReadJudges(page: Page) {
+  const flags = resultOf(page)
+    .getByRole('list', { name: 'Judges’ marks' })
+    .getByRole('img')
+  await leaveTheBar(page)
+  await expect(flags).toHaveCount(5, { timeout: 60_000 })
+  return flags.evaluateAll((images) =>
+    images.map((image) => image.getAttribute('aria-label')),
+  )
+}
+
+async function startNextJump(page: Page) {
+  await page.keyboard.press('Enter')
+  await expect(resultOf(page)).toBeHidden()
+}
+
 function leadersOf(page: Page) {
   return page.getByRole('region', { name: 'Leaders of the competition' })
 }
@@ -144,7 +164,7 @@ test('a competition jump gives no training help', async ({ page }) => {
 
   await leaveTheBar(page)
   await expect(page.getByText('Click on the red line')).toHaveCount(0)
-  await expect(page.getByRole('region', { name: 'Result' })).toBeVisible({
+  await expect(resultOf(page)).toBeVisible({
     timeout: 60_000,
   })
 
@@ -154,7 +174,7 @@ test('a competition jump gives no training help', async ({ page }) => {
 test('a fall in a competition is shown with the marks of the judges', async ({
   page,
 }) => {
-  const result = page.getByRole('region', { name: 'Result' })
+  const result = resultOf(page)
   await page.goto('/')
   await chooseMode(page, 'Competition')
   await leaveTheBar(page)
@@ -169,32 +189,33 @@ test('a fall in a competition is shown with the marks of the judges', async ({
 test('the judges stay the same for every jump of a competition', async ({
   page,
 }) => {
-  const result = page.getByRole('region', { name: 'Result' })
-  const judges = result
-    .getByRole('list', { name: 'Judges’ marks' })
-    .getByRole('img')
-  const readCountries = () =>
-    judges.evaluateAll((flags) =>
-      flags.map((flag) => flag.getAttribute('aria-label')),
-    )
   await page.goto('/')
   await chooseMode(page, 'Competition')
-  await leaveTheBar(page)
-  await expect(judges).toHaveCount(5, { timeout: 60_000 })
-  const countries = await readCountries()
-  await page.keyboard.press('Enter')
-  await expect(result).toBeHidden()
+  const judges = await jumpAndReadJudges(page)
 
-  await leaveTheBar(page)
-  await expect(judges).toHaveCount(5, { timeout: 60_000 })
+  await startNextJump(page)
 
-  expect(await readCountries()).toEqual(countries)
+  expect(await jumpAndReadJudges(page)).toEqual(judges)
+})
+
+test('every competition draws its own judges', async ({ page }) => {
+  await page.goto('/')
+  await drawNextWindFrom(page, STRONG_COMPETITION_WIND)
+  await chooseMode(page, 'Competition')
+  const judges = await jumpAndReadJudges(page)
+
+  await startNextJump(page)
+  await chooseMode(page, 'Training')
+  await drawNextWindFrom(page, WEAK_COMPETITION_WIND)
+  await chooseMode(page, 'Competition')
+
+  expect(await jumpAndReadJudges(page)).not.toEqual(judges)
 })
 
 test('a landed competition jump is not on the training list', async ({
   page,
 }) => {
-  const result = page.getByRole('region', { name: 'Result' })
+  const result = resultOf(page)
   await page.goto('/')
   await drawNextWindFrom(page, WEAK_COMPETITION_WIND)
   await chooseMode(page, 'Competition')
@@ -232,7 +253,7 @@ for (const mode of ['Competition', 'Training'] as const) {
   test(`Enter goes on from the result after a click beside the button: ${mode}`, async ({
     page,
   }) => {
-    const result = page.getByRole('region', { name: 'Result' })
+    const result = resultOf(page)
     await page.goto('/')
     await chooseMode(page, mode)
     await leaveTheBar(page)
