@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest'
 import { LARGE_HILL } from '../content/hill.ts'
 import { TUNING } from '../content/tuning.ts'
-import { CALM, CHANGING_WIND } from '../content/wind.ts'
+import { CALM } from '../content/wind.ts'
+import { GUSTY_WIND } from '../test/winds.ts'
 import { explainJump } from './explainJump.ts'
 import { createHill } from './hill.ts'
 import { NO_COMMAND, STEP, type JumpSetup } from './jump.ts'
@@ -11,7 +12,7 @@ import { replayJump } from './testPlayers.ts'
 const setup: JumpSetup = {
   hill: createHill(LARGE_HILL),
   tuning: TUNING,
-  wind: CHANGING_WIND,
+  wind: GUSTY_WIND,
   seed: 5,
 }
 

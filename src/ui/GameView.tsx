@@ -4,6 +4,7 @@ import { CALM, COMPETITION_WIND, type WindSetting } from '../content/wind.ts'
 import { createGame, type Game, type GameEvents } from '../game.ts'
 import type { JumpExplanation } from '../simulation/explainJump.ts'
 import { isRiding, type Phase } from '../simulation/jump.ts'
+import { createRandom } from '../simulation/random.ts'
 import { Button } from './Button.tsx'
 import { CompetitionResult } from './CompetitionResult.tsx'
 import { GateScreen } from './GateScreen.tsx'
@@ -16,6 +17,7 @@ import { Notice } from './Notice.tsx'
 import { Panel } from './Panel.tsx'
 import { RestartHint } from './RestartHint.tsx'
 import { ResultPanel } from './ResultPanel.tsx'
+import { drawTrainingWind } from './trainingWind.ts'
 import { useBestJumps } from './useBestJumps.ts'
 import { useRestartKey } from './useRestartKey.ts'
 
@@ -55,6 +57,12 @@ export function GameView({ isCovered }: GameViewProps) {
     startJump(nextMode === 'training' ? wind : COMPETITION_WIND, nextMode)
   }
 
+  function changeWind(id: WindSetting['id']) {
+    const drawnWind = drawTrainingWind(id, createRandom(randomSeed()))
+    setWind(drawnWind)
+    startJump(drawnWind, mode)
+  }
+
   if (hasLostGraphics) {
     return <GraphicsLostNotice />
   }
@@ -71,13 +79,10 @@ export function GameView({ isCovered }: GameViewProps) {
         <GateScreen
           mode={mode}
           jumps={bestJumps.list}
-          wind={wind}
+          windId={wind.id}
           aids={aids}
           onModeChange={changeMode}
-          onWindChange={(setting) => {
-            setWind(setting)
-            startJump(setting, mode)
-          }}
+          onWindChange={changeWind}
           onAidsChange={setAids}
         />
       )}

@@ -1,13 +1,20 @@
 import { describe, expect, test } from 'vitest'
 import { LARGE_HILL } from '../content/hill.ts'
 import { TUNING } from '../content/tuning.ts'
-import { CALM, STRONG_WIND } from '../content/wind.ts'
-import { findLengthProblems, measureLengths, playManyJumps } from './balance.ts'
+import { CALM, WIND_DAYS } from '../content/wind.ts'
+import { STRONG_WIND } from '../test/winds.ts'
+import {
+  findLengthProblems,
+  measureLengths,
+  playJumpsOfDay,
+  playManyJumps,
+} from './balance.ts'
 import { createHill } from './hill.ts'
 import { TEST_PLAYERS } from './testPlayers.ts'
 
 const HELD_PULLS = [0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7]
 const JUMPS_PER_PULL = 25
+const JUMPS_PER_DAY = 60
 const SMALLEST_GAIN_FROM_CORRECTIONS = 6
 
 const setup = { hill: createHill(LARGE_HILL), tuning: TUNING, wind: CALM }
@@ -53,6 +60,24 @@ describe('a strong wind', () => {
   test('carries nobody too far', () => {
     expect(jumpInStrongWind('average', 100).longest).toBeLessThan(145)
     expect(jumpInStrongWind('perfect', 100).longest).toBeLessThan(153)
+  })
+})
+
+describe.each(WIND_DAYS)('on the day $id', (day) => {
+  const jumpOnDay = (id: keyof typeof TEST_PLAYERS) =>
+    playJumpsOfDay(setup, day, TEST_PLAYERS[id], JUMPS_PER_DAY)
+
+  test('nobody is carried too far', () => {
+    expect(measureLengths(jumpOnDay('average')).longest).toBeLessThan(145)
+    expect(measureLengths(jumpOnDay('perfect')).longest).toBeLessThan(153)
+  })
+
+  test('a very good player lands without a fall', () => {
+    const falls = jumpOnDay('very-good').filter(
+      ({ result }) => result?.landingStyle === 'fall',
+    )
+
+    expect(falls).toHaveLength(0)
   })
 })
 

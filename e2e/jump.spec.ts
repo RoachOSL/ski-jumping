@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './gameTest.ts'
+import { drawTheSameWindEveryTime, expect, test } from './gameTest.ts'
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = []
@@ -119,8 +119,9 @@ test('the jump stays paused when the browser refuses the mouse', async ({
 test('wind settings update the gauge while the jumper waits on the bar', async ({
   page,
 }) => {
+  await drawTheSameWindEveryTime(page)
   await page.goto('/')
-  const wind = page.getByRole('combobox', { name: 'Wind preset' })
+  const wind = page.getByRole('combobox', { name: 'Wind' })
 
   await expect(wind.getByRole('option')).toHaveCount(7)
   await wind.selectOption('tailwind')
@@ -132,19 +133,15 @@ test('wind settings update the gauge while the jumper waits on the bar', async (
   await expect(page.getByText('Click to leave the bar')).toBeVisible()
 })
 
-test('changing wind keeps updating the gauge before the jumper starts', async ({
+test('a changing wind keeps updating the gauge before the jumper starts', async ({
   page,
 }) => {
-  await page.addInitScript(() => {
-    Math.random = () => 0.001
-  })
+  await drawTheSameWindEveryTime(page)
   await page.goto('/')
   const speed = page.getByText(/^\d+\.\d m\/s$/)
   await expect(speed).toHaveText('0.0 m/s')
 
-  await page
-    .getByRole('combobox', { name: 'Wind preset' })
-    .selectOption('gusts')
+  await page.getByRole('combobox', { name: 'Wind' }).selectOption('changing')
   await expect(speed).not.toHaveText('0.0 m/s')
   const firstReading = await speed.innerText()
   await expect(speed).not.toHaveText(firstReading)
@@ -157,9 +154,7 @@ test('the game keeps its state while the window is too small', async ({
   const speed = page.getByRole('definition').first()
   const notice = page.getByText('The game needs a larger window')
   await page.goto('/')
-  await page
-    .getByRole('combobox', { name: 'Wind preset' })
-    .selectOption('gusts')
+  await page.getByRole('combobox', { name: 'Wind' }).selectOption('changing')
   await page.locator('canvas').click()
   await expect(speed).not.toHaveText('0 km/h')
 

@@ -49,7 +49,7 @@ export const pl: typeof en = {
     edge: 'próg',
     you: 'ty',
   },
-  windPreset: 'Tryb wiatru',
+  windDay: 'Wiatr dnia',
   paused: 'Pauza – kliknij, aby grać dalej',
   hud: {
     speed: 'Prędkość',
@@ -71,12 +71,12 @@ export const pl: typeof en = {
   },
   wind: {
     none: 'Bez wiatru',
-    light: 'Słaby wiatr',
-    steady: 'Pod narty',
+    almostCalm: 'Prawie bez wiatru',
+    light: 'Lekko pod narty',
+    medium: 'Średnio pod narty',
     tailwind: 'W plecy',
-    side: 'Wiatr boczny',
-    gusts: 'Wiatr zmienny',
-    strong: 'Silne podmuchy',
+    side: 'Z boku',
+    changing: 'Zmienny',
   },
   result: {
     title: 'Wynik',

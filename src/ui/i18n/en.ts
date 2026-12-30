@@ -47,7 +47,7 @@ export const en = {
     edge: 'edge',
     you: 'you',
   },
-  windPreset: 'Wind preset',
+  windDay: 'Wind',
   paused: 'Paused – click to go on',
   hud: {
     speed: 'Speed',
@@ -69,12 +69,12 @@ export const en = {
   },
   wind: {
     none: 'No wind',
-    light: 'Light wind',
-    steady: 'Headwind',
+    almostCalm: 'Almost calm',
+    light: 'Light headwind',
+    medium: 'Medium headwind',
     tailwind: 'Tailwind',
     side: 'Crosswind',
-    gusts: 'Changing wind',
-    strong: 'Strong gusts',
+    changing: 'Changing wind',
   },
   result: {
     title: 'Result',

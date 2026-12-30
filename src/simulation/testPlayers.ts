@@ -1,4 +1,4 @@
-import { clamp } from './exactMath.ts'
+import { clamp, vectorLength } from './exactMath.ts'
 import {
   createJump,
   leanLimits,
@@ -20,6 +20,7 @@ export type PlayerSkill = {
   aimSpread: number
   heldPull: number | null
   correctsInrun: boolean
+  avoidsHardTelemark: boolean
 }
 
 export const TEST_PLAYERS: Record<PlayerSkill['id'], PlayerSkill> = {
@@ -32,6 +33,7 @@ export const TEST_PLAYERS: Record<PlayerSkill['id'], PlayerSkill> = {
     aimSpread: 0,
     heldPull: 0,
     correctsInrun: false,
+    avoidsHardTelemark: false,
   },
   average: {
     id: 'average',
@@ -42,6 +44,7 @@ export const TEST_PLAYERS: Record<PlayerSkill['id'], PlayerSkill> = {
     aimSpread: 0.88,
     heldPull: null,
     correctsInrun: true,
+    avoidsHardTelemark: false,
   },
   'very-good': {
     id: 'very-good',
@@ -52,6 +55,7 @@ export const TEST_PLAYERS: Record<PlayerSkill['id'], PlayerSkill> = {
     aimSpread: 0.2,
     heldPull: null,
     correctsInrun: true,
+    avoidsHardTelemark: true,
   },
   perfect: {
     id: 'perfect',
@@ -62,6 +66,7 @@ export const TEST_PLAYERS: Record<PlayerSkill['id'], PlayerSkill> = {
     aimSpread: 0,
     heldPull: null,
     correctsInrun: true,
+    avoidsHardTelemark: true,
   },
 }
 
@@ -71,6 +76,7 @@ const AIM_CHANGE_INTERVAL = 0.5
 const PLAYER_SEED_OFFSET = 7919
 const BALANCE_CORRECTION_SPEED = 3
 const PULL_CHANGE_SPEED = 7.3
+const CLOSING_ACCELERATION_WHILE_LANDING = 5.7
 
 export type JumpRecording = { jump: Jump; commands: Command[] }
 
@@ -150,7 +156,9 @@ function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
     if (timeToGround(state) <= landingLead) {
       isLanding = true
       press(state.time)
-      pull = Math.max(0, pull - TELEMARK_PULL_CHANGE)
+      if (!skill.avoidsHardTelemark || !isTooHardForTelemark(state)) {
+        pull = Math.max(0, pull - TELEMARK_PULL_CHANGE)
+      }
     } else if (seenBestLean > 0) {
       const bestPull =
         skill.heldPull ?? (uprightLean - seenBestLean) / leanRange
@@ -175,10 +183,21 @@ function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
       : -Infinity
   }
 
+  function isTooHardForTelemark(state: JumpState): boolean {
+    const stretch = vectorLength(1, hill.landing.slopeAt(state.x))
+    const expectedImpact =
+      closingSpeed(state) / stretch +
+      CLOSING_ACCELERATION_WHILE_LANDING * landingLead
+    return expectedImpact > tuning.hardestTelemarkImpactSpeed
+  }
+
   function timeToGround(state: JumpState): number {
-    const closing =
-      state.velocityX * hill.landing.slopeAt(state.x) - state.velocityY
+    const closing = closingSpeed(state)
     return closing > 0 ? state.height / closing : Infinity
+  }
+
+  function closingSpeed(state: JumpState): number {
+    return state.velocityX * hill.landing.slopeAt(state.x) - state.velocityY
   }
 
   return nextCommand

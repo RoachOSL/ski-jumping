@@ -1,10 +1,11 @@
 import { LARGE_HILL } from '../src/content/hill.ts'
 import { TUNING } from '../src/content/tuning.ts'
-import { CALM, WIND_SETTINGS } from '../src/content/wind.ts'
+import { CALM, WIND_DAYS } from '../src/content/wind.ts'
 import {
   findLengthProblems,
   JUMPS_PER_PLAYER,
   measureLengths,
+  playJumpsOfDay,
   playManyJumps,
 } from '../src/simulation/balance.ts'
 import { createHill } from '../src/simulation/hill.ts'
@@ -17,6 +18,7 @@ import {
 } from '../src/simulation/jump.ts'
 import { createRandom } from '../src/simulation/random.ts'
 import { TEST_PLAYERS } from '../src/simulation/testPlayers.ts'
+import { drawWindOfDay } from '../src/simulation/windDay.ts'
 
 const RANDOM_JUMPS = 1000
 const LONGEST_JUMP = 175
@@ -63,22 +65,25 @@ function countLandings(jumps: JumpState[]): string {
 }
 
 const rows = []
-for (const wind of WIND_SETTINGS) {
+for (const day of [null, ...WIND_DAYS]) {
+  const windId = day?.id ?? CALM.id
   for (const skill of Object.values(TEST_PLAYERS)) {
-    const jumps = playManyJumps({ hill, tuning: TUNING, wind }, skill)
+    const jumps = day
+      ? playJumpsOfDay({ hill, tuning: TUNING }, day, skill)
+      : playManyJumps({ hill, tuning: TUNING, wind: CALM }, skill)
     jumps.forEach((state, index) => {
-      const label = `${skill.id}, ${wind.id}, seed ${index + 1}`
+      const label = `${skill.id}, ${windId}, seed ${index + 1}`
       checkState(state, label)
       checkEnd(state, label)
     })
     const lengths = measureLengths(jumps)
-    if (wind === CALM) {
+    if (!day) {
       problems.push(...findLengthProblems(skill.id, lengths))
     }
     const edgeSpeeds = jumps.reduce((sum, { edgeSpeed }) => sum + edgeSpeed, 0)
     const impacts = jumps.map(({ result }) => result?.impactSpeed ?? 0)
     rows.push({
-      wind: wind.id,
+      wind: windId,
       player: skill.id,
       ...lengths,
       'edge km/h': Number(
@@ -93,10 +98,8 @@ console.table(rows)
 
 for (let seed = 1; seed <= RANDOM_JUMPS; seed++) {
   const random = createRandom(seed)
-  const wind = WIND_SETTINGS[seed % WIND_SETTINGS.length]
-  if (!wind) {
-    continue
-  }
+  const day = WIND_DAYS[seed % WIND_DAYS.length]
+  const wind = day ? drawWindOfDay(day, random) : CALM
   const jump = createJump({ hill, tuning: TUNING, wind, seed })
   const label = `random commands, seed ${seed}`
   const command = { press: false, pull: 0, side: 0 }
@@ -115,7 +118,7 @@ for (let seed = 1; seed <= RANDOM_JUMPS; seed++) {
 }
 
 const jumpCount =
-  WIND_SETTINGS.length * Object.keys(TEST_PLAYERS).length * JUMPS_PER_PLAYER +
+  (WIND_DAYS.length + 1) * Object.keys(TEST_PLAYERS).length * JUMPS_PER_PLAYER +
   RANDOM_JUMPS
 if (problems.length > 0) {
   console.error(problems.slice(0, 20).join('\n'))

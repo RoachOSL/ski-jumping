@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './gameTest.ts'
+import { drawTheSameWindEveryTime, expect, test } from './gameTest.ts'
 
 function watchFlightHelp() {
   const watch = { wasShown: false }
@@ -30,7 +30,7 @@ test('a competition shows the leaders instead of the training panels', async ({
   page,
 }) => {
   const bestJumps = page.getByRole('region', { name: 'Your best jumps' })
-  const wind = page.getByRole('combobox', { name: 'Wind preset' })
+  const wind = page.getByRole('combobox', { name: 'Wind' })
   await page.goto('/')
   await expect(bestJumps).toBeVisible()
   await expect(wind).toBeVisible()
@@ -45,21 +45,23 @@ test('a competition shows the leaders instead of the training panels', async ({
 
 test('a competition has its own wind', async ({ page }) => {
   const windSpeed = page.getByText(/^\d+\.\d m\/s$/)
+  const tailwind = page
+    .getByText('tailwind', { exact: true })
+    .and(page.locator('strong'))
+  await drawTheSameWindEveryTime(page)
   await page.goto('/')
-  await page
-    .getByRole('combobox', { name: 'Wind preset' })
-    .selectOption('tailwind')
-  await expect(windSpeed).toHaveText('1.5 m/s')
+  await page.getByRole('combobox', { name: 'Wind' }).selectOption('tailwind')
+  await expect(tailwind).toBeVisible()
 
   await chooseMode(page, 'Competition')
   await expect(windSpeed).toHaveText('0.5 m/s')
 
   await chooseMode(page, 'Training')
-  await expect(windSpeed).toHaveText('1.5 m/s')
+  await expect(tailwind).toBeVisible()
 })
 
 test('training keeps its settings during a competition', async ({ page }) => {
-  const wind = page.getByRole('combobox', { name: 'Wind preset' })
+  const wind = page.getByRole('combobox', { name: 'Wind' })
   const position = page.getByRole('switch', {
     name: 'Show the flight position',
   })

@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest'
 import { LARGE_HILL } from '../content/hill.ts'
 import { TUNING } from '../content/tuning.ts'
-import { CALM, WIND_SETTINGS, type WindSetting } from '../content/wind.ts'
+import { CALM, type WindSetting } from '../content/wind.ts'
+import { GUSTY_WIND, steadyHeadwind } from '../test/winds.ts'
 import { explainJump } from './explainJump.ts'
 import { createHill } from './hill.ts'
 import { createJump, STEP, type Command, type JumpSetup } from './jump.ts'
@@ -87,8 +88,7 @@ test.each([
 })
 
 test('does not count balance after the click for landing', () => {
-  const gusts = WIND_SETTINGS.find(({ id }) => id === 'gusts') ?? CALM
-  const gusty = { ...setup, wind: gusts, seed: 88 }
+  const gusty = { ...setup, wind: GUSTY_WIND, seed: 88 }
   const { commands } = playJump(gusty, TEST_PLAYERS.average)
   const { metres, balance } = explainJump(gusty, commands, CALM)
 
@@ -162,10 +162,8 @@ test('names the metres lost on the inrun', () => {
 })
 
 test('shows the metres given by the wind', () => {
-  const headwind: WindSetting = { ...CALM, id: 'steady', headwind: 2 }
-
   expect(
-    explain('very-good', headwind).explanation.metres.wind,
+    explain('very-good', steadyHeadwind(2)).explanation.metres.wind,
   ).toBeGreaterThan(3)
 })
 

@@ -7,7 +7,7 @@ import { createOscillation, createRandom } from './random.ts'
 import type { TrackSample } from './track.ts'
 import { createWindField, type WindVector } from './wind.ts'
 
-export const SIMULATION_VERSION = 12
+export const SIMULATION_VERSION = 13
 export const STEP = 1 / 240
 export const LONGEST_JUMP_TIME = 60
 

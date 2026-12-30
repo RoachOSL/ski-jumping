@@ -1,6 +1,5 @@
 import { expect, test } from 'vitest'
-import { STRONG_WIND } from '../content/wind.ts'
-import { windSpeed } from '../simulation/wind.ts'
+import { STRONGEST_WIND, windSpeed } from '../simulation/wind.ts'
 import {
   needleAngle,
   needleLength,
@@ -49,11 +48,8 @@ test('the needle grows with the wind and stops at its full length', () => {
 })
 
 test('the needle still grows up to the strongest gust', () => {
-  const { headwind, gustStrength } = STRONG_WIND
-  const strongestGust = headwind + gustStrength
-
-  expect(needleLength(strongestGust - 0.5, 0)).toBeLessThan(
-    needleLength(strongestGust, 0),
+  expect(needleLength(STRONGEST_WIND - 0.5, 0)).toBeLessThan(
+    needleLength(STRONGEST_WIND, 0),
   )
 })
 
