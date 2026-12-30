@@ -6,8 +6,8 @@ export const PROFILE = {
   width: 1170,
   height: 548,
   edgeX: 44,
-  edgeY: 137,
-  lowestY: 400,
+  edgeY: 64,
+  lowestY: 490,
 }
 
 const SNOW_STEP = 2
