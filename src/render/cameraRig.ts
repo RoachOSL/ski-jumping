@@ -4,7 +4,7 @@ import {
   type CameraSettings,
   type CameraView,
 } from '../content/camera.ts'
-import { clamp, mix } from '../simulation/exactMath.ts'
+import { mix, shareBetween } from '../simulation/exactMath.ts'
 import type { JumperFrame } from './jumperView.ts'
 
 const LOWEST_ABOVE_GROUND = 0.9
@@ -67,9 +67,10 @@ export function createCameraRig(
   }
 
   function updateFlightView({ x, y }: JumperFrame): CameraView {
+    const { metresFromTakeOff, metresAboveSnow } = LANDING_IS_NEAR
     const closeness =
-      shareOfWay(LANDING_IS_NEAR.metresFromTakeOff, x) *
-      shareOfWay(LANDING_IS_NEAR.metresAboveSnow, y - groundAt(x))
+      shareBetween(metresFromTakeOff.from, metresFromTakeOff.to, x) *
+      shareBetween(metresAboveSnow.from, metresAboveSnow.to, y - groundAt(x))
     for (const name of VIEW_NAMES) {
       flightView[name] = mix(
         settings.flight[name],
@@ -102,11 +103,4 @@ export function createCameraRig(
       mustSnap = true
     },
   }
-}
-
-function shareOfWay(
-  { from, to }: { from: number; to: number },
-  value: number,
-): number {
-  return clamp((value - from) / (to - from), 0, 1)
 }

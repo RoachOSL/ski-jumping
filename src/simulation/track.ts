@@ -1,4 +1,4 @@
-import { clamp, mix, vectorLength } from './exactMath.ts'
+import { clamp, mix, shareBetween, vectorLength } from './exactMath.ts'
 
 export type Point = { x: number; y: number }
 
@@ -109,9 +109,9 @@ function findPosition(lengths: number[], length: number): number {
       high = middle
     }
   }
-  const lower = valueAt(lengths, low)
-  const share = (length - lower) / (valueAt(lengths, high) - lower)
-  return low + clamp(share, 0, 1)
+  return (
+    low + shareBetween(valueAt(lengths, low), valueAt(lengths, high), length)
+  )
 }
 
 function firstOf(points: Point[]): Point {

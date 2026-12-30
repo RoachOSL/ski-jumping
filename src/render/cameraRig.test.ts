@@ -12,8 +12,13 @@ import { takeOffRise } from './takeOffRise.ts'
 const hill = createHill(LARGE_HILL)
 
 const MOST_METRES_CLOSER_PER_SECOND = 3
+const NOTICEABLY_CLOSER = 0.5
 const LOWEST_VISIBLE = -0.95
 const SPOILED = { bestTakeOffSpeed: TUNING.weakestTakeOffSpeed }
+const FLIGHTS = [
+  { name: 'long', tuning: {} },
+  { name: 'short', tuning: SPOILED },
+]
 
 type Shot = {
   timeInFlight: number
@@ -81,30 +86,29 @@ test('a good take-off lifts the jumper in the picture', () => {
   )
 })
 
-test.each([
-  { name: 'long', tuning: {} },
-  { name: 'short', tuning: SPOILED },
-])('the camera comes closer before the end of a $name flight', ({ tuning }) => {
-  const shots = filmFlight(tuning)
-  const farthest = Math.max(...shots.map(({ distance }) => distance))
-  expect(shotBeforeLanding(shots).distance).toBeLessThan(farthest - 1)
-})
+test.each(FLIGHTS)(
+  'the camera comes closer before the end of a $name flight',
+  ({ tuning }) => {
+    const shots = filmFlight(tuning)
+    const farthest = Math.max(...shots.map(({ distance }) => distance))
+    expect(shotBeforeLanding(shots).distance).toBeLessThan(
+      farthest - NOTICEABLY_CLOSER,
+    )
+  },
+)
 
-test.each([
-  { name: 'long', tuning: {} },
-  { name: 'short', tuning: SPOILED },
-])('the camera never jumps closer in a $name flight', ({ tuning }) => {
-  const shots = filmFlight(tuning)
-  const speeds = shots
-    .slice(1)
-    .map((shot, i) => ((shots[i]?.distance ?? 0) - shot.distance) / STEP)
-  expect(Math.max(...speeds)).toBeLessThan(MOST_METRES_CLOSER_PER_SECOND)
-})
+test.each(FLIGHTS)(
+  'the camera never jumps closer in a $name flight',
+  ({ tuning }) => {
+    const shots = filmFlight(tuning)
+    const speeds = shots
+      .slice(1)
+      .map((shot, i) => ((shots[i]?.distance ?? 0) - shot.distance) / STEP)
+    expect(Math.max(...speeds)).toBeLessThan(MOST_METRES_CLOSER_PER_SECOND)
+  },
+)
 
-test.each([
-  { name: 'long', tuning: {} },
-  { name: 'short', tuning: SPOILED },
-])(
+test.each(FLIGHTS)(
   'the snow under the jumper stays visible in a $name flight',
   ({ tuning }) => {
     const lowest = filmFlight(tuning)

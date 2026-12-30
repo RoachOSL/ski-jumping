@@ -1,5 +1,12 @@
 import { expect, test } from 'vitest'
-import { cosine, PI, sine, speedIntoSlope, tangent } from './exactMath.ts'
+import {
+  cosine,
+  PI,
+  shareBetween,
+  sine,
+  speedIntoSlope,
+  tangent,
+} from './exactMath.ts'
 
 test('the own trigonometry agrees with the built-in one', () => {
   for (let angle = -8; angle <= 8; angle += 0.013) {
@@ -32,3 +39,13 @@ test.each([
     expect(speedIntoSlope(x, y, slope)).toBeCloseTo(speed, 9)
   },
 )
+
+test.each([
+  { name: 'before the start', from: 2, to: 6, value: 1, share: 0 },
+  { name: 'at a quarter', from: 2, to: 6, value: 3, share: 0.25 },
+  { name: 'after the end', from: 2, to: 6, value: 7, share: 1 },
+  { name: 'falling, at a quarter', from: 6, to: 2, value: 5, share: 0.25 },
+  { name: 'falling, before the start', from: 6, to: 2, value: 7, share: 0 },
+])('the share between two values: $name', ({ from, to, value, share }) => {
+  expect(shareBetween(from, to, value)).toBe(share)
+})

@@ -1,5 +1,5 @@
 import type { FaultRule, JudgingRules } from '../content/scoring.ts'
-import { clamp, DEGREE } from './exactMath.ts'
+import { clamp, DEGREE, shareBetween } from './exactMath.ts'
 import type { JumpExplanation } from './explainJump.ts'
 import type { FlightErrors } from './flightErrors.ts'
 import type { JumpResult } from './jump.ts'
@@ -49,12 +49,7 @@ function balancePoints(balance: FlightErrors | null, rule: FaultRule): number {
 }
 
 function faultPoints(error: number, rule: FaultRule): number {
-  const share = clamp(
-    (error - rule.smallestSeen) / (rule.worst - rule.smallestSeen),
-    0,
-    1,
-  )
-  return share * rule.mostPoints
+  return shareBetween(rule.smallestSeen, rule.worst, error) * rule.mostPoints
 }
 
 function judgeMark(

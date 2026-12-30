@@ -203,6 +203,12 @@ const sharedHelpers = {
       isCalculation(node.left, '-') &&
       isCalculation(node.left.left, '*') &&
       isSlopeLength(node.right)
+    const isShareBetween = ({ operator, left, right }) =>
+      operator === '/' &&
+      isCalculation(left, '-') &&
+      isCalculation(right, '-') &&
+      (textOf(left.right) === textOf(right.right) ||
+        textOf(left.left) === textOf(right.left))
     const report = (node, helper) =>
       context.report({ node, messageId: 'copied', data: { helper } })
 
@@ -232,6 +238,9 @@ const sharedHelpers = {
         }
         if (isSpeedIntoSlope(node)) {
           report(node, 'speedIntoSlope')
+        }
+        if (isShareBetween(node)) {
+          report(node, 'shareBetween')
         }
         if (['180 / Math.PI', 'Math.PI / 180'].includes(textOf(node))) {
           report(node, 'DEGREE')
