@@ -7,15 +7,14 @@ import {
   leanShare,
 } from './leanGauge.ts'
 
-test('the marker shows the lean from the upright top to the flattest bottom', () => {
-  expect(leanShare(46 * DEGREE)).toBeCloseTo(0)
-  expect(leanShare(33 * DEGREE)).toBeCloseTo(0.5)
-  expect(leanShare(20 * DEGREE)).toBeCloseTo(1)
-})
-
-test('the marker stays on the bar beyond both ends of the scale', () => {
-  expect(leanShare(60 * DEGREE)).toBeCloseTo(0)
-  expect(leanShare(5 * DEGREE)).toBeCloseTo(1)
+test.each([
+  { place: 'at the top for the most upright lean', degrees: 46, share: 0 },
+  { place: 'in the middle for the middle lean', degrees: 33, share: 0.5 },
+  { place: 'at the bottom for the flattest lean', degrees: 20, share: 1 },
+  { place: 'at the top beyond the upright end', degrees: 60, share: 0 },
+  { place: 'at the bottom beyond the flat end', degrees: 5, share: 1 },
+])('the marker is $place', ({ degrees, share }) => {
+  expect(leanShare(degrees * DEGREE)).toBeCloseTo(share)
 })
 
 test('the marker moves evenly along the bar', () => {
@@ -39,9 +38,21 @@ test('the field stays on the bar at the flattest best lean', () => {
   expect(leanFieldBottom(19 * DEGREE)).toBeCloseTo(1)
 })
 
-test('the cue points back to the best lean from either side', () => {
-  expect(leanCorrection(28 * DEGREE, 25 * DEGREE)).toBe('pullBack')
-  expect(leanCorrection(22 * DEGREE, 25 * DEGREE)).toBe('pushForward')
-  expect(leanCorrection(26 * DEGREE, 25 * DEGREE)).toBe('holdPosition')
-  expect(leanCorrection(28 * DEGREE, 38 * DEGREE)).toBe('pushForward')
+test.each([
+  { name: 'too upright', lean: 28, bestLean: 25, cue: 'pullBack' },
+  { name: 'too flat', lean: 22, bestLean: 25, cue: 'pushForward' },
+  {
+    name: 'close to the best lean',
+    lean: 26,
+    bestLean: 25,
+    cue: 'holdPosition',
+  },
+  {
+    name: 'too flat late in the flight',
+    lean: 28,
+    bestLean: 38,
+    cue: 'pushForward',
+  },
+])('a jumper who is $name sees the cue $cue', ({ lean, bestLean, cue }) => {
+  expect(leanCorrection(lean * DEGREE, bestLean * DEGREE)).toBe(cue)
 })
