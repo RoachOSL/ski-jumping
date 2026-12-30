@@ -10,74 +10,111 @@ import {
   Object3D,
   type Vector3,
 } from 'three'
+import { mix } from '../simulation/exactMath.ts'
 import { windSpeed, type WindVector } from '../simulation/wind.ts'
+import {
+  filledStripes,
+  WINDSOCK_COLOURS,
+  WINDSOCK_STRIPES,
+  windEffect,
+  windsockLift,
+} from './windsock.ts'
 
-export const WIND_POLE_HEIGHT = 2.8
+export const WIND_POLE_HEIGHT = 3.4
 const WINDSOCK = {
-  length: 1.65,
-  mouthRadius: 0.38,
-  tailRadius: 0.15,
+  length: 2.5,
+  mouthRadius: 0.5,
+  tailRadius: 0.22,
   sides: 12,
 }
-const FULL_EXTENSION_SPEED = 3
 
 export function createWindFlags(positions: Vector3[]) {
-  const poleGeometry = new BoxGeometry(0.08, WIND_POLE_HEIGHT, 0.08).translate(
-    0,
-    -WIND_POLE_HEIGHT / 2,
-    0,
+  const poles = createPoles(positions)
+  const stripes = Array.from({ length: WINDSOCK_STRIPES }, (_, index) =>
+    createStripe(index, positions.length),
   )
-  const flagGeometry = new CylinderGeometry(
-    WINDSOCK.mouthRadius,
-    WINDSOCK.tailRadius,
-    WINDSOCK.length,
-    WINDSOCK.sides,
-    1,
-    true,
-  )
-    .rotateZ(Math.PI / 2)
-    .translate(WINDSOCK.length / 2, 0, 0)
-  const poleMaterial = new MeshBasicMaterial({ color: 0x414c59 })
-  const flagMaterial = new MeshStandardMaterial({
-    color: 0xef6c22,
-    roughness: 1,
-    side: DoubleSide,
-  })
-  const poles = new InstancedMesh(poleGeometry, poleMaterial, positions.length)
-  const flags = new InstancedMesh(flagGeometry, flagMaterial, positions.length)
   const group = new Group()
+  group.add(poles, ...stripes)
   const placement = new Object3D()
   placement.rotation.order = 'YXZ'
-  flags.instanceMatrix.setUsage(DynamicDrawUsage)
-  flags.frustumCulled = false
-  for (const [index, position] of positions.entries()) {
-    placement.position.copy(position)
-    placement.updateMatrix()
-    poles.setMatrixAt(index, placement.matrix)
-  }
-  group.add(poles, flags)
 
   return {
     group,
     update({ headwind, crosswind }: WindVector) {
       const speed = windSpeed(headwind, crosswind)
-      const extension = Math.min(speed / FULL_EXTENSION_SPEED, 1)
       placement.rotation.y = Math.atan2(-headwind, crosswind)
-      placement.rotation.z = (-(1 - extension) * Math.PI) / 2
-      for (const [index, position] of positions.entries()) {
-        placement.position.copy(position)
-        placement.updateMatrix()
-        flags.setMatrixAt(index, placement.matrix)
+      placement.rotation.z = (-(1 - windsockLift(speed)) * Math.PI) / 2
+      for (const stripe of stripes) {
+        placeAll(stripe, positions, placement)
       }
-      flags.instanceMatrix.needsUpdate = true
+      colourStripes(stripes, speed, headwind)
     },
     dispose() {
-      poles.dispose()
-      flags.dispose()
-      poleGeometry.dispose()
-      flagGeometry.dispose()
-      poleMaterial.dispose()
-      flagMaterial.dispose()
+      for (const mesh of [poles, ...stripes]) {
+        mesh.dispose()
+        mesh.geometry.dispose()
+        mesh.material.dispose()
+      }
     },
+  }
+}
+
+function createPoles(positions: Vector3[]) {
+  const geometry = new BoxGeometry(0.08, WIND_POLE_HEIGHT, 0.08).translate(
+    0,
+    -WIND_POLE_HEIGHT / 2,
+    0,
+  )
+  const material = new MeshBasicMaterial({ color: 0x414c59 })
+  const poles = new InstancedMesh(geometry, material, positions.length)
+  placeAll(poles, positions, new Object3D())
+  return poles
+}
+
+function createStripe(index: number, count: number) {
+  const length = WINDSOCK.length / WINDSOCK_STRIPES
+  const radiusAt = (stripe: number) =>
+    mix(WINDSOCK.mouthRadius, WINDSOCK.tailRadius, stripe / WINDSOCK_STRIPES)
+  const geometry = new CylinderGeometry(
+    radiusAt(index + 1),
+    radiusAt(index),
+    length,
+    WINDSOCK.sides,
+    1,
+    true,
+  )
+    .rotateZ(-Math.PI / 2)
+    .translate((index + 0.5) * length, 0, 0)
+  const material = new MeshStandardMaterial({ roughness: 1, side: DoubleSide })
+  const stripe = new InstancedMesh(geometry, material, count)
+  stripe.instanceMatrix.setUsage(DynamicDrawUsage)
+  stripe.frustumCulled = false
+  return stripe
+}
+
+function placeAll(
+  mesh: InstancedMesh,
+  positions: Vector3[],
+  placement: Object3D,
+) {
+  for (const [index, position] of positions.entries()) {
+    placement.position.copy(position)
+    placement.updateMatrix()
+    mesh.setMatrixAt(index, placement.matrix)
+  }
+  mesh.instanceMatrix.needsUpdate = true
+}
+
+function colourStripes(
+  stripes: ReturnType<typeof createStripe>[],
+  speed: number,
+  headwind: number,
+) {
+  const filled = filledStripes(speed)
+  const filledColour = WINDSOCK_COLOURS[windEffect(headwind)]
+  for (const [index, stripe] of stripes.entries()) {
+    stripe.material.color.setHex(
+      index < filled ? filledColour : WINDSOCK_COLOURS.empty,
+    )
   }
 }
