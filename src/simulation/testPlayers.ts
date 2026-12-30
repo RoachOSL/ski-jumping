@@ -1,4 +1,4 @@
-import { clamp, vectorLength } from './exactMath.ts'
+import { clamp, speedIntoSlope } from './exactMath.ts'
 import {
   createJump,
   leanLimits,
@@ -184,20 +184,17 @@ function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
   }
 
   function isTooHardForTelemark(state: JumpState): boolean {
-    const stretch = vectorLength(1, hill.landing.slopeAt(state.x))
+    const { velocityX, velocityY, x } = state
     const expectedImpact =
-      closingSpeed(state) / stretch +
+      speedIntoSlope(velocityX, velocityY, hill.landing.slopeAt(x)) +
       CLOSING_ACCELERATION_WHILE_LANDING * landingLead
     return expectedImpact > tuning.hardestTelemarkImpactSpeed
   }
 
   function timeToGround(state: JumpState): number {
-    const closing = closingSpeed(state)
+    const closing =
+      state.velocityX * hill.landing.slopeAt(state.x) - state.velocityY
     return closing > 0 ? state.height / closing : Infinity
-  }
-
-  function closingSpeed(state: JumpState): number {
-    return state.velocityX * hill.landing.slopeAt(state.x) - state.velocityY
   }
 
   return nextCommand

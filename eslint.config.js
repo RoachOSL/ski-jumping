@@ -194,6 +194,13 @@ const sharedHelpers = {
         (factor) =>
           isCalculation(factor, '-') && textOf(factor.right) === textOf(start),
       )
+    const isSlopeLength = (node) =>
+      textOf(node) === 'stretch' || textOf(node).startsWith('vectorLength(1,')
+    const isSpeedIntoSlope = (node) =>
+      isCalculation(node, '/') &&
+      isCalculation(node.left, '-') &&
+      isCalculation(node.left.left, '*') &&
+      isSlopeLength(node.right)
     const report = (node, helper) =>
       context.report({ node, messageId: 'copied', data: { helper } })
 
@@ -220,6 +227,9 @@ const sharedHelpers = {
       BinaryExpression(node) {
         if (node.operator === '+' && isShareOfWayFrom(node.left, node.right)) {
           report(node, 'mix')
+        }
+        if (isSpeedIntoSlope(node)) {
+          report(node, 'speedIntoSlope')
         }
         if (['180 / Math.PI', 'Math.PI / 180'].includes(textOf(node))) {
           report(node, 'DEGREE')
