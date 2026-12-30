@@ -154,6 +154,7 @@ test.each([
         : []
     })
 
+    expect(marks).not.toEqual([])
     expect(Math.min(...marks)).toBeGreaterThanOrEqual(lowest)
     expect(Math.max(...marks)).toBeLessThanOrEqual(highest)
   },
