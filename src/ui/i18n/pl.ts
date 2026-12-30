@@ -150,6 +150,9 @@ export const pl: typeof en = {
     best: 'Bardzo dobry skok przy tym wietrze',
     kPoint: 'punkt K',
     hillSize: 'rozmiar skoczni',
+    heights: 'Wysokość nad zeskokiem',
+    distance: 'Odległość',
+    landed: 'po lądowaniu',
   },
 }
 

@@ -1,4 +1,5 @@
 import type { PathPoint } from '../simulation/explainJump.ts'
+import { mix } from '../simulation/exactMath.ts'
 import type { Hill } from '../simulation/hill.ts'
 
 export const PROFILE = {
@@ -27,6 +28,21 @@ export function createProfile(hill: Hill, longestDistance: number) {
 }
 
 export type Profile = ReturnType<typeof createProfile>
+
+export function heightAtDistance(
+  path: PathPoint[],
+  distance: number,
+): number | null {
+  const nextIndex = path.findIndex((point) => point.distance >= distance)
+  const next = path[nextIndex]
+  if (!next) {
+    return null
+  }
+  const previous = path[nextIndex - 1] ?? next
+  const gap = next.distance - previous.distance
+  const share = gap === 0 ? 1 : (distance - previous.distance) / gap
+  return mix(previous.height, next.height, share)
+}
 
 function createScale(hill: Hill, longestDistance: number): Scale {
   const farDistance = Math.max(

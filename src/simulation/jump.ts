@@ -101,6 +101,10 @@ export function timeSincePush({
   return Math.max(0, time - Math.max(edgeTime, takeOffPressTime ?? edgeTime))
 }
 
+export function scoredDistance(exactDistance: number): number {
+  return Math.floor(exactDistance * 2) / 2
+}
+
 export function leanLimits(tuning: Tuning) {
   return {
     uprightLean: tuning.uprightLeanDegrees * DEGREE,
@@ -501,7 +505,7 @@ export function createJump(setup: JumpSetup): Jump {
 
     state.result = {
       exactDistance,
-      distance: Math.floor(exactDistance * 2) / 2,
+      distance: scoredDistance(exactDistance),
       landingStyle: fallCause ? 'fall' : judgeLanding(),
       fallCause,
       impactSpeed,

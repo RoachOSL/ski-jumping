@@ -148,6 +148,9 @@ export const en = {
     best: 'A very good jump in this wind',
     kPoint: 'K-point',
     hillSize: 'hill size',
+    heights: 'Height above the slope',
+    distance: 'Distance',
+    landed: 'landed',
   },
 }
 

@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { LARGE_HILL } from '../content/hill.ts'
 import type { PathPoint } from '../simulation/explainJump.ts'
 import { createHill } from '../simulation/hill.ts'
+import { scoredDistance } from '../simulation/jump.ts'
+import { HeightTable } from './HeightTable.tsx'
 import { createProfile, PROFILE, type Profile } from './jumpProfile.ts'
 import { createOneDecimalFormat } from './oneDecimalFormat.ts'
 
@@ -50,7 +52,8 @@ const LEGEND_LINES = {
 export function JumpProfile({ path, bestPath, distance }: JumpProfileProps) {
   const { t, i18n } = useTranslation()
   const bestDistance = lastDistance(bestPath)
-  const profile = createProfile(HILL, Math.max(distance, bestDistance))
+  const longestDistance = Math.max(distance, bestDistance)
+  const profile = createProfile(HILL, longestDistance)
   const metreFormat = createOneDecimalFormat(i18n.language)
   const lengthText = (metres: number) =>
     t('result.length', { metres: metreFormat.format(metres) })
@@ -84,9 +87,14 @@ export function JumpProfile({ path, bestPath, distance }: JumpProfileProps) {
           {lengthText(distance)}
         </LegendRow>
         <LegendRow lineClassName={LEGEND_LINES.best} label={t('graph.best')}>
-          {lengthText(bestDistance)}
+          {lengthText(scoredDistance(bestDistance))}
         </LegendRow>
       </figcaption>
+      <HeightTable
+        path={path}
+        bestPath={bestPath}
+        longestDistance={longestDistance}
+      />
     </figure>
   )
 }

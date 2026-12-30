@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { LARGE_HILL } from '../content/hill.ts'
 import { createHill } from '../simulation/hill.ts'
-import { createProfile } from './jumpProfile.ts'
+import { createProfile, heightAtDistance } from './jumpProfile.ts'
 
 const hill = createHill(LARGE_HILL)
 const SHORTER_JUMP = 130
@@ -50,6 +50,28 @@ test('starts the snow outline under the edge', () => {
 
   expect(first.x).toBe(44)
   expect(first.y).toBeGreaterThan(137)
+})
+
+test('reads the height between two points of a flight', () => {
+  const path = [
+    { distance: 0, height: 3 },
+    { distance: 50, height: 5 },
+    { distance: 100, height: 0 },
+  ]
+
+  expect(heightAtDistance(path, 25)).toBe(4)
+  expect(heightAtDistance(path, 50)).toBe(5)
+  expect(heightAtDistance(path, 90)).toBeCloseTo(1)
+  expect(heightAtDistance(path, 100)).toBe(0)
+})
+
+test('gives no height after the landing', () => {
+  const path = [
+    { distance: 0, height: 3 },
+    { distance: 100, height: 0 },
+  ]
+
+  expect(heightAtDistance(path, 101)).toBeNull()
 })
 
 function firstPointOf(outline: string): { x: number; y: number } {
