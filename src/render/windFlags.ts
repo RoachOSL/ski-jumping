@@ -44,9 +44,7 @@ export function createWindFlags(positions: Vector3[]) {
       const speed = windSpeed(headwind, crosswind)
       placement.rotation.y = Math.atan2(-headwind, crosswind)
       placement.rotation.z = (-(1 - windsockLift(speed)) * Math.PI) / 2
-      for (const stripe of stripes) {
-        placeAll(stripe, positions, placement)
-      }
+      placeAll(stripes, positions, placement)
       colourStripes(stripes, speed, headwind)
     },
     dispose() {
@@ -67,7 +65,7 @@ function createPoles(positions: Vector3[]) {
   )
   const material = new MeshBasicMaterial({ color: 0x414c59 })
   const poles = new InstancedMesh(geometry, material, positions.length)
-  placeAll(poles, positions, new Object3D())
+  placeAll([poles], positions, new Object3D())
   return poles
 }
 
@@ -89,20 +87,27 @@ function createStripe(index: number, count: number) {
   const stripe = new InstancedMesh(geometry, material, count)
   stripe.instanceMatrix.setUsage(DynamicDrawUsage)
   stripe.frustumCulled = false
+  stripe.matrixAutoUpdate = false
   return stripe
 }
 
 function placeAll(
-  mesh: InstancedMesh,
+  meshes: InstancedMesh[],
   positions: Vector3[],
   placement: Object3D,
 ) {
-  for (const [index, position] of positions.entries()) {
+  let index = 0
+  for (const position of positions) {
     placement.position.copy(position)
     placement.updateMatrix()
-    mesh.setMatrixAt(index, placement.matrix)
+    for (const mesh of meshes) {
+      mesh.setMatrixAt(index, placement.matrix)
+    }
+    index++
   }
-  mesh.instanceMatrix.needsUpdate = true
+  for (const mesh of meshes) {
+    mesh.instanceMatrix.needsUpdate = true
+  }
 }
 
 function colourStripes(
@@ -112,9 +117,11 @@ function colourStripes(
 ) {
   const filled = filledStripes(speed)
   const filledColour = WINDSOCK_COLOURS[windEffect(headwind)]
-  for (const [index, stripe] of stripes.entries()) {
+  let index = 0
+  for (const stripe of stripes) {
     stripe.material.color.setHex(
       index < filled ? filledColour : WINDSOCK_COLOURS.empty,
     )
+    index++
   }
 }
