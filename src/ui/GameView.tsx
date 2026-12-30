@@ -123,7 +123,7 @@ function JumpEnd({
   if (mode === 'competition') {
     return (
       <CompetitionResult
-        result={explanation.result}
+        explanation={explanation}
         isRecord={isRecord}
         onNext={onNext}
       />

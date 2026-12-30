@@ -1,12 +1,13 @@
 # Where the numbers of the physics come from
 
-The numbers are in `src/content/tuning.ts` and `src/content/hill.ts`. This page names the source of those that have one. All others are our own estimates and first guesses, and may be changed freely while tuning the game.
+The numbers are in `src/content/tuning.ts`, `src/content/hill.ts` and `src/content/scoring.ts`. This page names the source of those that have one. All others are our own estimates and first guesses, and may be changed freely while tuning the game.
 
 ## Sources
 
 1. [FIS Construction Norm 2018](https://assets.fis-ski.com/f/252177/5ba64e29f2/construction-norm-2018-2.pdf): how real hills are built.
 2. [Luhtanen, wind tunnel and simulation for K 90](https://ojs.ub.uni-konstanz.de/cpa/article/view/2940/2787): measured flight positions and air forces.
 3. [Funato and Sakurai, 2026](https://doi.org/10.3389/fspor.2026.1784281): a review of the research on ski jumping.
+4. [FIS guidelines for judges, 2024](https://assets.fis-ski.com/f/252177/x/727b866905/judgingguidelines-2024-09-26.pdf): how the marks are given.
 
 ## Flight and inrun
 
@@ -27,3 +28,17 @@ The numbers are in `src/content/tuning.ts` and `src/content/hill.ts`. This page 
 | `heightToLength`    | 0.575       | between K / 800 + 0.400 and K / 1000 + 0.480 (1) |
 | `inrunAngleDegrees` | 35°         | at most 37° (1)                                  |
 | `outrunLength`      | 120 m       | at least 45 m (1)                                |
+
+## Points and judges' marks
+
+`kPointPoints` (60), `pointsPerMetre` (1.8) and `countedMarks` (3) are official rules for large hills, described in `how-ski-jumping-works.md`, "Scoring". No link to their source is recorded yet.
+
+| Value                             | In the game | In the source                                                |
+| --------------------------------- | ----------- | ------------------------------------------------------------ |
+| `highestMark`                     | 20          | 20 (4)                                                       |
+| `markStep`                        | 0.5         | 0.5 (4)                                                      |
+| `positionErrorDegrees.mostPoints` | 3           | 0.5–3 for the position (4)                                   |
+| `balanceError.mostPoints`         | 1           | 0.5–1 for the balance (4)                                    |
+| `landingPoints['two-feet']`       | 3           | 3 without a telemark (4)                                     |
+| `landingPoints.touch`             | 4.5         | at most 5 for the landing (4)                                |
+| `landingPoints.fall`              | 10          | 7 for a fall in the outrun and at most 5 for the landing (4) |

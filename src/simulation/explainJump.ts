@@ -28,6 +28,7 @@ type Trace = {
 }
 
 export type JumpExplanation = Trace & {
+  seed: number
   metres: {
     inrun: number
     takeOff: number
@@ -69,6 +70,7 @@ export function explainJump(
 
   return {
     ...actual,
+    seed: setup.seed,
     metres: {
       takeOff: lossBetween(withLanding, withTakeOff),
       inrun: lossBetween(withTakeOff, withInrun),

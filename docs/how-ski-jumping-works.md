@@ -120,7 +120,32 @@ The norm gives no example of the table length, the table height and the angle β
 - Five judges give up to 20 points each. The highest and the lowest note are dropped.
 - A headwind takes points away and a tailwind adds them. A lower gate adds points.
 
-The official table of deductions for style was not found.
+Each judge starts from 20 and deducts in steps of 0.5: at most 5 points for the flight, 5 for the landing and 7 for the outrun. Source: [FIS guidelines for judges](https://assets.fis-ski.com/f/252177/x/727b866905/judgingguidelines-2024-09-26.pdf) of 2024.
+
+| Part    | Fault                         | Deduction                                    |
+| ------- | ----------------------------- | -------------------------------------------- |
+| Flight  | Position of the body and skis | 0.5–3                                        |
+| Flight  | Balance                       | 0.5–1                                        |
+| Flight  | Arms and legs                 | 0.5–1                                        |
+| Flight  | Skis not in one plane         | 0.5–1                                        |
+| Landing | Approach                      | 0.5–1.5                                      |
+| Landing | Telemark                      | 0.5–1.5 for a weak one, 3 when there is none |
+| Landing | Body out of balance           | 0.5–1.5                                      |
+| Landing | Skis apart or not parallel    | 0.5–1                                        |
+| Outrun  | Small faults                  | 0.5–1.5                                      |
+| Outrun  | Clear faults                  | 2–2.5                                        |
+| Outrun  | One hand on the snow          | 3                                            |
+| Outrun  | Almost a fall                 | 4–5                                          |
+| Outrun  | Fall                          | 7                                            |
+
+**In the game** the marks come from the jump, and the limits are in `src/content/scoring.ts`:
+
+- **Position:** nothing up to 1.5° from the best lean, then evenly up to 3 points at 12°. **Balance:** nothing up to 0.1 of the way to the end of the bar, then evenly up to 1 point at 0.5. Both errors are the root mean square from 0.6 s after the edge to the landing click, so a short large error costs more than the same error spread evenly.
+- **Landing:** a telemark costs nothing, two feet 3 points, and a landing that was not ready 4.5. A fall costs 10 points for the landing and the outrun together.
+- **One point is always taken**, because the approach to the landing and the outrun are not simulated and nobody gets 20.
+- **Each judge differs** by at most half a point before rounding. The difference is drawn from the seed of the jump, so the same jump always gets the same marks.
+
+Measured on 2026-12-30 in version 12 over 150 jumps in the competition wind, the middle 80% of the marks for a telemark are 18.5–19.5 for the perfect and the very good test player and 16.5–18 for the average one. Landing on two feet, the average player gets 14–15.
 
 ## What our simulation does
 

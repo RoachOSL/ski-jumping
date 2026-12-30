@@ -24,6 +24,7 @@ test('explains the jump that was played', () => {
   const { state, explanation } = explain('average')
 
   expect(explanation.result).toEqual(state.result)
+  expect(explanation.seed).toBe(setup.seed)
   expect(explanation.takeOffClick?.error).toBeCloseTo(
     state.takeOffError ?? NaN,
     9,
