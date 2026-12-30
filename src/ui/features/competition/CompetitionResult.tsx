@@ -1,12 +1,10 @@
-import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CountryCode } from '@/content/competition.ts'
 import type { JumpScore } from '@/competition/scoreJump.ts'
 import type { JumpResult } from '@/simulation/jump/jump.ts'
-import { Button } from '@/ui/shared/Button.tsx'
 import { CompetitionBar } from './CompetitionBar.tsx'
 import { JudgesMarks } from './JudgesMarks.tsx'
-import { NEXT_KEY } from '@/ui/shared/useGameKey.ts'
+import { NextButton } from './NextButton.tsx'
 
 type CompetitionResultProps = {
   judges: CountryCode[]
@@ -26,11 +24,6 @@ export function CompetitionResult({
   onNext,
 }: CompetitionResultProps) {
   const { t } = useTranslation()
-  const nextRef = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    nextRef.current?.focus()
-  }, [])
 
   return (
     <section aria-labelledby="result-title" className="absolute inset-0">
@@ -44,21 +37,13 @@ export function CompetitionResult({
         isRecord={isRecord}
       />
       <JudgesMarks judges={judges} marks={score.marks} />
-      <Button
-        ref={nextRef}
-        variant="primary"
+      <NextButton
         className="group absolute right-67 bottom-6 flex h-45 w-40 flex-col items-center justify-center gap-2.5 text-[1.625rem]/tight"
         onClick={onNext}
       >
         <NextArrow />
         {t('competitionResult.next')}
-        <kbd
-          aria-hidden="true"
-          className="border-2 px-3 py-0.5 text-base/tight font-semibold [font-family:inherit]"
-        >
-          {NEXT_KEY}
-        </kbd>
-      </Button>
+      </NextButton>
     </section>
   )
 }

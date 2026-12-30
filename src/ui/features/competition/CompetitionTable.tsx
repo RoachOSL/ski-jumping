@@ -1,12 +1,10 @@
-import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PLAYER, ROUND_COUNT } from '@/content/competition.ts'
 import type { Standing } from '@/competition/competition.ts'
-import { Button } from '@/ui/shared/Button.tsx'
 import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
 import { Panel } from '@/ui/shared/Panel.tsx'
-import { NEXT_KEY } from '@/ui/shared/useGameKey.ts'
 import { Country } from './Country.tsx'
+import { NextButton } from './NextButton.tsx'
 
 const TITLE_ID = 'standings-title'
 
@@ -25,12 +23,7 @@ export function CompetitionTable({
 }: CompetitionTableProps) {
   const { i18n } = useTranslation()
   const format = createOneDecimalFormat(i18n.language)
-  const nextRef = useRef<HTMLButtonElement>(null)
   const rounds = Array.from({ length: ROUND_COUNT }, (_, index) => index + 1)
-
-  useEffect(() => {
-    nextRef.current?.focus()
-  }, [])
 
   return (
     <Panel
@@ -57,20 +50,12 @@ export function CompetitionTable({
         </tbody>
       </table>
       <div className="flex justify-end border-t border-border px-6 py-4">
-        <Button
-          ref={nextRef}
-          variant="primary"
+        <NextButton
           className="flex items-center gap-4 px-6 py-3 text-xl"
           onClick={onNext}
         >
           {nextLabel}
-          <kbd
-            aria-hidden="true"
-            className="border-2 px-3 py-0.5 text-base/tight font-semibold [font-family:inherit]"
-          >
-            {NEXT_KEY}
-          </kbd>
-        </Button>
+        </NextButton>
       </div>
     </Panel>
   )

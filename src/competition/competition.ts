@@ -155,6 +155,11 @@ export function pointsOfPlayer({ jumps }: Competition): number {
   )
 }
 
+export function pointsToLead(competition: Competition): number {
+  const [leader] = rankAthletes(competition)
+  return sumPoints([leader?.points ?? 0, -pointsOfPlayer(competition)])
+}
+
 export function placeOfPlayer(competition: Competition): number {
   const own = rankAthletes(competition).find(
     ({ athlete }) => athlete.name === PLAYER.name,

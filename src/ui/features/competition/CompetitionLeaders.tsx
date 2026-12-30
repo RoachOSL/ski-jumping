@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import {
   findNextJump,
-  pointsOfPlayer,
+  pointsToLead,
   rankAthletes,
   type Competition,
 } from '@/competition/competition.ts'
@@ -17,14 +17,10 @@ export function CompetitionLeaders({
 }) {
   const { t } = useTranslation()
   const standings = rankAthletes(competition)
-  const [leader] = standings
   const shownRound = competition.jumps.at(-1)?.round
   const nextRound = findNextJump(competition)?.round
   const isRoundRunning = shownRound === nextRound
-  const pointsToBeat =
-    leader && isRoundRunning
-      ? leader.points - pointsOfPlayer(competition)
-      : null
+  const pointsToBeat = isRoundRunning ? pointsToLead(competition) : null
 
   return (
     <LeadersPanel

@@ -39,6 +39,19 @@ test('the results of everybody come after the jump of the player', async ({
   await expect(rowsOf(page, 'Results after round 1')).toHaveCount(EVERYBODY)
 })
 
+test('holding Enter does not skip the results', async ({ page }) => {
+  await startCompetition(page)
+  await leaveTheBar(page)
+  await expect(resultOf(page)).toBeVisible({ timeout: 60_000 })
+
+  await page.keyboard.down('Enter')
+  await expect(tableOf(page, 'Results after round 1')).toBeVisible()
+  await page.keyboard.down('Enter')
+
+  await expect(page.getByText('Click to leave the bar')).toBeHidden()
+  await expect(tableOf(page, 'Results after round 1')).toBeVisible()
+})
+
 test('a competition ends with the final results of two rounds', async ({
   page,
 }) => {

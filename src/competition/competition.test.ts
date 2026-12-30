@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'vitest'
-import { PLAYER, RIVALS } from '../content/competition.ts'
+import { PLAYER, RIVALS, type Athlete } from '../content/competition.ts'
 import { TEST_PLAYERS } from '../simulation/jump/testPlayers.ts'
 import {
   addJump,
   createCompetition,
   findNextJump,
   playRivals,
+  pointsToLead,
   rankAthletes,
   type Competition,
 } from './competition.ts'
@@ -114,6 +115,32 @@ describe('the ranking', () => {
     ])
 
     expect(rankAthletes(competition)).toHaveLength(2)
+  })
+})
+
+describe('the points that the player needs to lead', () => {
+  const rival: Athlete = { name: 'Rival', country: PLAYER.country }
+  const jumpWith = (athlete: Athlete, round: number, points: number) => ({
+    athlete,
+    round,
+    distance: 120,
+    points,
+  })
+
+  test('in the first round they are the points of the leader', () => {
+    const jumps = [jumpWith(rival, 1, 120.4)]
+
+    expect(pointsToLead({ ...createCompetition(1), jumps })).toBe(120.4)
+  })
+
+  test('in the second round the first jump of the player counts', () => {
+    const jumps = [
+      jumpWith(PLAYER, 1, 100),
+      jumpWith(rival, 1, 120),
+      jumpWith(rival, 2, 96.7),
+    ]
+
+    expect(pointsToLead({ ...createCompetition(1), jumps })).toBe(116.7)
   })
 })
 

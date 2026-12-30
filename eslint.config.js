@@ -415,8 +415,8 @@ export default defineConfig([
   {
     ...forbidImports('simulation', [
       forbidFolders(
-        ['render', 'input', 'audio', 'ui'],
-        'The simulation knows nothing about graphics, input, sound or menus.',
+        ['competition', 'render', 'input', 'audio', 'ui'],
+        'The simulation knows nothing about the competition, graphics, input, sound or menus.',
       ),
       forbidFolders(
         ['content'],
@@ -442,7 +442,7 @@ export default defineConfig([
   ]),
   forbidImports('content', [
     forbidFolders(
-      ['simulation', 'render', 'input', 'audio', 'ui'],
+      ['simulation', 'competition', 'render', 'input', 'audio', 'ui'],
       'Content is data and depends on nothing.',
     ),
   ]),
