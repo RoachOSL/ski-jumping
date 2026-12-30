@@ -6,6 +6,7 @@ export type WindKind =
 
 const WEAKEST_NAMED_WIND = 0.2
 const WIND_FOR_FULL_FLAG = 4
+const STRONG_WIND_SPEED = 2
 
 export function windKind(headwind: number, crosswind: number): WindKind {
   if (windSpeed(headwind, crosswind) < WEAKEST_NAMED_WIND) {
@@ -26,4 +27,8 @@ export function flagLength(headwind: number, crosswind: number): number {
     return 0
   }
   return Math.min(windSpeed(headwind, crosswind) / WIND_FOR_FULL_FLAG, 1)
+}
+
+export function isStrongWind(headwind: number, crosswind: number): boolean {
+  return windSpeed(headwind, crosswind) >= STRONG_WIND_SPEED
 }

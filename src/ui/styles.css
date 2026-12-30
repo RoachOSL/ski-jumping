@@ -14,10 +14,13 @@
   --color-overlay: rgb(13 47 69 / 65%);
   --color-graph-yours: var(--color-primary);
   --color-graph-best: var(--color-foreground);
-  --color-graph-grid: var(--color-border);
+  --color-snow: #c5e2f0;
+  --color-post: #26374a;
+  --color-post-k-point: #c8202f;
+  --color-post-hill-size: #1c7a43;
   --color-edge: #d7263d;
-  --color-wind-helps: #0a8a4a;
-  --color-wind-harms: #d0201a;
+  --color-wind-mild: #0a8a4a;
+  --color-wind-strong: #d0201a;
   --color-gauge-face: #fdfeff;
   --color-gauge-tick: #7fb4cf;
   --color-gauge-track: var(--color-border);

@@ -2,15 +2,53 @@ import { useImperativeHandle, useRef, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { windSpeed } from '../simulation/wind.ts'
 import type { GaugeHandle } from './gaugeHandle.ts'
-import { flagAngle, flagLength, windKind } from './windFlag.ts'
+import { createOneDecimalFormat } from './oneDecimalFormat.ts'
+import {
+  flagAngle,
+  flagLength,
+  isStrongWind,
+  windKind,
+  type WindKind,
+} from './windFlag.ts'
 import { writeText } from './writeText.ts'
 
+const TICK_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315]
+const MAJOR_TICK_STEP = 90
+const MAJOR_TICK = 'M0 -40V-34'
+const MINOR_TICK = 'M0 -40V-37'
+const NEEDLE_BASE_LENGTH = 17
+const NEEDLE_LENGTH_GROWTH = 18
+const NEEDLE_BASE_HALF_WIDTH = 5
+const NEEDLE_HALF_WIDTH_GROWTH = 2.5
+
+function tickPath(angle: number): string {
+  return angle % MAJOR_TICK_STEP === 0 ? MAJOR_TICK : MINOR_TICK
+}
+
+function drawNeedle(
+  needle: SVGPathElement,
+  kind: WindKind,
+  headwind: number,
+  crosswind: number,
+) {
+  needle.toggleAttribute('data-strong', isStrongWind(headwind, crosswind))
+  if (kind === 'calm') {
+    needle.setAttribute('d', '')
+    return
+  }
+  const strength = flagLength(headwind, crosswind)
+  const length = NEEDLE_BASE_LENGTH + NEEDLE_LENGTH_GROWTH * strength
+  const halfWidth = NEEDLE_BASE_HALF_WIDTH + NEEDLE_HALF_WIDTH_GROWTH * strength
+  needle.setAttribute('d', `M${-halfWidth} 0L0 ${-length}L${halfWidth} 0Z`)
+  needle.setAttribute('transform', `rotate(${flagAngle(headwind, crosswind)})`)
+}
+
 export function WindGauge({ ref }: { ref: Ref<GaugeHandle> }) {
-  const { t } = useTranslation()
-  const gaugeRef = useRef<HTMLDivElement>(null)
-  const flagRef = useRef<SVGPathElement>(null)
-  const kindRef = useRef<HTMLSpanElement>(null)
+  const { t, i18n } = useTranslation()
+  const needleRef = useRef<SVGPathElement>(null)
+  const kindRef = useRef<HTMLElement>(null)
   const speedRef = useRef<HTMLSpanElement>(null)
+  const format = createOneDecimalFormat(i18n.language)
   const kindTexts = {
     calm: t('hud.windKind.calm'),
     headwind: t('hud.windKind.headwind'),
@@ -22,36 +60,42 @@ export function WindGauge({ ref }: { ref: Ref<GaugeHandle> }) {
   useImperativeHandle(ref, () => ({
     update({ headwind, crosswind }) {
       const kind = windKind(headwind, crosswind)
-      gaugeRef.current?.setAttribute('data-kind', kind)
-      flagRef.current?.setAttribute(
-        'transform',
-        `rotate(${flagAngle(headwind, crosswind)}) scale(${flagLength(headwind, crosswind)})`,
-      )
+      if (needleRef.current) {
+        drawNeedle(needleRef.current, kind, headwind, crosswind)
+      }
       writeText(kindRef.current, kindTexts[kind])
-      writeText(speedRef.current, windSpeed(headwind, crosswind).toFixed(1))
+      writeText(speedRef.current, format.format(windSpeed(headwind, crosswind)))
     },
   }))
 
   return (
-    <div
-      ref={gaugeRef}
-      className="flex items-center gap-3 [--flag-color:var(--color-foreground)] data-[kind=headwind]:[--flag-color:var(--color-wind-helps)] data-[kind=tailwind]:[--flag-color:var(--color-wind-harms)]"
-    >
-      <svg className="size-18" viewBox="-40 -40 80 80" aria-hidden="true">
-        <circle className="fill-none stroke-border stroke-2" r="38" />
+    <div className="absolute bottom-6 left-6 grid w-37 justify-items-center">
+      <svg className="size-37" viewBox="-46 -46 92 92" aria-hidden="true">
+        <circle
+          className="fill-gauge-face stroke-border"
+          r="43"
+          strokeWidth="5"
+        />
+        {TICK_ANGLES.map((angle) => (
+          <path
+            key={angle}
+            className="stroke-gauge-tick"
+            strokeWidth="2"
+            d={tickPath(angle)}
+            transform={`rotate(${angle})`}
+          />
+        ))}
         <path
-          ref={flagRef}
-          className="fill-(--flag-color)"
-          d="M-13 0 L0 -37 L13 0 Z"
+          ref={needleRef}
+          className="fill-wind-mild data-strong:fill-wind-strong"
         />
         <circle className="fill-foreground" r="4" />
       </svg>
-      <p className="m-0 grid min-w-27 text-foreground">
-        <span className="text-muted-foreground">{t('hud.wind')}</span>
-        <strong ref={kindRef} className="text-(--flag-color)" />
-        <span>
-          <span ref={speedRef} /> {t('hud.windUnit')}
-        </span>
+      <span className="sr-only">{t('hud.wind')}</span>
+      <strong ref={kindRef} className="sr-only" />
+      <p className="relative m-0 -mt-5 rounded-full bg-linear-to-r from-snow to-background px-4.5 pt-2 pb-2.25 leading-none tabular-nums whitespace-nowrap">
+        <span ref={speedRef} className="text-[1.75rem]/none font-extrabold" />{' '}
+        <span className="text-lg/none">{t('hud.windUnit')}</span>
       </p>
     </div>
   )

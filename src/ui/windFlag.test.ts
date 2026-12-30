@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { STRONG_WIND } from '../content/wind.ts'
 import { windSpeed } from '../simulation/wind.ts'
-import { flagAngle, flagLength, windKind } from './windFlag.ts'
+import { flagAngle, flagLength, isStrongWind, windKind } from './windFlag.ts'
 
 test('a headwind blows the flag towards the player', () => {
   expect(flagAngle(2, 0)).toBe(180)
@@ -53,4 +53,13 @@ test('a small change of the wind changes the shown speed only a little', () => {
   const change = windSpeed(0.212, 1.214) - windSpeed(0.179, 1.202)
 
   expect(Math.abs(change)).toBeLessThan(0.05)
+})
+
+test('a wind of 2 m/s counts as strong in any direction', () => {
+  expect(isStrongWind(2, 0)).toBe(true)
+  expect(isStrongWind(-2, 0)).toBe(true)
+  expect(isStrongWind(0, 2)).toBe(true)
+  expect(isStrongWind(1.9, 0)).toBe(false)
+  expect(isStrongWind(1.5, 1.5)).toBe(true)
+  expect(isStrongWind(0, 0)).toBe(false)
 })
