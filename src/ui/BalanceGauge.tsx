@@ -1,32 +1,29 @@
 import { useImperativeHandle, useRef, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Phase } from '../simulation/jump.ts'
 import {
   ARC_CENTRE_X,
   ARC_CENTRE_Y,
   arcPath,
   balanceAngle,
-  freeBalanceShare,
+  FREE_BALANCE_SHARE,
 } from './balanceGauge.ts'
 import type { GaugeHandle } from './gaugeHandle.ts'
-
-type BalanceGaugeProps = { ref: Ref<GaugeHandle>; phase: Phase }
 
 const BACK_ARC_SHARE = 1.05
 const BACK_PATH = arcPath(BACK_ARC_SHARE)
 const TRACK_PATH = arcPath(1)
+const FREE_PATH = arcPath(FREE_BALANCE_SHARE)
 
-export function BalanceGauge({ ref, phase }: BalanceGaugeProps) {
+export function BalanceGauge({ ref }: { ref: Ref<GaugeHandle> }) {
   const { t } = useTranslation()
   const svgRef = useRef<SVGSVGElement>(null)
   const markerRef = useRef<SVGRectElement>(null)
-  const freeArc = arcPath(freeBalanceShare(phase))
 
   useImperativeHandle(ref, () => ({
-    update({ balance, phase: currentPhase }) {
+    update({ balance }) {
       svgRef.current?.toggleAttribute(
         'data-active',
-        Math.abs(balance) <= freeBalanceShare(currentPhase),
+        Math.abs(balance) <= FREE_BALANCE_SHARE,
       )
       markerRef.current?.setAttribute(
         'transform',
@@ -55,14 +52,14 @@ export function BalanceGauge({ ref, phase }: BalanceGaugeProps) {
         d={TRACK_PATH}
       />
       <path
-        className="fill-none stroke-gauge-target-active opacity-0 blur-[2px] transition-opacity duration-300 motion-reduce:transition-none group-data-active:opacity-35"
-        strokeWidth="22"
-        d={freeArc}
+        className="fill-none stroke-gauge-target-active opacity-0 blur-[1px] transition-opacity duration-300 motion-reduce:transition-none group-data-active:opacity-35"
+        strokeWidth="17"
+        d={FREE_PATH}
       />
       <path
         className="fill-none stroke-gauge-target group-data-active:stroke-gauge-target-active"
         strokeWidth="14"
-        d={freeArc}
+        d={FREE_PATH}
       />
       <rect
         ref={markerRef}

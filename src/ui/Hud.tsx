@@ -51,7 +51,7 @@ export function Hud({ ref, phase, isTraining }: HudProps) {
           {t('hud.speedUnit')}
         </dd>
       </dl>
-      {isRiding(phase) && <BalanceGauge ref={balanceRef} phase={phase} />}
+      {isRiding(phase) && <BalanceGauge ref={balanceRef} />}
       {isTraining && phase === 'flight' && <PositionGauge ref={positionRef} />}
     </div>
   )
