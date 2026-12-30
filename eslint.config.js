@@ -4,6 +4,8 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import globals from 'globals'
+import { readdirSync } from 'node:fs'
+import path from 'node:path'
 import tseslint from 'typescript-eslint'
 
 const INEXACT_MATH = [
@@ -244,6 +246,37 @@ const sharedHelpers = {
   },
 }
 
+const MOST_FILES_IN_FOLDER = 20
+
+const folderSize = {
+  meta: {
+    type: 'suggestion',
+    schema: [{ type: 'integer' }],
+    messages: {
+      tooMany:
+        'This folder holds {{count}} code files, the limit is {{limit}}. Divide it by feature.',
+    },
+  },
+  create(context) {
+    const [limit] = context.options
+    return {
+      Program(node) {
+        const codeFiles = readdirSync(path.dirname(context.filename))
+          .filter((name) => /(?<!\.test)\.tsx?$/.test(name))
+          .sort()
+        const isFirstFile = path.basename(context.filename) === codeFiles[0]
+        if (isFirstFile && codeFiles.length > limit) {
+          context.report({
+            node,
+            messageId: 'tooMany',
+            data: { count: codeFiles.length, limit },
+          })
+        }
+      },
+    }
+  },
+}
+
 function forbidImports(folder, patterns) {
   return {
     files: [`src/${folder}/**/*.{ts,tsx}`],
@@ -285,9 +318,11 @@ export default defineConfig([
           'short-tests': shortTests,
           'named-numbers': namedNumbers,
           'shared-helpers': sharedHelpers,
+          'folder-size': folderSize,
         },
       },
     },
+    rules: { 'local/folder-size': ['error', MOST_FILES_IN_FOLDER] },
   },
   {
     files: ['**/*.{ts,tsx}'],
@@ -393,5 +428,15 @@ export default defineConfig([
       ['ui', 'input', 'audio'],
       'Drawing only reads the simulation.',
     ),
+  ]),
+  forbidImports('ui/features', [
+    {
+      group: ['**/features/**', '**/app/**', '../**'],
+      message:
+        'A feature knows no other feature. Share it or join them in app.',
+    },
+  ]),
+  forbidImports('ui/shared', [
+    forbidFolders(['features', 'app'], 'Shared parts know no feature.'),
   ]),
 ])
