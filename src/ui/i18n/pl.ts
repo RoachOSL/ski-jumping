@@ -96,7 +96,7 @@ export const pl: typeof en = {
       'hard-telemark':
         'Za mocne uderzenie na czysty telemark, nawet przy idealnej równowadze',
       'unsteady-telemark':
-        'Przy tak mocnym uderzeniu czysty telemark wymaga lepszej równowagi. Wyrównaj ją przed ziemią',
+        'Przy tak mocnym uderzeniu telemark wymaga lepszej równowagi. Wyrównaj ją przed ziemią',
     },
     twoFeetAdvice:
       'Tu bezpieczniej na dwie nogi: kliknij bez ruchu myszą do przodu',

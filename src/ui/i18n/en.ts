@@ -94,7 +94,7 @@ export const en = {
       'hard-telemark':
         'You hit the ground too hard for a clean telemark, even with perfect balance',
       'unsteady-telemark':
-        'With such a hard impact a clean telemark needs a steadier balance. Centre it before the ground',
+        'With such a hard impact a telemark needs a steadier balance. Centre it before the ground',
     },
     twoFeetAdvice:
       'Two feet are safer here: click without moving the mouse forward',
