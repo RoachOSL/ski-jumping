@@ -1,6 +1,6 @@
-import type { WindSetting } from '../content/wind.ts'
-import { vectorLength } from './exactMath.ts'
-import { createOscillation, type Oscillation, type Random } from './random.ts'
+import type { WindSetting } from '../../content/wind.ts'
+import { vectorLength } from '../exactMath.ts'
+import { createOscillation, type Oscillation, type Random } from '../random.ts'
 
 export type WindVector = { headwind: number; crosswind: number }
 

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
-import type { FlightErrors } from '@/simulation/flightErrors.ts'
-import type { LandingStyle } from '@/simulation/jump.ts'
-import { sumCountedMarks } from '@/simulation/scoring.ts'
+import type { FlightErrors } from '@/simulation/jump/flightErrors.ts'
+import type { LandingStyle } from '@/simulation/jump/jump.ts'
+import { sumCountedMarks } from '@/simulation/scoring/scoring.ts'
 import { scoreCompetitionJump } from './competitionScore.ts'
 
 const CLEAN_POSITION = 0.01

@@ -1,4 +1,4 @@
-import { clamp, mix, shareBetween, vectorLength } from './exactMath.ts'
+import { clamp, mix, shareBetween, vectorLength } from '../exactMath.ts'
 
 export type Point = { x: number; y: number }
 

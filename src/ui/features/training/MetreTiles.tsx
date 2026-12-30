@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
-import type { JumpExplanation } from '@/simulation/explainJump.ts'
+import type { JumpExplanation } from '@/simulation/jump/explainJump.ts'
 import { describeFlightPart, describeTakeOff } from './describeJump.ts'
 import {
   barShare,

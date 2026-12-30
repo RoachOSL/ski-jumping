@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest'
-import { LARGE_HILL } from '../content/hill.ts'
-import { TUNING } from '../content/tuning.ts'
-import { CALM, WIND_DAYS } from '../content/wind.ts'
-import { STRONG_WIND } from '../test/winds.ts'
+import { LARGE_HILL } from '../../content/hill.ts'
+import { TUNING } from '../../content/tuning.ts'
+import { CALM, WIND_DAYS } from '../../content/wind.ts'
+import { STRONG_WIND } from '../../test/winds.ts'
 import {
   findLengthProblems,
   measureLengths,

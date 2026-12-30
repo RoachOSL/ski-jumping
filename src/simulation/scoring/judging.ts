@@ -1,9 +1,9 @@
-import type { FaultRule, JudgingRules } from '../content/scoring.ts'
-import { clamp, DEGREE, shareBetween } from './exactMath.ts'
-import type { JumpExplanation } from './explainJump.ts'
-import type { FlightErrors } from './flightErrors.ts'
-import type { JumpResult } from './jump.ts'
-import { createRandom, type Random } from './random.ts'
+import type { FaultRule, JudgingRules } from '../../content/scoring.ts'
+import { clamp, DEGREE, shareBetween } from '../exactMath.ts'
+import type { JumpExplanation } from '../jump/explainJump.ts'
+import type { FlightErrors } from '../jump/flightErrors.ts'
+import type { JumpResult } from '../jump/jump.ts'
+import { createRandom, type Random } from '../random.ts'
 
 const JUDGES_SEED_OFFSET = 104729
 

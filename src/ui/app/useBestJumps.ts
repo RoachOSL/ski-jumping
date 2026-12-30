@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { CALM, type WindSetting } from '@/content/wind.ts'
-import type { JumpResult } from '@/simulation/jump.ts'
+import type { JumpResult } from '@/simulation/jump/jump.ts'
 import {
   addJump,
   NO_JUMPS,

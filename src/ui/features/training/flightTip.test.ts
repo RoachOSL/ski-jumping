@@ -1,6 +1,9 @@
 import { expect, test } from 'vitest'
 import { DEGREE } from '@/simulation/exactMath.ts'
-import type { FlightError, FlightErrors } from '@/simulation/flightErrors.ts'
+import type {
+  FlightError,
+  FlightErrors,
+} from '@/simulation/jump/flightErrors.ts'
 import { chooseFlightTip } from './flightTip.ts'
 
 const NO_ERROR: FlightError = { mean: 0, size: 0 }

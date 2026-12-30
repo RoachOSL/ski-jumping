@@ -1,6 +1,6 @@
 import { createElement } from 'react'
 import { expect, test } from 'vitest'
-import type { JudgedMark } from '@/simulation/scoring.ts'
+import type { JudgedMark } from '@/simulation/scoring/scoring.ts'
 import { renderInLanguage } from '@/test/renderInLanguage.ts'
 import { JudgesMarks } from './JudgesMarks.tsx'
 

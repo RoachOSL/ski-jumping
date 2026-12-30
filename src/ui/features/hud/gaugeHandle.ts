@@ -1,3 +1,3 @@
-import type { JumpState } from '@/simulation/jump.ts'
+import type { JumpState } from '@/simulation/jump/jump.ts'
 
 export type GaugeHandle = { update: (state: JumpState) => void }

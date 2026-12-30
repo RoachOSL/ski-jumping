@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import { LARGE_HILL } from '../content/hill.ts'
-import { LARGE_HILL_SCORING } from '../content/scoring.ts'
+import { LARGE_HILL } from '../../content/hill.ts'
+import { LARGE_HILL_SCORING } from '../../content/scoring.ts'
 import {
   distancePoints,
   judgeMarks,

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import { CALM, type WindSetting } from '../content/wind.ts'
-import { createRandom, type Random } from './random.ts'
+import { CALM, type WindSetting } from '../../content/wind.ts'
+import { createRandom, type Random } from '../random.ts'
 import {
   createWindField,
   STRONGEST_WIND,

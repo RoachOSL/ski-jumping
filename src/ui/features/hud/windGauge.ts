@@ -1,5 +1,5 @@
 import { DEGREE } from '@/simulation/exactMath.ts'
-import { STRONGEST_WIND, windSpeed } from '@/simulation/wind.ts'
+import { STRONGEST_WIND, windSpeed } from '@/simulation/wind/wind.ts'
 
 export type WindKind =
   'calm' | 'headwind' | 'tailwind' | 'fromLeft' | 'fromRight'

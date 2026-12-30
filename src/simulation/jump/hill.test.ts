@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { LARGE_HILL } from '../content/hill.ts'
+import { LARGE_HILL } from '../../content/hill.ts'
 import { createHill, findNormProblems } from './hill.ts'
 
 const hill = createHill(LARGE_HILL)

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { CONTROL_SETTINGS } from '../content/controls.ts'
-import { createStepClock } from '../simulation/stepClock.ts'
+import { createStepClock } from '../simulation/jump/stepClock.ts'
 import { createMouseInput, type MouseInput } from './mouse.ts'
 
 const HALF_PULL = CONTROL_SETTINGS.pixelsForFullPull / 2

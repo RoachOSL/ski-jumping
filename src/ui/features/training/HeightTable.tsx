@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { PathPoint } from '@/simulation/explainJump.ts'
+import type { PathPoint } from '@/simulation/jump/explainJump.ts'
 import { heightAtDistance } from './jumpProfile.ts'
 import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
 

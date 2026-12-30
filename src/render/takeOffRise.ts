@@ -1,4 +1,4 @@
-import { timeSincePush, type JumpState } from '../simulation/jump.ts'
+import { timeSincePush, type JumpState } from '../simulation/jump/jump.ts'
 
 const HIGHEST_AFTER_SECONDS = 0.7
 

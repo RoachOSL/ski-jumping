@@ -7,15 +7,18 @@ import { createMouseInput } from './input/mouse.ts'
 import { createGameScene } from './render/scene.ts'
 import type { JumperFrame } from './render/jumperView.ts'
 import { takeOffRise } from './render/takeOffRise.ts'
-import { explainJump, type JumpExplanation } from './simulation/explainJump.ts'
-import { createHill } from './simulation/hill.ts'
+import {
+  explainJump,
+  type JumpExplanation,
+} from './simulation/jump/explainJump.ts'
+import { createHill } from './simulation/jump/hill.ts'
 import { mix } from './simulation/exactMath.ts'
-import { isRiding, type JumpState, type Phase } from './simulation/jump.ts'
+import { isRiding, type JumpState, type Phase } from './simulation/jump/jump.ts'
 import {
   createRecordedJump,
   type RecordedJump,
-} from './simulation/recordedJump.ts'
-import { createStepClock } from './simulation/stepClock.ts'
+} from './simulation/jump/recordedJump.ts'
+import { createStepClock } from './simulation/jump/stepClock.ts'
 
 export type GameEvents = {
   onPhase: (phase: Phase) => void

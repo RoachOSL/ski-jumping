@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { STRONGEST_WIND, windSpeed } from '@/simulation/wind.ts'
+import { STRONGEST_WIND, windSpeed } from '@/simulation/wind/wind.ts'
 import {
   needleAngle,
   needleLength,
