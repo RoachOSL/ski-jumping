@@ -140,7 +140,7 @@ Each judge starts from 20 and deducts in steps of 0.5: at most 5 points for the 
 
 **In the game** the marks come from the jump, and the limits are in `src/content/scoring.ts`:
 
-- **Position:** nothing up to 1.5° from the best lean, then evenly up to 3 points at 12°. **Balance:** nothing up to 0.1 of the way to the end of the bar, then evenly up to 1 point at 0.5. Both errors are the root mean square over the flight, so a short large error costs more than a long small one.
+- **Position:** nothing up to 1.5° from the best lean, then evenly up to 3 points at 12°. **Balance:** nothing up to 0.1 of the way to the end of the bar, then evenly up to 1 point at 0.5. Both errors are the root mean square over the flight, so a short large error costs more than the same error spread evenly.
 - **Landing:** a telemark costs nothing, two feet 3 points, and a landing that was not ready 4.5. A fall costs 10 points for the landing and the outrun together.
 - **One point is always taken**, because the approach to the landing and the outrun are not simulated and nobody gets 20.
 - **Each judge differs** by at most half a point before rounding. The difference is drawn from the seed of the jump, so the same jump always gets the same marks.
