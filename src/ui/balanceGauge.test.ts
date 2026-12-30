@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { arcPath, balanceAngle, freeBalanceShare } from './balanceGauge.ts'
+import { arcPath, balanceAngle } from './balanceGauge.ts'
 
 test('a level balance leaves the marker upright', () => {
   expect(balanceAngle(0)).toBeCloseTo(0)
@@ -13,11 +13,6 @@ test('a positive balance turns the marker to the right, a negative one to the le
 
 test('a balance beyond the scale stays at the end of the arc', () => {
   expect(balanceAngle(3)).toBeCloseTo(-22.918, 2)
-})
-
-test('the free balance is tighter on the inrun than in flight', () => {
-  expect(freeBalanceShare('inrun')).toBe(0.18)
-  expect(freeBalanceShare('flight')).toBe(0.21)
 })
 
 test('the full arc starts and ends at the edges of the scale', () => {

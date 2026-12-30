@@ -1,22 +1,15 @@
 import { TUNING } from '../content/tuning.ts'
 import { DEGREE, clamp } from '../simulation/exactMath.ts'
-import type { Phase } from '../simulation/jump.ts'
 
 const ARC_HALF_ANGLE = 0.4
 const ARC_HALF_ANGLE_DEGREES = ARC_HALF_ANGLE / DEGREE
-const STEADY_FLIGHT_BALANCE_SHARE = 0.21
+export const FREE_BALANCE_SHARE = TUNING.inrunFreeBalanceShare
 export const ARC_CENTRE_X = 200
 export const ARC_CENTRE_Y = -364
 const ARC_RADIUS = 420
 
 export function balanceAngle(balance: number): number {
   return -clamp(balance, -1, 1) * ARC_HALF_ANGLE_DEGREES
-}
-
-export function freeBalanceShare(phase: Phase): number {
-  return phase === 'inrun'
-    ? TUNING.inrunFreeBalanceShare
-    : STEADY_FLIGHT_BALANCE_SHARE
 }
 
 export function arcPath(share: number): string {

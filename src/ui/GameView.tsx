@@ -20,7 +20,7 @@ import { RestartHint } from './RestartHint.tsx'
 import { ResultPanel } from './ResultPanel.tsx'
 import { drawTrainingWind } from './trainingWind.ts'
 import { useBestJumps } from './useBestJumps.ts'
-import { useRestartKey } from './useRestartKey.ts'
+import { NEXT_KEY, RESTART_KEY, useGameKey } from './useGameKey.ts'
 
 const SEED_COUNT = 2 ** 32
 const NO_AIDS: JumpAids = { training: false, clickMark: false }
@@ -52,7 +52,9 @@ export function GameView({ isCovered }: GameViewProps) {
     resume,
   } = useGame(canvasRef, hudRef, isCovered, mode, activeAids.clickMark)
   const showsRidingHints = isTraining && isRiding(phase)
-  useRestartKey(showsRidingHints && !isCovered, () => startJump(nextWind, mode))
+  const startNextJump = () => startJump(nextWind, mode)
+  useGameKey(RESTART_KEY, showsRidingHints && !isCovered, startNextJump)
+  useGameKey(NEXT_KEY, explanation !== null && !isCovered, startNextJump)
 
   function changeMode(nextMode: JumpMode) {
     setMode(nextMode)
@@ -111,7 +113,7 @@ export function GameView({ isCovered }: GameViewProps) {
           explanation={explanation}
           isRecord={bestJumps.isRecord}
           showsClickMark={activeAids.clickMark}
-          onNext={() => startJump(nextWind, mode)}
+          onNext={startNextJump}
         />
       )}
     </div>

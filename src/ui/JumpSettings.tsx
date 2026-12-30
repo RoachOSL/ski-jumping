@@ -62,7 +62,7 @@ export function JumpSettings({
           {t(aid)}
           <span
             aria-hidden="true"
-            className="flex h-7.5 w-13.5 shrink-0 border border-muted-foreground bg-background p-[0.1875rem] group-aria-checked:justify-end group-aria-checked:border-primary group-aria-checked:bg-primary"
+            className="flex h-7.5 w-13.5 shrink-0 transition duration-150 motion-reduce:transition-none group-hover:glow group-active:brightness-90 border border-muted-foreground bg-background p-[0.1875rem] group-aria-checked:justify-end group-aria-checked:border-primary group-aria-checked:bg-primary"
           >
             <span className="size-5.5 bg-muted-foreground group-aria-checked:bg-background" />
           </span>
