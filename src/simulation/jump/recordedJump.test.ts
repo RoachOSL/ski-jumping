@@ -37,6 +37,12 @@ test('explains a jump after a long wait on the bar', () => {
   )
 })
 
+test('the explained jump knows how long the wind blew before the start', () => {
+  const { setup, commands } = jumpAfterWaiting(10)
+
+  expect(explainJump(setup, commands, CALM).windStart).toBeCloseTo(10, 1)
+})
+
 test('the wind seen on the bar keeps blowing after the start', () => {
   const { state, advance } = createRecordedJump(setup)
   const initial = { headwind: state.headwind, crosswind: state.crosswind }

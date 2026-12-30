@@ -6,8 +6,9 @@ import {
   playRivals,
   type Competition,
   type JumpStart,
+  type PlayedJump,
 } from '@/competition/competition.ts'
-import type { ScoredJump } from '@/competition/scoreJump.ts'
+import { readJumpParameters } from '@/ui/features/settings/jumpTuning.ts'
 import { randomSeed } from './randomSeed.ts'
 
 export function useCompetition() {
@@ -19,18 +20,28 @@ export function useCompetition() {
       competition && findNextJump(competition)
         ? competition
         : createCompetition(randomSeed())
-    const prepared = playRivals(running, nextJumpOf(running).round)
+    const prepared = playRivals(
+      running,
+      nextJumpOf(running).round,
+      readJumpParameters().tuning,
+    )
     setCompetition(prepared)
     setIsRoundOver(false)
     return nextJumpOf(prepared).start
   }
 
-  function finishRound(playerJump: ScoredJump) {
+  function finishRound(playerJump: PlayedJump) {
     if (!competition) {
       return
     }
     const { round } = nextJumpOf(competition)
-    setCompetition(playRivals(addJump(competition, playerJump), round))
+    setCompetition(
+      playRivals(
+        addJump(competition, playerJump),
+        round,
+        readJumpParameters().tuning,
+      ),
+    )
     setIsRoundOver(true)
   }
 

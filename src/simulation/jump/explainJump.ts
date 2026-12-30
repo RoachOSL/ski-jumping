@@ -20,6 +20,7 @@ export type PathPoint = { distance: number; height: number }
 export type ExplainedClick = { error: number; x: number; isCounted: boolean }
 
 export type MeasuredJump = {
+  windStart: number
   result: JumpResult
   takeOffClick: ExplainedClick | null
   leanDelay: number | null
@@ -121,6 +122,7 @@ export function measureJump(
       flightWind.push({ distance, headwind: state.headwind })
       path.push({ distance, height: 0 })
       return {
+        windStart: setup.windStart ?? 0,
         result: state.result,
         takeOffClick: explainTakeOffClick(state),
         leanDelay,

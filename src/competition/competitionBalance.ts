@@ -1,4 +1,5 @@
 import { ROUND_COUNT } from '../content/competition.ts'
+import { TUNING } from '../content/tuning.ts'
 import type { PlayerSkill } from '../simulation/jump/computerPlayer.ts'
 import {
   addJump,
@@ -16,15 +17,15 @@ export function playCompetition(
 ): Competition {
   let competition = createCompetition(seed)
   for (let round = 1; round <= ROUND_COUNT; round++) {
-    competition = playRivals(competition, round)
+    competition = playRivals(competition, round, TUNING)
     const next = findNextJump(competition)
     if (next) {
       competition = addJump(
         competition,
-        playComputerJump(next.start, playerSkill),
+        playComputerJump(next.start, playerSkill, TUNING),
       )
     }
-    competition = playRivals(competition, round)
+    competition = playRivals(competition, round, TUNING)
   }
   return competition
 }
@@ -44,7 +45,9 @@ export function summarizePlaces(
   const places = new Map<string, number[]>()
   for (const competition of competitions) {
     for (const { athlete, place } of rankAthletes(competition)) {
-      places.set(athlete.name, [...(places.get(athlete.name) ?? []), place])
+      const own = places.get(athlete.name) ?? []
+      own.push(place)
+      places.set(athlete.name, own)
     }
   }
   const shareOf = (own: number[], lastPlace: number) =>

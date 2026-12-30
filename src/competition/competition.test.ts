@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { PLAYER, RIVALS, type Athlete } from '../content/competition.ts'
+import { TUNING } from '../content/tuning.ts'
 import { TEST_PLAYERS } from '../simulation/jump/testPlayers.ts'
 import {
   addJump,
@@ -9,15 +10,16 @@ import {
   pointsToLead,
   rankAthletes,
   type Competition,
+  type PlayedJump,
 } from './competition.ts'
 import { playCompetition } from './competitionBalance.ts'
-import type { ScoredJump } from './scoreJump.ts'
 
 const ATHLETE_COUNT = RIVALS.length + 1
 
-function jumpOf(distance: number): ScoredJump {
+function jumpOf(distance: number, windStart = 0): PlayedJump {
   return {
     seed: 1,
+    windStart,
     result: { distance, landingStyle: 'telemark' },
     position: null,
     balance: null,
@@ -47,6 +49,14 @@ describe('the order of the starts', () => {
     expect(firstRoundOrder.map(({ name }) => name).sort()).toEqual(
       [PLAYER, ...RIVALS].map(({ name }) => name).sort(),
     )
+  })
+
+  test('another competition has another order', () => {
+    const [order, otherOrder] = [1, 2].map(
+      (seed) => createCompetition(seed).firstRoundOrder,
+    )
+
+    expect(order).not.toEqual(otherOrder)
   })
 
   test('the second round goes from the last place to the first', () => {
@@ -125,6 +135,7 @@ describe('the points that the player needs to lead', () => {
     round,
     distance: 120,
     points,
+    windStart: 0,
   })
 
   test('in the first round they are the points of the leader', () => {
@@ -148,16 +159,32 @@ describe('the jumps of the rivals', () => {
   const SEEDS = [1, 2, 3, 4, 5]
 
   test.each(SEEDS)('they stop when the player is next, seed %i', (seed) => {
-    const competition = playRivals(createCompetition(seed), 1)
+    const competition = playRivals(createCompetition(seed), 1, TUNING)
 
     expect(findNextJump(competition)?.athlete).toBe(PLAYER)
   })
 
   test('they do not start the next round', () => {
-    const beforePlayer = playRivals(createCompetition(1), 1)
-    const competition = playRivals(addJump(beforePlayer, jumpOf(120)), 1)
+    const beforePlayer = playRivals(createCompetition(1), 1, TUNING)
+    const competition = playRivals(
+      addJump(beforePlayer, jumpOf(120)),
+      1,
+      TUNING,
+    )
 
     expect(competition.jumps).toHaveLength(ATHLETE_COUNT)
+  })
+
+  test('they jump with the given settings of the physics', () => {
+    const heavierAir = { ...TUNING, airDensity: 2 * TUNING.airDensity }
+    const [distances, otherDistances] = [TUNING, heavierAir].map((tuning) =>
+      playRivals(createCompetition(1), 1, tuning).jumps.map(
+        ({ distance }) => distance,
+      ),
+    )
+
+    expect(distances).not.toHaveLength(0)
+    expect(distances).not.toEqual(otherDistances)
   })
 
   test('the same seed gives the same competition', () => {
@@ -169,11 +196,17 @@ describe('the jumps of the rivals', () => {
   })
 })
 
+test('the wind goes on from the moment when the player left the bar', () => {
+  const waited = addJump(createCompetition(1), jumpOf(120, 10))
+
+  expect(findNextJump(waited)?.start.windStart).toBe(13)
+})
+
 test('all jumps of a competition share one wind that goes on', () => {
   let competition = createCompetition(1)
   const starts = FIRST_ROUND.map((distance) => {
     const next = findNextJump(competition)
-    competition = addJump(competition, jumpOf(distance))
+    competition = addJump(competition, jumpOf(distance, next?.start.windStart))
     return next?.start
   })
 

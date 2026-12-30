@@ -7,7 +7,7 @@ import {
   type Rival,
 } from '../content/competition.ts'
 import { LARGE_HILL } from '../content/hill.ts'
-import { TUNING } from '../content/tuning.ts'
+import type { Tuning } from '../content/tuning.ts'
 import type { WindSetting } from '../content/wind.ts'
 import {
   playJump,
@@ -34,7 +34,10 @@ export type CompetitionJump = {
   round: number
   distance: number
   points: number
+  windStart: number
 }
+
+export type PlayedJump = ScoredJump & { windStart: number }
 
 export type Competition = {
   wind: WindSetting
@@ -89,7 +92,8 @@ export function findNextJump(competition: Competition): NextJump | null {
   if (seed === undefined || !athlete) {
     return null
   }
-  const windStart = jumps.length * SECONDS_BETWEEN_STARTS
+  const previous = jumps.at(-1)
+  const windStart = previous ? previous.windStart + SECONDS_BETWEEN_STARTS : 0
   return { athlete, round, start: { wind, seed, windSeed, windStart } }
 }
 
@@ -103,7 +107,7 @@ function startOrder(competition: Competition, round: number): Athlete[] {
 
 export function addJump(
   competition: Competition,
-  jump: ScoredJump,
+  jump: PlayedJump,
 ): Competition {
   const next = findNextJump(competition)
   if (!next) {
@@ -114,20 +118,24 @@ export function addJump(
   const points = scoreJump(jump).total
   return {
     ...competition,
-    jumps: [...competition.jumps, { athlete, round, distance, points }],
+    jumps: [
+      ...competition.jumps,
+      { athlete, round, distance, points, windStart: jump.windStart },
+    ],
   }
 }
 
 export function playRivals(
   competition: Competition,
   round: number,
+  tuning: Tuning,
 ): Competition {
   let current = competition
   let next = findNextJump(current)
   while (next?.round === round && isRival(next.athlete)) {
     current = addJump(
       current,
-      playComputerJump(next.start, skillOfLevel(next.athlete.level)),
+      playComputerJump(next.start, skillOfLevel(next.athlete.level), tuning),
     )
     next = findNextJump(current)
   }
@@ -141,8 +149,9 @@ function isRival(athlete: Athlete): athlete is Rival {
 export function playComputerJump(
   start: JumpStart,
   skill: PlayerSkill,
-): ScoredJump {
-  const setup = { hill, tuning: TUNING, ...start }
+  tuning: Tuning,
+): PlayedJump {
+  const setup = { hill, tuning, ...start }
   const { commands } = playJump(setup, skill)
   return { ...measureJump(setup, commands), seed: start.seed }
 }
