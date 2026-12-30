@@ -28,8 +28,9 @@ test.each([
   {
     name: 'a longer jump comes first and is a record',
     distance: 120.5,
+    wind: 'none',
     list: [
-      { id: 2, distance: 120.5, wind: 'steady' },
+      { id: 2, distance: 120.5, wind: 'none' },
       { id: 1, distance: 120, wind: 'none' },
     ],
     isRecord: true,
@@ -37,18 +38,19 @@ test.each([
   {
     name: 'an equal jump comes after the earlier one and is not a record',
     distance: 120,
+    wind: 'steady',
     list: [
       { id: 1, distance: 120, wind: 'none' },
       { id: 2, distance: 120, wind: 'steady' },
     ],
     isRecord: false,
   },
-])('$name', ({ distance, list, isRecord }) => {
+] as const)('$name', ({ distance, wind, list, isRecord }) => {
   const first = addDistances(NO_JUMPS, [120])
   const next = addJump(
     first,
     { distance, landingStyle: 'telemark' },
-    'steady',
+    wind,
     true,
   )
 
@@ -71,7 +73,11 @@ test.each([
     countsForRecord,
   )
 
-  expect(next).toEqual({ ...first, isRecord: false })
+  expect(next).toEqual({
+    list: [{ id: 1, distance: 120, wind: 'none' }],
+    isRecord: false,
+    nextId: 2,
+  })
 })
 
 const FIVE_LONGEST = [
