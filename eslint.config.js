@@ -33,13 +33,16 @@ const INEXACT_MATH = [
 
 const TEXT = '[value=/\\p{L}/u]'
 const TEXT_ATTRIBUTES =
-  'JSXAttribute[name.name=/^(aria-label|alt|title|placeholder|label)$/]'
+  'JSXAttribute[name.name=/^(aria-label|alt|title|placeholder|label|hint|description|message)$/]'
+const SHOWN_VALUES = `:matches(${TEXT_ATTRIBUTES}, JSXElement, JSXFragment) > JSXExpressionContainer`
 
 const HARDCODED_TEXTS = [
   `JSXText${TEXT}`,
-  `${TEXT_ATTRIBUTES} > Literal${TEXT}`,
-  `:matches(JSXElement, JSXFragment) > JSXExpressionContainer > Literal${TEXT}`,
-  `:matches(JSXElement, JSXFragment) > JSXExpressionContainer > ConditionalExpression > Literal${TEXT}`,
+  `${TEXT_ATTRIBUTES} > Literal${TEXT}:not([value=/^https?:/])`,
+  `${SHOWN_VALUES} > Literal${TEXT}`,
+  `${SHOWN_VALUES} > :matches(ConditionalExpression, LogicalExpression) > Literal${TEXT}`,
+  `${SHOWN_VALUES} > TemplateLiteral > TemplateElement[value.raw=/\\p{L}/u]`,
+  `${SHOWN_VALUES} > ConditionalExpression > TemplateLiteral > TemplateElement[value.raw=/\\p{L}/u]`,
 ]
 
 const LONGEST_FUNCTION = 45
@@ -261,6 +264,7 @@ export default defineConfig([
       eslintConfigPrettier,
     ],
     languageOptions: { globals: globals.browser },
+    rules: { '@typescript-eslint/no-non-null-assertion': 'error' },
   },
   {
     files: ['**/*.{ts,tsx}'],
