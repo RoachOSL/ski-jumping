@@ -31,7 +31,7 @@ The numbers are in `src/content/tuning.ts`, `src/content/hill.ts` and `src/conte
 
 ## Points and judges' marks
 
-`kPointPoints` (60), `pointsPerMetre` (1.8) and `countedMarks` (3) are official rules for large hills, described in `how-ski-jumping-works.md`, "Scoring". No link to their source is recorded yet.
+`kPointPoints` (60), `pointsPerMetre` (1.8) and `countedMarks` (3) are official rules for large hills, described in `how-ski-jumping-works.md`, "Scoring". No link to their source is recorded yet. `metresPerWindSpeed` (4.1 m from the front, 4.5 m from behind) is measured in our own simulation, because the wind has to be worth what it gives in this game.
 
 | Value                             | In the game | In the source                                                |
 | --------------------------------- | ----------- | ------------------------------------------------------------ |

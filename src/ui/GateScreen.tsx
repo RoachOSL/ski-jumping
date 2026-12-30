@@ -12,6 +12,7 @@ type GateScreenProps = {
   mode: JumpMode
   jumps: BestJump[]
   windId: WindSetting['id']
+  competitionHeadwind: number
   aids: JumpAids
   onModeChange: (mode: JumpMode) => void
   onWindChange: (windId: WindSetting['id']) => void
@@ -22,6 +23,7 @@ export function GateScreen({
   mode,
   jumps,
   windId,
+  competitionHeadwind,
   aids,
   onModeChange,
   onWindChange,
@@ -44,7 +46,7 @@ export function GateScreen({
           />
         </>
       ) : (
-        <LeadersPanel />
+        <LeadersPanel averageHeadwind={competitionHeadwind} />
       )}
       <p className="pointer-events-none absolute bottom-6 left-1/2 m-0 grid h-19 -translate-x-1/2 place-items-center bg-primary px-10 text-2xl font-extrabold whitespace-nowrap text-primary-foreground">
         {t('hint.gate')}

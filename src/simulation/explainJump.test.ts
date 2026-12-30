@@ -167,6 +167,15 @@ test('shows the metres given by the wind', () => {
   ).toBeGreaterThan(3)
 })
 
+test.each([
+  { name: 'a headwind', headwind: 2 },
+  { name: 'a tailwind', headwind: -1 },
+])('measures the average of $name during the flight', ({ headwind }) => {
+  const { explanation } = explain('very-good', steadyHeadwind(headwind))
+
+  expect(explanation.averageHeadwind).toBeCloseTo(headwind, 9)
+})
+
 test('a fall names its cause', () => {
   const { commands } = playJump(setup, TEST_PLAYERS.perfect)
   const landingPress = commands.findLastIndex(

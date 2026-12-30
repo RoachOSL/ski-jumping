@@ -4,6 +4,11 @@ const TENTHS_PER_UNIT = 10
 const HALF_METRE = 0.5
 
 export type JudgedMark = { mark: number; isCounted: boolean }
+export type JumpPoints = {
+  distance: number
+  judgesPoints: number
+  windPoints: number
+}
 
 function toTenths(value: number): number {
   return Math.round(value * TENTHS_PER_UNIT)
@@ -26,15 +31,29 @@ export function distancePoints(
   return distancePointsTenths(distance, kPoint, rules) / TENTHS_PER_UNIT
 }
 
+export function windPoints(
+  averageHeadwind: number,
+  rules: ScoringRules,
+): number {
+  const metresPerWindSpeed =
+    averageHeadwind > 0
+      ? rules.metresPerWindSpeed.headwind
+      : rules.metresPerWindSpeed.tailwind
+  const gainedMetres = averageHeadwind * metresPerWindSpeed
+  const gainedPoints = gainedMetres * rules.pointsPerMetre
+  return (0 - toTenths(gainedPoints)) / TENTHS_PER_UNIT
+}
+
 export function totalPoints(
-  distance: number,
-  judgesPoints: number,
+  jump: JumpPoints,
   kPoint: number,
   rules: ScoringRules,
 ): number {
   const points =
-    distancePointsTenths(distance, kPoint, rules) + toTenths(judgesPoints)
-  return points / TENTHS_PER_UNIT
+    distancePointsTenths(jump.distance, kPoint, rules) +
+    toTenths(jump.judgesPoints) +
+    toTenths(jump.windPoints)
+  return Math.max(0, points) / TENTHS_PER_UNIT
 }
 
 export function judgeMarks(marks: number[], rules: ScoringRules): JudgedMark[] {
@@ -63,12 +82,12 @@ export function placeAmong(points: number, otherPoints: number[]): number {
 
 export function lengthToLead(
   leaderPoints: number,
-  judgesPoints: number,
+  jump: Omit<JumpPoints, 'distance'>,
   kPoint: number,
   rules: ScoringRules,
 ): number {
   let distance = 0
-  while (totalPoints(distance, judgesPoints, kPoint, rules) <= leaderPoints) {
+  while (totalPoints({ ...jump, distance }, kPoint, rules) <= leaderPoints) {
     distance += HALF_METRE
   }
   return distance

@@ -64,7 +64,7 @@ export const WIND_DAYS: WindDay[] = [
     id: 'changing',
     speed: { from: 0.5, to: 1.5 },
     degreesFromFront: { from: 0, to: 180 },
-    driftStrength: 1,
-    gustStrength: 0.7,
+    driftStrength: 1.2,
+    gustStrength: 0.35,
   },
 ]

@@ -5,8 +5,6 @@ import type { CompetitionScore } from './competitionScore.ts'
 import { Country } from './Country.tsx'
 import { createOneDecimalFormat } from './oneDecimalFormat.ts'
 
-const NO_WIND_POINTS = '–'
-
 type CompetitionBarProps = {
   result: Pick<JumpResult, 'distance' | 'landingStyle'>
   score: CompetitionScore
@@ -85,6 +83,9 @@ function JumperRow({
 function PointsRow({ score }: { score: CompetitionScore }) {
   const { t, i18n } = useTranslation()
   const format = createOneDecimalFormat(i18n.language)
+  const signedFormat = createOneDecimalFormat(i18n.language, {
+    signDisplay: 'exceptZero',
+  })
 
   return (
     <dl className="m-0 grid h-19 grid-cols-4 bg-result-points backdrop-blur-[7px]">
@@ -99,7 +100,7 @@ function PointsRow({ score }: { score: CompetitionScore }) {
       />
       <PointsCell
         label={t('competitionResult.wind')}
-        value={NO_WIND_POINTS}
+        value={signedFormat.format(score.windPoints)}
         hasBorder
       />
       <PointsCell

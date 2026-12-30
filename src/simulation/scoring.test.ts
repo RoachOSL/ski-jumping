@@ -8,6 +8,7 @@ import {
   placeAmong,
   sumCountedMarks,
   totalPoints,
+  windPoints,
 } from './scoring.ts'
 
 const K_POINT = LARGE_HILL.kPoint
@@ -24,14 +25,61 @@ test.each([
   )
 })
 
-test('adds the judges points to the distance points', () => {
-  expect(totalPoints(128, 55, K_POINT, LARGE_HILL_SCORING)).toBe(129.4)
+test.each([
+  { name: 'a headwind takes points away', average: 1, points: -7.4 },
+  { name: 'a strong headwind', average: 2, points: -14.8 },
+  { name: 'a tailwind adds points', average: -1, points: 8.1 },
+  { name: 'a strong tailwind', average: -2, points: 16.2 },
+  { name: 'no wind', average: 0, points: 0 },
+  { name: 'a wind too weak for a tenth', average: 0.005, points: 0 },
+])('wind of $average m/s: $name, $points points', (wind) => {
+  expect(windPoints(wind.average, LARGE_HILL_SCORING)).toBe(wind.points)
+})
+
+test.each([
+  {
+    name: 'without wind',
+    distance: 128,
+    judges: 55,
+    wind: 0,
+    total: 129.4,
+  },
+  {
+    name: 'with a headwind',
+    distance: 128,
+    judges: 55,
+    wind: -7.4,
+    total: 122,
+  },
+  {
+    name: 'with a tailwind',
+    distance: 128,
+    judges: 55,
+    wind: 8.1,
+    total: 137.5,
+  },
+  {
+    name: 'never below zero',
+    distance: 60,
+    judges: 15,
+    wind: -22.1,
+    total: 0,
+  },
+])('total points $name: $distance m, $judges judges, $wind wind', (result) => {
+  const jump = {
+    distance: result.distance,
+    judgesPoints: result.judges,
+    windPoints: result.wind,
+  }
+
+  expect(totalPoints(jump, K_POINT, LARGE_HILL_SCORING)).toBe(result.total)
 })
 
 test.each([
   {
     name: 'half a metre less is not enough',
     leader: 129.4,
+    windPoints: 0,
     length: 129,
     pointsBefore: 129.3,
     points: 130.2,
@@ -39,6 +87,7 @@ test.each([
   {
     name: 'a tie is not a lead',
     leader: 132,
+    windPoints: 0,
     length: 130.5,
     pointsBefore: 132,
     points: 132.9,
@@ -46,17 +95,43 @@ test.each([
   {
     name: 'a leader before the K point',
     leader: 100,
+    windPoints: 0,
     length: 112.5,
     pointsBefore: 99.6,
     points: 100.5,
   },
+  {
+    name: 'a headwind asks for a longer jump',
+    leader: 129.4,
+    windPoints: -7.4,
+    length: 133,
+    pointsBefore: 129.1,
+    points: 130,
+  },
+  {
+    name: 'a tailwind asks for a shorter jump',
+    leader: 129.4,
+    windPoints: 8.1,
+    length: 124.5,
+    pointsBefore: 129.3,
+    points: 130.2,
+  },
 ])('$length m lead over $leader points: $name', (lead) => {
   const pointsAt = (distance: number) =>
-    totalPoints(distance, 54, K_POINT, LARGE_HILL_SCORING)
+    totalPoints(
+      { distance, judgesPoints: 54, windPoints: lead.windPoints },
+      K_POINT,
+      LARGE_HILL_SCORING,
+    )
 
-  expect(lengthToLead(lead.leader, 54, K_POINT, LARGE_HILL_SCORING)).toBe(
-    lead.length,
-  )
+  expect(
+    lengthToLead(
+      lead.leader,
+      { judgesPoints: 54, windPoints: lead.windPoints },
+      K_POINT,
+      LARGE_HILL_SCORING,
+    ),
+  ).toBe(lead.length)
   expect(pointsAt(lead.length - 0.5)).toBe(lead.pointsBefore)
   expect(pointsAt(lead.length)).toBe(lead.points)
 })

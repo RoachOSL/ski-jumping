@@ -2,12 +2,14 @@ export type ScoringRules = {
   kPointPoints: number
   pointsPerMetre: number
   countedMarks: number
+  metresPerWindSpeed: { headwind: number; tailwind: number }
 }
 
 export const LARGE_HILL_SCORING: ScoringRules = {
   kPointPoints: 60,
   pointsPerMetre: 1.8,
   countedMarks: 3,
+  metresPerWindSpeed: { headwind: 4.1, tailwind: 4.5 },
 }
 
 export const GOOD_MARK = 18
