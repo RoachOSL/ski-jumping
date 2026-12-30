@@ -4,6 +4,7 @@ import {
   chooseMode,
   jumpAndReadJudges,
   leaveTheBar,
+  openTraining,
   resultOf,
 } from './jumpSteps.ts'
 
@@ -53,38 +54,37 @@ async function startNextJump(page: Page) {
   await expect(resultOf(page)).toBeHidden()
 }
 
-function leadersOf(page: Page) {
-  return page.getByRole('region', { name: 'The best jumps to beat' })
+function bestFreeJumpsOf(page: Page) {
+  return page.getByRole('region', { name: 'Your best free jumps' })
 }
 
-test('a free jump shows the best jumps instead of the training panels', async ({
+test('the game starts with a free jump without the training panels', async ({
   page,
 }) => {
-  const bestJumps = page.getByRole('region', { name: 'Your best jumps' })
   const wind = page.getByRole('combobox', { name: 'Wind' })
   await page.goto('/')
-  await expect(bestJumps).toBeVisible()
-  await expect(wind).toBeVisible()
 
-  await chooseMode(page, 'Free jump')
-
-  await expect(leadersOf(page).getByRole('listitem')).toHaveCount(5)
-  await expect(bestJumps).toBeHidden()
+  await expect(bestFreeJumpsOf(page)).toBeVisible()
   await expect(wind).toBeHidden()
+
+  await chooseMode(page, 'Training')
+
+  await expect(wind).toBeVisible()
+  await expect(bestFreeJumpsOf(page)).toBeHidden()
 })
 
-test('a strong headwind asks for a longer jump to lead', async ({ page }) => {
-  await page.goto('/')
-  await drawNextWindFrom(page, STRONG_FREE_JUMP_WIND)
-  await chooseMode(page, 'Free jump')
+test('the first free jump has a drawn wind', async ({ page }) => {
+  await page.addInitScript((drawn) => {
+    Math.random = () => drawn
+  }, STRONG_FREE_JUMP_WIND)
 
-  await expect(leadersOf(page)).toContainText(
-    /To lead you need about\s*13[3-9]\.\d m/,
-  )
+  await page.goto('/')
+
+  await expect(windSpeedOf(page)).toHaveText(STRONG_SPEED)
 })
 
 test('every change to the free jump draws its own wind', async ({ page }) => {
-  await page.goto('/')
+  await openTraining(page)
   await drawNextWindFrom(page, STRONG_FREE_JUMP_WIND)
   await chooseMode(page, 'Free jump')
   await expect(windSpeedOf(page)).toHaveText(STRONG_SPEED)
@@ -101,7 +101,7 @@ test('training keeps its settings during a free jump', async ({ page }) => {
   const position = page.getByRole('switch', {
     name: 'Show the flight position',
   })
-  await page.goto('/')
+  await openTraining(page)
   await wind.selectOption('tailwind')
   await position.click()
 
@@ -113,7 +113,7 @@ test('training keeps its settings during a free jump', async ({ page }) => {
 })
 
 test('the drawn wind stays after a free jump', async ({ page }) => {
-  await page.goto('/')
+  await openTraining(page)
   await chooseStrongMediumWind(page)
   await drawNextWindFrom(page, WEAK_FREE_JUMP_WIND)
 
@@ -125,7 +125,7 @@ test('the drawn wind stays after a free jump', async ({ page }) => {
 })
 
 test('the drawn wind stays when the jump starts again', async ({ page }) => {
-  await page.goto('/')
+  await openTraining(page)
   await chooseStrongMediumWind(page)
   await leaveTheBar(page)
 
@@ -137,7 +137,7 @@ test('the drawn wind stays when the jump starts again', async ({ page }) => {
 })
 
 test('a free jump gives no training help', async ({ page }) => {
-  await page.goto('/')
+  await openTraining(page)
   await page.getByRole('switch', { name: 'Show the flight position' }).click()
   await chooseMode(page, 'Free jump')
   const flightHelp = await page.evaluateHandle(watchFlightHelp)
@@ -156,7 +156,6 @@ test('a fall in a free jump is shown with the marks of the judges', async ({
 }) => {
   const result = resultOf(page)
   await page.goto('/')
-  await chooseMode(page, 'Free jump')
   await leaveTheBar(page)
 
   await expect(result).toBeVisible({ timeout: 60_000 })
@@ -168,7 +167,6 @@ test('a fall in a free jump is shown with the marks of the judges', async ({
 
 test('the judges stay the same for the next free jump', async ({ page }) => {
   await page.goto('/')
-  await chooseMode(page, 'Free jump')
   const judges = await jumpAndReadJudges(page)
 
   await startNextJump(page)
@@ -177,7 +175,7 @@ test('the judges stay the same for the next free jump', async ({ page }) => {
 })
 
 test('every change to the free jump draws its own judges', async ({ page }) => {
-  await page.goto('/')
+  await openTraining(page)
   await drawNextWindFrom(page, STRONG_FREE_JUMP_WIND)
   await chooseMode(page, 'Free jump')
   const judges = await jumpAndReadJudges(page)
@@ -190,9 +188,9 @@ test('every change to the free jump draws its own judges', async ({ page }) => {
   expect(await jumpAndReadJudges(page)).not.toEqual(judges)
 })
 
-test('a landed free jump is not on the training list', async ({ page }) => {
+async function landFreeJump(page: Page) {
   const result = resultOf(page)
-  await page.goto('/')
+  await openTraining(page)
   await drawNextWindFrom(page, WEAK_FREE_JUMP_WIND)
   await chooseMode(page, 'Free jump')
   await leaveTheBar(page)
@@ -202,8 +200,20 @@ test('a landed free jump is not on the training list', async ({ page }) => {
     await expect(result).toBeVisible({ timeout: 100 })
   }).toPass({ intervals: [100], timeout: 60_000 })
   await expect(result.getByText('New longest jump')).toBeVisible()
-
   await result.getByRole('button', { name: 'Next' }).click()
+}
+
+test('a landed free jump is on the list of the best free jumps', async ({
+  page,
+}) => {
+  await landFreeJump(page)
+
+  await expect(bestFreeJumpsOf(page).getByRole('listitem')).toHaveCount(1)
+})
+
+test('a landed free jump is not on the training list', async ({ page }) => {
+  await landFreeJump(page)
+
   await chooseMode(page, 'Training')
 
   await expect(
@@ -212,14 +222,14 @@ test('a landed free jump is not on the training list', async ({ page }) => {
 })
 
 test('the next free jump keeps the drawn wind', async ({ page }) => {
-  await page.goto('/')
+  await openTraining(page)
   await drawNextWindFrom(page, STRONG_FREE_JUMP_WIND)
   await chooseMode(page, 'Free jump')
   await drawNextWindFrom(page, WEAK_FREE_JUMP_WIND)
   await leaveTheBar(page)
   await page.getByRole('button', { name: 'Next' }).click({ timeout: 60_000 })
 
-  await expect(leadersOf(page)).toBeVisible()
+  await expect(bestFreeJumpsOf(page)).toBeVisible()
   await expect(windSpeedOf(page)).toHaveText(STRONG_SPEED)
 })
 
@@ -242,7 +252,7 @@ for (const mode of ['Free jump', 'Training'] as const) {
 }
 
 test('the key R starts a training jump again', async ({ page }) => {
-  await page.goto('/')
+  await openTraining(page)
   await leaveTheBar(page)
   await expect(page.getByText('Start again')).toBeVisible()
   await page.waitForFunction(() => document.pointerLockElement !== null)
@@ -257,7 +267,6 @@ test('the key R starts a training jump again', async ({ page }) => {
 test('the key R does nothing in a free jump', async ({ page }) => {
   const speed = page.getByRole('definition').first()
   await page.goto('/')
-  await chooseMode(page, 'Free jump')
   await leaveTheBar(page)
   await expect(page.getByText('Start again')).toHaveCount(0)
 

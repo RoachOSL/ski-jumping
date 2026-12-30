@@ -10,7 +10,7 @@ type CompetitionResultProps = {
   judges: CountryCode[]
   result: Pick<JumpResult, 'distance' | 'landingStyle'>
   score: JumpScore
-  place: number
+  place: number | null
   isRecord: boolean
   onNext: () => void
 }

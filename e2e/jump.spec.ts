@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { drawTheSameWindEveryTime, expect, test } from './gameTest.ts'
+import { chooseMode, openTraining } from './jumpSteps.ts'
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = []
@@ -33,7 +34,7 @@ function watchLandingView() {
 test('the landing can be seen before the result of a training jump', async ({
   page,
 }) => {
-  await page.goto('/')
+  await openTraining(page)
   const landingView = await page.evaluateHandle(watchLandingView)
   await page.locator('canvas').click()
   await expect(page.getByRole('region', { name: 'Result' })).toBeVisible({
@@ -50,7 +51,7 @@ test('a jump ends with a result and the next one starts from the bar', async ({
   page,
 }) => {
   const errors = collectErrors(page)
-  await page.goto('/')
+  await openTraining(page)
   await page.getByText('Click to leave the bar').waitFor()
 
   await page.locator('canvas').click()
@@ -74,7 +75,7 @@ test('a landed jump explains the flight in English and Polish', async ({
   page,
 }) => {
   const hint = page.getByText(/Before the ground push the mouse and click/)
-  await page.goto('/')
+  await openTraining(page)
   await page.locator('canvas').click()
   await hint.waitFor({ timeout: 30_000 })
   await expect(async () => {
@@ -108,7 +109,7 @@ test('the jump waits after the mouse is released with Escape', async ({
   page,
 }) => {
   const speed = page.getByRole('definition').first()
-  await page.goto('/')
+  await openTraining(page)
   await page.locator('canvas').click()
   await expect(page.getByText('Click on the red line')).toBeVisible()
   await page.waitForFunction(() => document.pointerLockElement !== null)
@@ -154,7 +155,7 @@ test('wind settings update the gauge while the jumper waits on the bar', async (
   page,
 }) => {
   await drawTheSameWindEveryTime(page)
-  await page.goto('/')
+  await openTraining(page)
   const wind = page.getByRole('combobox', { name: 'Wind' })
 
   await expect(wind.getByRole('option')).toHaveCount(7)
@@ -171,7 +172,7 @@ test('a changing wind keeps updating the gauge before the jumper starts', async 
   page,
 }) => {
   await drawTheSameWindEveryTime(page)
-  await page.goto('/')
+  await openTraining(page)
   const speed = page.getByText(/^\d+\.\d m\/s$/)
   await expect(speed).toHaveText('0.0 m/s')
 
@@ -187,7 +188,7 @@ test('the game keeps its state while the window is too small', async ({
 }) => {
   const speed = page.getByRole('definition').first()
   const notice = page.getByText('The game needs a larger window')
-  await page.goto('/')
+  await openTraining(page)
   await page.getByRole('combobox', { name: 'Wind' }).selectOption('changing')
   await page.locator('canvas').click()
   await expect(speed).not.toHaveText('0 km/h')
@@ -256,12 +257,13 @@ test('the flight position is shown only in a training jump', async ({
   const flightHint = page.getByText(
     /Before the ground push the mouse and click/,
   )
-  await page.goto('/')
+  await openTraining(page)
   await page.locator('canvas').click()
   await expect(flightHint).toBeVisible({ timeout: 30_000 })
   await expect(position).toBeHidden()
 
   await page.reload()
+  await chooseMode(page, 'Training')
   await page.getByRole('switch', { name: 'Show the flight position' }).click()
   await page.locator('canvas').click()
   await expect(flightHint).toBeVisible({ timeout: 30_000 })
@@ -276,7 +278,7 @@ test('the click mark shows how far from the edge the click was', async ({
 }) => {
   const result = page.getByRole('region', { name: 'Result' })
   const strip = result.getByRole('img', { name: 'Where you clicked' })
-  await page.goto('/')
+  await openTraining(page)
   await page.getByRole('switch', { name: 'Click mark on the inrun' }).click()
   await page.locator('canvas').click()
   await page.waitForTimeout(2000)

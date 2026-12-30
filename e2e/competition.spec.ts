@@ -10,7 +10,7 @@ import {
 const EVERYBODY = 11
 const WHOLE_COMPETITION = 180_000
 
-function tableOf(page: Page, name: string) {
+function tableOf(page: Page, name: string | RegExp) {
   return page.getByRole('region', { name })
 }
 
@@ -113,4 +113,21 @@ test('a competition waits while the player trains', async ({ page }) => {
   await chooseMode(page, 'Competition')
 
   expect(await leaders.innerText()).toBe(shownLeaders)
+})
+
+test('an ended competition leads to a free jump and the next one is new', async ({
+  page,
+}) => {
+  await startCompetition(page)
+  await finishRound(page)
+  await expect(tableOf(page, 'Results after round 1')).toBeVisible()
+  await page.keyboard.press('Enter')
+
+  await page.getByRole('button', { name: 'End competition' }).click()
+  await expect(tableOf(page, 'Your best free jumps')).toBeVisible()
+  await chooseMode(page, 'Competition')
+
+  await expect(
+    tableOf(page, /^(Round 1: the best so far|You open the competition)$/),
+  ).toBeVisible()
 })

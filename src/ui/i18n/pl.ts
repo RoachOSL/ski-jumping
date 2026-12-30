@@ -23,6 +23,10 @@ export const pl: typeof en = {
     title: 'Twoje najlepsze skoki',
     empty: 'Tu pojawią się Twoje skoki.',
   },
+  bestFreeJumps: {
+    title: 'Twoje najlepsze skoki solo',
+    toImprove: 'Aby się poprawić, skocz około',
+  },
   mode: {
     title: 'Rodzaj skoku',
     'free-jump': 'Skok solo',
@@ -30,7 +34,6 @@ export const pl: typeof en = {
     training: 'Trening',
   },
   leaders: {
-    title: 'Najlepsze skoki do pobicia',
     round: 'Seria {{round}}: najlepsi do tej pory',
     playerOpens: 'Otwierasz konkurs',
     toLead: 'Do prowadzenia około',
@@ -40,6 +43,7 @@ export const pl: typeof en = {
     afterRound: 'Wyniki po serii {{round}}',
     final: 'Wyniki końcowe',
     newCompetition: 'Nowy konkurs',
+    endCompetition: 'Zakończ konkurs',
     place: 'Miejsce',
     athlete: 'Zawodnik',
     country: 'Kraj',

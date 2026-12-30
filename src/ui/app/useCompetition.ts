@@ -45,7 +45,17 @@ export function useCompetition() {
     setIsRoundOver(true)
   }
 
-  return { competition, isRoundOver, prepareJump, finishRound }
+  function endCompetition() {
+    setCompetition(null)
+  }
+
+  return {
+    competition,
+    isRoundOver,
+    prepareJump,
+    finishRound,
+    endCompetition,
+  }
 }
 
 function nextJumpOf(competition: Competition) {

@@ -8,7 +8,7 @@ import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
 type CompetitionBarProps = {
   result: Pick<JumpResult, 'distance' | 'landingStyle'>
   score: JumpScore
-  place: number
+  place: number | null
   isRecord: boolean
 }
 
@@ -49,19 +49,25 @@ function JumperRow({
   place,
 }: {
   result: CompetitionBarProps['result']
-  place: number
+  place: number | null
 }) {
   const { t, i18n } = useTranslation()
   const format = createOneDecimalFormat(i18n.language)
+  const columns =
+    place === null
+      ? 'grid-cols-[1fr_9rem_16.5rem]'
+      : 'grid-cols-[6.25rem_1fr_9rem_16.5rem]'
 
   return (
-    <div className="grid h-25 grid-cols-[6.25rem_1fr_9rem_16.5rem] backdrop-blur-[7px]">
-      <div className="flex items-center justify-center bg-primary text-[3.25rem]/none font-extrabold italic tabular-nums text-primary-foreground">
-        <span aria-hidden="true">{place}</span>
-        <span className="sr-only">
-          {t('competitionResult.place', { place })}
-        </span>
-      </div>
+    <div className={`grid h-25 backdrop-blur-[7px] ${columns}`}>
+      {place !== null && (
+        <div className="flex items-center justify-center bg-primary text-[3.25rem]/none font-extrabold italic tabular-nums text-primary-foreground">
+          <span aria-hidden="true">{place}</span>
+          <span className="sr-only">
+            {t('competitionResult.place', { place })}
+          </span>
+        </div>
+      )}
       <div className="flex min-w-0 items-center bg-result-name px-7.5 text-[2.625rem]/tight font-extrabold">
         <span className="truncate">{PLAYER.name}</span>
       </div>

@@ -1,21 +1,32 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Athlete } from '@/content/competition.ts'
-import { Country } from './Country.tsx'
 import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
 import { Panel } from '@/ui/shared/Panel.tsx'
 import { RankedRow } from '@/ui/shared/RankedRow.tsx'
 
 const TITLE_ID = 'leaders-title'
 
-type LeaderRow = Athlete & { place: number; distance: number; points: number }
+type LeaderRow = {
+  id: string | number
+  place: number
+  description: ReactNode
+  distance: number
+  points: number
+}
 
 type LeadersPanelProps = {
   title: string
   rows: LeaderRow[]
-  toLead: number | null
+  target: { label: string; length: number } | null
+  emptyText?: string
 }
 
-export function LeadersPanel({ title, rows, toLead }: LeadersPanelProps) {
+export function LeadersPanel({
+  title,
+  rows,
+  target,
+  emptyText,
+}: LeadersPanelProps) {
   const { t, i18n } = useTranslation()
   const format = createOneDecimalFormat(i18n.language)
 
@@ -27,15 +38,19 @@ export function LeadersPanel({ title, rows, toLead }: LeadersPanelProps) {
       >
         {title}
       </h2>
+      {rows.length === 0 && emptyText && (
+        <p className="m-0 border-t border-border px-6 py-3 text-lg">
+          {emptyText}
+        </p>
+      )}
       <ol className="m-0 list-none p-0 text-xl tabular-nums">
-        {rows.map(({ name, country, distance, points, place }) => (
+        {rows.map(({ id, description, distance, points, place }) => (
           <RankedRow
-            key={name}
+            key={id}
             rank={place}
-            columns="grid-cols-[3.5rem_1fr_5.75rem_5.5rem_5.5rem]"
+            columns="grid-cols-[3.5rem_1fr_5.5rem_5.5rem]"
           >
-            <span className="px-3.5">{name}</span>
-            <Country code={country} />
+            <span className="px-3.5">{description}</span>
             <span className="text-right">
               {t('result.length', { metres: format.format(distance) })}
             </span>
@@ -48,11 +63,11 @@ export function LeadersPanel({ title, rows, toLead }: LeadersPanelProps) {
           </RankedRow>
         ))}
       </ol>
-      {toLead !== null && (
+      {target && target.length > 0 && (
         <p className="m-0 flex items-center justify-between bg-background/40 px-6 py-4 text-xl">
-          {t('leaders.toLead')}
+          {target.label}
           <strong className="text-[2.5rem]/none font-extrabold italic tabular-nums whitespace-nowrap">
-            {t('result.length', { metres: format.format(toLead) })}
+            {t('result.length', { metres: format.format(target.length) })}
           </strong>
         </p>
       )}
