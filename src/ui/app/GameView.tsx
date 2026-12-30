@@ -13,7 +13,7 @@ import type { JumpMode } from './JumpModeSwitch.tsx'
 import { Notice } from './Notice.tsx'
 import { RestartHint } from './RestartHint.tsx'
 import { useGame } from './useGame.ts'
-import { useJumpModes } from './useJumpModes.ts'
+import { drawFreeJump, useJumpModes } from './useJumpModes.ts'
 import { useShownExplanation } from './useShownExplanation.ts'
 
 const NO_AIDS: JumpAids = { training: false, clickMark: false }
@@ -24,7 +24,8 @@ export function GameView({ isCovered }: GameViewProps) {
   const { t } = useTranslation()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const hudRef = useRef<GaugeHandle>(null)
-  const [mode, setMode] = useState<JumpMode>('training')
+  const [mode, setMode] = useState<JumpMode>('free-jump')
+  const [firstFreeJump] = useState(drawFreeJump)
   const [aids, setAids] = useState<JumpAids>(NO_AIDS)
   const isTraining = mode === 'training'
   const activeAids = isTraining ? aids : NO_AIDS
@@ -33,9 +34,10 @@ export function GameView({ isCovered }: GameViewProps) {
     hudRef,
     isCovered,
     mode,
+    firstFreeJump.wind,
     activeAids.clickMark,
   )
-  const modes = useJumpModes(mode, setMode, game.startJump)
+  const modes = useJumpModes(mode, setMode, game.startJump, firstFreeJump)
   const shownExplanation = useShownExplanation(explanation, mode)
   const showsRidingHints = isTraining && isRiding(phase)
   const goOn = () => modes.goOn(shownExplanation)
@@ -63,6 +65,7 @@ export function GameView({ isCovered }: GameViewProps) {
           competition={modes.competition}
           aids={aids}
           onModeChange={modes.changeMode}
+          onCompetitionEnd={modes.leaveCompetition}
           onWindChange={modes.changeWind}
           onAidsChange={setAids}
         />

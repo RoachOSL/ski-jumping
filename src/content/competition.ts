@@ -17,26 +17,11 @@ export type Athlete = { name: string; country: CountryCode }
 
 export type Rival = Athlete & { level: number }
 
-export type Leader = Athlete & { distance: number; judgesPoints: number }
-
 export const PLAYER: Athlete = { name: 'Kamil Wierch', country: 'POL' }
 
 export const JUDGE_COUNT = 5
 
 export const ROUND_COUNT = 2
-
-export const LEADERS: Leader[] = [
-  { name: 'Jonas Falkner', country: 'AUT', distance: 128, judgesPoints: 55 },
-  {
-    name: 'Eirik Solheim',
-    country: 'NOR',
-    distance: 127.5,
-    judgesPoints: 54.5,
-  },
-  { name: 'Rok Zupančar', country: 'SLO', distance: 126, judgesPoints: 55 },
-  { name: 'Matti Koskela', country: 'FIN', distance: 124.5, judgesPoints: 54 },
-  { name: 'Paweł Groń', country: 'POL', distance: 123, judgesPoints: 54.5 },
-]
 
 export const WEAKEST_RIVAL_SKILL = {
   reactionDelay: 0.25,

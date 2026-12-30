@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { WindSetting } from '@/content/wind.ts'
-import type { BestJump } from '@/ui/features/training/bestJumps.ts'
+import type { BestJump } from '@/ui/shared/bestJumps.ts'
+import { Button } from '@/ui/shared/Button.tsx'
 import { BestJumpsPanel } from '@/ui/features/training/BestJumpsPanel.tsx'
 import { CameraPanel } from '@/ui/features/settings/CameraPanel.tsx'
 import {
@@ -11,7 +12,7 @@ import { JumpModeSwitch, type JumpMode } from './JumpModeSwitch.tsx'
 import { JumpTuningPanel } from '@/ui/features/settings/JumpTuningPanel.tsx'
 import type { Competition } from '@/competition/competition.ts'
 import { CompetitionLeaders } from '@/ui/features/competition/CompetitionLeaders.tsx'
-import { FreeJumpLeaders } from '@/ui/features/competition/FreeJumpLeaders.tsx'
+import { BestFreeJumps } from '@/ui/features/competition/BestFreeJumps.tsx'
 
 type GateScreenProps = {
   mode: JumpMode
@@ -21,6 +22,7 @@ type GateScreenProps = {
   competition: Competition | null
   aids: JumpAids
   onModeChange: (mode: JumpMode) => void
+  onCompetitionEnd: () => void
   onWindChange: (windId: WindSetting['id']) => void
   onAidsChange: (aids: JumpAids) => void
 }
@@ -33,6 +35,7 @@ export function GateScreen({
   competition,
   aids,
   onModeChange,
+  onCompetitionEnd,
   onWindChange,
   onAidsChange,
 }: GateScreenProps) {
@@ -54,10 +57,18 @@ export function GateScreen({
         </>
       )}
       {mode === 'free-jump' && (
-        <FreeJumpLeaders averageHeadwind={freeJumpHeadwind} />
+        <BestFreeJumps jumps={jumps} averageHeadwind={freeJumpHeadwind} />
       )}
       {mode === 'competition' && competition && (
-        <CompetitionLeaders competition={competition} />
+        <>
+          <CompetitionLeaders competition={competition} />
+          <Button
+            className="absolute right-6 bottom-6 h-12"
+            onClick={onCompetitionEnd}
+          >
+            {t('standings.endCompetition')}
+          </Button>
+        </>
       )}
       <p className="pointer-events-none absolute bottom-6 left-1/2 m-0 grid h-19 -translate-x-1/2 place-items-center bg-primary px-10 text-2xl font-extrabold whitespace-nowrap text-primary-foreground">
         {t('hint.gate')}

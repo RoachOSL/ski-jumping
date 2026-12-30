@@ -7,7 +7,6 @@ import {
 import { scoreJump } from '@/competition/scoreJump.ts'
 import type { JumpExplanation } from '@/simulation/jump/explainJump.ts'
 import { CompetitionResult } from '@/ui/features/competition/CompetitionResult.tsx'
-import { placeAmongLeaders } from '@/ui/features/competition/leaders.ts'
 import { RoundResult } from '@/ui/features/competition/RoundResult.tsx'
 import { ResultPanel } from '@/ui/features/training/ResultPanel.tsx'
 import type { JumpMode } from './JumpModeSwitch.tsx'
@@ -47,11 +46,7 @@ export function JumpEnd({
   const shared = { result: explanation.result, score, isRecord, onNext }
   if (mode === 'free-jump') {
     return (
-      <CompetitionResult
-        {...shared}
-        judges={freeJumpJudges}
-        place={placeAmongLeaders(score.total)}
-      />
+      <CompetitionResult {...shared} judges={freeJumpJudges} place={null} />
     )
   }
   if (!competition) {

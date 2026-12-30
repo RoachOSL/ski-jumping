@@ -21,6 +21,10 @@ export const en = {
     title: 'Your best jumps',
     empty: 'Your jumps will appear here.',
   },
+  bestFreeJumps: {
+    title: 'Your best free jumps',
+    toImprove: 'To do better you need about',
+  },
   mode: {
     title: 'Kind of jump',
     'free-jump': 'Free jump',
@@ -28,7 +32,6 @@ export const en = {
     training: 'Training',
   },
   leaders: {
-    title: 'The best jumps to beat',
     round: 'Round {{round}}: the best so far',
     playerOpens: 'You open the competition',
     toLead: 'To lead you need about',
@@ -38,6 +41,7 @@ export const en = {
     afterRound: 'Results after round {{round}}',
     final: 'Final results',
     newCompetition: 'New competition',
+    endCompetition: 'End competition',
     place: 'Place',
     athlete: 'Name',
     country: 'Country',

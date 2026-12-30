@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { BestJump } from './bestJumps.ts'
+import type { BestJump } from '@/ui/shared/bestJumps.ts'
 import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
 import { Panel } from '@/ui/shared/Panel.tsx'
 import { RankedRow } from '@/ui/shared/RankedRow.tsx'

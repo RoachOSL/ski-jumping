@@ -8,6 +8,11 @@ export async function chooseMode(
   await page.getByRole('button', { name, exact: true }).click()
 }
 
+export async function openTraining(page: Page) {
+  await page.goto('/')
+  await chooseMode(page, 'Training')
+}
+
 export async function leaveTheBar(page: Page) {
   await page.locator('canvas').click()
   await expect(page.getByRole('img', { name: 'Balance' })).toBeVisible({

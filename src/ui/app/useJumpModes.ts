@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { CALM, type WindSetting } from '@/content/wind.ts'
 import type { JumpStart } from '@/competition/competition.ts'
-import { drawCompetition } from '@/competition/drawCompetition.ts'
+import {
+  drawCompetition,
+  type DrawnCompetition,
+} from '@/competition/drawCompetition.ts'
 import type { JumpExplanation } from '@/simulation/jump/explainJump.ts'
 import { createRandom } from '@/simulation/random.ts'
 import { drawTrainingWind } from '@/ui/features/settings/trainingWind.ts'
@@ -13,10 +16,11 @@ export function useJumpModes(
   mode: JumpMode,
   setMode: (mode: JumpMode) => void,
   startJump: (start: JumpStart, mode: JumpMode) => void,
+  firstFreeJump: DrawnCompetition,
 ) {
   const [trainingWind, setTrainingWind] = useState(CALM)
-  const [freeJump, setFreeJump] = useState(drawFreeJump)
-  const { competition, isRoundOver, prepareJump, finishRound } =
+  const [freeJump, setFreeJump] = useState(firstFreeJump)
+  const { competition, isRoundOver, prepareJump, finishRound, endCompetition } =
     useCompetition()
 
   function changeMode(nextMode: JumpMode) {
@@ -35,6 +39,11 @@ export function useJumpModes(
         startJump(prepareJump(), nextMode)
         break
     }
+  }
+
+  function leaveCompetition() {
+    endCompetition()
+    changeMode('free-jump')
   }
 
   function changeWind(id: WindSetting['id']) {
@@ -67,12 +76,13 @@ export function useJumpModes(
     competition,
     isRoundOver,
     changeMode,
+    leaveCompetition,
     changeWind,
     goOn,
   }
 }
 
-function drawFreeJump() {
+export function drawFreeJump() {
   return drawCompetition(createRandom(randomSeed()))
 }
 

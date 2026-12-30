@@ -5,6 +5,7 @@ import {
   rankAthletes,
   type Competition,
 } from '@/competition/competition.ts'
+import { Country } from './Country.tsx'
 import { goodLengthToLead } from './leaders.ts'
 import { LeadersPanel } from './LeadersPanel.tsx'
 
@@ -34,15 +35,24 @@ export function CompetitionLeaders({
       rows={standings
         .slice(0, SHOWN_PLACES)
         .map(({ athlete, place, distances, points }) => ({
-          ...athlete,
+          id: athlete.name,
+          description: (
+            <span className="grid grid-cols-[1fr_4.875rem]">
+              {athlete.name}
+              <Country code={athlete.country} />
+            </span>
+          ),
           place,
           distance: distances.at(-1) ?? 0,
           points,
         }))}
-      toLead={
+      target={
         pointsToBeat === null
           ? null
-          : goodLengthToLead(pointsToBeat, competition.wind.headwind)
+          : {
+              label: t('leaders.toLead'),
+              length: goodLengthToLead(pointsToBeat, competition.wind.headwind),
+            }
       }
     />
   )

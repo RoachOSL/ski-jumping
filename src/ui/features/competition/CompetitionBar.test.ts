@@ -64,6 +64,20 @@ test.each([
   },
 )
 
+test('a jump without rivals shows no place', async () => {
+  const bar = await renderInLanguage(
+    'en',
+    createElement(CompetitionBar, {
+      result: RESULT,
+      score: SCORE,
+      place: null,
+      isRecord: false,
+    }),
+  )
+
+  expect(bar).not.toContain('Place')
+})
+
 const TAGS = ['Fall', 'New longest jump']
 
 test.each([
