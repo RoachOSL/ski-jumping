@@ -18,7 +18,7 @@ import {
 
 const SMALLEST_COUNTED_LOSS = 1
 const SHARE_OF_AVERAGE_THAT_STANDS_OUT = 1.25
-const SHARE_OF_ERROR_CAUSED_BY_WIND = 0.5
+const LARGEST_SHARE_LEFT_WITHOUT_WIND = 0.7
 
 type FlightMetres = Pick<JumpExplanation['metres'], FlightPart>
 
@@ -69,13 +69,15 @@ function findIgnoredWind(
   { mean, size }: FlightError,
   flightWind: WindSample[],
 ): IgnoredWind | null {
-  if (flightWind.length === 0 || Math.abs(mean) < size / 2) {
+  if (flightWind.length === 0) {
     return null
   }
   const headwind = meanOf(flightWind.map((sample) => sample.headwind))
   const errorOfIgnoring = -TUNING.headwindLeanShiftDegrees * DEGREE * headwind
-  const shareOfError = errorOfIgnoring / mean
-  if (shareOfError < SHARE_OF_ERROR_CAUSED_BY_WIND) {
+  const sizeWithoutWind = Math.sqrt(
+    size ** 2 - 2 * mean * errorOfIgnoring + errorOfIgnoring ** 2,
+  )
+  if (sizeWithoutWind > size * LARGEST_SHARE_LEFT_WITHOUT_WIND) {
     return null
   }
   return headwind > 0 ? 'headwind' : 'tailwind'

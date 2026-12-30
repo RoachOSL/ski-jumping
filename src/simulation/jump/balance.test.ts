@@ -60,7 +60,7 @@ describe('ignoring the wind', () => {
 
   test.each([
     { wind: 'a medium headwind', headwind: 1.5 },
-    { wind: 'a strong tailwind', headwind: -1.5 },
+    { wind: 'a medium tailwind', headwind: -1.5 },
   ])('costs a few metres in $wind', ({ headwind }) => {
     const loss = medianLoss(headwind)
 
