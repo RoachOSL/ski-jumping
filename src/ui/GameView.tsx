@@ -4,7 +4,6 @@ import { CALM, COMPETITION_WIND, type WindSetting } from '../content/wind.ts'
 import { createGame, type Game, type GameEvents } from '../game.ts'
 import type { JumpExplanation } from '../simulation/explainJump.ts'
 import { isRiding, type Phase } from '../simulation/jump.ts'
-import { addJump, NO_JUMPS, type BestJumps } from './bestJumps.ts'
 import { Button } from './Button.tsx'
 import { CompetitionResult } from './CompetitionResult.tsx'
 import { GateScreen } from './GateScreen.tsx'
@@ -17,6 +16,7 @@ import { Notice } from './Notice.tsx'
 import { Panel } from './Panel.tsx'
 import { RestartHint } from './RestartHint.tsx'
 import { ResultPanel } from './ResultPanel.tsx'
+import { useBestJumps } from './useBestJumps.ts'
 import { useRestartKey } from './useRestartKey.ts'
 
 const SEED_COUNT = 2 ** 32
@@ -46,13 +46,13 @@ export function GameView({ isCovered }: GameViewProps) {
     hasLostGraphics,
     startJump,
     resume,
-  } = useGame(canvasRef, hudRef, isCovered, activeAids.clickMark)
+  } = useGame(canvasRef, hudRef, isCovered, mode, activeAids.clickMark)
   const showsRidingHints = isTraining && isRiding(phase)
-  useRestartKey(showsRidingHints && !isCovered, () => startJump(nextWind))
+  useRestartKey(showsRidingHints && !isCovered, () => startJump(nextWind, mode))
 
   function changeMode(nextMode: JumpMode) {
     setMode(nextMode)
-    startJump(nextMode === 'training' ? wind : COMPETITION_WIND)
+    startJump(nextMode === 'training' ? wind : COMPETITION_WIND, nextMode)
   }
 
   if (hasLostGraphics) {
@@ -76,7 +76,7 @@ export function GameView({ isCovered }: GameViewProps) {
           onModeChange={changeMode}
           onWindChange={(setting) => {
             setWind(setting)
-            startJump(setting)
+            startJump(setting, mode)
           }}
           onAidsChange={setAids}
         />
@@ -98,7 +98,7 @@ export function GameView({ isCovered }: GameViewProps) {
           explanation={explanation}
           isRecord={bestJumps.isRecord}
           showsClickMark={activeAids.clickMark}
-          onNext={() => startJump(nextWind)}
+          onNext={() => startJump(nextWind, mode)}
         />
       )}
     </div>
@@ -143,16 +143,16 @@ function useGame(
   canvasRef: RefObject<HTMLCanvasElement | null>,
   hudRef: RefObject<GaugeHandle | null>,
   isCovered: boolean,
+  mode: JumpMode,
   showsClickMark: boolean,
 ) {
   const gameRef = useRef<Game>(null)
-  const windIdRef = useRef(CALM.id)
   const [phase, setPhase] = useState<Phase>('gate')
   const [explanation, setExplanation] = useState<JumpExplanation | null>(null)
-  const [bestJumps, setBestJumps] = useState<BestJumps>(NO_JUMPS)
   const [clickX, setClickX] = useState<number | null>(null)
   const [isPaused, setIsPaused] = useState(false)
   const [hasLostGraphics, setHasLostGraphics] = useState(false)
+  const { bestJumps, setCurrentJump, addResult } = useBestJumps(mode)
   const bestDistance = bestJumps.list[0]?.distance ?? null
 
   useEffect(() => {
@@ -164,12 +164,9 @@ function useGame(
       onPhase: setPhase,
       onFrame: (state) => hudRef.current?.update(state),
       onResult: (result, countsForRecord) => {
-        const windId = windIdRef.current
         setExplanation(result)
         setClickX(result.takeOffClick?.x ?? null)
-        setBestJumps((previous) =>
-          addJump(previous, result.result, windId, countsForRecord),
-        )
+        addResult(result.result, countsForRecord)
       },
       onPause: () => setIsPaused(true),
       onGraphicsLost: () => setHasLostGraphics(true),
@@ -183,7 +180,7 @@ function useGame(
       gameRef.current = null
       game.dispose()
     }
-  }, [canvasRef, hudRef])
+  }, [canvasRef, hudRef, addResult])
 
   useEffect(() => {
     gameRef.current?.showRecord(bestDistance)
@@ -199,8 +196,8 @@ function useGame(
     }
   }, [isCovered])
 
-  function startJump(wind: WindSetting) {
-    windIdRef.current = wind.id
+  function startJump(wind: WindSetting, mode: JumpMode) {
+    setCurrentJump({ windId: wind.id, mode })
     setExplanation(null)
     setIsPaused(false)
     gameRef.current?.startJump(wind, randomSeed())
