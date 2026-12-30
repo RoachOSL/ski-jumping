@@ -13,9 +13,9 @@ import { Panel } from '@/ui/shared/Panel.tsx'
 import { SettingsSlider } from './SettingsSlider.tsx'
 type Range = { min: number; max: number; step: number }
 
-const VIEWS: CameraViewName[] = ['inrun', 'flight', 'landing']
+const VIEWS: CameraViewName[] = ['inrun', 'flight', 'beforeLanding', 'landing']
 const RANGES: Record<keyof CameraView, Range> = {
-  distance: { min: 2, max: 20, step: 0.5 },
+  distance: { min: 2, max: 20, step: 0.1 },
   height: { min: 0.5, max: 10, step: 0.1 },
   lookAhead: { min: 0, max: 40, step: 1 },
   lookHeight: { min: -8, max: 5, step: 0.1 },

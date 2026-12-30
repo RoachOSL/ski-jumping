@@ -11,7 +11,27 @@ import { takeOffRise } from './takeOffRise.ts'
 
 const hill = createHill(LARGE_HILL)
 
-function heightOnScreen(takeOffTuning: Partial<typeof TUNING>, delay: number) {
+const MOST_METRES_CLOSER_PER_SECOND = 3
+const NOTICEABLY_CLOSER = 0.5
+const LOWEST_VISIBLE = -0.95
+const SPOILED = { bestTakeOffSpeed: TUNING.weakestTakeOffSpeed }
+const FLIGHTS = [
+  { name: 'long', tuning: {} },
+  { name: 'short', tuning: SPOILED },
+]
+
+type Shot = {
+  timeInFlight: number
+  distance: number
+  jumperOnScreen: number
+  groundOnScreen: number
+}
+
+function groundAt(x: number) {
+  return x < 0 ? hill.inrun.heightAt(x) : hill.landing.heightAt(x)
+}
+
+function filmFlight(takeOffTuning: Partial<typeof TUNING> = {}): Shot[] {
   const jump = createJump({
     hill,
     tuning: { ...TUNING, ...takeOffTuning },
@@ -21,30 +41,79 @@ function heightOnScreen(takeOffTuning: Partial<typeof TUNING>, delay: number) {
   })
   const { camera, update } = createCameraRig(
     CAMERA_SETTINGS,
-    (x) => (x < 0 ? hill.inrun.heightAt(x) : hill.landing.heightAt(x)),
+    groundAt,
     () => false,
   )
+  const shots: Shot[] = []
   jump.advance({ ...NO_COMMAND, press: true })
-  while (
-    jump.state.phase === 'inrun' ||
-    jump.state.time < jump.state.edgeTime + delay
-  ) {
+  while (jump.state.phase === 'inrun' || jump.state.phase === 'flight') {
     jump.advance(NO_COMMAND)
     const { state } = jump
     update(
       { ...state, landingStyle: null, takeOffRise: takeOffRise(state) },
       STEP,
     )
+    if (state.phase === 'flight') {
+      camera.updateMatrixWorld()
+      const jumper = new Vector3(0, state.y, -state.x)
+      const ground = new Vector3(0, groundAt(state.x), -state.x)
+      shots.push({
+        timeInFlight: state.time - state.edgeTime,
+        distance: camera.position.distanceTo(jumper),
+        jumperOnScreen: jumper.project(camera).y,
+        groundOnScreen: ground.project(camera).y,
+      })
+    }
   }
-  camera.updateMatrixWorld()
-  const { x, y } = jump.state
-  return new Vector3(0, y, -x).project(camera).y
+  return shots
 }
 
-const SPOILED = { bestTakeOffSpeed: TUNING.weakestTakeOffSpeed }
+function shotAfter(shots: Shot[], delay: number): Shot {
+  const shot = shots.find(({ timeInFlight }) => timeInFlight >= delay)
+  if (!shot) {
+    throw new Error(`The flight is shorter than ${delay} s`)
+  }
+  return shot
+}
+
+function shotBeforeLanding(shots: Shot[]): Shot {
+  return shotAfter(shots, Math.max(...shots.map((s) => s.timeInFlight)))
+}
 
 test('a good take-off lifts the jumper in the picture', () => {
-  expect(heightOnScreen({}, 0.6)).toBeGreaterThan(
-    heightOnScreen(SPOILED, 0.6) + 0.1,
+  expect(shotAfter(filmFlight(), 0.6).jumperOnScreen).toBeGreaterThan(
+    shotAfter(filmFlight(SPOILED), 0.6).jumperOnScreen + 0.1,
   )
 })
+
+test.each(FLIGHTS)(
+  'the camera comes closer before the end of a $name flight',
+  ({ tuning }) => {
+    const shots = filmFlight(tuning)
+    const farthest = Math.max(...shots.map(({ distance }) => distance))
+    expect(shotBeforeLanding(shots).distance).toBeLessThan(
+      farthest - NOTICEABLY_CLOSER,
+    )
+  },
+)
+
+test.each(FLIGHTS)(
+  'the camera never jumps closer in a $name flight',
+  ({ tuning }) => {
+    const shots = filmFlight(tuning)
+    const speeds = shots
+      .slice(1)
+      .map((shot, i) => ((shots[i]?.distance ?? 0) - shot.distance) / STEP)
+    expect(Math.max(...speeds)).toBeLessThan(MOST_METRES_CLOSER_PER_SECOND)
+  },
+)
+
+test.each(FLIGHTS)(
+  'the snow under the jumper stays visible in a $name flight',
+  ({ tuning }) => {
+    const lowest = filmFlight(tuning)
+      .filter(({ timeInFlight }) => timeInFlight > 0.4)
+      .map(({ groundOnScreen }) => groundOnScreen)
+    expect(Math.min(...lowest)).toBeGreaterThan(LOWEST_VISIBLE)
+  },
+)

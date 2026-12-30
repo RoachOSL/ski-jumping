@@ -46,6 +46,10 @@ export function mix(from: number, to: number, share: number): number {
   return from + (to - from) * share
 }
 
+export function shareBetween(from: number, to: number, value: number): number {
+  return clamp((value - from) / (to - from), 0, 1)
+}
+
 export function clamp(value: number, lowest: number, highest: number): number {
   return Math.min(highest, Math.max(lowest, value))
 }

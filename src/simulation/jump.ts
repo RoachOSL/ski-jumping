@@ -2,6 +2,7 @@ import type { Tuning } from '../content/tuning.ts'
 import type { WindSetting } from '../content/wind.ts'
 import {
   clamp,
+  shareBetween,
   cosine,
   DEGREE,
   mix,
@@ -297,12 +298,7 @@ export function createJump(setup: JumpSetup): Jump {
     const relativeError = costlyError / tuning.takeOffTimeTolerance
     const timing = 1 / (1 + relativeError * relativeError)
     const remainingPush =
-      1 -
-      clamp(
-        (error - freeError) / (tuning.lateTakeOffTimeLimit - freeError),
-        0,
-        1,
-      )
+      1 - shareBetween(freeError, tuning.lateTakeOffTimeLimit, error)
     const steadiness =
       1 - tuning.takeOffImbalanceLossShare * state.balance * state.balance
     state.takeOffError = error
@@ -478,11 +474,10 @@ export function createJump(setup: JumpSetup): Jump {
   }
 
   function costlyLeanError(): number {
-    const penaltyShare = clamp(
-      (timeSincePush(state) - tuning.freeLeanTime) /
-        (tuning.fullLeanPenaltyTime - tuning.freeLeanTime),
-      0,
-      1,
+    const penaltyShare = shareBetween(
+      tuning.freeLeanTime,
+      tuning.fullLeanPenaltyTime,
+      timeSincePush(state),
     )
     return (state.lean - state.bestLean) * penaltyShare
   }
