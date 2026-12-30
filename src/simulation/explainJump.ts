@@ -70,11 +70,11 @@ export function explainJump(
   return {
     ...actual,
     metres: {
-      takeOff: distanceOf(withLanding) - distanceOf(withTakeOff),
-      inrun: distanceOf(withTakeOff) - distanceOf(withInrun),
-      position: Math.min(0, distanceOf(withInrun) - distanceOf(withPosition)),
-      balance: distanceOf(withPosition) - distanceOf(best),
-      landing: distanceOf(actual) - distanceOf(withLanding),
+      takeOff: lossBetween(withLanding, withTakeOff),
+      inrun: lossBetween(withTakeOff, withInrun),
+      position: lossBetween(withInrun, withPosition),
+      balance: lossBetween(withPosition, best),
+      landing: lossBetween(actual, withLanding),
       wind: distanceOf(actual) - distanceOf(withoutWind),
     },
     bestPath: best.path,
@@ -157,6 +157,10 @@ function isSettledInFlight(state: JumpState): boolean {
     state.time - state.edgeTime > LEAN_SETTLING_TIME &&
     state.landingPressTime === null
   )
+}
+
+function lossBetween(jump: Trace, improvedJump: Trace): number {
+  return Math.min(0, distanceOf(jump) - distanceOf(improvedJump))
 }
 
 function distanceOf(jump: Trace): number {

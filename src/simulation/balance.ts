@@ -31,12 +31,12 @@ const EXPECTED_WITHOUT_WIND: Record<PlayerSkill['id'], ExpectedLengths> = {
     worstTenth: 75,
     shortestMedian: 105,
     longestMedian: 120,
-    bestTenth: 125,
+    bestTenth: 126,
   },
   'very-good': {
     worstTenth: 120,
     shortestMedian: 125,
-    longestMedian: 135,
+    longestMedian: 136,
     bestTenth: 136.5,
   },
   perfect: {

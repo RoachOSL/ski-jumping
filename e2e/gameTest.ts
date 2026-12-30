@@ -1,0 +1,26 @@
+import { test as base } from '@playwright/test'
+
+export { expect } from '@playwright/test'
+
+function simulatePointerLock() {
+  let lockedElement: Element | null = null
+  const setLocked = (element: Element | null) => {
+    lockedElement = element
+    document.dispatchEvent(new Event('pointerlockchange'))
+  }
+  Object.defineProperty(document, 'pointerLockElement', {
+    get: () => lockedElement,
+  })
+  Element.prototype.requestPointerLock = function () {
+    setLocked(this)
+    return Promise.resolve()
+  }
+  document.exitPointerLock = () => setLocked(null)
+}
+
+export const test = base.extend({
+  page: async ({ page }, provide) => {
+    await page.addInitScript(simulatePointerLock)
+    await provide(page)
+  },
+})

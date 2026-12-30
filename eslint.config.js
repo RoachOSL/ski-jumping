@@ -44,6 +44,7 @@ const HARDCODED_TEXTS = [
 
 const LONGEST_FUNCTION = 45
 const LONGEST_COMPONENT = 70
+const LONGEST_TEST = 35
 const CLEAR_NUMBERS = [0, 0.5, 1, 2, 3, 100, 1000]
 
 function isNamedStep(node) {
@@ -52,6 +53,40 @@ function isNamedStep(node) {
     node.parent.type === 'MethodDefinition' ||
     node.parent.method === true
   )
+}
+
+function countFilledLines(sourceCode, { loc }) {
+  return sourceCode.lines
+    .slice(loc.start.line - 1, loc.end.line)
+    .filter((line) => line.trim() !== '').length
+}
+
+const shortTests = {
+  meta: {
+    type: 'suggestion',
+    schema: [{ type: 'integer' }],
+    messages: {
+      tooLong:
+        'This test has {{lines}} lines, and {{limit}} are allowed. Split it into one test for each behaviour, or give similar cases to test.each.',
+    },
+  },
+  create(context) {
+    const [limit] = context.options
+    return {
+      'CallExpression:matches([callee.name="test"], [callee.callee.object.name="test"]) > :function:last-child'(
+        body,
+      ) {
+        const lines = countFilledLines(context.sourceCode, body)
+        if (lines > limit) {
+          context.report({
+            node: body,
+            messageId: 'tooLong',
+            data: { lines, limit },
+          })
+        }
+      },
+    }
+  },
 }
 
 const shortFunctions = {
@@ -67,10 +102,8 @@ const shortFunctions = {
     const [limit] = context.options
     const linesOfNamedSteps = []
 
-    function countLines({ loc }) {
-      return context.sourceCode.lines
-        .slice(loc.start.line - 1, loc.end.line)
-        .filter((line) => line.trim() !== '').length
+    function countLines(node) {
+      return countFilledLines(context.sourceCode, node)
     }
 
     return {
@@ -235,6 +268,7 @@ export default defineConfig([
       local: {
         rules: {
           'short-functions': shortFunctions,
+          'short-tests': shortTests,
           'named-numbers': namedNumbers,
           'shared-helpers': sharedHelpers,
         },
@@ -250,6 +284,10 @@ export default defineConfig([
     files: ['**/*.{ts,tsx}'],
     ignores: ['**/*.test.ts', 'e2e/**'],
     rules: { 'local/short-functions': ['error', LONGEST_FUNCTION] },
+  },
+  {
+    files: ['**/*.test.ts', 'e2e/**/*.ts'],
+    rules: { 'local/short-tests': ['error', LONGEST_TEST] },
   },
   {
     files: ['src/ui/**/*.tsx'],

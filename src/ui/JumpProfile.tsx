@@ -28,10 +28,10 @@ const POST_CAPTION_FONT_SIZE = 16
 const POST_NUMBER_BASELINE = 22
 const POST_CAPTION_BASELINE = 16
 const BEST_END_RADIUS = 7
-const OWN_END_RADIUS = 12
+const OWN_END_RADIUS = 8
 const BEST_STROKE_WIDTH = 3
-const OWN_STROKE_WIDTH = 7
-const OWN_END_STROKE_WIDTH = 4
+const OWN_STROKE_WIDTH = 5
+const OWN_END_STROKE_WIDTH = 3
 
 const POST_CLASSES = {
   plain: 'stroke-post fill-post',

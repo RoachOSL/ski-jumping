@@ -1,0 +1,131 @@
+import type { Page } from '@playwright/test'
+import { expect, test } from './gameTest.ts'
+
+function watchFlightHelp() {
+  const watch = { wasShown: false }
+  new MutationObserver(() => {
+    watch.wasShown ||=
+      document.querySelector('[aria-label="Flight position"]') !== null ||
+      document.body.innerText.includes('Before the ground push the mouse')
+  }).observe(document.body, { childList: true, subtree: true })
+  return watch
+}
+
+async function chooseMode(page: Page, name: 'Competition' | 'Training') {
+  await page.getByRole('button', { name }).click()
+}
+
+async function leaveTheBar(page: Page) {
+  await page.locator('canvas').click()
+  await expect(page.getByRole('img', { name: 'Balance' })).toBeVisible({
+    timeout: 30_000,
+  })
+}
+
+function leadersOf(page: Page) {
+  return page.getByRole('region', { name: 'Leaders of the competition' })
+}
+
+test('a competition shows the leaders instead of the training panels', async ({
+  page,
+}) => {
+  const bestJumps = page.getByRole('region', { name: 'Your best jumps' })
+  const wind = page.getByRole('combobox', { name: 'Wind preset' })
+  await page.goto('/')
+  await expect(bestJumps).toBeVisible()
+  await expect(wind).toBeVisible()
+
+  await chooseMode(page, 'Competition')
+
+  await expect(leadersOf(page).getByRole('listitem')).toHaveCount(5)
+  await expect(leadersOf(page).getByText('129.0 m')).toBeVisible()
+  await expect(bestJumps).toBeHidden()
+  await expect(wind).toBeHidden()
+})
+
+test('a competition has its own wind', async ({ page }) => {
+  const windSpeed = page.getByText(/^\d+\.\d m\/s$/)
+  await page.goto('/')
+  await page
+    .getByRole('combobox', { name: 'Wind preset' })
+    .selectOption('tailwind')
+  await expect(windSpeed).toHaveText('1.5 m/s')
+
+  await chooseMode(page, 'Competition')
+  await expect(windSpeed).toHaveText('0.5 m/s')
+
+  await chooseMode(page, 'Training')
+  await expect(windSpeed).toHaveText('1.5 m/s')
+})
+
+test('training keeps its settings during a competition', async ({ page }) => {
+  const wind = page.getByRole('combobox', { name: 'Wind preset' })
+  const position = page.getByRole('switch', {
+    name: 'Show the flight position',
+  })
+  await page.goto('/')
+  await wind.selectOption('tailwind')
+  await position.click()
+
+  await chooseMode(page, 'Competition')
+  await chooseMode(page, 'Training')
+
+  await expect(wind).toHaveValue('tailwind')
+  await expect(position).toBeChecked()
+})
+
+test('a competition jump gives no training help', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('switch', { name: 'Show the flight position' }).click()
+  await chooseMode(page, 'Competition')
+  const flightHelp = await page.evaluateHandle(watchFlightHelp)
+
+  await leaveTheBar(page)
+  await expect(page.getByText('Click on the red line')).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Result' })).toBeVisible({
+    timeout: 60_000,
+  })
+
+  expect(await flightHelp.evaluate(({ wasShown }) => wasShown)).toBe(false)
+})
+
+test('the next jump of a competition is also a competition jump', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await chooseMode(page, 'Competition')
+  await leaveTheBar(page)
+  await page
+    .getByRole('button', { name: 'Jump again' })
+    .click({ timeout: 60_000 })
+
+  await expect(leadersOf(page)).toBeVisible()
+  await expect(page.getByText(/^\d+\.\d m\/s$/)).toHaveText('0.5 m/s')
+})
+
+test('the key R starts a training jump again', async ({ page }) => {
+  await page.goto('/')
+  await leaveTheBar(page)
+  await expect(page.getByText('Start again')).toBeVisible()
+  await page.waitForFunction(() => document.pointerLockElement !== null)
+
+  await page.keyboard.press('r')
+
+  await expect(page.getByText('Click to leave the bar')).toBeVisible()
+  await expect(page.getByText('Start again')).toBeHidden()
+  await page.waitForFunction(() => document.pointerLockElement === null)
+})
+
+test('the key R does nothing in a competition jump', async ({ page }) => {
+  const speed = page.getByRole('definition').first()
+  await page.goto('/')
+  await chooseMode(page, 'Competition')
+  await leaveTheBar(page)
+  await expect(page.getByText('Start again')).toHaveCount(0)
+
+  await page.keyboard.press('r')
+
+  const speedAfterKey = await speed.innerText()
+  await expect(speed).not.toHaveText(speedAfterKey)
+  await expect(page.getByRole('img', { name: 'Balance' })).toBeVisible()
+})

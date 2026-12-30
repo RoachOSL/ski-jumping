@@ -14,6 +14,15 @@ export const CALM: WindSetting = {
   gustStrength: 0,
 }
 
+export const LIGHT_WIND: WindSetting = {
+  ...CALM,
+  id: 'light',
+  headwind: 0.5,
+  crosswind: 0.2,
+}
+
+export const COMPETITION_WIND = LIGHT_WIND
+
 export const CHANGING_WIND: WindSetting = {
   id: 'gusts',
   headwind: 0.45,
@@ -31,7 +40,7 @@ export const STRONG_WIND: WindSetting = {
 
 export const WIND_SETTINGS: WindSetting[] = [
   CALM,
-  { ...CALM, id: 'light', headwind: 0.5, crosswind: 0.2 },
+  LIGHT_WIND,
   { ...CALM, id: 'steady', headwind: 1.5 },
   { ...CALM, id: 'tailwind', headwind: -1.5 },
   { ...CALM, id: 'side', crosswind: 1.5 },

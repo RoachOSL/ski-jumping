@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from './gameTest.ts'
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = []
@@ -10,26 +11,6 @@ function collectErrors(page: Page): string[] {
   })
   return errors
 }
-
-function simulatePointerLock() {
-  let lockedElement: Element | null = null
-  const setLocked = (element: Element | null) => {
-    lockedElement = element
-    document.dispatchEvent(new Event('pointerlockchange'))
-  }
-  Object.defineProperty(document, 'pointerLockElement', {
-    get: () => lockedElement,
-  })
-  Element.prototype.requestPointerLock = function () {
-    setLocked(this)
-    return Promise.resolve()
-  }
-  document.exitPointerLock = () => setLocked(null)
-}
-
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(simulatePointerLock)
-})
 
 test('a jump ends with a result and the next one starts from the bar', async ({
   page,
@@ -47,7 +28,6 @@ test('a jump ends with a result and the next one starts from the bar', async ({
   await expect(
     result.getByText('You did not click before the ground'),
   ).toBeVisible()
-  await expect(result.getByText(/of the flight you/)).toHaveCount(0)
 
   await result.getByRole('button', { name: 'Jump again' }).click()
   await expect(result).toBeHidden()

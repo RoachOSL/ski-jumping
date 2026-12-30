@@ -30,7 +30,7 @@ export function createMouseInput(
   element.addEventListener('pointerdown', keepButton, { signal })
   window.addEventListener('pointerup', keepButton, { signal })
   window.addEventListener('pointermove', keepMovement, { signal })
-  document.addEventListener('pointerlockchange', reportLostLock, { signal })
+  document.addEventListener('pointerlockchange', handleLockChange, { signal })
 
   function keepButton(event: PointerEvent) {
     if (event.button === LEFT_BUTTON) {
@@ -69,9 +69,11 @@ export function createMouseInput(
     side += event.movementX / pixelsForFullSide
   }
 
-  function reportLostLock() {
+  function handleLockChange() {
     if (document.pointerLockElement !== element) {
       onReleased()
+    } else if (!isSteering) {
+      unlockPointer()
     }
   }
 

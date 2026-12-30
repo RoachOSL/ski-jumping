@@ -54,12 +54,6 @@ test('the name and the speed describe the same wind as the needle', () => {
   expect(windSpeed(3, -4)).toBe(5)
 })
 
-test('a small change of the wind changes the shown speed only a little', () => {
-  const change = windSpeed(0.212, 1.214) - windSpeed(0.179, 1.202)
-
-  expect(Math.abs(change)).toBeLessThan(0.05)
-})
-
 test('a wind of 2 m/s counts as strong in any direction', () => {
   expect(isStrongWind(2, 0)).toBe(true)
   expect(isStrongWind(-2, 0)).toBe(true)

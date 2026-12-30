@@ -130,14 +130,6 @@ test.each([
   },
 )
 
-test('shows no tip when the loss in flight is small', async () => {
-  const metres = { ...explanation.metres, position: -0.5, balance: -0.5 }
-
-  expect(await renderPanel('en', { ...explanation, metres })).not.toContain(
-    'of the flight you',
-  )
-})
-
 test('rounds the very good jump down to half a metre like the own one', async () => {
   const panel = await renderPanel('en', {
     ...explanation,
@@ -158,3 +150,51 @@ test('lists the heights of both jumps for a screen reader', async () => {
     '<th scope="row">40 m</th><td>1.8 m</td><td>1.9 m</td>',
   )
 })
+
+const SLIGHTLY_EARLY = { error: -0.033, x: -0.9, isCounted: true }
+const SLIGHTLY_UPRIGHT = { mean: 4 * DEGREE, size: 4 * DEGREE }
+
+test.each([
+  { loss: -0.04, shown: '>on the edge<', hidden: 'too early' },
+  { loss: -0.6, shown: '33 ms too early', hidden: '>on the edge<' },
+])(
+  'names a take-off error only when it cost metres ($loss m)',
+  async ({ loss, shown, hidden }) => {
+    const panel = await renderPanel('en', {
+      ...explanation,
+      takeOffClick: SLIGHTLY_EARLY,
+      metres: { ...explanation.metres, takeOff: loss },
+    })
+
+    expect(panel).toContain(shown)
+    expect(panel).not.toContain(hidden)
+  },
+)
+
+test('names a take-off without a push even when it cost no metres', async () => {
+  const panel = await renderPanel('en', {
+    ...explanation,
+    takeOffClick: { ...SLIGHTLY_EARLY, isCounted: false },
+  })
+
+  expect(panel).toContain('33 ms too early, 0.9 m before the edge, no push')
+})
+
+test.each([
+  { loss: -0.04, size: SLIGHTLY_UPRIGHT, text: '>good<' },
+  { loss: -0.6, size: SLIGHTLY_UPRIGHT, text: '>slightly too upright<' },
+  { loss: 0, size: UPRIGHT, text: '>good<' },
+  { loss: -0.6, size: UPRIGHT, text: '>too upright<' },
+  { loss: 0, size: STEADY, text: '>very good<' },
+])(
+  'describes a flight position that cost $loss m as $text',
+  async ({ loss, size, text }) => {
+    const panel = await renderPanel('en', {
+      ...explanation,
+      position: { whole: size, start: size, middle: size, end: size },
+      metres: { ...explanation.metres, position: loss },
+    })
+
+    expect(panel).toContain(text)
+  },
+)

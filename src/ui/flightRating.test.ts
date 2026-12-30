@@ -46,9 +46,9 @@ const GOOD = { grade: 'good', mistake: null } as const
 const TOO_UPRIGHT = { grade: 'slight', mistake: 'upright' } as const
 
 test.each([
-  { leanDelay: 0.41, rating: VERY_GOOD, isLate: true },
-  { leanDelay: 0.41, rating: GOOD, isLate: true },
-  { leanDelay: 0.4, rating: GOOD, isLate: false },
+  { leanDelay: 0.43, rating: VERY_GOOD, isLate: true },
+  { leanDelay: 0.43, rating: GOOD, isLate: true },
+  { leanDelay: 0.42, rating: GOOD, isLate: false },
   { leanDelay: 0.3, rating: VERY_GOOD, isLate: false },
   { leanDelay: null, rating: GOOD, isLate: false },
   { leanDelay: 0.6, rating: TOO_UPRIGHT, isLate: false },
