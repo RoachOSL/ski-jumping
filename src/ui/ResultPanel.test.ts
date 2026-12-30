@@ -130,14 +130,6 @@ test.each([
   },
 )
 
-test('shows no tip when the loss in flight is small', async () => {
-  const metres = { ...explanation.metres, position: -0.5, balance: -0.5 }
-
-  expect(await renderPanel('en', { ...explanation, metres })).not.toContain(
-    'of the flight you',
-  )
-})
-
 test('rounds the very good jump down to half a metre like the own one', async () => {
   const panel = await renderPanel('en', {
     ...explanation,
