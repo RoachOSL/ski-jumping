@@ -12,36 +12,46 @@ function samplesUpTo(
 }
 
 test.each([
-  ['a steady headwind', 110, () => 1.5, 1.5],
-  ['a steady tailwind', 110, () => -1, -1],
-  [
-    'a gust in the middle counts more',
-    110,
-    (distance: number) => (distance >= 40 && distance <= 59 ? 2 : 0),
-    0.8,
-  ],
-  [
-    'a gust at the start counts less',
-    110,
-    (distance: number) => (distance < 20 ? 2 : 0),
-    0.2,
-  ],
-  [
-    'a gust only after the last place does not count',
-    110,
-    (distance: number) => (distance >= 106 ? 2 : 0),
-    0,
-  ],
-  [
-    'a short jump uses only the places it reached',
-    50,
-    (distance: number) => (distance >= 40 ? 1 : 0),
-    0.5,
-  ],
-  ['a jump that reaches no place', 5, () => 2, 0],
-])('%s', (_name, end, windAt, expected) => {
-  expect(averageHeadwind(samplesUpTo(end, windAt), K_POINT)).toBeCloseTo(
-    expected,
+  {
+    name: 'a steady headwind',
+    flightEnd: 110,
+    windAt: () => 1.5,
+    average: 1.5,
+  },
+  { name: 'a steady tailwind', flightEnd: 110, windAt: () => -1, average: -1 },
+  {
+    name: 'a gust in the middle counts more',
+    flightEnd: 110,
+    windAt: (distance: number) => (distance >= 40 && distance <= 59 ? 2 : 0),
+    average: 0.8,
+  },
+  {
+    name: 'a gust at the start counts less',
+    flightEnd: 110,
+    windAt: (distance: number) => (distance < 20 ? 2 : 0),
+    average: 0.2,
+  },
+  {
+    name: 'a gust only after the last place does not count',
+    flightEnd: 110,
+    windAt: (distance: number) => (distance >= 106 ? 2 : 0),
+    average: 0,
+  },
+  {
+    name: 'a short jump uses only the places it reached',
+    flightEnd: 50,
+    windAt: (distance: number) => (distance >= 40 ? 1 : 0),
+    average: 0.5,
+  },
+  {
+    name: 'a jump that reaches no place',
+    flightEnd: 5,
+    windAt: () => 2,
+    average: 0,
+  },
+])('$name', ({ flightEnd, windAt, average }) => {
+  expect(averageHeadwind(samplesUpTo(flightEnd, windAt), K_POINT)).toBeCloseTo(
+    average,
     9,
   )
 })

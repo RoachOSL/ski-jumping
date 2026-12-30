@@ -1,6 +1,6 @@
 # Where the numbers of the physics come from
 
-The numbers are in `src/content/tuning.ts`, `src/content/hill.ts` and `src/content/scoring.ts`. This page names the source of those that have one. All others are our own estimates and first guesses, and may be changed freely while tuning the game.
+The numbers are in `src/content/tuning.ts`, `src/content/hill.ts` and `src/content/scoring.ts`, and the places where the wind is measured in `src/simulation/averageWind.ts`. This page names the source of those that have one. All others are our own estimates and first guesses, and may be changed freely while tuning the game.
 
 ## Sources
 
@@ -31,7 +31,7 @@ The numbers are in `src/content/tuning.ts`, `src/content/hill.ts` and `src/conte
 
 ## Points and judges' marks
 
-`kPointPoints` (60), `pointsPerMetre` (1.8) and `countedMarks` (3) are official rules for large hills, described in `how-ski-jumping-works.md`, "Scoring". No link to their source is recorded yet. `metresPerWindSpeed` (4.1 m from the front, 4.5 m from behind) is measured in our own simulation, because the wind has to be worth what it gives in this game.
+`kPointPoints` (60), `pointsPerMetre` (1.8) and `countedMarks` (3) are official rules for large hills, described in `how-ski-jumping-works.md`, "Scoring". No link to their source is recorded yet. `metresPerWindSpeed` (4.1 m from the front, 4.5 m from behind) is measured in our own simulation, because the wind has to be worth what it gives in this game. The seven places and their weights in `src/simulation/averageWind.ts` follow the real wind compensation; no link to their source is recorded yet either.
 
 | Value                             | In the game | In the source                                                |
 | --------------------------------- | ----------- | ------------------------------------------------------------ |
