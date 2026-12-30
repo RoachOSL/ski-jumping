@@ -98,7 +98,7 @@ console.table(rows)
 
 for (let seed = 1; seed <= RANDOM_JUMPS; seed++) {
   const random = createRandom(seed)
-  const day = WIND_DAYS[seed % WIND_DAYS.length]
+  const day = WIND_DAYS[seed % (WIND_DAYS.length + 1)]
   const wind = day ? drawWindOfDay(day, random) : CALM
   const jump = createJump({ hill, tuning: TUNING, wind, seed })
   const label = `random commands, seed ${seed}`
