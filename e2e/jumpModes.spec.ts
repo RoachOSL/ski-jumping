@@ -22,6 +22,7 @@ async function leaveTheBar(page: Page) {
   })
 }
 
+const BESIDE_THE_BUTTON = { x: 400, y: 200 }
 const STRONG_MEDIUM_WIND = 0.15
 const WEAK_MEDIUM_WIND = 0.55
 const STRONG_COMPETITION_WIND = 0.2
@@ -192,6 +193,24 @@ test('the next jump of a competition keeps the drawn wind', async ({
   await expect(leadersOf(page)).toBeVisible()
   await expect(windSpeedOf(page)).toHaveText(STRONG_SPEED)
 })
+
+for (const mode of ['Competition', 'Training'] as const) {
+  test(`Enter goes on from the result after a click beside the button: ${mode}`, async ({
+    page,
+  }) => {
+    const result = page.getByRole('region', { name: 'Result' })
+    await page.goto('/')
+    await chooseMode(page, mode)
+    await leaveTheBar(page)
+    await expect(result).toBeVisible({ timeout: 60_000 })
+    await page.mouse.click(BESIDE_THE_BUTTON.x, BESIDE_THE_BUTTON.y)
+
+    await page.keyboard.press('Enter')
+
+    await expect(result).toBeHidden()
+    await expect(page.getByText('Click to leave the bar')).toBeVisible()
+  })
+}
 
 test('the key R starts a training jump again', async ({ page }) => {
   await page.goto('/')
