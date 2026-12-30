@@ -63,7 +63,9 @@ export const TUNING = {
   telemarkLateTimeWindow: 0.158,
   safeLandingProgress: 0.75,
   fallLandingProgress: 0.3,
-  hardestTelemarkImpactSpeed: 8.2,
+  hardestSteadyTelemarkImpactSpeed: 8.8,
+  hardestShakyTelemarkImpactSpeed: 7.2,
+  shakyTelemarkBalanceShare: 0.3,
   hardestTwoFootImpactSpeed: 9.4,
 
   outrunDragArea: 1.4,

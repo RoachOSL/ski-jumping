@@ -11,6 +11,7 @@ import {
   type JumpState,
 } from './jump.ts'
 import { createRandom } from '../random.ts'
+import { hardestTelemarkImpact } from './telemark.ts'
 
 export type PlayerSkill = {
   id: 'basic' | 'average' | 'very-good' | 'perfect'
@@ -22,6 +23,7 @@ export type PlayerSkill = {
   heldPull: number | null
   correctsInrun: boolean
   avoidsHardTelemark: boolean
+  balanceChangeWhileLanding: number
   ignoresWind: boolean
 }
 
@@ -36,6 +38,7 @@ export const TEST_PLAYERS: Record<PlayerSkill['id'], PlayerSkill> = {
     heldPull: 0,
     correctsInrun: false,
     avoidsHardTelemark: false,
+    balanceChangeWhileLanding: 0.12,
     ignoresWind: false,
   },
   average: {
@@ -48,6 +51,7 @@ export const TEST_PLAYERS: Record<PlayerSkill['id'], PlayerSkill> = {
     heldPull: null,
     correctsInrun: true,
     avoidsHardTelemark: false,
+    balanceChangeWhileLanding: 0.12,
     ignoresWind: false,
   },
   'very-good': {
@@ -60,6 +64,7 @@ export const TEST_PLAYERS: Record<PlayerSkill['id'], PlayerSkill> = {
     heldPull: null,
     correctsInrun: true,
     avoidsHardTelemark: true,
+    balanceChangeWhileLanding: 0.12,
     ignoresWind: false,
   },
   perfect: {
@@ -72,6 +77,7 @@ export const TEST_PLAYERS: Record<PlayerSkill['id'], PlayerSkill> = {
     heldPull: null,
     correctsInrun: true,
     avoidsHardTelemark: true,
+    balanceChangeWhileLanding: 0.06,
     ignoresWind: false,
   },
 }
@@ -200,7 +206,9 @@ function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
     const expectedImpact =
       speedIntoSlope(velocityX, velocityY, hill.landing.slopeAt(x)) +
       CLOSING_ACCELERATION_WHILE_LANDING * landingLead
-    return expectedImpact > tuning.hardestTelemarkImpactSpeed
+    const expectedUnsteadiness =
+      Math.abs(state.balance) + skill.balanceChangeWhileLanding
+    return expectedImpact > hardestTelemarkImpact(tuning, expectedUnsteadiness)
   }
 
   function timeToGround(state: JumpState): number {

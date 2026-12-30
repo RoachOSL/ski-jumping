@@ -90,6 +90,10 @@ export const en = {
       'no-landing': 'You did not click before the ground',
       'late-landing': 'You clicked too late, just above the ground',
       'hard-landing': 'You hit the ground too hard',
+      'hard-telemark':
+        'You hit the ground too hard for a telemark, even with perfect balance. Land such a jump on two feet: click without moving the mouse forward',
+      'unsteady-telemark':
+        'You were too far off balance for a telemark with such a hard impact. Centre the balance before the ground or land on two feet',
     },
     early: '{{milliseconds}} ms too early, {{metres}} m before the edge',
     late: 'overshot the edge by {{metres}} m, {{milliseconds}} ms too late',

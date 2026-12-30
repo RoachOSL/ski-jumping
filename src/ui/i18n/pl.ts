@@ -92,6 +92,10 @@ export const pl: typeof en = {
       'no-landing': 'Zabrakło kliknięcia przed ziemią',
       'late-landing': 'Kliknięcie za późno, tuż nad ziemią',
       'hard-landing': 'Zbyt mocne uderzenie o ziemię',
+      'hard-telemark':
+        'Za mocne uderzenie na telemark, nawet przy idealnej równowadze. Taki skok ląduj na dwie nogi: kliknij bez ruchu myszą do przodu',
+      'unsteady-telemark':
+        'Za duże wychylenie na telemark przy tak mocnym uderzeniu. Wyrównaj równowagę przed ziemią albo ląduj na dwie nogi',
     },
     early: '{{milliseconds}} ms za wcześnie, {{metres}} m przed progiem',
     late: 'próg przestrzelony o {{metres}} m, {{milliseconds}} ms za późno',
