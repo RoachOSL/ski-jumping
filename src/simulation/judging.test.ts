@@ -120,6 +120,14 @@ test('judges give the same marks to the same jump', () => {
   )
 })
 
+test('the differences between the judges change from jump to jump', () => {
+  const marks = SEEDS.map((seed) =>
+    giveMarks({ ...CLEAN_JUMP, seed }, JUDGE_COUNT, JUDGING).join(),
+  )
+
+  expect(new Set(marks).size).toBeGreaterThan(1)
+})
+
 test('judges differ by at most one point', () => {
   const spreads = SEEDS.map((seed) => {
     const marks = giveMarks({ ...CLEAN_JUMP, seed }, JUDGE_COUNT, JUDGING)

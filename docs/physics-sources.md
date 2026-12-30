@@ -29,7 +29,9 @@ The numbers are in `src/content/tuning.ts`, `src/content/hill.ts` and `src/conte
 | `inrunAngleDegrees` | 35°         | at most 37° (1)                                  |
 | `outrunLength`      | 120 m       | at least 45 m (1)                                |
 
-## Judges' marks
+## Points and judges' marks
+
+`kPointPoints` (60), `pointsPerMetre` (1.8) and `countedMarks` (3) are official rules for large hills, described in `how-ski-jumping-works.md`, "Scoring". No link to their source is recorded yet.
 
 | Value                             | In the game | In the source                                                |
 | --------------------------------- | ----------- | ------------------------------------------------------------ |
