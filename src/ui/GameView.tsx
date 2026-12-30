@@ -6,6 +6,7 @@ import type { JumpExplanation } from '../simulation/explainJump.ts'
 import { isRiding, type Phase } from '../simulation/jump.ts'
 import { addJump, NO_JUMPS, type BestJumps } from './bestJumps.ts'
 import { Button } from './Button.tsx'
+import { CompetitionResult } from './CompetitionResult.tsx'
 import { GateScreen } from './GateScreen.tsx'
 import type { GaugeHandle } from './gaugeHandle.ts'
 import { Hud } from './Hud.tsx'
@@ -92,14 +93,49 @@ export function GameView({ isCovered }: GameViewProps) {
         </Button>
       )}
       {explanation && (
-        <ResultPanel
+        <JumpEnd
+          mode={mode}
           explanation={explanation}
           isRecord={bestJumps.isRecord}
           showsClickMark={activeAids.clickMark}
-          onAgain={() => startJump(nextWind)}
+          onNext={() => startJump(nextWind)}
         />
       )}
     </div>
+  )
+}
+
+type JumpEndProps = {
+  mode: JumpMode
+  explanation: JumpExplanation
+  isRecord: boolean
+  showsClickMark: boolean
+  onNext: () => void
+}
+
+function JumpEnd({
+  mode,
+  explanation,
+  isRecord,
+  showsClickMark,
+  onNext,
+}: JumpEndProps) {
+  if (mode === 'competition') {
+    return (
+      <CompetitionResult
+        result={explanation.result}
+        isRecord={isRecord}
+        onNext={onNext}
+      />
+    )
+  }
+  return (
+    <ResultPanel
+      explanation={explanation}
+      isRecord={isRecord}
+      showsClickMark={showsClickMark}
+      onAgain={onNext}
+    />
   )
 }
 

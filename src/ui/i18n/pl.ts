@@ -150,6 +150,17 @@ export const pl: typeof en = {
     },
     again: 'Jeszcze raz',
   },
+  competitionResult: {
+    length: '{{metres}}<unit> m</unit>',
+    place: 'Miejsce {{place}}',
+    judges: 'Noty sędziów',
+    notCounted: 'nie liczy się',
+    distance: 'Odległość',
+    marks: 'Noty',
+    wind: 'Wiatr',
+    points: 'Punkty',
+    next: 'Dalej',
+  },
   camera: {
     title: 'Kamera',
     view: { inrun: 'Najazd', flight: 'Lot', landing: 'Lądowanie' },

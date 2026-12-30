@@ -148,6 +148,17 @@ export const en = {
     },
     again: 'Jump again',
   },
+  competitionResult: {
+    length: '{{metres}}<unit> m</unit>',
+    place: 'Place {{place}}',
+    judges: 'Judges’ marks',
+    notCounted: 'not counted',
+    distance: 'Distance',
+    marks: 'Marks',
+    wind: 'Wind',
+    points: 'Points',
+    next: 'Next',
+  },
   camera: {
     title: 'Camera',
     view: { inrun: 'Inrun', flight: 'Flight', landing: 'Landing' },

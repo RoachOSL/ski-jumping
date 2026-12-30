@@ -26,6 +26,29 @@
   --color-gauge-track: var(--color-border);
   --color-gauge-target: #62c78f;
   --color-gauge-target-active: #55d48c;
+  --color-result-name: rgb(99 188 235 / 40%);
+  --color-result-country: rgb(222 241 250 / 40%);
+  --color-result-length: rgb(246 251 254 / 40%);
+  --color-result-total: rgb(222 241 250 / 40%);
+  --color-mark: rgb(170 218 244 / 75%);
+  --color-mark-country: rgb(195 229 247 / 75%);
+  --color-mark-dropped: rgb(255 255 255 / 75%);
+  --background-image-result-points: linear-gradient(
+    90deg,
+    rgb(149 210 243 / 40%),
+    rgb(255 255 255 / 40%)
+  );
+  --animate-reveal-mark: reveal-mark 0.3s both;
+
+  @keyframes reveal-mark {
+    from {
+      clip-path: inset(0 0 0 100%);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
   --background-image-panel: linear-gradient(
     90deg,
     rgb(188 216 230 / 90%),

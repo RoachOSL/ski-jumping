@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { LEADERS } from '../content/competition.ts'
 import { LARGE_HILL } from '../content/hill.ts'
 import { GOOD_MARK, LARGE_HILL_SCORING } from '../content/scoring.ts'
-import { lengthToLead, totalPoints } from '../simulation/scoring.ts'
+import { lengthToLead } from '../simulation/scoring.ts'
+import { hillPoints } from './competitionScore.ts'
 import { Country } from './Country.tsx'
 import { createOneDecimalFormat } from './oneDecimalFormat.ts'
 import { Panel } from './Panel.tsx'
@@ -17,12 +18,7 @@ export function LeadersPanel() {
     name,
     country,
     distance,
-    points: totalPoints(
-      distance,
-      judgesPoints,
-      LARGE_HILL.kPoint,
-      LARGE_HILL_SCORING,
-    ),
+    points: hillPoints(distance, judgesPoints),
   }))
   const leaderPoints = Math.max(...rows.map(({ points }) => points))
   const toLead = lengthToLead(

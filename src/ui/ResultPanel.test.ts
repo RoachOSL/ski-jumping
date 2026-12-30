@@ -1,12 +1,8 @@
-import { createInstance } from 'i18next'
 import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
-import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { expect, test } from 'vitest'
 import { DEGREE } from '../simulation/exactMath.ts'
 import type { JumpExplanation } from '../simulation/explainJump.ts'
-import { en } from './i18n/en.ts'
-import { pl } from './i18n/pl.ts'
+import { renderInLanguage } from '../test/renderInLanguage.ts'
 import { ResultPanel } from './ResultPanel.tsx'
 
 const STEADY = { mean: 0, size: 0 }
@@ -49,23 +45,17 @@ const explanation: JumpExplanation = {
   ],
 }
 
-async function renderPanel(
+function renderPanel(
   language: 'en' | 'pl',
   shown: JumpExplanation = explanation,
 ) {
-  const i18n = createInstance()
-  await i18n.use(initReactI18next).init({
-    lng: language,
-    resources: { en: { translation: en }, pl: { translation: pl } },
-    interpolation: { escapeValue: false },
-  })
   const panel = createElement(ResultPanel, {
     explanation: shown,
     isRecord: false,
     showsClickMark: false,
     onAgain: () => {},
   })
-  return renderToStaticMarkup(createElement(I18nextProvider, { i18n }, panel))
+  return renderInLanguage(language, panel)
 }
 
 test.each([
