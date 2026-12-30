@@ -1,6 +1,6 @@
 import { Trans, useTranslation } from 'react-i18next'
 import { PLAYER } from '@/content/competition.ts'
-import type { JumpResult } from '@/simulation/jump.ts'
+import type { JumpResult } from '@/simulation/jump/jump.ts'
 import type { CompetitionScore } from './competitionScore.ts'
 import { Country } from './Country.tsx'
 import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'

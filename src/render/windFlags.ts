@@ -11,7 +11,7 @@ import {
   type Vector3,
 } from 'three'
 import { mix } from '../simulation/exactMath.ts'
-import { windSpeed, type WindVector } from '../simulation/wind.ts'
+import { windSpeed, type WindVector } from '../simulation/wind/wind.ts'
 import { windsockLift } from './windsock.ts'
 
 export const WIND_POLE_HEIGHT = 3.4

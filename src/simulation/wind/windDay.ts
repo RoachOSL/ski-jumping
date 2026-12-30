@@ -1,6 +1,6 @@
-import type { WindDay, WindSetting } from '../content/wind.ts'
-import { cosine, DEGREE, mix, sine } from './exactMath.ts'
-import type { Random } from './random.ts'
+import type { WindDay, WindSetting } from '../../content/wind.ts'
+import { cosine, DEGREE, mix, sine } from '../exactMath.ts'
+import type { Random } from '../random.ts'
 
 export function drawWindOfDay(day: WindDay, random: Random): WindSetting {
   const speed = mix(day.speed.from, day.speed.to, random())

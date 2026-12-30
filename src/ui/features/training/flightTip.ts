@@ -1,10 +1,10 @@
-import type { JumpExplanation } from '@/simulation/explainJump.ts'
+import type { JumpExplanation } from '@/simulation/jump/explainJump.ts'
 import {
   FLIGHT_MOMENTS,
   type FlightErrors,
   type FlightMoment,
-} from '@/simulation/flightErrors.ts'
-import type { LandingStyle } from '@/simulation/jump.ts'
+} from '@/simulation/jump/flightErrors.ts'
+import type { LandingStyle } from '@/simulation/jump/jump.ts'
 import {
   rateError,
   type FlightMistake,

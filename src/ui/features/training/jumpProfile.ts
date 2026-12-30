@@ -1,6 +1,6 @@
-import type { PathPoint } from '@/simulation/explainJump.ts'
+import type { PathPoint } from '@/simulation/jump/explainJump.ts'
 import { mix } from '@/simulation/exactMath.ts'
-import type { Hill } from '@/simulation/hill.ts'
+import type { Hill } from '@/simulation/jump/hill.ts'
 
 export const PROFILE = {
   width: 1170,

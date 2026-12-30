@@ -7,18 +7,18 @@ import {
   measureLengths,
   playJumpsOfDay,
   playManyJumps,
-} from '../src/simulation/balance.ts'
-import { createHill } from '../src/simulation/hill.ts'
+} from '../src/simulation/jump/balance.ts'
+import { createHill } from '../src/simulation/jump/hill.ts'
 import { KILOMETRES_PER_HOUR } from '../src/simulation/exactMath.ts'
 import {
   createJump,
   LONGEST_JUMP_TIME,
   STEP,
   type JumpState,
-} from '../src/simulation/jump.ts'
+} from '../src/simulation/jump/jump.ts'
 import { createRandom } from '../src/simulation/random.ts'
-import { TEST_PLAYERS } from '../src/simulation/testPlayers.ts'
-import { drawWindOfDay } from '../src/simulation/windDay.ts'
+import { TEST_PLAYERS } from '../src/simulation/jump/testPlayers.ts'
+import { drawWindOfDay } from '../src/simulation/wind/windDay.ts'
 
 const RANDOM_JUMPS = 1000
 const LONGEST_JUMP = 175

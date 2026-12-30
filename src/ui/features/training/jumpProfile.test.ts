@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { LARGE_HILL } from '@/content/hill.ts'
-import { createHill } from '@/simulation/hill.ts'
+import { createHill } from '@/simulation/jump/hill.ts'
 import { createProfile, heightAtDistance } from './jumpProfile.ts'
 
 const hill = createHill(LARGE_HILL)

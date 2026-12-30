@@ -1,5 +1,5 @@
-import type { Tuning } from '../content/tuning.ts'
-import type { WindSetting } from '../content/wind.ts'
+import type { Tuning } from '../../content/tuning.ts'
+import type { WindSetting } from '../../content/wind.ts'
 import {
   createJump,
   leanLimits,
@@ -12,7 +12,7 @@ import {
   type JumpState,
   type Perfection,
 } from './jump.ts'
-import type { WindSample } from './averageWind.ts'
+import type { WindSample } from '../wind/averageWind.ts'
 import { summarizeErrors, type FlightErrors } from './flightErrors.ts'
 
 export type PathPoint = { distance: number; height: number }

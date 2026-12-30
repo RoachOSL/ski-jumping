@@ -8,8 +8,8 @@ import {
   WebGLRenderer,
 } from 'three'
 import type { CameraSettings } from '../content/camera.ts'
-import type { Hill } from '../simulation/hill.ts'
-import type { WindVector } from '../simulation/wind.ts'
+import type { Hill } from '../simulation/jump/hill.ts'
+import type { WindVector } from '../simulation/wind/wind.ts'
 import { createCameraRig } from './cameraRig.ts'
 import { createHillView } from './hillView.ts'
 import { createJumperView, type JumperFrame } from './jumperView.ts'

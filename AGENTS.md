@@ -28,7 +28,7 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 
 ## Layout
 
-- `src/simulation` calculates the jump without Three.js, React or the browser. `jump.ts` is the jump itself, `explainJump.ts` replays the recorded commands with one part made perfect at a time, `testPlayers.ts` plays without a person, and `balance.ts` holds the lengths those players must reach, for the tests and `npm run simulate` alike.
+- `src/simulation` calculates the jump without Three.js, React or the browser. It has the folders `jump`, `wind` and `scoring` (the judges and the points); `exactMath.ts` and `random.ts`, which all of them use, lie next to them. In `jump`, `jump.ts` is the jump itself, `explainJump.ts` replays the recorded commands with one part made perfect at a time, `testPlayers.ts` plays without a person, and `balance.ts` holds the lengths those players must reach, for the tests and `npm run simulate` alike.
 - `src/content` holds the data: the hill, the wind, every number of the simulation (`tuning.ts`), the camera and the controls.
 - `src/render`, `src/input` and `src/ui` are the scene, the mouse and the menus. `src/game.ts` joins them and owns the loop. ESLint reports an import that breaks these borders. `src/test` holds the helpers that only tests use.
 - `src/ui` has a folder for each part of the menus: `features/hud` (the gauges during the jump), `features/training` (the result of a training jump and the best jumps), `features/competition` and `features/settings`. `shared` holds what several of them use, and `app` joins them into the start screen and the game view. A feature never imports another feature, and ESLint reports it.
@@ -41,7 +41,7 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 ## Commands
 
 - `npm run dev` starts the game. Only there is a "Camera" panel, on the start screen, that changes the camera while the game runs.
-- `npm run lint`, `npm run format:check`, `npm test`, `npm run build`; one test file: `npm test -- src/simulation/jump.test.ts`
+- `npm run lint`, `npm run format:check`, `npm test`, `npm run build`; one test file: `npm test -- src/simulation/jump/jump.test.ts`
 - `npm run simulate` lets the test players make thousands of jumps and prints the lengths, in about 15 seconds.
 - `npm run e2e` builds the game and plays it in Edge. On a workstation it draws with the graphics card in two browsers at once; in CI (`CI` is set) it draws with the processor in one. Do not raise the number of browsers or force the software renderer locally: four of them kept the processor at 100% for a minute.
 

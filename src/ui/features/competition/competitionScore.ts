@@ -1,9 +1,12 @@
 import { JUDGES, LEADERS, type Competitor } from '@/content/competition.ts'
 import { LARGE_HILL } from '@/content/hill.ts'
 import { JUDGING, LARGE_HILL_SCORING } from '@/content/scoring.ts'
-import { averageHeadwind, type WindSample } from '@/simulation/averageWind.ts'
-import type { JumpResult } from '@/simulation/jump.ts'
-import { giveMarks, type JudgedJump } from '@/simulation/judging.ts'
+import {
+  averageHeadwind,
+  type WindSample,
+} from '@/simulation/wind/averageWind.ts'
+import type { JumpResult } from '@/simulation/jump/jump.ts'
+import { giveMarks, type JudgedJump } from '@/simulation/scoring/judging.ts'
 import {
   distancePoints,
   judgeMarks,
@@ -12,7 +15,7 @@ import {
   totalPoints,
   windPoints,
   type JudgedMark,
-} from '@/simulation/scoring.ts'
+} from '@/simulation/scoring/scoring.ts'
 
 export function leaderPoints({
   distance,

@@ -1,4 +1,4 @@
-import type { WindMeasurement } from '../content/scoring.ts'
+import type { WindMeasurement } from '../../content/scoring.ts'
 
 export type WindSample = { distance: number; headwind: number }
 

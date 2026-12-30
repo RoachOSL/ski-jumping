@@ -8,7 +8,7 @@ import {
   type BufferGeometry,
 } from 'three'
 import { mix } from '../simulation/exactMath.ts'
-import type { LandingStyle, Phase } from '../simulation/jump.ts'
+import type { LandingStyle, Phase } from '../simulation/jump/jump.ts'
 import { LEFT, RIGHT, type Side } from './side.ts'
 import { openShare } from './skiOpening.ts'
 

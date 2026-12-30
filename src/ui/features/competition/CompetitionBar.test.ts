@@ -1,6 +1,6 @@
 import { createElement } from 'react'
 import { expect, test } from 'vitest'
-import type { JumpResult } from '@/simulation/jump.ts'
+import type { JumpResult } from '@/simulation/jump/jump.ts'
 import type { CompetitionScore } from './competitionScore.ts'
 import { CompetitionBar } from './CompetitionBar.tsx'
 import { renderInLanguage } from '@/test/renderInLanguage.ts'

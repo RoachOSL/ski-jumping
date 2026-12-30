@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 import { TUNING } from '@/content/tuning.ts'
-import type { JumpExplanation } from '@/simulation/explainJump.ts'
+import type { JumpExplanation } from '@/simulation/jump/explainJump.ts'
 import { isLeanLate, rateError, type FlightPart } from './flightRating.ts'
 import { isVisibleLoss } from './metreTiles.ts'
 

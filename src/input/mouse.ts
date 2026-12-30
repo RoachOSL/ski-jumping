@@ -1,5 +1,5 @@
 import { CONTROL_SETTINGS, type ControlSettings } from '../content/controls.ts'
-import type { Command } from '../simulation/jump.ts'
+import type { Command } from '../simulation/jump/jump.ts'
 
 const LEFT_BUTTON = 0
 

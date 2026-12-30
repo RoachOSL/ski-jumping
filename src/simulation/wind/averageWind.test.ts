@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { LARGE_HILL_SCORING } from '../content/scoring.ts'
+import { LARGE_HILL_SCORING } from '../../content/scoring.ts'
 import { averageHeadwind, type WindSample } from './averageWind.ts'
 
 const K_POINT = 100

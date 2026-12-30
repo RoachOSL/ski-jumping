@@ -1,4 +1,4 @@
-import { clamp, speedIntoSlope } from './exactMath.ts'
+import { clamp, speedIntoSlope } from '../exactMath.ts'
 import {
   createJump,
   leanLimits,
@@ -9,7 +9,7 @@ import {
   type JumpSetup,
   type JumpState,
 } from './jump.ts'
-import { createRandom } from './random.ts'
+import { createRandom } from '../random.ts'
 
 export type PlayerSkill = {
   id: 'basic' | 'average' | 'very-good' | 'perfect'

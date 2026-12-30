@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { JUDGES, type CountryCode } from '@/content/competition.ts'
-import type { JudgedMark } from '@/simulation/scoring.ts'
+import type { JudgedMark } from '@/simulation/scoring/scoring.ts'
 import { Country } from './Country.tsx'
 import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
 

@@ -1,6 +1,6 @@
 import { useImperativeHandle, useRef, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { windSpeed } from '@/simulation/wind.ts'
+import { windSpeed } from '@/simulation/wind/wind.ts'
 import type { GaugeHandle } from './gaugeHandle.ts'
 import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
 import {

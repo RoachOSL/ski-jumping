@@ -1,6 +1,6 @@
 import { TUNING } from '@/content/tuning.ts'
 import { clamp, DEGREE } from '@/simulation/exactMath.ts'
-import { leanLimits } from '@/simulation/jump.ts'
+import { leanLimits } from '@/simulation/jump/jump.ts'
 
 const { uprightLean, leanRange } = leanLimits(TUNING)
 const LEAN_TOLERANCE = 2 * DEGREE

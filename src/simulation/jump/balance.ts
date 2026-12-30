@@ -1,8 +1,8 @@
-import type { WindDay } from '../content/wind.ts'
+import type { WindDay } from '../../content/wind.ts'
 import type { JumpSetup, JumpState } from './jump.ts'
-import { createRandom } from './random.ts'
+import { createRandom } from '../random.ts'
 import { playJump, type PlayerSkill } from './testPlayers.ts'
-import { drawWindOfDay } from './windDay.ts'
+import { drawWindOfDay } from '../wind/windDay.ts'
 
 export const JUMPS_PER_PLAYER = 250
 

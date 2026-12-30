@@ -16,9 +16,9 @@ import {
   type Material,
 } from 'three'
 import { mix } from '../simulation/exactMath.ts'
-import type { Hill } from '../simulation/hill.ts'
+import type { Hill } from '../simulation/jump/hill.ts'
 import { createRandom } from '../simulation/random.ts'
-import type { WindVector } from '../simulation/wind.ts'
+import type { WindVector } from '../simulation/wind/wind.ts'
 import { LEFT, RIGHT, SIDES, type Side } from './side.ts'
 import { createSurface, spread } from './surface.ts'
 import { createWindFlags, WIND_POLE_HEIGHT } from './windFlags.ts'

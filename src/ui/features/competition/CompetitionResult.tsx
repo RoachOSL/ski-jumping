@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { JumpExplanation } from '@/simulation/explainJump.ts'
+import type { JumpExplanation } from '@/simulation/jump/explainJump.ts'
 import { Button } from '@/ui/shared/Button.tsx'
 import { CompetitionBar } from './CompetitionBar.tsx'
 import { scoreCompetitionJump } from './competitionScore.ts'
