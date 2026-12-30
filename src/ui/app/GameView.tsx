@@ -20,6 +20,7 @@ import { RestartHint } from './RestartHint.tsx'
 import { ResultPanel } from '@/ui/features/training/ResultPanel.tsx'
 import { drawTrainingWind } from '@/ui/features/settings/trainingWind.ts'
 import { useBestJumps } from './useBestJumps.ts'
+import { useShownExplanation } from './useShownExplanation.ts'
 import { NEXT_KEY, RESTART_KEY, useGameKey } from '@/ui/shared/useGameKey.ts'
 
 const SEED_COUNT = 2 ** 32
@@ -51,10 +52,11 @@ export function GameView({ isCovered }: GameViewProps) {
     startJump,
     resume,
   } = useGame(canvasRef, hudRef, isCovered, mode, activeAids.clickMark)
+  const shownExplanation = useShownExplanation(explanation, mode)
   const showsRidingHints = isTraining && isRiding(phase)
   const startNextJump = () => startJump(nextWind, mode)
   useGameKey(RESTART_KEY, showsRidingHints && !isCovered, startNextJump)
-  useGameKey(NEXT_KEY, explanation !== null && !isCovered, startNextJump)
+  useGameKey(NEXT_KEY, shownExplanation !== null && !isCovered, startNextJump)
 
   function changeMode(nextMode: JumpMode) {
     setMode(nextMode)
@@ -82,7 +84,7 @@ export function GameView({ isCovered }: GameViewProps) {
   return (
     <div className="relative h-dvh overflow-hidden" inert={isCovered}>
       <canvas ref={canvasRef} className="block size-full" />
-      {!explanation && (
+      {!shownExplanation && (
         <Hud ref={hudRef} phase={phase} isTraining={activeAids.training} />
       )}
       {isWaiting && (
@@ -108,10 +110,10 @@ export function GameView({ isCovered }: GameViewProps) {
           {t('paused')}
         </Button>
       )}
-      {explanation && (
+      {shownExplanation && (
         <JumpEnd
           mode={mode}
-          explanation={explanation}
+          explanation={shownExplanation}
           isRecord={bestJumps.isRecord}
           showsClickMark={activeAids.clickMark}
           onNext={startNextJump}

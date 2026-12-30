@@ -91,7 +91,7 @@ export function WindGauge({ ref }: { ref: Ref<GaugeHandle> }) {
           ref={needleRef}
           className="fill-wind-mild data-strong:fill-wind-strong"
         />
-        <circle className="fill-foreground" r="4" />
+        <circle className="fill-gauge-mark" r="4" />
       </svg>
       <span className="sr-only">{t('hud.wind')}</span>
       <strong ref={kindRef} className="sr-only" />

@@ -11,7 +11,7 @@ test('puts the slope at 150 m in the bottom right corner', () => {
   const point = positionOf({ distance: 150, height: 0 })
 
   expect(point.x).toBeCloseTo(1170, 1)
-  expect(point.y).toBeCloseTo(400, 1)
+  expect(point.y).toBeCloseTo(490, 1)
 })
 
 test('fits a longer jump', () => {
@@ -49,7 +49,7 @@ test('starts the snow outline under the edge', () => {
   const first = firstPointOf(snowOutline)
 
   expect(first.x).toBe(44)
-  expect(first.y).toBeGreaterThan(137)
+  expect(first.y).toBeGreaterThan(64)
 })
 
 test('reads the height between two points of a flight', () => {

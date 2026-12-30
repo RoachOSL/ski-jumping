@@ -82,19 +82,22 @@ export const en = {
     record: 'New longest jump',
     landing: {
       telemark: 'Telemark',
+      'sliding-ski': 'Telemark, one ski slid away',
       'two-feet': 'Two-footed landing',
-      touch: 'Landed too late, hand on the snow',
+      touch: 'Hand on the snow',
       fall: 'Fall',
     },
-    fallCause: {
+    landingFault: {
       'no-landing': 'You did not click before the ground',
-      'late-landing': 'You clicked too late, just above the ground',
+      'late-landing': 'You clicked too late to get ready for the ground',
       'hard-landing': 'You hit the ground too hard',
       'hard-telemark':
-        'You hit the ground too hard for a telemark, even with perfect balance. Land such a jump on two feet: click without moving the mouse forward',
+        'You hit the ground too hard for a clean telemark, even with perfect balance',
       'unsteady-telemark':
-        'You were too far off balance for a telemark with such a hard impact. Centre the balance before the ground or land on two feet',
+        'With such a hard impact a telemark needs a steadier balance. Centre it before the ground',
     },
+    twoFeetAdvice:
+      'Two feet are safer here: click without moving the mouse forward',
     early: '{{milliseconds}} ms too early, {{metres}} m before the edge',
     late: 'overshot the edge by {{metres}} m, {{milliseconds}} ms too late',
     onTime: 'on the edge',

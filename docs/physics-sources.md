@@ -39,6 +39,7 @@ The numbers are in `src/content/tuning.ts`, `src/content/hill.ts` and `src/conte
 | `markStep`                        | 0.5         | 0.5 (4)                                                      |
 | `positionErrorDegrees.mostPoints` | 3           | 0.5–3 for the position (4)                                   |
 | `balanceError.mostPoints`         | 1           | 0.5–1 for the balance (4)                                    |
+| `landingPoints['sliding-ski']`    | 1.5         | 0.5–1.5 for a weak telemark (4)                              |
 | `landingPoints['two-feet']`       | 3           | 3 without a telemark (4)                                     |
 | `landingPoints.touch`             | 4.5         | at most 5 for the landing (4)                                |
 | `landingPoints.fall`              | 10          | 7 for a fall in the outrun and at most 5 for the landing (4) |

@@ -15,7 +15,7 @@ const explanation: JumpExplanation = {
     distance: 100,
     exactDistance: 100,
     landingStyle: 'telemark',
-    fallCause: null,
+    landingFault: null,
     impactSpeed: 3,
     flightTime: 4,
   },
@@ -188,5 +188,65 @@ test.each([
     })
 
     expect(panel).toContain(text)
+  },
+)
+
+test.each([
+  { language: 'en', text: 'a telemark needs a steadier balance' },
+  { language: 'pl', text: 'telemark wymaga lepszej równowagi' },
+] as const)(
+  'promises no clean telemark after a fall off balance ($language)',
+  async ({ language, text }) => {
+    const panel = await renderPanel(language, {
+      ...explanation,
+      result: {
+        ...explanation.result,
+        landingStyle: 'fall',
+        landingFault: 'unsteady-telemark',
+      },
+    })
+
+    expect(panel).toContain(text)
+    expect(panel).not.toMatch(/clean telemark|czysty telemark/)
+  },
+)
+
+const TWO_FEET_ADVICE = 'Two feet are safer here'
+
+test.each([
+  {
+    landingStyle: 'sliding-ski',
+    landingFault: 'unsteady-telemark',
+    texts: ['one ski slid away', 'needs a steadier balance'],
+    hasAdvice: false,
+  },
+  {
+    landingStyle: 'touch',
+    landingFault: 'hard-telemark',
+    texts: ['Hand on the snow', 'too hard for a clean telemark'],
+    hasAdvice: true,
+  },
+  {
+    landingStyle: 'touch',
+    landingFault: 'late-landing',
+    texts: ['Hand on the snow', 'You clicked too late'],
+    hasAdvice: false,
+  },
+  {
+    landingStyle: 'fall',
+    landingFault: 'unsteady-telemark',
+    texts: ['Fall', 'needs a steadier balance'],
+    hasAdvice: true,
+  },
+] as const)(
+  'explains $landingStyle after $landingFault',
+  async ({ landingStyle, landingFault, texts, hasAdvice }) => {
+    const panel = await renderPanel('en', {
+      ...explanation,
+      result: { ...explanation.result, landingStyle, landingFault },
+    })
+
+    texts.forEach((text) => expect(panel).toContain(text))
+    expect(panel.includes(TWO_FEET_ADVICE)).toBe(hasAdvice)
   },
 )

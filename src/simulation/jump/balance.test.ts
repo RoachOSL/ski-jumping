@@ -110,12 +110,12 @@ describe.each(WIND_DAYS)('on the day $id', (day) => {
     expect(measureLengths(jumpOnDay('perfect')).longest).toBeLessThan(153)
   })
 
-  test('a very good player lands without a fall', () => {
-    const falls = jumpOnDay('very-good').filter(
-      ({ result }) => result?.landingStyle === 'fall',
+  test('a very good player lands without a fault', () => {
+    const faults = jumpOnDay('very-good').filter(
+      ({ result }) => result?.landingFault !== null,
     )
 
-    expect(falls).toHaveLength(0)
+    expect(faults).toHaveLength(0)
   })
 })
 

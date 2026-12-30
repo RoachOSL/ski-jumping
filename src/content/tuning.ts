@@ -66,6 +66,8 @@ export const TUNING = {
   hardestSteadyTelemarkImpactSpeed: 8.8,
   hardestShakyTelemarkImpactSpeed: 7.2,
   shakyTelemarkBalanceShare: 0.3,
+  slidingSkiExcessSpeed: 0.4,
+  fallTelemarkBalanceShare: 0.6,
   hardestTwoFootImpactSpeed: 9.4,
 
   outrunDragArea: 1.4,

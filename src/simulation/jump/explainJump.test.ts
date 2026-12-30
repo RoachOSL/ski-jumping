@@ -231,11 +231,11 @@ test('a fall names its cause', () => {
 
   expect(explainJump(setup, untilGround, CALM).result).toMatchObject({
     landingStyle: 'fall',
-    fallCause: 'no-landing',
+    landingFault: 'no-landing',
   })
   expect(explainJump(setup, lateClick, CALM).result).toMatchObject({
     landingStyle: 'fall',
-    fallCause: 'late-landing',
+    landingFault: 'late-landing',
   })
 })
 

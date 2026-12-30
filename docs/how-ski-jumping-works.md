@@ -141,7 +141,7 @@ Each judge starts from 20 and deducts in steps of 0.5: at most 5 points for the 
 **In the game** the marks come from the jump, and the limits are in `src/content/scoring.ts`:
 
 - **Position:** nothing up to 1.5° from the best lean, then evenly up to 3 points at 12°. **Balance:** nothing up to 0.1 of the way to the end of the bar, then evenly up to 1 point at 0.5. Both errors are the root mean square from 0.6 s after the edge to the landing click, so a short large error costs more than the same error spread evenly.
-- **Landing:** a telemark costs nothing, two feet 3 points, and a landing that was not ready 4.5. A fall costs 10 points for the landing and the outrun together.
+- **Landing:** a telemark costs nothing, a telemark with a ski that slid away 1.5 points, two feet 3, and a hand on the snow 4.5, after a landing that was not quite ready or a telemark that was too hard. A fall costs 10 points for the landing and the outrun together.
 - **One point is always taken**, because the approach to the landing and the outrun are not simulated and nobody gets 20.
 - **Each judge differs** by at most half a point before rounding. The difference is drawn from the seed of the jump, so the same jump always gets the same marks.
 
@@ -209,18 +209,18 @@ The player cannot lean flatter than 20°, so −10° is reached only in the late
 
 - **The changing day turns less often** since 2026-12-30: the gusts are half as strong and the slow variation is a little stronger. In 10 seconds the wind turns by about 260° in total instead of 450°, and passes from the front to the back or the other way 1.5 times instead of 2.6. The lengths stayed almost the same.
 
-- **The risk of a telemark in version 15** grows with the length and with the shaking of the jumper at the moment of the landing. A steady jumper stands up to an impact of 8.8 m/s, at about 148 m. The further the balance is from the middle, the lower the limit, down to 7.2 m/s at 0.3 of the way to the end of the bar, so before about 134 m none of the simulated players below fell because of it. This is no guarantee for every jump: a click much too early or a strong imbalance during the flight makes the impact harder and can end in such a fall also on a shorter jump. There is no luck in it. Up to version 14 one limit of 8.2 m/s made almost every telemark safe at 141 m and almost none at 145 m. Two feet still stand up to 9.4 m/s. Measured on 2026-12-30 over 3600 jumps on all wind days, the share of telemarks that end in a fall, for the shaking of the test players and for three times as much:
+- **The risk of a telemark in version 16** grows with the length and with the shaking of the jumper at the moment of the landing. A steady jumper makes a clean telemark up to an impact of 8.8 m/s, at about 148 m. The further the balance is from the middle, the lower the limit, down to 7.2 m/s at 0.3 of the way to the end of the bar. Up to 0.4 m/s above the limit one ski slides away, and above that the jumper supports themselves with a hand on the snow. Only a jumper whose balance is further than 0.6 of the way to the end of the bar falls instead of using the hand. There is no luck in it. In version 15 every telemark above the limit was a fall, which was too strict for a player with a good balance. An impact above 9.4 m/s is still a fall, also on two feet. Measured on 2026-12-30 over 3600 jumps on all wind days, for the shaking of the test players and for three times as much:
 
-  | Length | Test players | Three times as shaky |
-  | ------ | ------------ | -------------------- |
-  | 135 m  | 0%           | 5%                   |
-  | 138 m  | 0%           | 15%                  |
-  | 141 m  | 2%           | 26%                  |
-  | 144 m  | 3%           | 49%                  |
-  | 146 m  | 21%          | 60%                  |
-  | 147 m  | 59%          | 76%                  |
+  | Length      | Test players: ski slides, hand, fall | Three times as shaky: ski slides, hand, fall |
+  | ----------- | ------------------------------------ | -------------------------------------------- |
+  | below 134 m | 0%, 0%, 0%                           | 1%, 0%, 0.2%                                 |
+  | 134–136.5 m | 0%, 0%, 0%                           | 7%, 1%, 0.8%                                 |
+  | 137–139.5 m | 0%, 0%, 0%                           | 8%, 4%, 0.9%                                 |
+  | 140–142.5 m | 1%, 0%, 0%                           | 13%, 9%, 0.6%                                |
+  | 143–145.5 m | 4%, 1%, 0%                           | 32%, 12%, 0%                                 |
+  | 146–148.5 m | 30%, 2%, 0%                          | 43%, 38%, 0%                                 |
 
-  A telemark pays while fewer than about 30% of the attempts end in a fall. The careful test players expect the balance to move further while they land, by 0.12 (very good) or 0.06 (perfect), and choose two feet when the impact would then be too hard.
+  Two feet cost 3 points from each judge, a ski that slides away 1.5 and a hand on the snow 4.5, so two feet are the better choice only when the hand is likely. The careful test players still choose two feet whenever they expect that the telemark would not be clean. They expect the balance to move further while they land, by 0.12 (very good) or 0.06 (perfect).
 
 - **Close to reality:** the best lean rises during the flight and is smaller in a headwind. The effect of the wind has a similar size, between 8 and 10 m for 2 m/s here and 12 to 16 m in the study.
 - **Different from reality:** the loss around the best lean is steeper than measured, on purpose, because the flight has to need constant attention. A flatter position never lowers the drag below that of the best lean, so it never pays off, not even in the first second. The best lean is also one curve for everybody, without styles.

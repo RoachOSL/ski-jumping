@@ -84,19 +84,22 @@ export const pl: typeof en = {
     record: 'Nowy najdłuższy skok',
     landing: {
       telemark: 'Telemark',
+      'sliding-ski': 'Telemark, narta odjechała',
       'two-feet': 'Lądowanie na dwie nogi',
-      touch: 'Lądowanie za późno, podpórka',
+      touch: 'Podpórka ręką',
       fall: 'Upadek',
     },
-    fallCause: {
+    landingFault: {
       'no-landing': 'Zabrakło kliknięcia przed ziemią',
-      'late-landing': 'Kliknięcie za późno, tuż nad ziemią',
+      'late-landing': 'Kliknięcie za późno, by przygotować lądowanie',
       'hard-landing': 'Zbyt mocne uderzenie o ziemię',
       'hard-telemark':
-        'Za mocne uderzenie na telemark, nawet przy idealnej równowadze. Taki skok ląduj na dwie nogi: kliknij bez ruchu myszą do przodu',
+        'Za mocne uderzenie na czysty telemark, nawet przy idealnej równowadze',
       'unsteady-telemark':
-        'Za duże wychylenie na telemark przy tak mocnym uderzeniu. Wyrównaj równowagę przed ziemią albo ląduj na dwie nogi',
+        'Przy tak mocnym uderzeniu telemark wymaga lepszej równowagi. Wyrównaj ją przed ziemią',
     },
+    twoFeetAdvice:
+      'Tu bezpieczniej na dwie nogi: kliknij bez ruchu myszą do przodu',
     early: '{{milliseconds}} ms za wcześnie, {{metres}} m przed progiem',
     late: 'próg przestrzelony o {{metres}} m, {{milliseconds}} ms za późno',
     onTime: 'idealnie na progu',
