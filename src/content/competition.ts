@@ -38,6 +38,24 @@ export const LEADERS: Leader[] = [
   { name: 'Paweł Groń', country: 'POL', distance: 123, judgesPoints: 54.5 },
 ]
 
+export const WEAKEST_RIVAL_SKILL = {
+  reactionDelay: 0.25,
+  takeOffSpread: 0.095,
+  landingLead: 0.6,
+  landingSpread: 0.15,
+  aimSpread: 1.05,
+  balanceChangeWhileLanding: 0.12,
+}
+
+export const STRONGEST_RIVAL_SKILL = {
+  reactionDelay: 0.18,
+  takeOffSpread: 0.022,
+  landingLead: 0.48,
+  landingSpread: 0.05,
+  aimSpread: 0.2,
+  balanceChangeWhileLanding: 0.12,
+}
+
 export const RIVALS: Rival[] = [
   { name: 'Jonas Falkner', country: 'AUT', level: 0.95 },
   { name: 'Eirik Solheim', country: 'NOR', level: 0.9 },
