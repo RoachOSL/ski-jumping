@@ -191,7 +191,8 @@ test('names a take-off without a push even when it cost no metres', async () => 
 test.each([
   { loss: -0.04, size: SLIGHTLY_UPRIGHT, text: '>good<' },
   { loss: -0.6, size: SLIGHTLY_UPRIGHT, text: '>slightly too upright<' },
-  { loss: 0, size: UPRIGHT, text: '>too upright<' },
+  { loss: 0, size: UPRIGHT, text: '>good<' },
+  { loss: -0.6, size: UPRIGHT, text: '>too upright<' },
   { loss: 0, size: STEADY, text: '>very good<' },
 ])(
   'describes a flight position that cost $loss m as $text',

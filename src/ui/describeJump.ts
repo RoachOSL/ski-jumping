@@ -38,7 +38,7 @@ export function describeFlightPart(
   }
   const rating = rateError(errors.whole, part)
   const hasLoss = isVisibleLoss(explanation.metres[part])
-  if (rating.mistake && (hasLoss || rating.grade !== 'slight')) {
+  if (rating.mistake && hasLoss) {
     return t(`result.rating.${rating.grade}.${rating.mistake}`)
   }
   const grade = rating.mistake ? 'good' : rating.grade
