@@ -69,9 +69,18 @@ test('a competition shows the leaders instead of the training panels', async ({
   await chooseMode(page, 'Competition')
 
   await expect(leadersOf(page).getByRole('listitem')).toHaveCount(5)
-  await expect(leadersOf(page).getByText('129.0 m')).toBeVisible()
   await expect(bestJumps).toBeHidden()
   await expect(wind).toBeHidden()
+})
+
+test('a strong headwind asks for a longer jump to lead', async ({ page }) => {
+  await page.goto('/')
+  await drawNextWindFrom(page, STRONG_COMPETITION_WIND)
+  await chooseMode(page, 'Competition')
+
+  await expect(leadersOf(page)).toContainText(
+    /To lead you need about\s*13[3-9]\.\d m/,
+  )
 })
 
 test('every competition draws its own wind', async ({ page }) => {

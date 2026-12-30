@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { LEADERS } from '../content/competition.ts'
 import { LARGE_HILL } from '../content/hill.ts'
 import { GOOD_MARK, LARGE_HILL_SCORING } from '../content/scoring.ts'
-import { lengthToLead } from '../simulation/scoring.ts'
-import { hillPoints } from './competitionScore.ts'
+import { lengthToLead, windPoints } from '../simulation/scoring.ts'
+import { leaderPoints } from './competitionScore.ts'
 import { Country } from './Country.tsx'
 import { createOneDecimalFormat } from './oneDecimalFormat.ts'
 import { Panel } from './Panel.tsx'
@@ -11,19 +11,20 @@ import { RankedRow } from './RankedRow.tsx'
 
 const TITLE_ID = 'leaders-title'
 
-export function LeadersPanel() {
+export function LeadersPanel({ averageHeadwind }: { averageHeadwind: number }) {
   const { t, i18n } = useTranslation()
   const format = createOneDecimalFormat(i18n.language)
-  const rows = LEADERS.map(({ name, country, distance, judgesPoints }) => ({
-    name,
-    country,
-    distance,
-    points: hillPoints(distance, judgesPoints),
+  const rows = LEADERS.map((leader) => ({
+    ...leader,
+    points: leaderPoints(leader),
   }))
-  const leaderPoints = Math.max(...rows.map(({ points }) => points))
+  const mostPoints = Math.max(...rows.map(({ points }) => points))
   const toLead = lengthToLead(
-    leaderPoints,
-    GOOD_MARK * LARGE_HILL_SCORING.countedMarks,
+    mostPoints,
+    {
+      judgesPoints: GOOD_MARK * LARGE_HILL_SCORING.countedMarks,
+      windPoints: windPoints(averageHeadwind, LARGE_HILL_SCORING),
+    },
     LARGE_HILL.kPoint,
     LARGE_HILL_SCORING,
   )

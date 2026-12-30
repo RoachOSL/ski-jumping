@@ -14,6 +14,7 @@ const SCORE: CompetitionScore = {
   marks: [],
   judgesPoints: 54.5,
   distancePoints: 75.3,
+  windPoints: 0,
   total: 129.8,
   place: 1,
 }
@@ -38,6 +39,27 @@ test.each([
 
     const visibleText = bar.replace(/<[^>]+>/g, '')
     texts.forEach((text) => expect(visibleText).toContain(text))
+  },
+)
+
+test.each([
+  { language: 'en', windPoints: -7.4, text: '-7.4' },
+  { language: 'en', windPoints: 8.1, text: '+8.1' },
+  { language: 'pl', windPoints: 8.1, text: '+8,1' },
+  { language: 'en', windPoints: 0, text: '0.0' },
+] as const)(
+  'shows $windPoints points for the wind as $text in $language',
+  async ({ language, windPoints, text }) => {
+    const bar = await renderInLanguage(
+      language,
+      createElement(CompetitionBar, {
+        result: RESULT,
+        score: { ...SCORE, windPoints },
+        isRecord: false,
+      }),
+    )
+
+    expect(bar).toContain(`>${text}</dd>`)
   },
 )
 

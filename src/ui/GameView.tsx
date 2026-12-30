@@ -90,6 +90,7 @@ export function GameView({ isCovered }: GameViewProps) {
           mode={mode}
           jumps={bestJumps.list}
           windId={trainingWind.id}
+          competitionHeadwind={competitionWind.headwind}
           aids={aids}
           onModeChange={changeMode}
           onWindChange={changeWind}

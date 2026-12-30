@@ -12,6 +12,7 @@ import {
   type JumpState,
   type Perfection,
 } from './jump.ts'
+import type { WindSample } from './averageWind.ts'
 import { summarizeErrors, type FlightErrors } from './flightErrors.ts'
 
 export type PathPoint = { distance: number; height: number }
@@ -24,6 +25,7 @@ type Trace = {
   leanDelay: number | null
   position: FlightErrors | null
   balance: FlightErrors | null
+  flightWind: WindSample[]
   path: PathPoint[]
 }
 
@@ -104,23 +106,30 @@ function replayAndMeasure(setup: JumpSetup, commands: Command[]): Trace {
   const path: PathPoint[] = []
   const leanErrors: number[] = []
   const balanceErrors: number[] = []
+  const flightWind: WindSample[] = []
   let leanDelay: number | null = null
   for (let index = 0; index * STEP < LONGEST_JUMP_TIME; index++) {
     advance(commands[index] ?? lastCommand)
     if (state.result) {
-      path.push({ distance: state.result.exactDistance, height: 0 })
+      const distance = state.result.exactDistance
+      flightWind.push({ distance, headwind: state.headwind })
+      path.push({ distance, height: 0 })
       return {
         result: state.result,
         takeOffClick: explainTakeOffClick(state),
         leanDelay,
         position: summarizeErrors(leanErrors),
         balance: summarizeErrors(balanceErrors),
+        flightWind,
         path,
       }
     }
-    if (state.phase === 'flight' && index % PATH_INTERVAL === 0) {
+    if (state.phase === 'flight') {
       const distance = setup.hill.distanceAt(state.x)
-      path.push({ distance, height: state.height })
+      flightWind.push({ distance, headwind: state.headwind })
+      if (index % PATH_INTERVAL === 0) {
+        path.push({ distance, height: state.height })
+      }
     }
     if (leanDelay === null && hasLeanedForward(state, setup.tuning)) {
       leanDelay = state.time - state.edgeTime

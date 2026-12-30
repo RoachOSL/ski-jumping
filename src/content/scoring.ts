@@ -1,13 +1,27 @@
+export type WindMeasurement = { share: number; weight: number }
+
 export type ScoringRules = {
   kPointPoints: number
   pointsPerMetre: number
   countedMarks: number
+  metresPerWindSpeed: { headwind: number; tailwind: number }
+  windMeasurements: WindMeasurement[]
 }
 
 export const LARGE_HILL_SCORING: ScoringRules = {
   kPointPoints: 60,
   pointsPerMetre: 1.8,
   countedMarks: 3,
+  metresPerWindSpeed: { headwind: 4.1, tailwind: 4.5 },
+  windMeasurements: [
+    { share: 0.1, weight: 10 },
+    { share: 0.26, weight: 10 },
+    { share: 0.42, weight: 20 },
+    { share: 0.57, weight: 20 },
+    { share: 0.73, weight: 15 },
+    { share: 0.89, weight: 15 },
+    { share: 1.05, weight: 10 },
+  ],
 }
 
 export const GOOD_MARK = 18

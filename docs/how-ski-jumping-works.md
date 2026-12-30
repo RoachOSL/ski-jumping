@@ -147,6 +147,19 @@ Each judge starts from 20 and deducts in steps of 0.5: at most 5 points for the 
 
 Measured on 2026-12-30 in version 12 over 150 jumps in a steady light wind of 0.5 m/s, the middle 80% of the marks for a telemark are 18.5–19.5 for the perfect and the very good test player and 16.5–18 for the average one. Landing on two feet, the average player gets 14–15.
 
+**Points for the wind in the game.** The wind along the hill is measured where the jumper flies, at seven places between 10% and 105% of the K point. The places count 10, 10, 20, 20, 15, 15 and 10%, and a place that the jumper did not reach does not count. Wind from the side gives no points. The average is multiplied by the metres that the wind gives in our simulation: 4.1 m for each 1 m/s from the front and 4.5 m from behind. Those metres are worth 1.8 points each, so 1 m/s from the front takes 7.4 points and 1 m/s from behind adds 8.1. The rates are in `src/content/scoring.ts`. The rivals have fixed results without wind points, and "To lead you need about" counts with the average wind of the day.
+
+Measured on 2026-12-30 in version 13 with the very good test player, 60 jumps on each day: how much the wind changed the result, in points, as a median.
+
+| Day                   | Without the points for the wind | With them |
+| --------------------- | ------------------------------- | --------- |
+| Almost calm           | 0.6                             | 0.1       |
+| Light under the skis  | 4.3                             | 0.2       |
+| Medium under the skis | 10.2                            | 0.4       |
+| From behind           | 6.6                             | 0.2       |
+| From the side         | 0.7                             | 0.3       |
+| Changing              | 4.5                             | 0.9       |
+
 ## What our simulation does
 
 Measured on 2026-12-28 on the K 120 hill (`SIMULATION_VERSION` 7), with a perfect inrun, take-off and landing. The jumper keeps the same distance from the best lean until the landing, and minus means flatter.
@@ -181,7 +194,9 @@ The player cannot lean flatter than 20°, so −10° is reached only in the late
   | Medium under the skis | 122 m                        | 140.5 m                        | 145 m, 147.5 m                           |
   | From behind           | 113.5 m                      | 131.5 m                        | 136 m, 139 m                             |
   | From the side         | 116 m                        | 135 m                          | 139.5 m, 141 m                           |
-  | Changing              | 115.5 m                      | 133.5 m                        | 139 m, 146.5 m                           |
+  | Changing              | 116.5 m                      | 133.5 m                        | 139 m, 147 m                             |
+
+- **The changing day turns less often** since 2026-12-30: the gusts are half as strong and the slow variation is a little stronger. In 10 seconds the wind turns by about 260° in total instead of 450°, and passes from the front to the back or the other way 1.5 times instead of 2.6. The lengths stayed almost the same.
 
 - **A telemark is not possible after the longest flights.** From about 144 m the jumper hits the ground too hard for a telemark but not for two feet. On a medium day the perfect test player therefore lands on two feet in 242 of 250 jumps, and the very good one in 89. Up to version 12 the perfect test player always tried a telemark and fell in every jump with a steady headwind of 1.5 m/s.
 - **Close to reality:** the best lean rises during the flight and is smaller in a headwind. The effect of the wind has a similar size, between 8 and 10 m for 2 m/s here and 12 to 16 m in the study.
