@@ -8,19 +8,37 @@ import {
   windKind,
 } from './windGauge.ts'
 
-test('a headwind blows the needle towards the player', () => {
-  expect(needleAngle(2, 0)).toBe(180)
-  expect(windKind(2, 0)).toBe('headwind')
-})
-
-test('a tailwind blows the needle up the screen, away from the player', () => {
-  expect(needleAngle(-2, 0)).toBe(0)
-  expect(windKind(-2, 0)).toBe('tailwind')
-})
-
-test('a gust to the right turns the needle to the right', () => {
-  expect(needleAngle(0, 1)).toBe(90)
-  expect(needleAngle(0, -1)).toBe(-90)
+test.each([
+  {
+    wind: 'a headwind',
+    headwind: 2,
+    sidewind: 0,
+    direction: 'towards the player',
+    angle: 180,
+  },
+  {
+    wind: 'a tailwind',
+    headwind: -2,
+    sidewind: 0,
+    direction: 'up the screen',
+    angle: 0,
+  },
+  {
+    wind: 'a gust to the right',
+    headwind: 0,
+    sidewind: 1,
+    direction: 'to the right',
+    angle: 90,
+  },
+  {
+    wind: 'a gust to the left',
+    headwind: 0,
+    sidewind: -1,
+    direction: 'to the left',
+    angle: -90,
+  },
+])('$wind turns the needle $direction', ({ headwind, sidewind, angle }) => {
+  expect(needleAngle(headwind, sidewind)).toBe(angle)
 })
 
 test('the needle grows with the wind and stops at its full length', () => {
@@ -39,26 +57,49 @@ test('the needle still grows up to the strongest gust', () => {
   )
 })
 
-test('a calm shows no needle, so it points nowhere', () => {
-  expect(windKind(0, 0)).toBe('calm')
-  expect(needleLength(0, 0)).toBe(0)
-  expect(windKind(0.1, -0.1)).toBe('calm')
-  expect(needleLength(0.1, -0.1)).toBe(0)
+test.each([
+  { name: 'no wind', headwind: 0, sidewind: 0 },
+  { name: 'a wind too weak to feel', headwind: 0.1, sidewind: -0.1 },
+])('$name is a calm without a needle', ({ headwind, sidewind }) => {
+  expect(windKind(headwind, sidewind)).toBe('calm')
+  expect(needleLength(headwind, sidewind)).toBe(0)
 })
 
-test('the name and the speed describe the same wind as the needle', () => {
-  expect(windKind(1.4, 0.5)).toBe('headwind')
-  expect(windKind(-1.4, 0.5)).toBe('tailwind')
-  expect(windKind(0.5, -1.4)).toBe('fromRight')
-  expect(windKind(0.5, 1.4)).toBe('fromLeft')
+test.each([
+  { headwind: 2, sidewind: 0, kind: 'headwind' },
+  { headwind: -2, sidewind: 0, kind: 'tailwind' },
+  { headwind: 1.4, sidewind: 0.5, kind: 'headwind' },
+  { headwind: -1.4, sidewind: 0.5, kind: 'tailwind' },
+  { headwind: 0.5, sidewind: -1.4, kind: 'fromRight' },
+  { headwind: 0.5, sidewind: 1.4, kind: 'fromLeft' },
+])(
+  'a headwind of $headwind and a side wind of $sidewind are called $kind',
+  ({ headwind, sidewind, kind }) => {
+    expect(windKind(headwind, sidewind)).toBe(kind)
+  },
+)
+
+test('the speed joins the headwind and the side wind', () => {
   expect(windSpeed(3, -4)).toBe(5)
 })
 
-test('a wind of 2 m/s counts as strong in any direction', () => {
-  expect(isStrongWind(2, 0)).toBe(true)
-  expect(isStrongWind(-2, 0)).toBe(true)
-  expect(isStrongWind(0, 2)).toBe(true)
-  expect(isStrongWind(1.9, 0)).toBe(false)
-  expect(isStrongWind(1.5, 1.5)).toBe(true)
-  expect(isStrongWind(0, 0)).toBe(false)
+test.each([
+  { name: 'a headwind of 2 m/s', headwind: 2, sidewind: 0, isStrong: true },
+  { name: 'a tailwind of 2 m/s', headwind: -2, sidewind: 0, isStrong: true },
+  { name: 'a side wind of 2 m/s', headwind: 0, sidewind: 2, isStrong: true },
+  {
+    name: 'a slanting wind above 2 m/s',
+    headwind: 1.5,
+    sidewind: 1.5,
+    isStrong: true,
+  },
+  {
+    name: 'a wind just below 2 m/s',
+    headwind: 1.9,
+    sidewind: 0,
+    isStrong: false,
+  },
+  { name: 'no wind', headwind: 0, sidewind: 0, isStrong: false },
+])('$name counts as strong: $isStrong', ({ headwind, sidewind, isStrong }) => {
+  expect(isStrongWind(headwind, sidewind)).toBe(isStrong)
 })

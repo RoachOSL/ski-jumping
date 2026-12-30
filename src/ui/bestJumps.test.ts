@@ -24,116 +24,76 @@ test('the first safe jump is on the list with its wind and is a record', () => {
   })
 })
 
-test('a longer jump comes first and is a record', () => {
-  const first = addJump(
-    NO_JUMPS,
-    { distance: 120, landingStyle: 'telemark' },
-    'none',
-    true,
-  )
-  const next = addJump(
-    first,
-    { distance: 120.5, landingStyle: 'telemark' },
-    'none',
-    true,
-  )
-
-  expect(next).toEqual({
+test.each([
+  {
+    name: 'a longer jump comes first and is a record',
+    distance: 120.5,
     list: [
-      { id: 2, distance: 120.5, wind: 'none' },
+      { id: 2, distance: 120.5, wind: 'steady' },
       { id: 1, distance: 120, wind: 'none' },
     ],
     isRecord: true,
-    nextId: 3,
-  })
-})
-
-test('an equal jump comes after the earlier one and is not a record', () => {
-  const first = addJump(
-    NO_JUMPS,
-    { distance: 120, landingStyle: 'telemark' },
-    'none',
-    true,
-  )
-  const next = addJump(
-    first,
-    { distance: 120, landingStyle: 'telemark' },
-    'steady',
-    true,
-  )
-
-  expect(next).toEqual({
+  },
+  {
+    name: 'an equal jump comes after the earlier one and is not a record',
+    distance: 120,
     list: [
       { id: 1, distance: 120, wind: 'none' },
       { id: 2, distance: 120, wind: 'steady' },
     ],
     isRecord: false,
-    nextId: 3,
-  })
-})
-
-test('a fall does not count and is not a record', () => {
-  const first = addJump(
-    NO_JUMPS,
-    { distance: 120, landingStyle: 'telemark' },
-    'none',
-    true,
-  )
+  },
+])('$name', ({ distance, list, isRecord }) => {
+  const first = addDistances(NO_JUMPS, [120])
   const next = addJump(
     first,
-    { distance: 140, landingStyle: 'fall' },
-    'none',
+    { distance, landingStyle: 'telemark' },
+    'steady',
     true,
   )
 
-  expect(next).toEqual({
-    list: [{ id: 1, distance: 120, wind: 'none' }],
-    isRecord: false,
-    nextId: 2,
-  })
+  expect(next).toEqual({ list, isRecord, nextId: 3 })
 })
 
-test('a jump that does not count is left out', () => {
-  const first = addJump(
-    NO_JUMPS,
-    { distance: 120, landingStyle: 'telemark' },
-    'none',
-    true,
-  )
+test.each([
+  { name: 'a fall', landingStyle: 'fall', countsForRecord: true },
+  {
+    name: 'a jump that does not count',
+    landingStyle: 'telemark',
+    countsForRecord: false,
+  },
+] as const)('$name is left out', ({ landingStyle, countsForRecord }) => {
+  const first = addDistances(NO_JUMPS, [120])
   const next = addJump(
     first,
-    { distance: 140, landingStyle: 'telemark' },
+    { distance: 140, landingStyle },
     'none',
-    false,
+    countsForRecord,
   )
 
-  expect(next).toEqual({
-    list: [{ id: 1, distance: 120, wind: 'none' }],
-    isRecord: false,
-    nextId: 2,
-  })
+  expect(next).toEqual({ ...first, isRecord: false })
 })
 
-test('only the five longest jumps stay, in order', () => {
-  const afterFive = addDistances(NO_JUMPS, [100, 101, 102, 103, 104])
-  const afterShorter = addDistances(afterFive, [102.5])
+const FIVE_LONGEST = [
+  { id: 5, distance: 104, wind: 'none' },
+  { id: 4, distance: 103, wind: 'none' },
+  { id: 6, distance: 102.5, wind: 'none' },
+  { id: 3, distance: 102, wind: 'none' },
+  { id: 2, distance: 101, wind: 'none' },
+]
 
-  expect(afterShorter.list).toEqual([
-    { id: 5, distance: 104, wind: 'none' },
-    { id: 4, distance: 103, wind: 'none' },
-    { id: 6, distance: 102.5, wind: 'none' },
-    { id: 3, distance: 102, wind: 'none' },
-    { id: 2, distance: 101, wind: 'none' },
-  ])
-  expect(afterShorter.isRecord).toBe(false)
-
-  const afterTooShort = addDistances(afterShorter, [90])
-
-  expect(afterTooShort.list).toEqual([
-    { id: 5, distance: 104, wind: 'none' },
-    { id: 4, distance: 103, wind: 'none' },
-    { id: 6, distance: 102.5, wind: 'none' },
-    { id: 3, distance: 102, wind: 'none' },
-    { id: 2, distance: 101, wind: 'none' },
-  ])
+test.each([
+  {
+    name: 'a jump between them pushes out the shortest one',
+    distances: [100, 101, 102, 103, 104, 102.5],
+  },
+  {
+    name: 'a jump shorter than all of them is not added',
+    distances: [100, 101, 102, 103, 104, 102.5, 90],
+  },
+])('with five jumps on the list $name', ({ distances }) => {
+  expect(addDistances(NO_JUMPS, distances)).toMatchObject({
+    list: FIVE_LONGEST,
+    isRecord: false,
+  })
 })
