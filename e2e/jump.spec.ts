@@ -59,7 +59,7 @@ test('a jump ends with a result and the next one starts from the bar', async ({
 test('a landed jump explains the flight in English and Polish', async ({
   page,
 }) => {
-  const hint = page.getByText(/Before the ground push it and click/)
+  const hint = page.getByText(/Before the ground push the mouse and click/)
   await page.goto('/')
   await page.locator('canvas').click()
   await hint.waitFor({ timeout: 30_000 })
@@ -71,12 +71,23 @@ test('a landed jump explains the flight in English and Polish', async ({
 
   const result = page.getByRole('region', { name: 'Result' })
   await expect(result).toBeVisible({ timeout: 60_000 })
-  await expect(result.getByText('Balance in flight')).toHaveCount(2)
+  await expect(result.getByText('Balance in flight')).toHaveCount(1)
 
   await page.getByRole('button', { name: 'przełącz na polski' }).click()
   const polishResult = page.getByRole('region', { name: 'Wynik' })
   await expect(polishResult).toBeVisible()
-  await expect(polishResult.getByText('Równowaga w locie')).toHaveCount(2)
+  await expect(polishResult.getByText('Równowaga w locie')).toHaveCount(1)
+
+  const distance = await polishResult
+    .getByText(/^\d+,\d m$/)
+    .first()
+    .innerText()
+  await polishResult.getByRole('button', { name: 'Jeszcze raz' }).click()
+  const bestJump = page
+    .getByRole('region', { name: 'Twoje najlepsze skoki' })
+    .getByRole('listitem')
+  await expect(bestJump).toHaveCount(1)
+  await expect(bestJump).toContainText(distance)
 })
 
 test('the jump waits after the mouse is released with Escape', async ({
@@ -233,14 +244,16 @@ test('the flight position is shown only in a training jump', async ({
   page,
 }) => {
   const position = page.getByRole('img', { name: 'Flight position' })
-  const flightHint = page.getByText(/Before the ground push it and click/)
+  const flightHint = page.getByText(
+    /Before the ground push the mouse and click/,
+  )
   await page.goto('/')
   await page.locator('canvas').click()
   await expect(flightHint).toBeVisible({ timeout: 30_000 })
   await expect(position).toBeHidden()
 
   await page.reload()
-  await page.getByRole('button', { name: 'Training' }).click()
+  await page.getByRole('switch', { name: 'Show the flight position' }).click()
   await page.locator('canvas').click()
   await expect(flightHint).toBeVisible({ timeout: 30_000 })
   await expect(position).toBeVisible()
@@ -255,7 +268,7 @@ test('the click mark shows how far from the edge the click was', async ({
   const result = page.getByRole('region', { name: 'Result' })
   const strip = result.getByRole('img', { name: 'Where you clicked' })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Click mark' }).click()
+  await page.getByRole('switch', { name: 'Click mark on the inrun' }).click()
   await page.locator('canvas').click()
   await page.waitForTimeout(2000)
   await page.mouse.down()
@@ -271,7 +284,7 @@ test('the click mark shows how far from the edge the click was', async ({
   })
 
   await result.getByRole('button', { name: 'Jump again' }).click()
-  await page.getByRole('button', { name: 'Click mark' }).click()
+  await page.getByRole('switch', { name: 'Click mark on the inrun' }).click()
   await page.locator('canvas').click()
   await page.waitForTimeout(2000)
   await page.mouse.down()

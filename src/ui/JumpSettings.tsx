@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { WIND_SETTINGS, type WindSetting } from '../content/wind.ts'
+import { Panel } from './Panel.tsx'
 
-import { Button } from './Button.tsx'
 export type JumpAids = { training: boolean; clickMark: boolean }
 
 const AIDS = ['training', 'clickMark'] as const
+const TITLE_ID = 'training-title'
 
 type JumpSettingsProps = {
   wind: WindSetting
@@ -20,16 +21,19 @@ export function JumpSettings({
   onAidsChange,
 }: JumpSettingsProps) {
   const { t } = useTranslation()
+
   return (
-    <div
-      className="absolute top-4 left-4 flex flex-wrap gap-2"
-      role="group"
-      aria-label={t('jumpSettings')}
+    <Panel
+      className="absolute top-22 right-6 grid w-90 gap-1 px-6 pt-4 pb-2.5 text-lg"
+      aria-labelledby={TITLE_ID}
     >
-      <label className="flex items-center gap-2 rounded-lg border border-border bg-background px-3 text-foreground">
+      <h2 id={TITLE_ID} className="m-0 text-[1.375rem]/tight font-bold">
+        {t('trainingTitle')}
+      </h2>
+      <label className="flex h-12 items-center justify-between gap-4">
         {t('windPreset')}
         <select
-          className="rounded border border-border bg-background px-2 py-1 text-foreground focus-visible:outline-ring"
+          className="border border-border bg-background px-2 py-1 text-foreground focus-visible:outline-3 focus-visible:outline-ring"
           value={wind.id}
           onChange={(event) => {
             const setting = WIND_SETTINGS.find(
@@ -46,15 +50,23 @@ export function JumpSettings({
         </select>
       </label>
       {AIDS.map((aid) => (
-        <Button
+        <button
           key={aid}
           type="button"
-          aria-pressed={aids[aid]}
+          role="switch"
+          aria-checked={aids[aid]}
           onClick={() => onAidsChange({ ...aids, [aid]: !aids[aid] })}
+          className="group flex h-12 w-full cursor-pointer items-center justify-between gap-4 border-0 bg-transparent p-0 text-left text-foreground focus-visible:outline-3 focus-visible:outline-ring"
         >
           {t(aid)}
-        </Button>
+          <span
+            aria-hidden="true"
+            className="flex h-7.5 w-13.5 shrink-0 bg-gauge-track p-1 group-aria-checked:justify-end group-aria-checked:bg-primary"
+          >
+            <span className="size-5.5 bg-background" />
+          </span>
+        </button>
       ))}
-    </div>
+    </Panel>
   )
 }

@@ -4,6 +4,8 @@ import { CALM, type WindSetting } from '../content/wind.ts'
 import { createGame, type Game, type GameEvents } from '../game.ts'
 import type { JumpExplanation } from '../simulation/explainJump.ts'
 import { isRiding, type Phase } from '../simulation/jump.ts'
+import { addJump, NO_JUMPS, type BestJumps } from './bestJumps.ts'
+import { BestJumpsPanel } from './BestJumpsPanel.tsx'
 import { Button } from './Button.tsx'
 import { CameraPanel } from './CameraPanel.tsx'
 import type { GaugeHandle } from './gaugeHandle.ts'
@@ -11,7 +13,6 @@ import { Hud } from './Hud.tsx'
 import { JumpSettings } from './JumpSettings.tsx'
 import { readJumpParameters } from './jumpTuning.ts'
 import { JumpTuningPanel } from './JumpTuningPanel.tsx'
-import { updateLongestJump, type LongestJump } from './longestJump.ts'
 import { Notice } from './Notice.tsx'
 import { Panel } from './Panel.tsx'
 import { ResultPanel } from './ResultPanel.tsx'
@@ -33,7 +34,7 @@ export function GameView({ isCovered }: GameViewProps) {
   const {
     phase,
     explanation,
-    longest,
+    bestJumps,
     isPaused,
     hasLostGraphics,
     startJump,
@@ -52,6 +53,7 @@ export function GameView({ isCovered }: GameViewProps) {
       {!explanation && (
         <Hud ref={hudRef} phase={phase} isTraining={aids.training} />
       )}
+      {isWaiting && <BestJumpsPanel jumps={bestJumps.list} />}
       {isWaiting && (
         <JumpSettings
           wind={wind}
@@ -87,7 +89,7 @@ export function GameView({ isCovered }: GameViewProps) {
       {explanation && (
         <ResultPanel
           explanation={explanation}
-          isRecord={longest.isNew}
+          isRecord={bestJumps.isRecord}
           showsClickMark={aids.clickMark}
           onAgain={() => startJump(wind)}
         />
@@ -103,15 +105,14 @@ function useGame(
   showsClickMark: boolean,
 ) {
   const gameRef = useRef<Game>(null)
+  const windIdRef = useRef(CALM.id)
   const [phase, setPhase] = useState<Phase>('gate')
   const [explanation, setExplanation] = useState<JumpExplanation | null>(null)
-  const [longest, setLongest] = useState<LongestJump>({
-    distance: null,
-    isNew: false,
-  })
+  const [bestJumps, setBestJumps] = useState<BestJumps>(NO_JUMPS)
   const [clickX, setClickX] = useState<number | null>(null)
   const [isPaused, setIsPaused] = useState(false)
   const [hasLostGraphics, setHasLostGraphics] = useState(false)
+  const bestDistance = bestJumps.list[0]?.distance ?? null
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -122,10 +123,11 @@ function useGame(
       onPhase: setPhase,
       onFrame: (state) => hudRef.current?.update(state),
       onResult: (result, countsForRecord) => {
+        const windId = windIdRef.current
         setExplanation(result)
         setClickX(result.takeOffClick?.x ?? null)
-        setLongest((previous) =>
-          updateLongestJump(previous, result.result, countsForRecord),
+        setBestJumps((previous) =>
+          addJump(previous, result.result, windId, countsForRecord),
         )
       },
       onPause: () => setIsPaused(true),
@@ -143,8 +145,8 @@ function useGame(
   }, [canvasRef, hudRef])
 
   useEffect(() => {
-    gameRef.current?.showRecord(longest.distance)
-  }, [longest.distance])
+    gameRef.current?.showRecord(bestDistance)
+  }, [bestDistance])
 
   useEffect(() => {
     gameRef.current?.showClickMark(showsClickMark ? clickX : null)
@@ -157,6 +159,7 @@ function useGame(
   }, [isCovered])
 
   function startJump(wind: WindSetting) {
+    windIdRef.current = wind.id
     setExplanation(null)
     setIsPaused(false)
     gameRef.current?.startJump(wind, randomSeed())
@@ -170,7 +173,7 @@ function useGame(
   return {
     phase,
     explanation,
-    longest,
+    bestJumps,
     isPaused,
     hasLostGraphics,
     startJump,
