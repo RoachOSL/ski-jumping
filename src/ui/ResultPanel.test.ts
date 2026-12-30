@@ -28,7 +28,7 @@ const explanation: JumpExplanation = {
     middle: STEADY,
     end: TO_THE_LEFT,
   },
-  averageHeadwind: 0,
+  flightWind: [],
   metres: {
     inrun: 0,
     takeOff: 0,

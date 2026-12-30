@@ -12,17 +12,13 @@ function flightErrors(size: number): FlightErrors {
   return { whole: error, start: error, middle: error, end: error }
 }
 
-function cleanJump(
-  distance: number,
-  landingStyle: LandingStyle,
-  averageHeadwind = 0,
-) {
+function cleanJump(distance: number, landingStyle: LandingStyle, headwind = 0) {
   return {
     seed: 1,
     result: { distance, landingStyle },
     position: flightErrors(CLEAN_POSITION),
     balance: flightErrors(CLEAN_BALANCE),
-    averageHeadwind,
+    flightWind: [{ distance, headwind }],
   }
 }
 
@@ -58,13 +54,11 @@ test.each([
 })
 
 test.each([
-  { name: 'a headwind takes points away', averageHeadwind: 1, points: -7.4 },
-  { name: 'a tailwind adds points', averageHeadwind: -1, points: 8.1 },
-])('$name', ({ averageHeadwind, points }) => {
+  { name: 'a headwind takes points away', headwind: 1, points: -7.4 },
+  { name: 'a tailwind adds points', headwind: -1, points: 8.1 },
+])('$name', ({ headwind, points }) => {
   const calm = scoreCompetitionJump(cleanJump(128.5, 'telemark'))
-  const windy = scoreCompetitionJump(
-    cleanJump(128.5, 'telemark', averageHeadwind),
-  )
+  const windy = scoreCompetitionJump(cleanJump(128.5, 'telemark', headwind))
 
   expect(windy.windPoints).toBe(points)
   expect(windy.total).toBeCloseTo(calm.total + points, 6)
@@ -72,8 +66,8 @@ test.each([
 
 test('a strong headwind can take the lead away', () => {
   const places = [0, 2].map(
-    (averageHeadwind) =>
-      scoreCompetitionJump(cleanJump(132, 'telemark', averageHeadwind)).place,
+    (headwind) =>
+      scoreCompetitionJump(cleanJump(132, 'telemark', headwind)).place,
   )
 
   expect(places[0]).toBe(1)

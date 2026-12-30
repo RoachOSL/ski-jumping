@@ -1,6 +1,7 @@
 import { JUDGES, LEADERS, type Competitor } from '../content/competition.ts'
 import { LARGE_HILL } from '../content/hill.ts'
 import { JUDGING, LARGE_HILL_SCORING } from '../content/scoring.ts'
+import { averageHeadwind, type WindSample } from '../simulation/averageWind.ts'
 import type { JumpResult } from '../simulation/jump.ts'
 import { giveMarks, type JudgedJump } from '../simulation/judging.ts'
 import {
@@ -26,7 +27,7 @@ export function leaderPoints({
 
 type CompetitionJump = JudgedJump & {
   result: Pick<JumpResult, 'distance' | 'landingStyle'>
-  averageHeadwind: number
+  flightWind: WindSample[]
 }
 
 export type CompetitionScore = {
@@ -45,7 +46,14 @@ export function scoreCompetitionJump(jump: CompetitionJump): CompetitionScore {
     LARGE_HILL_SCORING,
   )
   const judgesPoints = sumCountedMarks(marks)
-  const pointsForWind = windPoints(jump.averageHeadwind, LARGE_HILL_SCORING)
+  const pointsForWind = windPoints(
+    averageHeadwind(
+      jump.flightWind,
+      LARGE_HILL.kPoint,
+      LARGE_HILL_SCORING.windMeasurements,
+    ),
+    LARGE_HILL_SCORING,
+  )
   const total = totalPoints(
     { distance, judgesPoints, windPoints: pointsForWind },
     LARGE_HILL.kPoint,

@@ -170,10 +170,18 @@ test('shows the metres given by the wind', () => {
 test.each([
   { name: 'a headwind', headwind: 2 },
   { name: 'a tailwind', headwind: -1 },
-])('measures the average of $name during the flight', ({ headwind }) => {
+])('measures $name in the whole flight', ({ headwind }) => {
   const { explanation } = explain('very-good', steadyHeadwind(headwind))
 
-  expect(explanation.averageHeadwind).toBeCloseTo(headwind, 9)
+  expect(
+    explanation.flightWind.every((sample) => sample.headwind === headwind),
+  ).toBe(true)
+})
+
+test('measures the wind also at the place of the landing', () => {
+  const { flightWind, result } = explain('average', GUSTY_WIND).explanation
+
+  expect(flightWind.at(-1)?.distance).toBe(result.exactDistance)
 })
 
 test('a fall names its cause', () => {
