@@ -30,7 +30,7 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 - `npm run dev` starts the game. Only there is a "Camera" panel, on the start screen, that changes the camera while the game runs.
 - `npm run lint`, `npm run format:check`, `npm test`, `npm run build`; one test file: `npm test -- src/simulation/jump.test.ts`
 - `npm run simulate` lets the test players make thousands of jumps and prints the lengths, in about 15 seconds.
-- `npm run e2e` builds the game and plays it in Edge. `npx playwright test --fully-parallel --workers=4` runs the same tests in less time.
+- `npm run e2e` builds the game and plays it in Edge. On a workstation it draws with the graphics card in two browsers at once; in CI (`CI` is set) it draws with the processor in one. Do not raise the number of browsers or force the software renderer locally: four of them kept the processor at 100% for a minute.
 
 ## How to verify a change
 
@@ -54,7 +54,7 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 - **Camera distance, height, angle and smoothing are values in one settings file** and can be changed while the game runs. The user chooses the final ones by playing.
 - **A new player reaches the first jump without any settings**, and the jump screen has no control that can break the hill.
 - **Easy to play, hard to master.** After every change of the physics or the controls, the test players must still jump the lengths given in the plan; a player who knows only the basics flies about 90 m on the K 120 hill, never 120 m.
-- **The gauge of the best flight position is shown only in training jumps.** In a normal jump it would make the game too easy. The mark of the last take-off click is a separate option for every jump.
+- **The gauge of the best flight position is shown only in training jumps.** In a normal jump it would make the game too easy. The mark of the last take-off click is a separate option, also only in training. A competition jump has no hints and no training help.
 - **Everything learned about real ski jumping goes to `docs/how-ski-jumping-works.md`, with its source, so that nobody searches for it again:** physics, styles of jumpers, hills, rules and curiosities, and results measured with our simulation, with the date and the `SIMULATION_VERSION`. Look there before searching the web and before changing the flight, and update its last section when the version changes.
 - **A change of `uprightLeanDegrees` or `flattestLeanDegrees` also changes the feel of the mouse, the telemark and the test players,** because the pull is a share of that range. Scale `pixelsForFullPull`, the `telemark…Share` values and the numbers in `testPlayers.ts` with it.
 - **The numbers of the simulation are plain values.** Which of them come from a source is in `docs/physics-sources.md`; all others may be tuned freely. Change that page together with a number it names.
