@@ -12,6 +12,40 @@ function collectErrors(page: Page): string[] {
   return errors
 }
 
+const SHORTEST_VIEW_OF_LANDING = 800
+
+function watchLandingView() {
+  const watch = { landedAt: 0, resultAt: 0 }
+  let wasRiding = false
+  new MutationObserver(() => {
+    const isRiding = document.querySelector('[aria-label="Balance"]') !== null
+    if (wasRiding && !isRiding) {
+      watch.landedAt ||= performance.now()
+    }
+    wasRiding = isRiding
+    if (document.querySelector('[aria-labelledby="result-title"]')) {
+      watch.resultAt ||= performance.now()
+    }
+  }).observe(document.body, { childList: true, subtree: true })
+  return watch
+}
+
+test('the landing can be seen before the result of a training jump', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const landingView = await page.evaluateHandle(watchLandingView)
+  await page.locator('canvas').click()
+  await expect(page.getByRole('region', { name: 'Result' })).toBeVisible({
+    timeout: 60_000,
+  })
+
+  const { landedAt, resultAt } = await landingView.jsonValue()
+
+  expect(landedAt).toBeGreaterThan(0)
+  expect(resultAt - landedAt).toBeGreaterThan(SHORTEST_VIEW_OF_LANDING)
+})
+
 test('a jump ends with a result and the next one starts from the bar', async ({
   page,
 }) => {
