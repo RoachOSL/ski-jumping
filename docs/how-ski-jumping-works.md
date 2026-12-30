@@ -145,7 +145,7 @@ Each judge starts from 20 and deducts in steps of 0.5: at most 5 points for the 
 - **One point is always taken**, because the approach to the landing and the outrun are not simulated and nobody gets 20.
 - **Each judge differs** by at most half a point before rounding. The difference is drawn from the seed of the jump, so the same jump always gets the same marks.
 
-Measured on 2026-12-30 in version 12 over 150 jumps in the competition wind, the middle 80% of the marks for a telemark are 18.5–19.5 for the perfect and the very good test player and 16.5–18 for the average one. Landing on two feet, the average player gets 14–15.
+Measured on 2026-12-30 in version 12 over 150 jumps in a steady light wind of 0.5 m/s, the middle 80% of the marks for a telemark are 18.5–19.5 for the perfect and the very good test player and 16.5–18 for the average one. Landing on two feet, the average player gets 14–15.
 
 ## What our simulation does
 
@@ -170,6 +170,7 @@ The player cannot lean flatter than 20°, so −10° is reached only in the late
 - **Zero is the best result for the technique.** The inrun, the take-off, the position, the balance and the landing show only lost metres. A click about 20 ms after the edge counts as perfect and could make the jump up to 0.6 m longer than a click exactly at the edge, which looked like a reward for being late. Only the wind can add metres.
 - **Wind direction in version 10.** The part along the hill changes the speed of the air and the best lean. Wind across the hill pushes the jumper off balance and calls for a mouse correction in the opposite direction. Changing wind adds slow variation and shorter gusts in both directions. The wind moves while the jumper waits on the bar, and a recording keeps the time at which the jumper started so a replay gets the same wind.
 - **Wind days in version 13.** A day has one average speed, one average direction and one side, drawn when the day is chosen. They stay for every jump until another day is chosen, and only the gusts differ. The changes around the average are small, except on the changing day, where the wind can turn around during one jump; the numbers are in `src/content/wind.ts`. The whole wind never passes 3 m/s. A wind from the front or from behind is 10–25° off the line of the hill, so on average it pushes a little to one side. In a weak wind the gusts can turn that side for a moment.
+- **The wind of a competition** is drawn each time the player enters the competition and stays for all its jumps. The changing day comes in 40% of the competitions, almost calm, light and from behind in 15% each, medium and from the side in 7.5% each. The numbers are in `src/content/competitionWind.ts`.
 - **Lengths on the wind days,** measured on 2026-12-30 in version 13, 250 jumps for each, a new wind of that day in every jump:
 
   | Day                   | Median of the average player | Median of the very good player | Median and longest of the perfect player |

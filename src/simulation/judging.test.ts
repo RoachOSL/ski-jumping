@@ -2,7 +2,8 @@ import { expect, test } from 'vitest'
 import { LARGE_HILL } from '../content/hill.ts'
 import { JUDGING } from '../content/scoring.ts'
 import { TUNING } from '../content/tuning.ts'
-import { CALM, COMPETITION_WIND } from '../content/wind.ts'
+import { CALM } from '../content/wind.ts'
+import { STEADY_LIGHT_WIND } from '../test/winds.ts'
 import { DEGREE } from './exactMath.ts'
 import { explainJump } from './explainJump.ts'
 import type { FlightErrors } from './flightErrors.ts'
@@ -20,7 +21,7 @@ const hill = createHill(LARGE_HILL)
 const setup: JumpSetup = {
   hill,
   tuning: TUNING,
-  wind: COMPETITION_WIND,
+  wind: STEADY_LIGHT_WIND,
   seed: 1,
 }
 

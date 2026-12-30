@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { drawTheSameWindEveryTime, expect, test } from './gameTest.ts'
+import { expect, test } from './gameTest.ts'
 
 function watchFlightHelp() {
   const watch = { wasShown: false }
@@ -24,7 +24,10 @@ async function leaveTheBar(page: Page) {
 
 const STRONG_MEDIUM_WIND = 0.15
 const WEAK_MEDIUM_WIND = 0.55
-const STRONG_MEDIUM_SPEED = /^(1\.[6-9]|2\.\d) m\/s$/
+const STRONG_COMPETITION_WIND = 0.2
+const WEAK_COMPETITION_WIND = 0.22
+const STRONG_SPEED = /^(1\.[5-9]|2\.\d) m\/s$/
+const WEAK_SPEED = /^(0\.[1-9]|1\.0) m\/s$/
 
 async function drawNextWindFrom(page: Page, value: number) {
   await page.evaluate((drawn) => {
@@ -70,20 +73,17 @@ test('a competition shows the leaders instead of the training panels', async ({
   await expect(wind).toBeHidden()
 })
 
-test('a competition has its own wind', async ({ page }) => {
-  const tailwind = page
-    .getByText('tailwind', { exact: true })
-    .and(page.locator('strong'))
-  await drawTheSameWindEveryTime(page)
+test('every competition draws its own wind', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('combobox', { name: 'Wind' }).selectOption('tailwind')
-  await expect(tailwind).toBeVisible()
-
+  await drawNextWindFrom(page, STRONG_COMPETITION_WIND)
   await chooseMode(page, 'Competition')
-  await expect(windSpeedOf(page)).toHaveText('0.5 m/s')
+  await expect(windSpeedOf(page)).toHaveText(STRONG_SPEED)
 
   await chooseMode(page, 'Training')
-  await expect(tailwind).toBeVisible()
+  await drawNextWindFrom(page, WEAK_COMPETITION_WIND)
+  await chooseMode(page, 'Competition')
+
+  await expect(windSpeedOf(page)).toHaveText(WEAK_SPEED)
 })
 
 test('training keeps its settings during a competition', async ({ page }) => {
@@ -105,12 +105,13 @@ test('training keeps its settings during a competition', async ({ page }) => {
 test('the drawn wind stays after a competition', async ({ page }) => {
   await page.goto('/')
   await chooseStrongMediumWind(page)
+  await drawNextWindFrom(page, WEAK_COMPETITION_WIND)
 
   await chooseMode(page, 'Competition')
-  await expect(windSpeedOf(page)).toHaveText('0.5 m/s')
+  await expect(windSpeedOf(page)).toHaveText(WEAK_SPEED)
   await chooseMode(page, 'Training')
 
-  await expect(windSpeedOf(page)).toHaveText(STRONG_MEDIUM_SPEED)
+  await expect(windSpeedOf(page)).toHaveText(STRONG_SPEED)
 })
 
 test('the drawn wind stays when the jump starts again', async ({ page }) => {
@@ -122,7 +123,7 @@ test('the drawn wind stays when the jump starts again', async ({ page }) => {
   await expect(page.getByText('Click to leave the bar')).toBeVisible()
   await clearWindSpeed(page)
 
-  await expect(windSpeedOf(page)).toHaveText(STRONG_MEDIUM_SPEED)
+  await expect(windSpeedOf(page)).toHaveText(STRONG_SPEED)
 })
 
 test('a competition jump gives no training help', async ({ page }) => {
@@ -160,6 +161,7 @@ test('a landed competition jump is not on the training list', async ({
 }) => {
   const result = page.getByRole('region', { name: 'Result' })
   await page.goto('/')
+  await drawNextWindFrom(page, WEAK_COMPETITION_WIND)
   await chooseMode(page, 'Competition')
   await leaveTheBar(page)
   await expect(async () => {
@@ -177,16 +179,18 @@ test('a landed competition jump is not on the training list', async ({
   ).toHaveCount(0)
 })
 
-test('the next jump of a competition is also a competition jump', async ({
+test('the next jump of a competition keeps the drawn wind', async ({
   page,
 }) => {
   await page.goto('/')
+  await drawNextWindFrom(page, STRONG_COMPETITION_WIND)
   await chooseMode(page, 'Competition')
+  await drawNextWindFrom(page, WEAK_COMPETITION_WIND)
   await leaveTheBar(page)
   await page.getByRole('button', { name: 'Next' }).click({ timeout: 60_000 })
 
   await expect(leadersOf(page)).toBeVisible()
-  await expect(windSpeedOf(page)).toHaveText('0.5 m/s')
+  await expect(windSpeedOf(page)).toHaveText(STRONG_SPEED)
 })
 
 test('the key R starts a training jump again', async ({ page }) => {
