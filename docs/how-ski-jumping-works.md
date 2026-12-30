@@ -209,7 +209,19 @@ The player cannot lean flatter than 20°, so −10° is reached only in the late
 
 - **The changing day turns less often** since 2026-12-30: the gusts are half as strong and the slow variation is a little stronger. In 10 seconds the wind turns by about 260° in total instead of 450°, and passes from the front to the back or the other way 1.5 times instead of 2.6. The lengths stayed almost the same.
 
-- **A telemark is not possible after the longest flights.** From about 144 m the jumper hits the ground too hard for a telemark but not for two feet. On a medium day the perfect test player therefore lands on two feet in 240 of 250 jumps, and the very good one in 71. Up to version 12 the perfect test player always tried a telemark and fell in every jump with a steady headwind of 1.5 m/s.
+- **The risk of a telemark in version 15** grows with the length and with the shaking of the jumper at the moment of the landing. A steady jumper stands up to an impact of 8.8 m/s, at about 148 m. The further the balance is from the middle, the lower the limit, down to 7.2 m/s at 0.3 of the way to the end of the bar, so before about 134 m nobody falls because of it. There is no luck in it. Up to version 14 one limit of 8.2 m/s made almost every telemark safe at 141 m and almost none at 145 m. Two feet still stand up to 9.4 m/s. Measured on 2026-12-30 over 3600 jumps on all wind days, the share of telemarks that end in a fall, for the shaking of the test players and for three times as much:
+
+  | Length | Test players | Three times as shaky |
+  | ------ | ------------ | -------------------- |
+  | 135 m  | 0%           | 5%                   |
+  | 138 m  | 0%           | 15%                  |
+  | 141 m  | 2%           | 26%                  |
+  | 144 m  | 3%           | 49%                  |
+  | 146 m  | 21%          | 60%                  |
+  | 147 m  | 59%          | 76%                  |
+
+  A telemark pays while fewer than about 30% of the attempts end in a fall. The careful test players expect the balance to move further while they land, by 0.12 (very good) or 0.06 (perfect), and choose two feet when the impact would then be too hard.
+
 - **Close to reality:** the best lean rises during the flight and is smaller in a headwind. The effect of the wind has a similar size, between 8 and 10 m for 2 m/s here and 12 to 16 m in the study.
 - **Different from reality:** the loss around the best lean is steeper than measured, on purpose, because the flight has to need constant attention. A flatter position never lowers the drag below that of the best lean, so it never pays off, not even in the first second. The best lean is also one curve for everybody, without styles.
 

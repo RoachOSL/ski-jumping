@@ -125,8 +125,8 @@ describe('jump', () => {
     { name: 'is safe without wind', wind: CALM, fallCause: null },
     {
       name: 'is too hard in a headwind that carries too far',
-      wind: steadyHeadwind(1.5),
-      fallCause: 'hard-landing',
+      wind: steadyHeadwind(2.5),
+      fallCause: 'hard-telemark',
     },
   ])('the telemark of the perfect player $name', ({ wind, fallCause }) => {
     const { state } = playJump(setupOf({ wind }), {
@@ -139,11 +139,23 @@ describe('jump', () => {
 
   test('the perfect player lands on two feet when a telemark would be too hard', () => {
     const { state } = playJump(
-      setupOf({ wind: steadyHeadwind(1.5) }),
+      setupOf({ wind: steadyHeadwind(2.5) }),
       TEST_PLAYERS.perfect,
     ).jump
 
     expect(state.result?.landingStyle).toBe('two-feet')
+  })
+
+  test('the ground can be too hard even for two feet', () => {
+    const { state } = playJump(
+      setupOf({
+        wind: steadyHeadwind(2.5),
+        tuning: { ...TUNING, hardestTwoFootImpactSpeed: 8.9 },
+      }),
+      TEST_PLAYERS.perfect,
+    ).jump
+
+    expect(state.result?.fallCause).toBe('hard-landing')
   })
 
   test('rewards a push close to the edge', () => {

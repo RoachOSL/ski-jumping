@@ -13,10 +13,11 @@ import {
 import type { Hill } from './hill.ts'
 import { createInrunTug } from './inrunTug.ts'
 import { createOscillation, createRandom } from '../random.ts'
+import { hardestTelemarkImpact } from './telemark.ts'
 import type { TrackSample } from './track.ts'
 import { createWindField, type WindVector } from '../wind/wind.ts'
 
-export const SIMULATION_VERSION = 14
+export const SIMULATION_VERSION = 15
 export const STEP = 1 / 240
 export const LONGEST_JUMP_TIME = 60
 
@@ -34,7 +35,12 @@ export type Phase = 'gate' | 'inrun' | 'flight' | 'outrun' | 'finished'
 
 export type LandingStyle = 'telemark' | 'two-feet' | 'touch' | 'fall'
 
-export type FallCause = 'no-landing' | 'late-landing' | 'hard-landing'
+export type FallCause =
+  | 'no-landing'
+  | 'late-landing'
+  | 'hard-landing'
+  | 'hard-telemark'
+  | 'unsteady-telemark'
 
 export type JumpResult = {
   distance: number
@@ -540,10 +546,19 @@ export function createJump(setup: JumpSetup): Jump {
     if (state.landingProgress < tuning.fallLandingProgress) {
       return 'late-landing'
     }
-    const hardestImpact = state.isTelemark
-      ? tuning.hardestTelemarkImpactSpeed
-      : tuning.hardestTwoFootImpactSpeed
-    return impactSpeed > hardestImpact ? 'hard-landing' : null
+    if (impactSpeed > tuning.hardestTwoFootImpactSpeed) {
+      return 'hard-landing'
+    }
+    return state.isTelemark ? findTelemarkFallCause(impactSpeed) : null
+  }
+
+  function findTelemarkFallCause(impactSpeed: number): FallCause | null {
+    if (impactSpeed > hardestTelemarkImpact(tuning, 0)) {
+      return 'hard-telemark'
+    }
+    return impactSpeed > hardestTelemarkImpact(tuning, state.balance)
+      ? 'unsteady-telemark'
+      : null
   }
 
   function judgeLanding(): LandingStyle {
