@@ -13,11 +13,11 @@ import {
 import type { Hill } from './hill.ts'
 import { createInrunTug } from './inrunTug.ts'
 import { createOscillation, createRandom } from '../random.ts'
-import { hardestTelemarkImpact } from './telemark.ts'
+import { CLEAN_TELEMARK, judgeTelemark } from './telemark.ts'
 import type { TrackSample } from './track.ts'
 import { createWindField, type WindVector } from '../wind/wind.ts'
 
-export const SIMULATION_VERSION = 15
+export const SIMULATION_VERSION = 16
 export const STEP = 1 / 240
 export const LONGEST_JUMP_TIME = 60
 
@@ -33,20 +33,24 @@ export const NO_COMMAND: Readonly<Command> = { press: false, pull: 0, side: 0 }
 
 export type Phase = 'gate' | 'inrun' | 'flight' | 'outrun' | 'finished'
 
-export type LandingStyle = 'telemark' | 'two-feet' | 'touch' | 'fall'
+export type LandingStyle =
+  'telemark' | 'sliding-ski' | 'two-feet' | 'touch' | 'fall'
 
-export type FallCause =
+export type LandingFault =
   | 'no-landing'
   | 'late-landing'
   | 'hard-landing'
   | 'hard-telemark'
   | 'unsteady-telemark'
 
-export type JumpResult = {
+export type LandingVerdict = {
+  landingStyle: LandingStyle
+  landingFault: LandingFault | null
+}
+
+export type JumpResult = LandingVerdict & {
   distance: number
   exactDistance: number
-  landingStyle: LandingStyle
-  fallCause: FallCause | null
   impactSpeed: number
   flightTime: number
 }
@@ -67,6 +71,11 @@ export type JumpSetup = {
   windStart?: number
   step?: number
   perfect?: Partial<Perfection>
+}
+
+const CLEAN_TWO_FEET: LandingVerdict = {
+  landingStyle: 'two-feet',
+  landingFault: null,
 }
 
 export type TakeOffClick = { time: number; x: number }
@@ -518,13 +527,11 @@ export function createJump(setup: JumpSetup): Jump {
     const stretch = vectorLength(1, slope)
     const impactSpeed = speedIntoSlope(state.velocityX, state.velocityY, slope)
     const exactDistance = hill.distanceAt(x)
-    const fallCause = findFallCause(impactSpeed)
 
     state.result = {
       exactDistance,
       distance: scoredDistance(exactDistance),
-      landingStyle: fallCause ? 'fall' : judgeLanding(),
-      fallCause,
+      ...judgeLanding(impactSpeed),
       impactSpeed,
       flightTime: state.time - state.edgeTime,
     }
@@ -536,39 +543,33 @@ export function createJump(setup: JumpSetup): Jump {
     placeOnTrack(hill.landing)
   }
 
-  function findFallCause(impactSpeed: number): FallCause | null {
+  function judgeLanding(impactSpeed: number): LandingVerdict {
     if (perfect.landing) {
-      return null
+      return CLEAN_TELEMARK
     }
+    const fallCause = findFallCause(impactSpeed)
+    if (fallCause) {
+      return { landingStyle: 'fall', landingFault: fallCause }
+    }
+    const verdict = state.isTelemark
+      ? judgeTelemark(tuning, impactSpeed, state.balance)
+      : CLEAN_TWO_FEET
+    const isLate = state.landingProgress < tuning.safeLandingProgress
+    return isLate && verdict.landingStyle !== 'fall'
+      ? { landingStyle: 'touch', landingFault: 'late-landing' }
+      : verdict
+  }
+
+  function findFallCause(impactSpeed: number): LandingFault | null {
     if (state.landingPressTime === null) {
       return 'no-landing'
     }
     if (state.landingProgress < tuning.fallLandingProgress) {
       return 'late-landing'
     }
-    if (impactSpeed > tuning.hardestTwoFootImpactSpeed) {
-      return 'hard-landing'
-    }
-    return state.isTelemark ? findTelemarkFallCause(impactSpeed) : null
-  }
-
-  function findTelemarkFallCause(impactSpeed: number): FallCause | null {
-    if (impactSpeed > hardestTelemarkImpact(tuning, 0)) {
-      return 'hard-telemark'
-    }
-    return impactSpeed > hardestTelemarkImpact(tuning, state.balance)
-      ? 'unsteady-telemark'
+    return impactSpeed > tuning.hardestTwoFootImpactSpeed
+      ? 'hard-landing'
       : null
-  }
-
-  function judgeLanding(): LandingStyle {
-    if (perfect.landing) {
-      return 'telemark'
-    }
-    if (state.landingProgress < tuning.safeLandingProgress) {
-      return 'touch'
-    }
-    return state.isTelemark ? 'telemark' : 'two-feet'
   }
 
   function advanceOutrun() {

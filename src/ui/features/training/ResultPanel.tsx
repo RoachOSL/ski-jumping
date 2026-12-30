@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { JumpExplanation } from '@/simulation/jump/explainJump.ts'
+import type { LandingVerdict } from '@/simulation/jump/jump.ts'
 import { Button } from '@/ui/shared/Button.tsx'
 import { JumpProfile } from './JumpProfile.tsx'
 import { MetreTiles } from './MetreTiles.tsx'
@@ -73,10 +74,13 @@ function ResultSide({
       <p className="m-0 text-2xl font-bold">
         {t(`result.landing.${result.landingStyle}`)}
       </p>
-      {result.fallCause && (
+      {result.landingFault && (
         <p className="m-0 text-lg">
-          {t(`result.fallCause.${result.fallCause}`)}
+          {t(`result.landingFault.${result.landingFault}`)}
         </p>
+      )}
+      {isSaferOnTwoFeet(result) && (
+        <p className="m-0 text-lg">{t('result.twoFeetAdvice')}</p>
       )}
       {isRecord && (
         <p className="m-0 w-fit bg-primary px-4 py-1.5 text-lg font-bold text-primary-foreground">
@@ -98,6 +102,12 @@ function ResultSide({
       </div>
     </div>
   )
+}
+
+function isSaferOnTwoFeet({ landingStyle, landingFault }: LandingVerdict) {
+  const isTelemarkFault =
+    landingFault === 'hard-telemark' || landingFault === 'unsteady-telemark'
+  return isTelemarkFault && landingStyle !== 'sliding-ski'
 }
 
 function FlightTip({ explanation }: Pick<ResultPanelProps, 'explanation'>) {

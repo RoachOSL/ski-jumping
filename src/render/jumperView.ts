@@ -55,6 +55,9 @@ type Pose = {
   ski: number
   skiOpening: number
   stride: number
+  tilt: number
+  skiTurn: number
+  handReach: number
 }
 
 type PoseName = keyof Pose
@@ -70,10 +73,20 @@ const OUTRUN_POSE: BodyPose = {
   torso: 0.25,
   arm: 1.7,
 }
+const SUPPORTED_POSE: BodyPose = {
+  shin: 0.85,
+  thigh: -1.15,
+  torso: 1.3,
+  arm: 4.4,
+}
 const FLIGHT_ARM = 3
 const FLIGHT_TORSO_BEND = 0.12
 const FLIGHT_SKI_LIFT = 0.6
 const TELEMARK_STRIDE = 0.8
+const SLIDING_SKI_STRIDE = 1
+const SLIDING_SKI_TURN = 0.4
+const TILT_ON_HAND = 0.3
+const HAND_REACH = 0.9
 
 const POSE_NAMES: PoseName[] = [
   'shin',
@@ -83,6 +96,9 @@ const POSE_NAMES: PoseName[] = [
   'ski',
   'skiOpening',
   'stride',
+  'tilt',
+  'skiTurn',
+  'handReach',
 ]
 
 type Leg = { direction: Side; ski: Group; shin: Group; thigh: Group }
@@ -143,7 +159,7 @@ export function createJumperView(hasReducedMotion: () => boolean): JumperView {
     group.position.set(sideways, y, -x)
     group.rotation.z = isFallen
       ? TILT_WHEN_FALLEN
-      : -balance * TILT_WHEN_UNBALANCED
+      : pose.tilt - balance * TILT_WHEN_UNBALANCED
   }
 
   function placeHip() {
@@ -170,7 +186,13 @@ export function createJumperView(hasReducedMotion: () => boolean): JumperView {
     const skiShake =
       shake *
       Math.sin(shakeTime * SHAKE_SPEED + direction * SHAKE_DELAY_BETWEEN_SKIS)
-    ski.rotation.set(pose.ski, skiShake - direction * pose.skiOpening, 0, 'YXZ')
+    const turn = direction === RIGHT ? pose.skiTurn : 0
+    ski.rotation.set(
+      pose.ski,
+      skiShake - direction * pose.skiOpening - turn,
+      0,
+      'YXZ',
+    )
     ski.position.set(
       direction * (SKI_SPACING + pose.skiOpening * SKI_SHIFT_WHEN_OPEN),
       SKI_HEIGHT + footUp,
@@ -182,7 +204,8 @@ export function createJumperView(hasReducedMotion: () => boolean): JumperView {
     torso.position.set(0, ANKLE_HEIGHT + hipUp, -hipForward)
     torso.rotation.x = -pose.torso
     for (const { direction, arm } of arms) {
-      arm.rotation.set(pose.arm, 0, -direction * ARM.spread)
+      const reach = direction === LEFT ? pose.handReach : 0
+      arm.rotation.set(pose.arm, 0, -direction * (ARM.spread + reach))
     }
   }
 
@@ -275,6 +298,9 @@ function createPose(): Pose {
     ski: 0,
     skiOpening: 0,
     stride: 0,
+    tilt: 0,
+    skiTurn: 0,
+    handReach: 0,
   }
 }
 
@@ -291,8 +317,30 @@ function updateTargetPose(target: Pose, frame: JumperFrame) {
       break
     case 'outrun':
     case 'finished':
-      setPoseOnSnow(target, OUTRUN_POSE, frame.slope)
-      target.stride = frame.landingStyle === 'telemark' ? TELEMARK_STRIDE : 0
+      setOutrunPose(target, frame)
+      break
+  }
+}
+
+function setOutrunPose(target: Pose, frame: JumperFrame) {
+  setPoseOnSnow(target, OUTRUN_POSE, frame.slope)
+  switch (frame.landingStyle) {
+    case 'telemark':
+      target.stride = TELEMARK_STRIDE
+      break
+    case 'sliding-ski':
+      target.stride = SLIDING_SKI_STRIDE
+      target.skiTurn = SLIDING_SKI_TURN
+      break
+    case 'touch':
+      setPoseOnSnow(target, SUPPORTED_POSE, frame.slope)
+      target.stride = frame.isTelemark ? TELEMARK_STRIDE : 0
+      target.tilt = TILT_ON_HAND
+      target.handReach = HAND_REACH
+      break
+    case 'two-feet':
+    case 'fall':
+    case null:
       break
   }
 }
@@ -306,6 +354,9 @@ function setPoseOnSnow(target: Pose, body: BodyPose, slope: number) {
   target.ski = direction
   target.skiOpening = 0
   target.stride = 0
+  target.tilt = 0
+  target.skiTurn = 0
+  target.handReach = 0
 }
 
 function setFlightPose(target: Pose, frame: JumperFrame) {
@@ -326,4 +377,7 @@ function setFlightPose(target: Pose, frame: JumperFrame) {
   target.ski = mix(skiInFlight, direction, landingProgress)
   target.skiOpening = mix(openingInFlight, 0, landingProgress)
   target.stride = frame.isTelemark ? landingProgress : 0
+  target.tilt = 0
+  target.skiTurn = 0
+  target.handReach = 0
 }

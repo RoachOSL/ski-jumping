@@ -41,6 +41,7 @@ export type JudgingRules = {
   balanceError: FaultRule
   landingPoints: {
     telemark: number
+    'sliding-ski': number
     'two-feet': number
     touch: number
     fall: number
@@ -54,5 +55,11 @@ export const JUDGING: JudgingRules = {
   largestJudgeDifference: 0.5,
   positionErrorDegrees: { smallestSeen: 1.5, worst: 12, mostPoints: 3 },
   balanceError: { smallestSeen: 0.1, worst: 0.5, mostPoints: 1 },
-  landingPoints: { telemark: 0, 'two-feet': 3, touch: 4.5, fall: 10 },
+  landingPoints: {
+    telemark: 0,
+    'sliding-ski': 1.5,
+    'two-feet': 3,
+    touch: 4.5,
+    fall: 10,
+  },
 }

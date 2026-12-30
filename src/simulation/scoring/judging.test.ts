@@ -91,7 +91,14 @@ test.each([
     marks: [16],
   },
   {
-    name: 'a landing that was not ready',
+    name: 'a telemark with a ski that slid away',
+    positionDegrees: 1,
+    balance: 0.05,
+    landingStyle: 'sliding-ski',
+    marks: [17.5],
+  },
+  {
+    name: 'a hand on the snow',
     positionDegrees: 1,
     balance: 0.05,
     landingStyle: 'touch',

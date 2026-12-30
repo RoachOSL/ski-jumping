@@ -4,6 +4,7 @@ import { TUNING } from '../../content/tuning.ts'
 import { steadyHeadwind } from '../../test/winds.ts'
 import { createHill } from './hill.ts'
 import type { JumpResult, JumpSetup } from './jump.ts'
+import { judgeTelemark } from './telemark.ts'
 import { playJump, replayJump, TEST_PLAYERS } from './testPlayers.ts'
 
 const hill = createHill(LARGE_HILL)
@@ -69,36 +70,77 @@ describe('a telemark', () => {
 
   test.each([
     {
-      name: 'a shaky jumper falls because of the balance',
+      name: 'one ski of a shaky jumper slides away',
       attempt: { headwind: 1, shake: SLIGHTLY_SHAKY },
-      landingStyle: 'fall',
-      fallCause: 'unsteady-telemark',
+      landingStyle: 'sliding-ski',
+      landingFault: 'unsteady-telemark',
     },
     {
-      name: 'a jumper shaken to the other side falls as well',
+      name: 'a ski slides away on the other side as well',
       attempt: { headwind: 1, shake: -SLIGHTLY_SHAKY },
-      landingStyle: 'fall',
-      fallCause: 'unsteady-telemark',
+      landingStyle: 'sliding-ski',
+      landingFault: 'unsteady-telemark',
     },
     {
       name: 'a steady jumper stands',
       attempt: { headwind: 1, shake: STEADY },
       landingStyle: 'telemark',
-      fallCause: null,
+      landingFault: null,
     },
     {
       name: 'a shaky jumper stands on two feet',
       attempt: { headwind: 2.5, shake: SLIGHTLY_SHAKY, triesTelemark: false },
       landingStyle: 'two-feet',
-      fallCause: null,
+      landingFault: null,
     },
     {
-      name: 'nobody makes one after the longest flight',
+      name: 'nobody makes a clean one after the longest flight',
       attempt: { headwind: 2.5, shake: STEADY },
-      landingStyle: 'fall',
-      fallCause: 'hard-telemark',
+      landingStyle: 'sliding-ski',
+      landingFault: 'hard-telemark',
     },
-  ])('far down the hill $name', ({ attempt, landingStyle, fallCause }) => {
-    expect(land(attempt)).toMatchObject({ landingStyle, fallCause })
+  ])('far down the hill $name', ({ attempt, landingStyle, landingFault }) => {
+    expect(land(attempt)).toMatchObject({ landingStyle, landingFault })
   })
+})
+
+describe('the harder and the shakier a telemark is, the worse it ends', () => {
+  test.each([
+    { impact: 8.8, balance: 0, style: 'telemark', fault: null },
+    { impact: 8.9, balance: 0, style: 'sliding-ski', fault: 'hard-telemark' },
+    { impact: 9.2, balance: 0, style: 'sliding-ski', fault: 'hard-telemark' },
+    { impact: 9.3, balance: 0, style: 'touch', fault: 'hard-telemark' },
+    { impact: 7.9, balance: 0.15, style: 'telemark', fault: null },
+    {
+      impact: 8.3,
+      balance: 0.15,
+      style: 'sliding-ski',
+      fault: 'unsteady-telemark',
+    },
+    {
+      impact: 8.5,
+      balance: -0.15,
+      style: 'touch',
+      fault: 'unsteady-telemark',
+    },
+    { impact: 8.7, balance: 0.59, style: 'touch', fault: 'unsteady-telemark' },
+    { impact: 7.1, balance: 0.9, style: 'telemark', fault: null },
+    {
+      impact: 7.5,
+      balance: 0.9,
+      style: 'sliding-ski',
+      fault: 'unsteady-telemark',
+    },
+    { impact: 7.7, balance: 0.61, style: 'fall', fault: 'unsteady-telemark' },
+    { impact: 7.7, balance: -0.61, style: 'fall', fault: 'unsteady-telemark' },
+    { impact: 9.3, balance: 0.9, style: 'fall', fault: 'unsteady-telemark' },
+  ] as const)(
+    'an impact of $impact m/s with the balance at $balance: $style',
+    ({ impact, balance, style, fault }) => {
+      expect(judgeTelemark(TUNING, impact, balance)).toEqual({
+        landingStyle: style,
+        landingFault: fault,
+      })
+    },
+  )
 })

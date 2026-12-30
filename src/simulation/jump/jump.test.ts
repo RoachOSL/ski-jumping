@@ -122,19 +122,19 @@ describe('jump', () => {
   })
 
   test.each([
-    { name: 'is safe without wind', wind: CALM, fallCause: null },
+    { name: 'is clean without wind', wind: CALM, landingStyle: 'telemark' },
     {
-      name: 'is too hard in a headwind that carries too far',
+      name: 'is not clean in a headwind that carries too far',
       wind: steadyHeadwind(2.5),
-      fallCause: 'hard-telemark',
+      landingStyle: 'touch',
     },
-  ])('the telemark of the perfect player $name', ({ wind, fallCause }) => {
+  ])('the telemark of the perfect player $name', ({ wind, landingStyle }) => {
     const { state } = playJump(setupOf({ wind }), {
       ...TEST_PLAYERS.perfect,
       avoidsHardTelemark: false,
     }).jump
 
-    expect(state.result?.fallCause).toBe(fallCause)
+    expect(state.result?.landingStyle).toBe(landingStyle)
   })
 
   test('the perfect player lands on two feet when a telemark would be too hard', () => {
@@ -147,9 +147,24 @@ describe('jump', () => {
   })
 
   test.each([
-    { name: 'in time', readyShare: 0.9, landingStyle: 'telemark' },
-    { name: 'a little late', readyShare: 0.5, landingStyle: 'touch' },
-    { name: 'far too late', readyShare: 0.1, landingStyle: 'fall' },
+    {
+      name: 'in time',
+      readyShare: 0.9,
+      landingStyle: 'telemark',
+      landingFault: null,
+    },
+    {
+      name: 'a little late',
+      readyShare: 0.5,
+      landingStyle: 'touch',
+      landingFault: 'late-landing',
+    },
+    {
+      name: 'far too late',
+      readyShare: 0.1,
+      landingStyle: 'fall',
+      landingFault: 'late-landing',
+    },
   ])('a landing started $name ends as $landingStyle', (landing) => {
     const { state } = playJump(setupOf(), {
       ...TEST_PLAYERS.perfect,
@@ -157,7 +172,10 @@ describe('jump', () => {
       landingSpread: 0,
     }).jump
 
-    expect(state.result?.landingStyle).toBe(landing.landingStyle)
+    expect(state.result).toMatchObject({
+      landingStyle: landing.landingStyle,
+      landingFault: landing.landingFault,
+    })
   })
 
   test('the ground can be too hard even for two feet', () => {
@@ -169,7 +187,10 @@ describe('jump', () => {
       TEST_PLAYERS.perfect,
     ).jump
 
-    expect(state.result?.fallCause).toBe('hard-landing')
+    expect(state.result).toMatchObject({
+      landingStyle: 'fall',
+      landingFault: 'hard-landing',
+    })
   })
 
   test('rewards a push close to the edge', () => {
