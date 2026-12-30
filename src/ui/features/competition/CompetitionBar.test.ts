@@ -2,7 +2,7 @@ import { createElement } from 'react'
 import { expect, test } from 'vitest'
 import type { JumpResult } from '@/simulation/jump/jump.ts'
 import type { JumpScore } from '@/competition/scoreJump.ts'
-import { PLAYER, type Athlete } from '@/content/competition.ts'
+import { PLAYER, RIVALS } from '@/content/competition.ts'
 import { CompetitionBar } from './CompetitionBar.tsx'
 import { renderInLanguage } from '@/test/renderInLanguage.ts'
 
@@ -67,8 +67,7 @@ test.each([
   },
 )
 
-test('names the rival who has jumped', async () => {
-  const rival: Athlete = { name: 'Davide Morandel', country: 'ITA' }
+test.each(RIVALS.slice(0, 1))('names the rival $name', async (rival) => {
   const bar = await renderInLanguage(
     'en',
     createElement(CompetitionBar, {

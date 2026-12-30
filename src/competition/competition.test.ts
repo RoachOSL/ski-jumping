@@ -299,21 +299,23 @@ describe('watching a rival', () => {
     return explainJump(jump.setup, jump.commands, CALM)
   }
 
-  test.each([1, 2, 4, skip])(
-    'at the speed %d the jump has the result that counts',
-    (speed) => {
-      const competition = createCompetition(RIVAL_OPENS)
-      const [counted] = playRivals(competition, 1, TUNING).jumps
-      const recorded = recordRivalJump(competition, TUNING)
-      if (!recorded) {
-        throw new Error('A rival has to open this competition')
-      }
+  test.each([
+    { way: 'at normal speed', speed: 1 },
+    { way: 'at double speed', speed: 2 },
+    { way: 'at four times the speed', speed: 4 },
+    { way: 'when it is skipped', speed: skip },
+  ])('the jump has the result that counts $way', ({ speed }) => {
+    const competition = createCompetition(RIVAL_OPENS)
+    const [counted] = playRivals(competition, 1, TUNING).jumps
+    const recorded = recordRivalJump(competition, TUNING)
+    if (!recorded) {
+      throw new Error('A rival has to open this competition')
+    }
 
-      const watched = addJump(competition, watchJump(recorded, speed))
+    const watched = addJump(competition, watchJump(recorded, speed))
 
-      expect(watched.jumps).toEqual([counted])
-    },
-  )
+    expect(watched.jumps).toEqual([counted])
+  })
 
   test('there is nothing to watch when the player is next', () => {
     const competition = playRivals(createCompetition(1), 1, TUNING)

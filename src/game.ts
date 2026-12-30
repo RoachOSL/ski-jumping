@@ -104,7 +104,8 @@ export function createGame(
   }
 
   function pause() {
-    if (!isPaused && isRiding(phase)) {
+    const isWatchingStart = readWatchedCommand !== null && phase === 'gate'
+    if (!isPaused && (isWatchingStart || isRiding(phase))) {
       isPaused = true
       mouse.release()
       events.onPause()

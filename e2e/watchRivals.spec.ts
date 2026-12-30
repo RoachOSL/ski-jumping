@@ -80,3 +80,19 @@ test('the speed of watching does not change the own jump', async ({ page }) => {
 
   expect(Date.now() - start).toBeGreaterThan(SHORTEST_OWN_JUMP_MILLISECONDS)
 })
+
+test('a jump of a rival waits when the window loses focus right at its start', async ({
+  page,
+}) => {
+  await fixEveryDraw(page, ONE_RIVAL_BEFORE_PLAYER)
+  await page.goto('/')
+
+  await page
+    .getByRole('button', { name: 'Competition', exact: true })
+    .evaluate((button: HTMLElement) => {
+      button.click()
+      window.dispatchEvent(new Event('blur'))
+    })
+
+  await expect(page.getByRole('button', { name: 'Paused' })).toBeVisible()
+})
