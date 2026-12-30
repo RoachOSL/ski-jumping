@@ -12,7 +12,33 @@ export const LARGE_HILL_SCORING: ScoringRules = {
 
 export const GOOD_MARK = 18
 
-export const FIXED_MARKS = {
-  landed: [18, 18.5, 18, 17.5, 18.5],
-  fallen: [9, 9.5, 9, 8.5, 9.5],
+export type FaultRule = {
+  smallestSeen: number
+  worst: number
+  mostPoints: number
+}
+
+export type JudgingRules = {
+  highestMark: number
+  markStep: number
+  faultsNotSimulated: number
+  largestJudgeDifference: number
+  positionErrorDegrees: FaultRule
+  balanceError: FaultRule
+  landingPoints: {
+    telemark: number
+    'two-feet': number
+    touch: number
+    fall: number
+  }
+}
+
+export const JUDGING: JudgingRules = {
+  highestMark: 20,
+  markStep: 0.5,
+  faultsNotSimulated: 1,
+  largestJudgeDifference: 0.5,
+  positionErrorDegrees: { smallestSeen: 1.5, worst: 12, mostPoints: 3 },
+  balanceError: { smallestSeen: 0.1, worst: 0.5, mostPoints: 1 },
+  landingPoints: { telemark: 0, 'two-feet': 3, touch: 4.5, fall: 10 },
 }
