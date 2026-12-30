@@ -20,8 +20,9 @@ export function CompetitionLeaders({
   const [leader] = standings
   const shownRound = competition.jumps.at(-1)?.round
   const nextRound = findNextJump(competition)?.round
+  const isRoundRunning = shownRound === nextRound
   const pointsToBeat =
-    leader && shownRound === nextRound
+    leader && isRoundRunning
       ? leader.points - pointsOfPlayer(competition)
       : null
 
@@ -30,7 +31,9 @@ export function CompetitionLeaders({
       title={
         shownRound === undefined
           ? t('leaders.playerOpens')
-          : t('leaders.round', { round: shownRound })
+          : t(isRoundRunning ? 'leaders.round' : 'standings.afterRound', {
+              round: shownRound,
+            })
       }
       rows={standings
         .slice(0, SHOWN_PLACES)

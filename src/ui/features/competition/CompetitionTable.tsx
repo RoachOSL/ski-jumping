@@ -60,7 +60,7 @@ export function CompetitionTable({
         <Button
           ref={nextRef}
           variant="primary"
-          className="flex items-center gap-2.5 text-xl"
+          className="flex items-center gap-4 px-6 py-3 text-xl"
           onClick={onNext}
         >
           {nextLabel}
@@ -81,7 +81,7 @@ function TableHead({ rounds }: { rounds: readonly number[] }) {
   return (
     <thead>
       <tr className="h-11">
-        <th scope="col" className="px-3 text-left">
+        <th scope="col" className="pr-3 pl-6 text-left">
           {t('standings.place')}
         </th>
         <th scope="col" className="px-3 text-left">
@@ -118,7 +118,7 @@ function StandingRow({ standing, rounds, format }: StandingRowProps) {
       aria-current={isPlayer ? 'true' : undefined}
       className={`h-11 border-t border-border${isPlayer ? ' bg-highlight font-bold' : ''}`}
     >
-      <td className="px-3">{standing.place}</td>
+      <td className="pr-3 pl-6">{standing.place}</td>
       <td className="px-3">{standing.athlete.name}</td>
       <td className="px-3">
         <Country code={standing.athlete.country} />

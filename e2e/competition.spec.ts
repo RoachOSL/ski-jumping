@@ -90,7 +90,9 @@ test('a competition waits while the player trains', async ({ page }) => {
   await finishRound(page)
   await expect(tableOf(page, 'Results after round 1')).toBeVisible()
   await page.keyboard.press('Enter')
-  const leaders = page.getByRole('region', { name: /^Round [12]: the best/ })
+  const leaders = page.getByRole('region', {
+    name: /^(Round 2: the best so far|Results after round 1)$/,
+  })
   const shownLeaders = await leaders.innerText()
 
   await chooseMode(page, 'Training')
