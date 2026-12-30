@@ -276,7 +276,7 @@ test('the click mark shows how far from the edge the click was', async ({
 
   await expect(result).toBeVisible({ timeout: 60_000 })
   await expect(
-    result.getByText(/ms too early, .* m before the edge, no push/),
+    result.getByText(/ms too early, \d+\.\d m before the edge, no push/),
   ).toBeVisible()
   await expect(strip).toBeVisible()
   await expect(result.getByText(/^\d+\.\d m$/).first()).toBeInViewport({

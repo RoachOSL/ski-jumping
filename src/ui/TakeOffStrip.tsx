@@ -2,9 +2,10 @@ import { useTranslation } from 'react-i18next'
 import { clamp } from '../simulation/exactMath.ts'
 
 const WIDTH = 360
-const HEIGHT = 56
-const TRACK_Y = 28
-const SIDE_MARGIN = 14
+const HEIGHT = 74
+const TRACK_Y = 36
+const SIDE_MARGIN = 20
+const LABEL_FONT_SIZE = 18
 const FARTHEST_SHOWN = 14
 
 export function TakeOffStrip({ x }: { x: number }) {
@@ -14,7 +15,8 @@ export function TakeOffStrip({ x }: { x: number }) {
   const clickX = middle + shown * (middle - SIDE_MARGIN)
   return (
     <svg
-      className="block w-full fill-muted-foreground text-xs/normal"
+      className="block w-full fill-muted-foreground"
+      fontSize={LABEL_FONT_SIZE}
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       role="img"
       aria-label={t('takeOffStrip.title')}
@@ -39,7 +41,7 @@ export function TakeOffStrip({ x }: { x: number }) {
         cy={TRACK_Y}
         r={6}
       />
-      <text x={middle} y={12} textAnchor="middle">
+      <text x={middle} y={16} textAnchor="middle">
         {t('takeOffStrip.edge')}
       </text>
       <text x={clickX} y={HEIGHT - 6} textAnchor="middle">

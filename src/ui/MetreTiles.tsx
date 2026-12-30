@@ -15,7 +15,8 @@ type MetreTilesProps = { explanation: JumpExplanation }
 export function MetreTiles({ explanation }: MetreTilesProps) {
   const { t, i18n } = useTranslation()
   const worst = findWorstPart(explanation.metres)
-  const metreFormat = createOneDecimalFormat(i18n.language, {
+  const distanceFormat = createOneDecimalFormat(i18n.language)
+  const changeFormat = createOneDecimalFormat(i18n.language, {
     signDisplay: 'exceptZero',
   })
 
@@ -34,7 +35,8 @@ export function MetreTiles({ explanation }: MetreTilesProps) {
             part={part}
             explanation={explanation}
             isWorst={part === worst}
-            format={metreFormat}
+            word={describePart(part, explanation, distanceFormat, t)}
+            changeFormat={changeFormat}
             t={t}
           />
         ))}
@@ -47,12 +49,19 @@ type MetreTileProps = {
   part: MetrePart
   explanation: JumpExplanation
   isWorst: boolean
-  format: Intl.NumberFormat
+  word: string | null
+  changeFormat: Intl.NumberFormat
   t: TFunction
 }
 
-function MetreTile({ part, explanation, isWorst, format, t }: MetreTileProps) {
-  const word = describePart(part, explanation, format, t)
+function MetreTile({
+  part,
+  explanation,
+  isWorst,
+  word,
+  changeFormat,
+  t,
+}: MetreTileProps) {
   const share = barShare(explanation.metres, part)
   const barClass = isWorst ? 'bg-primary' : 'bg-foreground'
   return (
@@ -64,7 +73,7 @@ function MetreTile({ part, explanation, isWorst, format, t }: MetreTileProps) {
       {word && <span className="text-muted-foreground">{word}</span>}
       <span className="mt-auto text-[2.125rem]/none font-extrabold italic tabular-nums whitespace-nowrap">
         {t('result.length', {
-          metres: format.format(explanation.metres[part]),
+          metres: changeFormat.format(explanation.metres[part]),
         })}
       </span>
       <span aria-hidden="true" className="mt-6 h-2 bg-gauge-track">
@@ -80,11 +89,11 @@ function MetreTile({ part, explanation, isWorst, format, t }: MetreTileProps) {
 function describePart(
   part: MetrePart,
   explanation: JumpExplanation,
-  format: Intl.NumberFormat,
+  distanceFormat: Intl.NumberFormat,
   t: TFunction,
 ): string | null {
   if (part === 'takeOff') {
-    return describeTakeOff(explanation.takeOffClick, format, t)
+    return describeTakeOff(explanation.takeOffClick, distanceFormat, t)
   }
   if (part === 'position' || part === 'balance') {
     return describeFlightPart(explanation, part, t)
