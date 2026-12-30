@@ -204,7 +204,7 @@ export function createJumperView(hasReducedMotion: () => boolean): JumperView {
     torso.position.set(0, ANKLE_HEIGHT + hipUp, -hipForward)
     torso.rotation.x = -pose.torso
     for (const { direction, arm } of arms) {
-      const reach = direction === LEFT ? pose.handReach : 0
+      const reach = Math.max(0, direction * pose.handReach)
       arm.rotation.set(pose.arm, 0, -direction * (ARM.spread + reach))
     }
   }
@@ -335,14 +335,18 @@ function setOutrunPose(target: Pose, frame: JumperFrame) {
     case 'touch':
       setPoseOnSnow(target, SUPPORTED_POSE, frame.slope)
       target.stride = frame.isTelemark ? TELEMARK_STRIDE : 0
-      target.tilt = TILT_ON_HAND
-      target.handReach = HAND_REACH
+      target.tilt = -supportingSide(frame.balance) * TILT_ON_HAND
+      target.handReach = supportingSide(frame.balance) * HAND_REACH
       break
     case 'two-feet':
     case 'fall':
     case null:
       break
   }
+}
+
+function supportingSide(balance: number): Side {
+  return balance > 0 ? RIGHT : LEFT
 }
 
 function setPoseOnSnow(target: Pose, body: BodyPose, slope: number) {
