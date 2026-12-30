@@ -4,6 +4,17 @@ A single-player ski jumping game in the browser: one jumper's way from junior to
 
 **Status: stage 1, the first playable jump with grey shapes.** The stages and the user's decisions are in `D:/Projekty/agent-kit/plans/ski-jumping/long-term-plan.md`; read it before any work here. Research on building the game (engine, graphics, sound, similar games) is in `game-dev-research.md` next to it.
 
+## Goals of the game
+
+Check every new feature and every change of the feel against them.
+
+1. **How a jump feels comes before full realism.**
+2. **A casual player has fun from the first jumps,** without long training.
+3. **Somebody who makes 1,000 jumps a week clearly sees that they are better,** and still has something to play for.
+4. **Apart from that, the game is as realistic as possible.**
+5. **Every choice shows its price before it is made,** and the game never helps or hinders in secret. Example: a tired jumper jumps worse, and the player knows it before the competition.
+6. **When two goals collide, the user decides.**
+
 ## Stack file
 
 The files are in `D:/Projekty/agent-kit`.
