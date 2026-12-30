@@ -25,8 +25,8 @@ export function judgeTelemark(
   impactSpeed: number,
   balance: number,
 ): LandingVerdict {
-  const excess = impactSpeed - hardestTelemarkImpact(tuning, balance)
-  if (excess <= 0) {
+  const hardestCleanImpact = hardestTelemarkImpact(tuning, balance)
+  if (impactSpeed <= hardestCleanImpact) {
     return CLEAN_TELEMARK
   }
   const isFarOffBalance = Math.abs(balance) > tuning.fallTelemarkBalanceShare
@@ -36,7 +36,7 @@ export function judgeTelemark(
     isTooHardWhenSteady && !isFarOffBalance
       ? 'hard-telemark'
       : 'unsteady-telemark'
-  if (excess <= tuning.slidingSkiExcessSpeed) {
+  if (impactSpeed <= hardestCleanImpact + tuning.slidingSkiExcessSpeed) {
     return { landingStyle: 'sliding-ski', landingFault }
   }
   return { landingStyle: isFarOffBalance ? 'fall' : 'touch', landingFault }

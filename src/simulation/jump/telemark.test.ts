@@ -136,6 +136,12 @@ describe('the harder and the shakier a telemark is, the worse it ends', () => {
       fault: 'unsteady-telemark',
     },
     {
+      impact: 8.4,
+      balance: 0.15,
+      style: 'sliding-ski',
+      fault: 'unsteady-telemark',
+    },
+    {
       impact: 8.5,
       balance: -0.15,
       style: 'touch',
