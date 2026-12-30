@@ -48,6 +48,12 @@ function makeJump({
   }
 }
 
+const JUMP_BETWEEN_TWO_MARKS = makeJump({
+  positionDegrees: 2.375,
+  balance: 0.05,
+  landingStyle: 'telemark',
+})
+
 const CLEAN_JUMP = makeJump({
   positionDegrees: 1,
   balance: 0.05,
@@ -136,13 +142,14 @@ test('the differences between the judges change from jump to jump', () => {
   expect(new Set(marks).size).toBeGreaterThan(1)
 })
 
-test('judges differ by at most one point', () => {
+test('judges differ by at most one and a half points', () => {
   const spreads = SEEDS.map((seed) => {
-    const marks = giveMarks({ ...CLEAN_JUMP, seed }, JUDGE_COUNT, JUDGING)
+    const jump = { ...JUMP_BETWEEN_TWO_MARKS, seed }
+    const marks = giveMarks(jump, JUDGE_COUNT, JUDGING)
     return Math.max(...marks) - Math.min(...marks)
   })
 
-  expect(Math.max(...spreads)).toBe(1)
+  expect(Math.max(...spreads)).toBe(1.5)
 })
 
 test('marks are given in halves', () => {

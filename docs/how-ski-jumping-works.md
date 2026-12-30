@@ -143,7 +143,7 @@ Each judge starts from 20 and deducts in steps of 0.5: at most 5 points for the 
 - **Position:** nothing up to 1.5° from the best lean, then evenly up to 3 points at 12°. **Balance:** nothing up to 0.1 of the way to the end of the bar, then evenly up to 1 point at 0.5. Both errors are the root mean square from 0.6 s after the edge to the landing click, so a short large error costs more than the same error spread evenly.
 - **Landing:** a telemark costs nothing, a telemark with a ski that slid away 1.5 points, two feet 3, and a hand on the snow 4.5, after a landing that was not quite ready or a telemark that was too hard. A fall costs 10 points for the landing and the outrun together.
 - **One point is always taken**, because the approach to the landing and the outrun are not simulated and nobody gets 20.
-- **Each judge differs** by at most half a point before rounding. The difference is drawn from the seed of the jump, so the same jump always gets the same marks.
+- **Each judge differs** by at most 0.75 of a point before rounding, so two judges can be 1.5 points apart. The five judges of a competition come from five different countries, drawn from ten. The difference is drawn from the seed of the jump, so the same jump always gets the same marks.
 
 Measured on 2026-12-30 in version 12 over 150 jumps in a steady light wind of 0.5 m/s, the middle 80% of the marks for a telemark are 18.5–19.5 for the perfect and the very good test player and 16.5–18 for the average one. Landing on two feet, the average player gets 14–15.
 

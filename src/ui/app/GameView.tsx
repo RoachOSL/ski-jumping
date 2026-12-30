@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { CountryCode } from '@/content/competition.ts'
 import { CALM, type WindSetting } from '@/content/wind.ts'
 import { createGame, type Game, type GameEvents } from '@/game.ts'
 import type { JumpExplanation } from '@/simulation/jump/explainJump.ts'
-import { isRiding, type Phase } from '@/simulation/jump/jump.ts'
+import {
+  isRiding,
+  type Phase,
+  type RidingPhase,
+} from '@/simulation/jump/jump.ts'
 import { createRandom } from '@/simulation/random.ts'
 import { Button } from '@/ui/shared/Button.tsx'
 import { CompetitionResult } from '@/ui/features/competition/CompetitionResult.tsx'
-import { drawCompetitionWind } from '@/ui/features/competition/competitionWind.ts'
+import { drawCompetition } from '@/ui/features/competition/drawCompetition.ts'
 import { GateScreen } from './GateScreen.tsx'
 import type { GaugeHandle } from '@/ui/features/hud/gaugeHandle.ts'
 import { Hud } from '@/ui/features/hud/Hud.tsx'
@@ -38,10 +43,12 @@ export function GameView({ isCovered }: GameViewProps) {
   const hudRef = useRef<GaugeHandle>(null)
   const [mode, setMode] = useState<JumpMode>('training')
   const [trainingWind, setTrainingWind] = useState(CALM)
-  const [competitionWind, setCompetitionWind] = useState(CALM)
+  const [competition, setCompetition] = useState(() =>
+    drawCompetition(createRandom(randomSeed())),
+  )
   const [aids, setAids] = useState<JumpAids>(NO_AIDS)
   const isTraining = mode === 'training'
-  const nextWind = isTraining ? trainingWind : competitionWind
+  const nextWind = isTraining ? trainingWind : competition.wind
   const activeAids = isTraining ? aids : NO_AIDS
   const {
     phase,
@@ -64,9 +71,9 @@ export function GameView({ isCovered }: GameViewProps) {
       startJump(trainingWind, nextMode)
       return
     }
-    const drawnWind = drawCompetitionWind(createRandom(randomSeed()))
-    setCompetitionWind(drawnWind)
-    startJump(drawnWind, nextMode)
+    const drawnCompetition = drawCompetition(createRandom(randomSeed()))
+    setCompetition(drawnCompetition)
+    startJump(drawnCompetition.wind, nextMode)
   }
 
   function changeWind(id: WindSetting['id']) {
@@ -92,19 +99,14 @@ export function GameView({ isCovered }: GameViewProps) {
           mode={mode}
           jumps={bestJumps.list}
           windId={trainingWind.id}
-          competitionHeadwind={competitionWind.headwind}
+          competitionHeadwind={competition.wind.headwind}
           aids={aids}
           onModeChange={changeMode}
           onWindChange={changeWind}
           onAidsChange={setAids}
         />
       )}
-      {showsRidingHints && (
-        <Panel className="pointer-events-none absolute top-6 left-1/2 -translate-x-1/2 px-6.5 py-3.5 text-xl font-semibold whitespace-nowrap">
-          {t(`hint.${phase}`)}
-        </Panel>
-      )}
-      {showsRidingHints && <RestartHint />}
+      {showsRidingHints && <RidingHints phase={phase} />}
       {isPaused && (
         <Button type="button" variant="overlay" onClick={resume}>
           {t('paused')}
@@ -113,6 +115,7 @@ export function GameView({ isCovered }: GameViewProps) {
       {shownExplanation && (
         <JumpEnd
           mode={mode}
+          judges={competition.judges}
           explanation={shownExplanation}
           isRecord={bestJumps.isRecord}
           showsClickMark={activeAids.clickMark}
@@ -123,8 +126,21 @@ export function GameView({ isCovered }: GameViewProps) {
   )
 }
 
+function RidingHints({ phase }: { phase: RidingPhase }) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <Panel className="pointer-events-none absolute top-6 left-1/2 -translate-x-1/2 px-6.5 py-3.5 text-xl font-semibold whitespace-nowrap">
+        {t(`hint.${phase}`)}
+      </Panel>
+      <RestartHint />
+    </>
+  )
+}
+
 type JumpEndProps = {
   mode: JumpMode
+  judges: CountryCode[]
   explanation: JumpExplanation
   isRecord: boolean
   showsClickMark: boolean
@@ -133,6 +149,7 @@ type JumpEndProps = {
 
 function JumpEnd({
   mode,
+  judges,
   explanation,
   isRecord,
   showsClickMark,
@@ -141,6 +158,7 @@ function JumpEnd({
   if (mode === 'competition') {
     return (
       <CompetitionResult
+        judges={judges}
         explanation={explanation}
         isRecord={isRecord}
         onNext={onNext}

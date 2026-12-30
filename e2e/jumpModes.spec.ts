@@ -166,6 +166,31 @@ test('a fall in a competition is shown with the marks of the judges', async ({
   ).toHaveCount(5)
 })
 
+test('the judges stay the same for every jump of a competition', async ({
+  page,
+}) => {
+  const result = page.getByRole('region', { name: 'Result' })
+  const judges = result
+    .getByRole('list', { name: 'Judges’ marks' })
+    .getByRole('img')
+  const readCountries = () =>
+    judges.evaluateAll((flags) =>
+      flags.map((flag) => flag.getAttribute('aria-label')),
+    )
+  await page.goto('/')
+  await chooseMode(page, 'Competition')
+  await leaveTheBar(page)
+  await expect(judges).toHaveCount(5, { timeout: 60_000 })
+  const countries = await readCountries()
+  await page.keyboard.press('Enter')
+  await expect(result).toBeHidden()
+
+  await leaveTheBar(page)
+  await expect(judges).toHaveCount(5, { timeout: 60_000 })
+
+  expect(await readCountries()).toEqual(countries)
+})
+
 test('a landed competition jump is not on the training list', async ({
   page,
 }) => {

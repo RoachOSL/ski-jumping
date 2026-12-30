@@ -33,6 +33,8 @@ export const NO_COMMAND: Readonly<Command> = { press: false, pull: 0, side: 0 }
 
 export type Phase = 'gate' | 'inrun' | 'flight' | 'outrun' | 'finished'
 
+export type RidingPhase = Extract<Phase, 'inrun' | 'flight'>
+
 export type LandingStyle =
   'telemark' | 'sliding-ski' | 'two-feet' | 'touch' | 'fall'
 
@@ -113,7 +115,7 @@ export type Jump = {
   advance: (command: Command) => void
 }
 
-export function isRiding(phase: Phase): phase is 'inrun' | 'flight' {
+export function isRiding(phase: Phase): phase is RidingPhase {
   return phase === 'inrun' || phase === 'flight'
 }
 
