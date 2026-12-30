@@ -75,6 +75,12 @@ describe('a telemark', () => {
       fallCause: 'unsteady-telemark',
     },
     {
+      name: 'a jumper shaken to the other side falls as well',
+      attempt: { headwind: 1, shake: -SLIGHTLY_SHAKY },
+      landingStyle: 'fall',
+      fallCause: 'unsteady-telemark',
+    },
+    {
       name: 'a steady jumper stands',
       attempt: { headwind: 1, shake: STEADY },
       landingStyle: 'telemark',

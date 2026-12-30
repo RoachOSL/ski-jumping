@@ -146,6 +146,20 @@ describe('jump', () => {
     expect(state.result?.landingStyle).toBe('two-feet')
   })
 
+  test.each([
+    { name: 'in time', readyShare: 0.9, landingStyle: 'telemark' },
+    { name: 'a little late', readyShare: 0.5, landingStyle: 'touch' },
+    { name: 'far too late', readyShare: 0.1, landingStyle: 'fall' },
+  ])('a landing started $name ends as $landingStyle', (landing) => {
+    const { state } = playJump(setupOf(), {
+      ...TEST_PLAYERS.perfect,
+      landingLead: landing.readyShare * TUNING.landingTime,
+      landingSpread: 0,
+    }).jump
+
+    expect(state.result?.landingStyle).toBe(landing.landingStyle)
+  })
+
   test('the ground can be too hard even for two feet', () => {
     const { state } = playJump(
       setupOf({
