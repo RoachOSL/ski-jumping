@@ -76,8 +76,8 @@ const OUTRUN_POSE: BodyPose = {
 const SUPPORTED_POSE: BodyPose = {
   shin: 0.85,
   thigh: -1.15,
-  torso: 1.3,
-  arm: 4.4,
+  torso: 1.45,
+  arm: 4.2,
 }
 const FLIGHT_ARM = 3
 const FLIGHT_TORSO_BEND = 0.12
@@ -86,7 +86,7 @@ const TELEMARK_STRIDE = 0.8
 const SLIDING_SKI_STRIDE = 1
 const SLIDING_SKI_TURN = 0.4
 const TILT_ON_HAND = 0.3
-const HAND_REACH = 0.9
+const HAND_REACH = 0.7
 
 const POSE_NAMES: PoseName[] = [
   'shin',
@@ -335,7 +335,9 @@ function setOutrunPose(target: Pose, frame: JumperFrame) {
     case 'touch':
       setPoseOnSnow(target, SUPPORTED_POSE, frame.slope)
       target.stride = frame.isTelemark ? TELEMARK_STRIDE : 0
-      target.tilt = -supportingSide(frame.balance) * TILT_ON_HAND
+      target.tilt =
+        frame.balance * TILT_WHEN_UNBALANCED -
+        supportingSide(frame.balance) * TILT_ON_HAND
       target.handReach = supportingSide(frame.balance) * HAND_REACH
       break
     case 'two-feet':
