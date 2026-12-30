@@ -4,6 +4,7 @@ import { renderInLanguage } from '@/test/renderInLanguage.ts'
 import styles from '@/ui/styles.css?raw'
 import { balanceAngle, FREE_BALANCE_SHARE } from './balanceGauge.ts'
 import { BalanceGauge } from './BalanceGauge.tsx'
+import { PositionGauge } from './PositionGauge.tsx'
 
 const SMALLEST_READABLE_CONTRAST = 3
 
@@ -45,4 +46,11 @@ test('the balance gauge has a line at both ends of the field', async () => {
     balanceAngle(-FREE_BALANCE_SHARE),
     balanceAngle(FREE_BALANCE_SHARE),
   ])
+})
+
+test('the position gauge has a line at both ends of the field', async () => {
+  const gauge = createElement(PositionGauge, { ref: null })
+  const html = await renderInLanguage('en', gauge)
+
+  expect(html).toMatch(/class="[^"]*border-y-3 border-foreground[^"]*"/)
 })
