@@ -11,18 +11,22 @@ const hill = createHill(LARGE_HILL)
 const STEADY = 0
 const SLIGHTLY_SHAKY = 0.15
 const SHAKY = 0.4
+const VERY_SHAKY = 1
+const LATE_LANDING_LEAD = 0.25
 const SHAKES = [STEADY, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, SHAKY]
 
 type LandingAttempt = {
   headwind: number
   shake: number
   triesTelemark?: boolean
+  landingLead?: number
 }
 
 function land({
   headwind,
   shake,
   triesTelemark = true,
+  landingLead = TEST_PLAYERS.perfect.landingLead,
 }: LandingAttempt): JumpResult | null {
   const setup: JumpSetup = {
     hill,
@@ -33,6 +37,7 @@ function land({
   const { commands } = playJump(setup, {
     ...TEST_PLAYERS.perfect,
     avoidsHardTelemark: !triesTelemark,
+    landingLead,
   })
   const landingPress = commands.findLastIndex(({ press }) => press)
   return replayJump(
@@ -59,6 +64,19 @@ describe('a telemark', () => {
 
     expect(result?.distance).toBeLessThan(hill.hillSize)
     expect(result?.landingStyle).toBe('telemark')
+  })
+
+  test('ends in a fall far off balance even when the landing is also late', () => {
+    const result = land({
+      headwind: 1,
+      shake: VERY_SHAKY,
+      landingLead: LATE_LANDING_LEAD,
+    })
+
+    expect(result).toMatchObject({
+      landingStyle: 'fall',
+      landingFault: 'unsteady-telemark',
+    })
   })
 
   test('forgives less shaking the longer the jump is', () => {
