@@ -52,7 +52,7 @@ export const JUDGING: JudgingRules = {
   highestMark: 20,
   markStep: 0.5,
   faultsNotSimulated: 1,
-  largestJudgeDifference: 0.5,
+  largestJudgeDifference: 0.75,
   positionErrorDegrees: { smallestSeen: 1.5, worst: 12, mostPoints: 3 },
   balanceError: { smallestSeen: 0.1, worst: 0.5, mostPoints: 1 },
   landingPoints: {

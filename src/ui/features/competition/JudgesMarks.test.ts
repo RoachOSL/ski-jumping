@@ -1,5 +1,6 @@
 import { createElement } from 'react'
 import { expect, test } from 'vitest'
+import type { CountryCode } from '@/content/competition.ts'
 import type { JudgedMark } from '@/simulation/scoring/scoring.ts'
 import { renderInLanguage } from '@/test/renderInLanguage.ts'
 import { JudgesMarks } from './JudgesMarks.tsx'
@@ -12,12 +13,13 @@ const MARKS: JudgedMark[] = [
   { mark: 18.5, isCounted: false },
 ]
 
-const COUNTRIES = ['Austria', 'Germany', 'Norway', 'Poland', 'Slovenia']
+const JUDGES: CountryCode[] = ['JPN', 'POL', 'SUI', 'CZE', 'ITA']
+const COUNTRIES = ['Japan', 'Poland', 'Switzerland', 'Czechia', 'Italy']
 
 function renderMarks(language: 'en' | 'pl') {
   return renderInLanguage(
     language,
-    createElement(JudgesMarks, { marks: MARKS }),
+    createElement(JudgesMarks, { judges: JUDGES, marks: MARKS }),
   )
 }
 
@@ -36,7 +38,7 @@ test('says which marks do not count', async () => {
   expect(markup.split('not counted').length - 1).toBe(2)
 })
 
-test('shows a judge from each country', async () => {
+test('shows the countries of the drawn judges in their order', async () => {
   const markup = await renderMarks('en')
   const names = [...markup.matchAll(/aria-label="(\w+)"/g)]
 

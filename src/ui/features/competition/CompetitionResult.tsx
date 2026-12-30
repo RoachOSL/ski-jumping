@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { CountryCode } from '@/content/competition.ts'
 import type { JumpExplanation } from '@/simulation/jump/explainJump.ts'
 import { Button } from '@/ui/shared/Button.tsx'
 import { CompetitionBar } from './CompetitionBar.tsx'
@@ -8,12 +9,14 @@ import { JudgesMarks } from './JudgesMarks.tsx'
 import { NEXT_KEY } from '@/ui/shared/useGameKey.ts'
 
 type CompetitionResultProps = {
+  judges: CountryCode[]
   explanation: JumpExplanation
   isRecord: boolean
   onNext: () => void
 }
 
 export function CompetitionResult({
+  judges,
   explanation,
   isRecord,
   onNext,
@@ -36,7 +39,7 @@ export function CompetitionResult({
         score={score}
         isRecord={isRecord}
       />
-      <JudgesMarks marks={score.marks} />
+      <JudgesMarks judges={judges} marks={score.marks} />
       <Button
         ref={nextRef}
         variant="primary"

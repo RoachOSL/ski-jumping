@@ -1,4 +1,17 @@
-export type CountryCode = 'AUT' | 'FIN' | 'GER' | 'NOR' | 'POL' | 'SLO'
+export const COUNTRIES = [
+  'AUT',
+  'CZE',
+  'FIN',
+  'GER',
+  'ITA',
+  'JPN',
+  'NOR',
+  'POL',
+  'SLO',
+  'SUI',
+] as const
+
+export type CountryCode = (typeof COUNTRIES)[number]
 
 export type Competitor = {
   name: string
@@ -12,7 +25,7 @@ export const PLAYER: Pick<Competitor, 'name' | 'country'> = {
   country: 'POL',
 }
 
-export const JUDGES: CountryCode[] = ['AUT', 'GER', 'NOR', 'POL', 'SLO']
+export const JUDGE_COUNT = 5
 
 export const LEADERS: Competitor[] = [
   { name: 'Jonas Falkner', country: 'AUT', distance: 128, judgesPoints: 55 },

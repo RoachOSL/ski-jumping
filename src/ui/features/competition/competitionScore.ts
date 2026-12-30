@@ -1,4 +1,4 @@
-import { JUDGES, LEADERS, type Competitor } from '@/content/competition.ts'
+import { JUDGE_COUNT, LEADERS, type Competitor } from '@/content/competition.ts'
 import { LARGE_HILL } from '@/content/hill.ts'
 import { JUDGING, LARGE_HILL_SCORING } from '@/content/scoring.ts'
 import {
@@ -45,7 +45,7 @@ export type CompetitionScore = {
 export function scoreCompetitionJump(jump: CompetitionJump): CompetitionScore {
   const { distance } = jump.result
   const marks = judgeMarks(
-    giveMarks(jump, JUDGES.length, JUDGING),
+    giveMarks(jump, JUDGE_COUNT, JUDGING),
     LARGE_HILL_SCORING,
   )
   const judgesPoints = sumCountedMarks(marks)

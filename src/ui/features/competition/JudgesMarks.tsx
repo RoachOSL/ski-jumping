@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { JUDGES, type CountryCode } from '@/content/competition.ts'
+import type { CountryCode } from '@/content/competition.ts'
 import type { JudgedMark } from '@/simulation/scoring/scoring.ts'
 import { Country } from './Country.tsx'
 import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
@@ -7,7 +7,9 @@ import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
 const REVEAL_BASE_SECONDS = 0.3
 const REVEAL_STEP_SECONDS = 0.25
 
-export function JudgesMarks({ marks }: { marks: JudgedMark[] }) {
+type JudgesMarksProps = { judges: CountryCode[]; marks: JudgedMark[] }
+
+export function JudgesMarks({ judges, marks }: JudgesMarksProps) {
   const { t } = useTranslation()
 
   return (
@@ -15,7 +17,7 @@ export function JudgesMarks({ marks }: { marks: JudgedMark[] }) {
       aria-label={t('competitionResult.judges')}
       className="absolute top-24 right-6 w-61 grid gap-1 m-0 list-none p-0"
     >
-      {JUDGES.map((country, position) => {
+      {judges.map((country, position) => {
         const mark = marks[position]
         return (
           mark && (
