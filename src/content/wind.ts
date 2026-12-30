@@ -1,5 +1,15 @@
+export type Range = { from: number; to: number }
+
+export type WindDay = {
+  id: 'almostCalm' | 'light' | 'medium' | 'tailwind' | 'side' | 'changing'
+  speed: Range
+  degreesFromFront: Range
+  driftStrength: number
+  gustStrength: number
+}
+
 export type WindSetting = {
-  id: 'none' | 'light' | 'steady' | 'tailwind' | 'side' | 'gusts' | 'strong'
+  id: 'none' | WindDay['id']
   headwind: number
   crosswind: number
   driftStrength: number
@@ -14,36 +24,54 @@ export const CALM: WindSetting = {
   gustStrength: 0,
 }
 
-export const LIGHT_WIND: WindSetting = {
+export const COMPETITION_WIND: WindSetting = {
   ...CALM,
   id: 'light',
   headwind: 0.5,
   crosswind: 0.2,
 }
 
-export const COMPETITION_WIND = LIGHT_WIND
-
-export const CHANGING_WIND: WindSetting = {
-  id: 'gusts',
-  headwind: 0.45,
-  crosswind: 0.3,
-  driftStrength: 1.3,
-  gustStrength: 0.85,
-}
-
-export const STRONG_WIND: WindSetting = {
-  ...CALM,
-  id: 'strong',
-  headwind: 2.2,
-  gustStrength: 1.4,
-}
-
-export const WIND_SETTINGS: WindSetting[] = [
-  CALM,
-  LIGHT_WIND,
-  { ...CALM, id: 'steady', headwind: 1.5 },
-  { ...CALM, id: 'tailwind', headwind: -1.5 },
-  { ...CALM, id: 'side', crosswind: 1.5 },
-  CHANGING_WIND,
-  STRONG_WIND,
+export const WIND_DAYS: WindDay[] = [
+  {
+    id: 'almostCalm',
+    speed: { from: 0, to: 0.3 },
+    degreesFromFront: { from: 0, to: 90 },
+    driftStrength: 0.1,
+    gustStrength: 0.1,
+  },
+  {
+    id: 'light',
+    speed: { from: 0.3, to: 1 },
+    degreesFromFront: { from: 10, to: 25 },
+    driftStrength: 0.2,
+    gustStrength: 0.1,
+  },
+  {
+    id: 'medium',
+    speed: { from: 1, to: 2 },
+    degreesFromFront: { from: 10, to: 25 },
+    driftStrength: 0.3,
+    gustStrength: 0.2,
+  },
+  {
+    id: 'tailwind',
+    speed: { from: 0.3, to: 1.5 },
+    degreesFromFront: { from: 155, to: 170 },
+    driftStrength: 0.25,
+    gustStrength: 0.15,
+  },
+  {
+    id: 'side',
+    speed: { from: 0.5, to: 1.5 },
+    degreesFromFront: { from: 80, to: 100 },
+    driftStrength: 0.25,
+    gustStrength: 0.15,
+  },
+  {
+    id: 'changing',
+    speed: { from: 0.5, to: 1.5 },
+    degreesFromFront: { from: 0, to: 180 },
+    driftStrength: 1,
+    gustStrength: 0.7,
+  },
 ]

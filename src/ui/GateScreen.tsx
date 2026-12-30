@@ -11,17 +11,17 @@ import { LeadersPanel } from './LeadersPanel.tsx'
 type GateScreenProps = {
   mode: JumpMode
   jumps: BestJump[]
-  wind: WindSetting
+  windId: WindSetting['id']
   aids: JumpAids
   onModeChange: (mode: JumpMode) => void
-  onWindChange: (wind: WindSetting) => void
+  onWindChange: (windId: WindSetting['id']) => void
   onAidsChange: (aids: JumpAids) => void
 }
 
 export function GateScreen({
   mode,
   jumps,
-  wind,
+  windId,
   aids,
   onModeChange,
   onWindChange,
@@ -37,7 +37,7 @@ export function GateScreen({
         <>
           <BestJumpsPanel jumps={jumps} />
           <JumpSettings
-            wind={wind}
+            windId={windId}
             aids={aids}
             onWindChange={onWindChange}
             onAidsChange={onAidsChange}

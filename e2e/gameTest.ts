@@ -1,4 +1,4 @@
-import { test as base } from '@playwright/test'
+import { test as base, type Page } from '@playwright/test'
 
 export { expect } from '@playwright/test'
 
@@ -16,6 +16,12 @@ function simulatePointerLock() {
     return Promise.resolve()
   }
   document.exitPointerLock = () => setLocked(null)
+}
+
+export async function drawTheSameWindEveryTime(page: Page) {
+  await page.addInitScript(() => {
+    Math.random = () => 0.001
+  })
 }
 
 export const test = base.extend({

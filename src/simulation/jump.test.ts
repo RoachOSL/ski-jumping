@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest'
 import { LARGE_HILL } from '../content/hill.ts'
 import { TUNING } from '../content/tuning.ts'
-import { CALM, CHANGING_WIND, type WindSetting } from '../content/wind.ts'
+import { CALM } from '../content/wind.ts'
+import { GUSTY_WIND, steadyHeadwind } from '../test/winds.ts'
 import { DEGREE, KILOMETRES_PER_HOUR } from './exactMath.ts'
 import { createHill } from './hill.ts'
 import {
@@ -28,10 +29,6 @@ const ALL_PERFECT: Perfection = {
 
 function setupOf(changes: Partial<JumpSetup> = {}): JumpSetup {
   return { hill, tuning: TUNING, wind: CALM, seed: 1, ...changes }
-}
-
-function headwindOf(headwind: number): WindSetting {
-  return { ...CALM, id: 'steady', headwind }
 }
 
 function runToResult(
@@ -83,8 +80,9 @@ describe('jump', () => {
   test('goes further with headwind and shorter with tailwind', () => {
     const [tailwind, calm, headwind] = [-2, 0, 2].map(
       (speed) =>
-        runToResult(setupOf({ perfect: ALL_PERFECT, wind: headwindOf(speed) }))
-          .exactDistance,
+        runToResult(
+          setupOf({ perfect: ALL_PERFECT, wind: steadyHeadwind(speed) }),
+        ).exactDistance,
     )
 
     expect(calm).toBeGreaterThan(Number(tailwind) + 5)
@@ -92,7 +90,7 @@ describe('jump', () => {
   })
 
   test('replays to exactly the same state', () => {
-    const setup = setupOf({ wind: CHANGING_WIND, seed: 12 })
+    const setup = setupOf({ wind: GUSTY_WIND, seed: 12 })
     const { jump, commands } = playJump(setup, TEST_PLAYERS.average)
 
     expect(replayJump(setup, commands).state).toEqual(jump.state)
@@ -127,13 +125,25 @@ describe('jump', () => {
     { name: 'is safe without wind', wind: CALM, fallCause: null },
     {
       name: 'is too hard in a headwind that carries too far',
-      wind: headwindOf(1.5),
+      wind: steadyHeadwind(1.5),
       fallCause: 'hard-landing',
     },
-  ])('the landing of the perfect player $name', ({ wind, fallCause }) => {
-    const { state } = playJump(setupOf({ wind }), TEST_PLAYERS.perfect).jump
+  ])('the telemark of the perfect player $name', ({ wind, fallCause }) => {
+    const { state } = playJump(setupOf({ wind }), {
+      ...TEST_PLAYERS.perfect,
+      avoidsHardTelemark: false,
+    }).jump
 
     expect(state.result?.fallCause).toBe(fallCause)
+  })
+
+  test('the perfect player lands on two feet when a telemark would be too hard', () => {
+    const { state } = playJump(
+      setupOf({ wind: steadyHeadwind(1.5) }),
+      TEST_PLAYERS.perfect,
+    ).jump
+
+    expect(state.result?.landingStyle).toBe('two-feet')
   })
 
   test('rewards a push close to the edge', () => {
@@ -562,7 +572,7 @@ describe('jump', () => {
   )
 
   test('a full pull goes only a little flatter than the best lean', () => {
-    const jump = createJump(setupOf({ wind: headwindOf(2) }))
+    const jump = createJump(setupOf({ wind: steadyHeadwind(2) }))
     jump.advance({ ...NO_COMMAND, press: true })
     let sinceEdge = 0
     for (
@@ -585,7 +595,7 @@ describe('jump', () => {
     const extremes = [-1e6, 0, 1e6]
     for (const pull of extremes) {
       for (const side of extremes) {
-        const jump = createJump(setupOf({ wind: CHANGING_WIND }))
+        const jump = createJump(setupOf({ wind: GUSTY_WIND }))
         for (let index = 0; index < 40 / STEP; index++) {
           const isFlipped = Math.floor(index / 50) % 2 === 0
           jump.advance({
@@ -624,7 +634,7 @@ describe('fixed recordings', () => {
   const ONE_MOVEMENT: Movement[] = [[6.4, 0.5, 0]]
 
   function replayRecording(clicks: number[], movements: Movement[]) {
-    const jump = createJump(setupOf({ wind: CHANGING_WIND, seed: 7 }))
+    const jump = createJump(setupOf({ wind: GUSTY_WIND, seed: 7 }))
     for (let step = 0; !jump.state.result; step++) {
       const time = step * STEP
       const [, pull, side] = movements.findLast(([start]) => start <= time) ?? [

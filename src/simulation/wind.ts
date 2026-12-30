@@ -4,6 +4,8 @@ import { createOscillation, type Oscillation, type Random } from './random.ts'
 
 export type WindVector = { headwind: number; crosswind: number }
 
+export const STRONGEST_WIND = 3
+
 export function windSpeed(headwind: number, crosswind: number): number {
   return vectorLength(headwind, crosswind)
 }
@@ -25,7 +27,11 @@ export function createWindField(
   }
 
   return (time: number, target: WindVector) => {
-    target.headwind = headwind + variation(along, time)
-    target.crosswind = crosswind + variation(across, time)
+    const rawHeadwind = headwind + variation(along, time)
+    const rawCrosswind = crosswind + variation(across, time)
+    const speed = windSpeed(rawHeadwind, rawCrosswind)
+    const factor = speed > STRONGEST_WIND ? STRONGEST_WIND / speed : 1
+    target.headwind = rawHeadwind * factor
+    target.crosswind = rawCrosswind * factor
   }
 }

@@ -38,10 +38,10 @@ test.each([
   {
     name: 'an equal jump comes after the earlier one and is not a record',
     distance: 120,
-    wind: 'steady',
+    wind: 'medium',
     list: [
       { id: 1, distance: 120, wind: 'none' },
-      { id: 2, distance: 120, wind: 'steady' },
+      { id: 2, distance: 120, wind: 'medium' },
     ],
     isRecord: false,
   },

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './gameTest.ts'
+import { drawTheSameWindEveryTime, expect, test } from './gameTest.ts'
 
 function watchFlightHelp() {
   const watch = { wasShown: false }
@@ -22,6 +22,33 @@ async function leaveTheBar(page: Page) {
   })
 }
 
+const STRONG_MEDIUM_WIND = 0.15
+const WEAK_MEDIUM_WIND = 0.55
+const STRONG_MEDIUM_SPEED = /^(1\.[6-9]|2\.\d) m\/s$/
+
+async function drawNextWindFrom(page: Page, value: number) {
+  await page.evaluate((drawn) => {
+    Math.random = () => drawn
+  }, value)
+}
+
+async function chooseStrongMediumWind(page: Page) {
+  await drawNextWindFrom(page, STRONG_MEDIUM_WIND)
+  await page.getByRole('combobox', { name: 'Wind' }).selectOption('medium')
+  await drawNextWindFrom(page, WEAK_MEDIUM_WIND)
+}
+
+function windSpeedOf(page: Page) {
+  return page.getByText(/^\d+\.\d m\/s$/)
+}
+
+async function clearWindSpeed(page: Page) {
+  const number = windSpeedOf(page).locator('span').first()
+  await number.evaluate((element) => {
+    element.textContent = ''
+  })
+}
+
 function leadersOf(page: Page) {
   return page.getByRole('region', { name: 'Leaders of the competition' })
 }
@@ -30,7 +57,7 @@ test('a competition shows the leaders instead of the training panels', async ({
   page,
 }) => {
   const bestJumps = page.getByRole('region', { name: 'Your best jumps' })
-  const wind = page.getByRole('combobox', { name: 'Wind preset' })
+  const wind = page.getByRole('combobox', { name: 'Wind' })
   await page.goto('/')
   await expect(bestJumps).toBeVisible()
   await expect(wind).toBeVisible()
@@ -44,22 +71,23 @@ test('a competition shows the leaders instead of the training panels', async ({
 })
 
 test('a competition has its own wind', async ({ page }) => {
-  const windSpeed = page.getByText(/^\d+\.\d m\/s$/)
+  const tailwind = page
+    .getByText('tailwind', { exact: true })
+    .and(page.locator('strong'))
+  await drawTheSameWindEveryTime(page)
   await page.goto('/')
-  await page
-    .getByRole('combobox', { name: 'Wind preset' })
-    .selectOption('tailwind')
-  await expect(windSpeed).toHaveText('1.5 m/s')
+  await page.getByRole('combobox', { name: 'Wind' }).selectOption('tailwind')
+  await expect(tailwind).toBeVisible()
 
   await chooseMode(page, 'Competition')
-  await expect(windSpeed).toHaveText('0.5 m/s')
+  await expect(windSpeedOf(page)).toHaveText('0.5 m/s')
 
   await chooseMode(page, 'Training')
-  await expect(windSpeed).toHaveText('1.5 m/s')
+  await expect(tailwind).toBeVisible()
 })
 
 test('training keeps its settings during a competition', async ({ page }) => {
-  const wind = page.getByRole('combobox', { name: 'Wind preset' })
+  const wind = page.getByRole('combobox', { name: 'Wind' })
   const position = page.getByRole('switch', {
     name: 'Show the flight position',
   })
@@ -72,6 +100,29 @@ test('training keeps its settings during a competition', async ({ page }) => {
 
   await expect(wind).toHaveValue('tailwind')
   await expect(position).toBeChecked()
+})
+
+test('the drawn wind stays after a competition', async ({ page }) => {
+  await page.goto('/')
+  await chooseStrongMediumWind(page)
+
+  await chooseMode(page, 'Competition')
+  await expect(windSpeedOf(page)).toHaveText('0.5 m/s')
+  await chooseMode(page, 'Training')
+
+  await expect(windSpeedOf(page)).toHaveText(STRONG_MEDIUM_SPEED)
+})
+
+test('the drawn wind stays when the jump starts again', async ({ page }) => {
+  await page.goto('/')
+  await chooseStrongMediumWind(page)
+  await leaveTheBar(page)
+
+  await page.keyboard.press('r')
+  await expect(page.getByText('Click to leave the bar')).toBeVisible()
+  await clearWindSpeed(page)
+
+  await expect(windSpeedOf(page)).toHaveText(STRONG_MEDIUM_SPEED)
 })
 
 test('a competition jump gives no training help', async ({ page }) => {
@@ -135,7 +186,7 @@ test('the next jump of a competition is also a competition jump', async ({
   await page.getByRole('button', { name: 'Next' }).click({ timeout: 60_000 })
 
   await expect(leadersOf(page)).toBeVisible()
-  await expect(page.getByText(/^\d+\.\d m\/s$/)).toHaveText('0.5 m/s')
+  await expect(windSpeedOf(page)).toHaveText('0.5 m/s')
 })
 
 test('the key R starts a training jump again', async ({ page }) => {

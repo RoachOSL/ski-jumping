@@ -1,13 +1,21 @@
 import type { Tuning } from '../content/tuning.ts'
 import type { WindSetting } from '../content/wind.ts'
-import { clamp, cosine, DEGREE, mix, sine, vectorLength } from './exactMath.ts'
+import {
+  clamp,
+  cosine,
+  DEGREE,
+  mix,
+  sine,
+  speedIntoSlope,
+  vectorLength,
+} from './exactMath.ts'
 import type { Hill } from './hill.ts'
 import { createInrunTug } from './inrunTug.ts'
 import { createOscillation, createRandom } from './random.ts'
 import type { TrackSample } from './track.ts'
 import { createWindField, type WindVector } from './wind.ts'
 
-export const SIMULATION_VERSION = 12
+export const SIMULATION_VERSION = 13
 export const STEP = 1 / 240
 export const LONGEST_JUMP_TIME = 60
 
@@ -499,7 +507,7 @@ export function createJump(setup: JumpSetup): Jump {
     const x = mix(startX, state.x, share)
     const slope = hill.landing.slopeAt(x)
     const stretch = vectorLength(1, slope)
-    const impactSpeed = (state.velocityX * slope - state.velocityY) / stretch
+    const impactSpeed = speedIntoSlope(state.velocityX, state.velocityY, slope)
     const exactDistance = hill.distanceAt(x)
     const fallCause = findFallCause(impactSpeed)
 
