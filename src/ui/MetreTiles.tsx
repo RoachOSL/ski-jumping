@@ -93,7 +93,7 @@ function describePart(
   t: TFunction,
 ): string | null {
   if (part === 'takeOff') {
-    return describeTakeOff(explanation.takeOffClick, distanceFormat, t)
+    return describeTakeOff(explanation, distanceFormat, t)
   }
   if (part === 'position' || part === 'balance') {
     return describeFlightPart(explanation, part, t)

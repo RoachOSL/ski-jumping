@@ -1,22 +1,22 @@
 import type { TFunction } from 'i18next'
 import { TUNING } from '../content/tuning.ts'
-import type {
-  ExplainedClick,
-  JumpExplanation,
-} from '../simulation/explainJump.ts'
+import type { JumpExplanation } from '../simulation/explainJump.ts'
 import { isLeanLate, rateError, type FlightPart } from './flightRating.ts'
+import { isVisibleLoss } from './metreTiles.ts'
 
 const MILLISECONDS_PER_SECOND = 1000
 
 export function describeTakeOff(
-  click: ExplainedClick | null,
+  { takeOffClick: click, metres }: JumpExplanation,
   distanceFormat: Intl.NumberFormat,
   t: TFunction,
 ): string {
   if (!click) {
     return t('result.noTakeOff')
   }
-  if (Math.abs(click.error) <= TUNING.perfectTakeOffTimeError) {
+  const isPerfect = Math.abs(click.error) <= TUNING.perfectTakeOffTimeError
+  const costNothing = click.isCounted && !isVisibleLoss(metres.takeOff)
+  if (isPerfect || costNothing) {
     return t('result.onTime')
   }
   const timing = click.error < 0 ? 'early' : 'late'
@@ -37,11 +37,13 @@ export function describeFlightPart(
     return t('result.notRated')
   }
   const rating = rateError(errors.whole, part)
-  if (rating.mistake) {
+  const hasLoss = isVisibleLoss(explanation.metres[part])
+  if (rating.mistake && (hasLoss || rating.grade !== 'slight')) {
     return t(`result.rating.${rating.grade}.${rating.mistake}`)
   }
-  const text = t(`result.rating.${rating.grade}`)
-  return part === 'position' && isLeanLate(explanation.leanDelay, rating)
-    ? t('result.rating.late', { text })
-    : text
+  const grade = rating.mistake ? 'good' : rating.grade
+  const text = t(`result.rating.${grade}`)
+  const isLate =
+    part === 'position' && hasLoss && isLeanLate(explanation.leanDelay, rating)
+  return isLate ? t('result.rating.late', { text }) : text
 }
