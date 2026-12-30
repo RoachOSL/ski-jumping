@@ -28,8 +28,8 @@ export const CAMERA_SETTINGS: CameraSettings = {
     fieldOfView: 62,
   },
   beforeLanding: {
-    distance: 5.5,
-    height: 2.4,
+    distance: 5,
+    height: 2.2,
     lookAhead: 12,
     lookHeight: -0.8,
     fieldOfView: 60,
