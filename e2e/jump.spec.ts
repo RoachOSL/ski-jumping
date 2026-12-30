@@ -27,6 +27,16 @@ function simulatePointerLock() {
   document.exitPointerLock = () => setLocked(null)
 }
 
+function watchFlightHelp() {
+  const watch = { wasShown: false }
+  new MutationObserver(() => {
+    watch.wasShown ||=
+      document.querySelector('[aria-label="Flight position"]') !== null ||
+      document.body.innerText.includes('Before the ground push the mouse')
+  }).observe(document.body, { childList: true, subtree: true })
+  return watch
+}
+
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(simulatePointerLock)
 })
@@ -301,8 +311,11 @@ test('a competition jump has no training help and training keeps its settings', 
   await page
     .getByRole('combobox', { name: 'Wind preset' })
     .selectOption('tailwind')
+  const windSpeed = page.getByText(/^\d+\.\d m\/s$/)
+  await expect(windSpeed).toHaveText('1.5 m/s')
   await page.getByRole('switch', { name: 'Show the flight position' }).click()
   await page.getByRole('button', { name: 'Competition' }).click()
+  await expect(windSpeed).toHaveText('0.5 m/s')
 
   const leaders = page.getByRole('region', {
     name: 'Leaders of the competition',
@@ -315,6 +328,7 @@ test('a competition jump has no training help and training keeps its settings', 
   ).toBeHidden()
   await expect(page.getByRole('combobox', { name: 'Wind preset' })).toBeHidden()
 
+  const flightHelp = await page.evaluateHandle(watchFlightHelp)
   await page.locator('canvas').click()
   await expect(page.getByRole('img', { name: 'Balance' })).toBeVisible({
     timeout: 30_000,
@@ -323,14 +337,14 @@ test('a competition jump has no training help and training keeps its settings', 
 
   const result = page.getByRole('region', { name: 'Result' })
   await expect(result).toBeVisible({ timeout: 60_000 })
-  await expect(page.getByRole('img', { name: 'Flight position' })).toHaveCount(
-    0,
-  )
+  expect(await flightHelp.evaluate(({ wasShown }) => wasShown)).toBe(false)
 
   await result.getByRole('button', { name: 'Jump again' }).click()
   await expect(leaders).toBeVisible()
+  await expect(windSpeed).toHaveText('0.5 m/s')
 
   await page.getByRole('button', { name: 'Training' }).click()
+  await expect(windSpeed).toHaveText('1.5 m/s')
   await expect(page.getByRole('combobox', { name: 'Wind preset' })).toHaveValue(
     'tailwind',
   )
@@ -345,8 +359,10 @@ test('the key R starts a training jump again, but not a competition jump', async
   await page.goto('/')
   await page.locator('canvas').click()
   await expect(page.getByText('Start again')).toBeVisible()
+  await page.waitForFunction(() => document.pointerLockElement !== null)
 
   await page.keyboard.press('r')
+  await page.waitForFunction(() => document.pointerLockElement === null)
   await expect(page.getByText('Click to leave the bar')).toBeVisible()
   await expect(page.getByText('Start again')).toBeHidden()
 
