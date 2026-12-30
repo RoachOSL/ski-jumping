@@ -18,9 +18,28 @@ export const pl: typeof en = {
     inrun: 'Kliknij na czerwonej linii i pociągnij mysz do siebie',
     flight: 'Przed ziemią popchnij mysz i kliknij',
   },
+  restartHint: 'Zacznij od nowa',
   bestJumps: {
     title: 'Twoje najlepsze skoki',
     empty: 'Tu pojawią się Twoje skoki.',
+  },
+  mode: {
+    title: 'Rodzaj skoku',
+    competition: 'Konkurs',
+    training: 'Trening',
+  },
+  leaders: {
+    title: 'Czołówka konkursu',
+    toLead: 'Do prowadzenia około',
+    points: '{{points}} pkt',
+  },
+  country: {
+    AUT: 'Austria',
+    FIN: 'Finlandia',
+    GER: 'Niemcy',
+    NOR: 'Norwegia',
+    POL: 'Polska',
+    SLO: 'Słowenia',
   },
   trainingTitle: 'Trening',
   training: 'Pokaż pozycję w locie',

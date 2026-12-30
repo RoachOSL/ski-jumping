@@ -16,9 +16,28 @@ export const en = {
     inrun: 'Click on the red line and pull the mouse towards you',
     flight: 'Before the ground push the mouse and click',
   },
+  restartHint: 'Start again',
   bestJumps: {
     title: 'Your best jumps',
     empty: 'Your jumps will appear here.',
+  },
+  mode: {
+    title: 'Kind of jump',
+    competition: 'Competition',
+    training: 'Training',
+  },
+  leaders: {
+    title: 'Leaders of the competition',
+    toLead: 'To lead you need about',
+    points: '{{points}} pts',
+  },
+  country: {
+    AUT: 'Austria',
+    FIN: 'Finland',
+    GER: 'Germany',
+    NOR: 'Norway',
+    POL: 'Poland',
+    SLO: 'Slovenia',
   },
   trainingTitle: 'Training',
   training: 'Show the flight position',

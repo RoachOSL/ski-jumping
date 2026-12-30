@@ -68,6 +68,7 @@ export function createGame(
     jump = createRecordedJump({ hill, tuning: TUNING, wind, seed })
     mouse.resetSteering()
     phase = jump.state.phase
+    mouse.release()
     clock.restart()
     isPaused = false
     countsForRecord = true

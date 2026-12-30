@@ -1,23 +1,25 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CALM, type WindSetting } from '../content/wind.ts'
+import { CALM, COMPETITION_WIND, type WindSetting } from '../content/wind.ts'
 import { createGame, type Game, type GameEvents } from '../game.ts'
 import type { JumpExplanation } from '../simulation/explainJump.ts'
 import { isRiding, type Phase } from '../simulation/jump.ts'
 import { addJump, NO_JUMPS, type BestJumps } from './bestJumps.ts'
-import { BestJumpsPanel } from './BestJumpsPanel.tsx'
 import { Button } from './Button.tsx'
-import { CameraPanel } from './CameraPanel.tsx'
+import { GateScreen } from './GateScreen.tsx'
 import type { GaugeHandle } from './gaugeHandle.ts'
 import { Hud } from './Hud.tsx'
-import { JumpSettings } from './JumpSettings.tsx'
+import type { JumpAids } from './JumpSettings.tsx'
+import type { JumpMode } from './JumpModeSwitch.tsx'
 import { readJumpParameters } from './jumpTuning.ts'
-import { JumpTuningPanel } from './JumpTuningPanel.tsx'
 import { Notice } from './Notice.tsx'
 import { Panel } from './Panel.tsx'
+import { RestartHint } from './RestartHint.tsx'
 import { ResultPanel } from './ResultPanel.tsx'
+import { useRestartKey } from './useRestartKey.ts'
 
 const SEED_COUNT = 2 ** 32
+const NO_AIDS: JumpAids = { training: false, clickMark: false }
 
 function randomSeed(): number {
   return Math.floor(Math.random() * SEED_COUNT)
@@ -29,8 +31,12 @@ export function GameView({ isCovered }: GameViewProps) {
   const { t } = useTranslation()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const hudRef = useRef<GaugeHandle>(null)
+  const [mode, setMode] = useState<JumpMode>('training')
   const [wind, setWind] = useState(CALM)
-  const [aids, setAids] = useState({ training: false, clickMark: false })
+  const [aids, setAids] = useState<JumpAids>(NO_AIDS)
+  const isTraining = mode === 'training'
+  const nextWind = isTraining ? wind : COMPETITION_WIND
+  const activeAids = isTraining ? aids : NO_AIDS
   const {
     phase,
     explanation,
@@ -39,7 +45,14 @@ export function GameView({ isCovered }: GameViewProps) {
     hasLostGraphics,
     startJump,
     resume,
-  } = useGame(canvasRef, hudRef, isCovered, aids.clickMark)
+  } = useGame(canvasRef, hudRef, isCovered, activeAids.clickMark)
+  const showsRidingHints = isTraining && isRiding(phase)
+  useRestartKey(showsRidingHints && !isCovered, () => startJump(nextWind))
+
+  function changeMode(nextMode: JumpMode) {
+    setMode(nextMode)
+    startJump(nextMode === 'training' ? wind : COMPETITION_WIND)
+  }
 
   if (hasLostGraphics) {
     return <GraphicsLostNotice />
@@ -51,13 +64,15 @@ export function GameView({ isCovered }: GameViewProps) {
     <div className="relative h-dvh overflow-hidden" inert={isCovered}>
       <canvas ref={canvasRef} className="block size-full" />
       {!explanation && (
-        <Hud ref={hudRef} phase={phase} isTraining={aids.training} />
+        <Hud ref={hudRef} phase={phase} isTraining={activeAids.training} />
       )}
-      {isWaiting && <BestJumpsPanel jumps={bestJumps.list} />}
       {isWaiting && (
-        <JumpSettings
+        <GateScreen
+          mode={mode}
+          jumps={bestJumps.list}
           wind={wind}
           aids={aids}
+          onModeChange={changeMode}
           onWindChange={(setting) => {
             setWind(setting)
             startJump(setting)
@@ -65,33 +80,23 @@ export function GameView({ isCovered }: GameViewProps) {
           onAidsChange={setAids}
         />
       )}
-      {isWaiting && (
-        <p className="pointer-events-none absolute bottom-6 left-1/2 m-0 grid h-19 -translate-x-1/2 place-items-center bg-primary px-10 text-2xl font-extrabold whitespace-nowrap text-primary-foreground">
-          {t('hint.gate')}
-        </p>
-      )}
-      {isRiding(phase) && (
+      {showsRidingHints && (
         <Panel className="pointer-events-none absolute top-6 left-1/2 -translate-x-1/2 px-6.5 py-3.5 text-xl font-semibold whitespace-nowrap">
           {t(`hint.${phase}`)}
         </Panel>
       )}
+      {showsRidingHints && <RestartHint />}
       {isPaused && (
         <Button type="button" variant="overlay" onClick={resume}>
           {t('paused')}
         </Button>
       )}
-      {import.meta.env.DEV && isWaiting && (
-        <aside className="absolute top-6 left-1/2 grid max-h-[calc(100dvh-10rem)] w-96 -translate-x-1/2 content-start gap-2 overflow-auto">
-          <CameraPanel />
-          <JumpTuningPanel />
-        </aside>
-      )}
       {explanation && (
         <ResultPanel
           explanation={explanation}
           isRecord={bestJumps.isRecord}
-          showsClickMark={aids.clickMark}
-          onAgain={() => startJump(wind)}
+          showsClickMark={activeAids.clickMark}
+          onAgain={() => startJump(nextWind)}
         />
       )}
     </div>

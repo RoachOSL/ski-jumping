@@ -293,3 +293,71 @@ test('the click mark shows how far from the edge the click was', async ({
   await expect(result.getByText(/no push/)).toBeVisible()
   await expect(strip).toBeHidden()
 })
+
+test('a competition jump has no training help and training keeps its settings', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page
+    .getByRole('combobox', { name: 'Wind preset' })
+    .selectOption('tailwind')
+  await page.getByRole('switch', { name: 'Show the flight position' }).click()
+  await page.getByRole('button', { name: 'Competition' }).click()
+
+  const leaders = page.getByRole('region', {
+    name: 'Leaders of the competition',
+  })
+  await expect(leaders).toBeVisible()
+  await expect(leaders.getByRole('listitem')).toHaveCount(5)
+  await expect(leaders.getByText('129.0 m')).toBeVisible()
+  await expect(
+    page.getByRole('region', { name: 'Your best jumps' }),
+  ).toBeHidden()
+  await expect(page.getByRole('combobox', { name: 'Wind preset' })).toBeHidden()
+
+  await page.locator('canvas').click()
+  await expect(page.getByRole('img', { name: 'Balance' })).toBeVisible({
+    timeout: 30_000,
+  })
+  await expect(page.getByText('Click on the red line')).toHaveCount(0)
+
+  const result = page.getByRole('region', { name: 'Result' })
+  await expect(result).toBeVisible({ timeout: 60_000 })
+  await expect(page.getByRole('img', { name: 'Flight position' })).toHaveCount(
+    0,
+  )
+
+  await result.getByRole('button', { name: 'Jump again' }).click()
+  await expect(leaders).toBeVisible()
+
+  await page.getByRole('button', { name: 'Training' }).click()
+  await expect(page.getByRole('combobox', { name: 'Wind preset' })).toHaveValue(
+    'tailwind',
+  )
+  await expect(
+    page.getByRole('switch', { name: 'Show the flight position' }),
+  ).toBeChecked()
+})
+
+test('the key R starts a training jump again, but not a competition jump', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.locator('canvas').click()
+  await expect(page.getByText('Start again')).toBeVisible()
+
+  await page.keyboard.press('r')
+  await expect(page.getByText('Click to leave the bar')).toBeVisible()
+  await expect(page.getByText('Start again')).toBeHidden()
+
+  await page.getByRole('button', { name: 'Competition' }).click()
+  await page.locator('canvas').click()
+  await expect(page.getByRole('img', { name: 'Balance' })).toBeVisible({
+    timeout: 30_000,
+  })
+  await expect(page.getByText('Start again')).toHaveCount(0)
+
+  await page.keyboard.press('r')
+  await expect(page.getByRole('img', { name: 'Balance' })).toBeVisible()
+  await expect(page.getByText('Click to leave the bar')).toHaveCount(0)
+})

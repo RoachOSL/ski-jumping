@@ -1,0 +1,21 @@
+export type CountryCode = 'AUT' | 'FIN' | 'GER' | 'NOR' | 'POL' | 'SLO'
+
+export type Competitor = {
+  name: string
+  country: CountryCode
+  distance: number
+  judgesPoints: number
+}
+
+export const LEADERS: Competitor[] = [
+  { name: 'Jonas Falkner', country: 'AUT', distance: 128, judgesPoints: 55 },
+  {
+    name: 'Eirik Solheim',
+    country: 'NOR',
+    distance: 127.5,
+    judgesPoints: 54.5,
+  },
+  { name: 'Rok Zupančar', country: 'SLO', distance: 126, judgesPoints: 55 },
+  { name: 'Matti Koskela', country: 'FIN', distance: 124.5, judgesPoints: 54 },
+  { name: 'Paweł Groń', country: 'POL', distance: 123, judgesPoints: 54.5 },
+]
