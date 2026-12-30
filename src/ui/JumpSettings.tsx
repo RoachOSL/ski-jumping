@@ -33,7 +33,7 @@ export function JumpSettings({
       <label className="flex h-12 items-center justify-between gap-4">
         {t('windPreset')}
         <select
-          className="border border-border bg-background px-2 py-1 text-foreground focus-visible:outline-3 focus-visible:outline-ring"
+          className="border border-muted-foreground bg-background px-2 py-1 text-foreground focus-visible:outline-3 focus-visible:outline-ring"
           value={wind.id}
           onChange={(event) => {
             const setting = WIND_SETTINGS.find(
@@ -61,9 +61,9 @@ export function JumpSettings({
           {t(aid)}
           <span
             aria-hidden="true"
-            className="flex h-7.5 w-13.5 shrink-0 bg-gauge-track p-1 group-aria-checked:justify-end group-aria-checked:bg-primary"
+            className="flex h-7.5 w-13.5 shrink-0 border border-muted-foreground bg-background p-[0.1875rem] group-aria-checked:justify-end group-aria-checked:border-primary group-aria-checked:bg-primary"
           >
-            <span className="size-5.5 bg-background" />
+            <span className="size-5.5 bg-muted-foreground group-aria-checked:bg-background" />
           </span>
         </button>
       ))}

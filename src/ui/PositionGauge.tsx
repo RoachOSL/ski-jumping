@@ -54,7 +54,7 @@ export function PositionGauge({ ref }: { ref: Ref<GaugeHandle> }) {
           className="absolute -left-3.25 h-3 w-13 -translate-y-1/2 bg-foreground"
         />
       </div>
-      <span ref={hintRef} className="min-h-[2.6em]" />
+      <span ref={hintRef} className="min-h-[2lh]" />
     </Panel>
   )
 }
