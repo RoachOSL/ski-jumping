@@ -100,6 +100,9 @@ function useJumpResult(
   function clearResult(nextJump: CurrentJump) {
     setCurrentJump(nextJump)
     setExplanation(null)
+    if (nextJump.mode !== mode) {
+      setClickX(null)
+    }
   }
 
   const clickMarkX = showsClickMark ? clickX : null

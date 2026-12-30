@@ -75,7 +75,8 @@ export function useCompetition(game: CompetitionGame) {
     isRoundOver,
     watchedRival:
       next && !isRoundOver && isRival(next.athlete) ? next.athlete : null,
-    isPlayerNext: competition !== null && isPlayerStillToJump(competition),
+    isPlayerStillToJump:
+      competition !== null && isPlayerStillToJump(competition),
     enterCompetition,
     goOn,
     skipRivals,

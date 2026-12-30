@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { Athlete } from '@/content/competition.ts'
-import { Button, HOVER_GLOW } from '@/ui/shared/Button.tsx'
+import { Button } from '@/ui/shared/Button.tsx'
+import { OptionSwitch } from '@/ui/shared/OptionSwitch.tsx'
 import { Panel } from '@/ui/shared/Panel.tsx'
 import { Country } from './Country.tsx'
 
@@ -11,7 +12,7 @@ type WatchPanelProps = {
   athlete: Athlete
   speed: number
   isJumping: boolean
-  isPlayerNext: boolean
+  isPlayerStillToJump: boolean
   onSpeedChange: (speed: number) => void
   onSkipJump: () => void
   onSkipRivals: () => void
@@ -21,7 +22,7 @@ export function WatchPanel({
   athlete,
   speed,
   isJumping,
-  isPlayerNext,
+  isPlayerStillToJump,
   onSpeedChange,
   onSkipJump,
   onSkipRivals,
@@ -40,9 +41,16 @@ export function WatchPanel({
         {athlete.name}
         <Country code={athlete.country} />
       </h2>
-      <SpeedSwitch speed={speed} onChange={onSpeedChange} />
+      <OptionSwitch
+        label={t('watch.speed')}
+        options={WATCH_SPEEDS}
+        value={speed}
+        textOf={(option) => t('watch.times', { speed: option })}
+        onChange={onSpeedChange}
+        className="grid h-12 grid-cols-3 bg-background/40"
+      />
       <Button className="h-12" onClick={onSkipRivals}>
-        {t(isPlayerNext ? 'watch.skipToPlayer' : 'watch.skipToResults')}
+        {t(isPlayerStillToJump ? 'watch.skipToPlayer' : 'watch.skipToResults')}
       </Button>
       {isJumping && (
         <Button className="h-12" onClick={onSkipJump}>
@@ -50,31 +58,5 @@ export function WatchPanel({
         </Button>
       )}
     </Panel>
-  )
-}
-
-type SpeedSwitchProps = { speed: number; onChange: (speed: number) => void }
-
-function SpeedSwitch({ speed, onChange }: SpeedSwitchProps) {
-  const { t } = useTranslation()
-
-  return (
-    <div
-      role="group"
-      aria-label={t('watch.speed')}
-      className="grid h-12 grid-cols-3 bg-background/40"
-    >
-      {WATCH_SPEEDS.map((option) => (
-        <button
-          key={option}
-          type="button"
-          aria-pressed={option === speed}
-          onClick={() => onChange(option)}
-          className={`cursor-pointer border-0 bg-transparent text-lg font-bold text-foreground hover:bg-background/60 aria-pressed:bg-primary aria-pressed:text-primary-foreground forced-colors:aria-pressed:underline focus-visible:outline-3 focus-visible:outline-ring ${HOVER_GLOW}`}
-        >
-          {t('watch.times', { speed: option })}
-        </button>
-      ))}
-    </div>
   )
 }

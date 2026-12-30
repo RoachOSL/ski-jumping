@@ -9,7 +9,7 @@ type WatchControlsProps = {
   >
   modes: Pick<
     ReturnType<typeof useJumpModes>,
-    'watchedRival' | 'isPlayerNext' | 'skipRivals'
+    'watchedRival' | 'isPlayerStillToJump' | 'skipRivals'
   >
   isJumping: boolean
 }
@@ -25,7 +25,7 @@ export function WatchControls({
         athlete={modes.watchedRival}
         speed={watching.watchSpeed}
         isJumping={isJumping}
-        isPlayerNext={modes.isPlayerNext}
+        isPlayerStillToJump={modes.isPlayerStillToJump}
         onSpeedChange={watching.setWatchSpeed}
         onSkipJump={watching.skipWatchedJump}
         onSkipRivals={modes.skipRivals}
