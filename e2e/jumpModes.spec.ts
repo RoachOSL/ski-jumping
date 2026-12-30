@@ -24,7 +24,6 @@ async function leaveTheBar(page: Page) {
 
 const STRONG_MEDIUM_WIND = 0.15
 const WEAK_MEDIUM_WIND = 0.55
-const GAUGE_UPDATE_TIME = 300
 const STRONG_MEDIUM_SPEED = /^(1\.[6-9]|2\.\d) m\/s$/
 
 async function drawNextWindFrom(page: Page, value: number) {
@@ -41,6 +40,13 @@ async function chooseStrongMediumWind(page: Page) {
 
 function windSpeedOf(page: Page) {
   return page.getByText(/^\d+\.\d m\/s$/)
+}
+
+async function clearWindSpeed(page: Page) {
+  const number = windSpeedOf(page).locator('span').first()
+  await number.evaluate((element) => {
+    element.textContent = ''
+  })
 }
 
 function leadersOf(page: Page) {
@@ -114,7 +120,7 @@ test('the drawn wind stays when the jump starts again', async ({ page }) => {
 
   await page.keyboard.press('r')
   await expect(page.getByText('Click to leave the bar')).toBeVisible()
-  await page.waitForTimeout(GAUGE_UPDATE_TIME)
+  await clearWindSpeed(page)
 
   await expect(windSpeedOf(page)).toHaveText(STRONG_MEDIUM_SPEED)
 })
