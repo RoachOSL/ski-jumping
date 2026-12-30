@@ -306,7 +306,7 @@ describe('jump', () => {
     )
   })
 
-  test('the ski position costs nothing in the first 100 ms after take-off', () => {
+  test('the ski position costs nothing in the first 120 ms after take-off', () => {
     const fallingSpeedAfter = (
       duration: number,
       pull: number,
@@ -329,12 +329,12 @@ describe('jump', () => {
       return -jump.state.velocityY
     }
 
-    expect(fallingSpeedAfter(0.095, 0)).toBe(fallingSpeedAfter(0.095, 1))
-    expect(fallingSpeedAfter(0.19, 0)).toBeLessThan(
-      fallingSpeedAfter(0.19, 0, 0.12),
+    expect(fallingSpeedAfter(0.115, 0)).toBe(fallingSpeedAfter(0.115, 1))
+    expect(fallingSpeedAfter(0.21, 0)).toBeLessThan(
+      fallingSpeedAfter(0.21, 0, 0.14),
     )
-    expect(fallingSpeedAfter(0.21, 0)).toBeGreaterThan(
-      fallingSpeedAfter(0.21, 1),
+    expect(fallingSpeedAfter(0.23, 0)).toBeGreaterThan(
+      fallingSpeedAfter(0.23, 1),
     )
   })
 
@@ -523,6 +523,31 @@ describe('jump', () => {
     expect(steered.isTelemark).toBe(true)
   })
 
+  test.each([
+    { forwardMovement: 0.25, isTelemark: true },
+    { forwardMovement: 0.2, isTelemark: false },
+  ])(
+    'a quick forward movement of $forwardMovement makes a telemark: $isTelemark',
+    ({ forwardMovement, isTelemark }) => {
+      const flightPull = 0.4
+      const jump = createJump(setupOf({ perfect: { inrun: true } }))
+      jump.advance({ ...NO_COMMAND, press: true })
+      while (!jump.state.result) {
+        const { phase, time, edgeTime, height } = jump.state
+        const sinceEdge = phase === 'flight' ? time - edgeTime : 0
+        const isLanding = sinceEdge > 1 && height < 5
+        const pull = isLanding ? flightPull - forwardMovement : flightPull
+        jump.advance({
+          press: isLanding,
+          pull: sinceEdge > 0.2 ? pull : 0,
+          side: 0,
+        })
+      }
+
+      expect(jump.state.isTelemark).toBe(isTelemark)
+    },
+  )
+
   test('a full pull goes only a little flatter than the best lean', () => {
     const jump = createJump(setupOf({ wind: headwindOf(2) }))
     jump.advance({ ...NO_COMMAND, press: true })
@@ -613,9 +638,9 @@ describe('fixed recordings', () => {
       noLanding: replayRecording([0, 6.25], CORRECTED_FLIGHT),
     }).toMatchInlineSnapshot(`
       {
-        "noLanding": "110.570526 fall",
-        "telemark": "103.314545 telemark",
-        "twoFeet": "122.778759 two-feet",
+        "noLanding": "110.811712 fall",
+        "telemark": "103.588920 telemark",
+        "twoFeet": "122.943518 two-feet",
       }
     `)
   })

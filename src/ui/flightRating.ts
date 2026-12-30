@@ -19,7 +19,7 @@ const GRADE_LIMITS = {
   balance: { veryGood: 0.1, good: 0.2, slight: 0.3, clear: 0.5 },
 }
 
-const LATE_LEAN_DELAY = 0.4
+const LATE_LEAN_DELAY = 0.42
 
 const LIMIT_UNITS = { position: DEGREE, balance: 1 }
 
