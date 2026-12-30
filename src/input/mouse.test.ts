@@ -98,6 +98,15 @@ test('every click made during a long frame is seen', () => {
   expect(presses).toEqual([true, false, true, false])
 })
 
+test('gives the cursor back when the browser locks it after the release', () => {
+  const exitPointerLock = vi.fn()
+  mouse.release()
+  Object.assign(document, { pointerLockElement: canvas, exitPointerLock })
+  document.dispatchEvent(new Event('pointerlockchange'))
+
+  expect(exitPointerLock).toHaveBeenCalledOnce()
+})
+
 test('a new jump forgets the events that still wait', () => {
   moveMouse(1, 0, HALF_PULL)
   press(2)
