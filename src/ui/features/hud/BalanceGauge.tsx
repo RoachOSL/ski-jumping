@@ -66,21 +66,23 @@ export function BalanceGauge({ ref }: { ref: Ref<GaugeHandle> }) {
       {FREE_ENDS.map((balance) => (
         <rect
           key={balance}
-          className="fill-foreground"
-          x="198.5"
-          y="46"
-          width="3"
-          height="20"
+          className="fill-gauge-mark"
+          x="199"
+          y="49"
+          width="2"
+          height="14"
           transform={rotationOf(balance)}
         />
       ))}
       <rect
         ref={markerRef}
-        className="fill-foreground"
-        x="193"
-        y="34"
-        width="14"
-        height="44"
+        className="fill-gauge-mark stroke-background"
+        x="195"
+        y="36"
+        width="10"
+        height="40"
+        rx="3"
+        strokeWidth="2"
       />
     </svg>
   )

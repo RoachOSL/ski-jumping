@@ -29,7 +29,7 @@ test.each(['gauge-track', 'gauge-target', 'gauge-target-active'])(
   'the lines of the field stand out from %s without colour',
   (surface) => {
     const contrast =
-      (brightnessOf(surface) + 0.05) / (brightnessOf('foreground') + 0.05)
+      (brightnessOf(surface) + 0.05) / (brightnessOf('gauge-mark') + 0.05)
 
     expect(contrast).toBeGreaterThanOrEqual(SMALLEST_READABLE_CONTRAST)
   },
@@ -52,5 +52,5 @@ test('the position gauge has a line at both ends of the field', async () => {
   const gauge = createElement(PositionGauge, { ref: null })
   const html = await renderInLanguage('en', gauge)
 
-  expect(html).toMatch(/class="[^"]*border-y-3 border-foreground[^"]*"/)
+  expect(html).toMatch(/class="[^"]*border-y-2 border-gauge-mark[^"]*"/)
 })

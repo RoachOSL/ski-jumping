@@ -23,6 +23,7 @@
   --color-wind-mild: #0a8a4a;
   --color-wind-strong: #d0201a;
   --color-gauge-face: #fdfeff;
+  --color-gauge-mark: #17639a;
   --color-gauge-tick: #7fb4cf;
   --color-gauge-track: var(--color-border);
   --color-gauge-target: #62c78f;
