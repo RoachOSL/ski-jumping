@@ -6,6 +6,7 @@ import { lengthToLead, totalPoints } from '../simulation/scoring.ts'
 import { Country } from './Country.tsx'
 import { createOneDecimalFormat } from './oneDecimalFormat.ts'
 import { Panel } from './Panel.tsx'
+import { RankedRow } from './RankedRow.tsx'
 
 const TITLE_ID = 'leaders-title'
 
@@ -41,17 +42,11 @@ export function LeadersPanel() {
       </h2>
       <ol className="m-0 list-none p-0 text-xl tabular-nums">
         {rows.map(({ name, country, distance, points }, index) => (
-          <li
+          <RankedRow
             key={name}
-            className="grid h-12 grid-cols-[3.5rem_1fr_auto_5.5rem_5.5rem] items-center border-t border-border first:bg-highlight first:font-bold"
+            rank={index + 1}
+            columns="grid-cols-[3.5rem_1fr_auto_5.5rem_5.5rem]"
           >
-            <span
-              className={`grid h-full place-items-center font-bold ${
-                index === 0 ? 'bg-primary text-primary-foreground' : ''
-              }`}
-            >
-              {index + 1}
-            </span>
             <span className="px-3.5">{name}</span>
             <Country code={country} />
             <span className="text-right">
@@ -63,7 +58,7 @@ export function LeadersPanel() {
                 {t('leaders.points', { points: format.format(points) })}
               </span>
             </span>
-          </li>
+          </RankedRow>
         ))}
       </ol>
       <p className="m-0 flex items-center justify-between bg-background/40 px-6 py-4 text-xl">

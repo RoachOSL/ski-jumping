@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { BestJump } from './bestJumps.ts'
 import { createOneDecimalFormat } from './oneDecimalFormat.ts'
 import { Panel } from './Panel.tsx'
+import { RankedRow } from './RankedRow.tsx'
 
 const TITLE_ID = 'best-jumps-title'
 
@@ -26,22 +27,16 @@ export function BestJumpsPanel({ jumps }: BestJumpsPanelProps) {
       ) : (
         <ol className="m-0 list-none p-0 text-xl tabular-nums">
           {jumps.map(({ id, distance, wind }, index) => (
-            <li
+            <RankedRow
               key={id}
-              className="grid h-12 grid-cols-[3.5rem_1fr_auto] items-center border-t border-border first:bg-highlight first:font-bold"
+              rank={index + 1}
+              columns="grid-cols-[3.5rem_1fr_auto]"
             >
-              <span
-                className={`grid h-full place-items-center font-bold ${
-                  index === 0 ? 'bg-primary text-primary-foreground' : ''
-                }`}
-              >
-                {index + 1}
-              </span>
               <span className="px-3.5">{t(`wind.${wind}`)}</span>
               <span className="pr-6 font-bold">
                 {t('result.length', { metres: format.format(distance) })}
               </span>
-            </li>
+            </RankedRow>
           ))}
         </ol>
       )}
