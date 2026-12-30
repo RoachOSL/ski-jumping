@@ -3,6 +3,8 @@ import type { ScoringRules } from '../content/scoring.ts'
 const TENTHS_PER_UNIT = 10
 const HALF_METRE = 0.5
 
+export type JudgedMark = { mark: number; isCounted: boolean }
+
 function toTenths(value: number): number {
   return Math.round(value * TENTHS_PER_UNIT)
 }
@@ -33,6 +35,30 @@ export function totalPoints(
   const points =
     distancePointsTenths(distance, kPoint, rules) + toTenths(judgesPoints)
   return points / TENTHS_PER_UNIT
+}
+
+export function judgeMarks(marks: number[], rules: ScoringRules): JudgedMark[] {
+  const dropCount = (marks.length - rules.countedMarks) / 2
+  const countedPositions = marks
+    .map((mark, position) => ({ mark, position }))
+    .sort(({ mark }, { mark: otherMark }) => mark - otherMark)
+    .slice(dropCount, dropCount + rules.countedMarks)
+    .map(({ position }) => position)
+  return marks.map((mark, position) => ({
+    mark,
+    isCounted: countedPositions.includes(position),
+  }))
+}
+
+export function sumCountedMarks(marks: JudgedMark[]): number {
+  return marks.reduce(
+    (sum, { mark, isCounted }) => (isCounted ? sum + mark : sum),
+    0,
+  )
+}
+
+export function placeAmong(points: number, otherPoints: number[]): number {
+  return otherPoints.filter((other) => other > points).length + 1
 }
 
 export function lengthToLead(
