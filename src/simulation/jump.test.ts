@@ -123,6 +123,19 @@ describe('jump', () => {
     expect(runToResult(setupOf()).landingStyle).toBe('fall')
   })
 
+  test.each([
+    { name: 'is safe without wind', wind: CALM, fallCause: null },
+    {
+      name: 'is too hard in a headwind that carries too far',
+      wind: headwindOf(1.5),
+      fallCause: 'hard-landing',
+    },
+  ])('the landing of the perfect player $name', ({ wind, fallCause }) => {
+    const { state } = playJump(setupOf({ wind }), TEST_PLAYERS.perfect).jump
+
+    expect(state.result?.fallCause).toBe(fallCause)
+  })
+
   test('rewards a push close to the edge', () => {
     const edgeTime = playJump(setupOf(), TEST_PLAYERS.perfect).jump.state
       .edgeTime
