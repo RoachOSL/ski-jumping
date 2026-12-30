@@ -8,9 +8,10 @@ import {
 } from '@/ui/features/training/bestJumps.ts'
 import type { JumpMode } from './JumpModeSwitch.tsx'
 
-type CurrentJump = { windId: WindSetting['id']; mode: JumpMode }
+export type CurrentJump = { windId: WindSetting['id']; mode: JumpMode }
 
 const NO_JUMPS_YET: Record<JumpMode, BestJumps> = {
+  'free-jump': NO_JUMPS,
   competition: NO_JUMPS,
   training: NO_JUMPS,
 }

@@ -1,3 +1,7 @@
+import {
+  playCompetition,
+  summarizePlaces,
+} from '../src/competition/competitionBalance.ts'
 import { LARGE_HILL } from '../src/content/hill.ts'
 import { TUNING } from '../src/content/tuning.ts'
 import { CALM, WIND_DAYS } from '../src/content/wind.ts'
@@ -21,6 +25,7 @@ import { TEST_PLAYERS } from '../src/simulation/jump/testPlayers.ts'
 import { drawWindOfDay } from '../src/simulation/wind/windDay.ts'
 
 const RANDOM_JUMPS = 1000
+const COMPETITIONS = 40
 const LONGEST_JUMP = 175
 
 const hill = createHill(LARGE_HILL)
@@ -95,6 +100,11 @@ for (const day of [null, ...WIND_DAYS]) {
   }
 }
 console.table(rows)
+
+const competitions = Array.from({ length: COMPETITIONS }, (_, index) =>
+  playCompetition(index + 1, TEST_PLAYERS.average),
+)
+console.table(summarizePlaces(competitions))
 
 for (let seed = 1; seed <= RANDOM_JUMPS; seed++) {
   const random = createRandom(seed)

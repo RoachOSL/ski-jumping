@@ -379,8 +379,8 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/simulation/**/*.ts'],
-    ignores: ['src/simulation/**/*.test.ts'],
+    files: ['src/{simulation,competition}/**/*.ts'],
+    ignores: ['src/{simulation,competition}/**/*.test.ts'],
     rules: {
       'no-restricted-globals': [
         'error',
@@ -415,8 +415,8 @@ export default defineConfig([
   {
     ...forbidImports('simulation', [
       forbidFolders(
-        ['render', 'input', 'audio', 'ui'],
-        'The simulation knows nothing about graphics, input, sound or menus.',
+        ['competition', 'render', 'input', 'audio', 'ui'],
+        'The simulation knows nothing about the competition, graphics, input, sound or menus.',
       ),
       forbidFolders(
         ['content'],
@@ -430,9 +430,19 @@ export default defineConfig([
     ]),
     ignores: ['src/simulation/**/*.test.ts'],
   },
+  forbidImports('competition', [
+    forbidFolders(
+      ['render', 'input', 'audio', 'ui'],
+      'The competition joins content with the simulation and shows nothing.',
+    ),
+    {
+      group: ['three', 'three/**', 'react', 'react-dom', 'react/**'],
+      message: 'The competition is plain TypeScript.',
+    },
+  ]),
   forbidImports('content', [
     forbidFolders(
-      ['simulation', 'render', 'input', 'audio', 'ui'],
+      ['simulation', 'competition', 'render', 'input', 'audio', 'ui'],
       'Content is data and depends on nothing.',
     ),
   ]),

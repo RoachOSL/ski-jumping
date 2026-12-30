@@ -25,13 +25,26 @@ export const pl: typeof en = {
   },
   mode: {
     title: 'Rodzaj skoku',
+    'free-jump': 'Skok solo',
     competition: 'Konkurs',
     training: 'Trening',
   },
   leaders: {
-    title: 'Czołówka konkursu',
+    title: 'Najlepsze skoki do pobicia',
+    round: 'Seria {{round}}: najlepsi do tej pory',
+    playerOpens: 'Otwierasz konkurs',
     toLead: 'Do prowadzenia około',
     points: '{{points}} pkt',
+  },
+  standings: {
+    afterRound: 'Wyniki po serii {{round}}',
+    final: 'Wyniki końcowe',
+    newCompetition: 'Nowy konkurs',
+    place: 'Miejsce',
+    athlete: 'Zawodnik',
+    country: 'Kraj',
+    jump: 'Skok {{round}}',
+    points: 'Punkty',
   },
   country: {
     AUT: 'Austria',

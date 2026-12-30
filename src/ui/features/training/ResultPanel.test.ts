@@ -11,6 +11,7 @@ const TO_THE_LEFT = { mean: -0.6, size: 0.6 }
 
 const explanation: JumpExplanation = {
   seed: 1,
+  windStart: 0,
   result: {
     distance: 100,
     exactDistance: 100,

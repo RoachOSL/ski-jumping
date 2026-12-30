@@ -16,7 +16,8 @@ import {
   type JumpSetup,
   type Perfection,
 } from './jump.ts'
-import { playJump, replayJump, TEST_PLAYERS } from './testPlayers.ts'
+import { playJump } from './computerPlayer.ts'
+import { replayJump, TEST_PLAYERS } from './testPlayers.ts'
 
 const hill = createHill(LARGE_HILL)
 const ALL_PERFECT: Perfection = {

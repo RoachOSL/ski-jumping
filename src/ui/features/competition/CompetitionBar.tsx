@@ -1,19 +1,21 @@
 import { Trans, useTranslation } from 'react-i18next'
 import { PLAYER } from '@/content/competition.ts'
 import type { JumpResult } from '@/simulation/jump/jump.ts'
-import type { CompetitionScore } from './competitionScore.ts'
+import type { JumpScore } from '@/competition/scoreJump.ts'
 import { Country } from './Country.tsx'
 import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
 
 type CompetitionBarProps = {
   result: Pick<JumpResult, 'distance' | 'landingStyle'>
-  score: CompetitionScore
+  score: JumpScore
+  place: number
   isRecord: boolean
 }
 
 export function CompetitionBar({
   result,
   score,
+  place,
   isRecord,
 }: CompetitionBarProps) {
   const { t } = useTranslation()
@@ -28,7 +30,7 @@ export function CompetitionBar({
           {isRecord && <Tag text={t('result.record')} />}
         </div>
       )}
-      <JumperRow result={result} place={score.place} />
+      <JumperRow result={result} place={place} />
       <PointsRow score={score} />
     </div>
   )
@@ -80,7 +82,7 @@ function JumperRow({
   )
 }
 
-function PointsRow({ score }: { score: CompetitionScore }) {
+function PointsRow({ score }: { score: JumpScore }) {
   const { t, i18n } = useTranslation()
   const format = createOneDecimalFormat(i18n.language)
   const signedFormat = createOneDecimalFormat(i18n.language, {

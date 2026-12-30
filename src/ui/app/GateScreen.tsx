@@ -9,13 +9,16 @@ import {
 } from '@/ui/features/settings/JumpSettings.tsx'
 import { JumpModeSwitch, type JumpMode } from './JumpModeSwitch.tsx'
 import { JumpTuningPanel } from '@/ui/features/settings/JumpTuningPanel.tsx'
-import { LeadersPanel } from '@/ui/features/competition/LeadersPanel.tsx'
+import type { Competition } from '@/competition/competition.ts'
+import { CompetitionLeaders } from '@/ui/features/competition/CompetitionLeaders.tsx'
+import { FreeJumpLeaders } from '@/ui/features/competition/FreeJumpLeaders.tsx'
 
 type GateScreenProps = {
   mode: JumpMode
   jumps: BestJump[]
   windId: WindSetting['id']
-  competitionHeadwind: number
+  freeJumpHeadwind: number
+  competition: Competition | null
   aids: JumpAids
   onModeChange: (mode: JumpMode) => void
   onWindChange: (windId: WindSetting['id']) => void
@@ -26,7 +29,8 @@ export function GateScreen({
   mode,
   jumps,
   windId,
-  competitionHeadwind,
+  freeJumpHeadwind,
+  competition,
   aids,
   onModeChange,
   onWindChange,
@@ -38,7 +42,7 @@ export function GateScreen({
   return (
     <>
       <JumpModeSwitch mode={mode} onChange={onModeChange} />
-      {isTraining ? (
+      {isTraining && (
         <>
           <BestJumpsPanel jumps={jumps} />
           <JumpSettings
@@ -48,8 +52,12 @@ export function GateScreen({
             onAidsChange={onAidsChange}
           />
         </>
-      ) : (
-        <LeadersPanel averageHeadwind={competitionHeadwind} />
+      )}
+      {mode === 'free-jump' && (
+        <FreeJumpLeaders averageHeadwind={freeJumpHeadwind} />
+      )}
+      {mode === 'competition' && competition && (
+        <CompetitionLeaders competition={competition} />
       )}
       <p className="pointer-events-none absolute bottom-6 left-1/2 m-0 grid h-19 -translate-x-1/2 place-items-center bg-primary px-10 text-2xl font-extrabold whitespace-nowrap text-primary-foreground">
         {t('hint.gate')}

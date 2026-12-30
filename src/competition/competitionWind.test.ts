@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
-import { COMPETITION_DAY_CHANCES } from '@/content/competitionWind.ts'
-import type { WindDay } from '@/content/wind.ts'
-import { createRandom } from '@/simulation/random.ts'
+import { COMPETITION_DAY_CHANCES } from '../content/competitionWind.ts'
+import type { WindDay } from '../content/wind.ts'
+import { createRandom } from '../simulation/random.ts'
 import { drawCompetitionWind } from './competitionWind.ts'
 
 const DRAWN_DAYS: { drawn: number; id: WindDay['id'] }[] = [

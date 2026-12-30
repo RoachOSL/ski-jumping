@@ -1,0 +1,61 @@
+import { ROUND_COUNT } from '../content/competition.ts'
+import { TUNING } from '../content/tuning.ts'
+import type { PlayerSkill } from '../simulation/jump/computerPlayer.ts'
+import {
+  addJump,
+  createCompetition,
+  findNextJump,
+  playComputerJump,
+  playRivals,
+  rankAthletes,
+  type Competition,
+} from './competition.ts'
+
+export function playCompetition(
+  seed: number,
+  playerSkill: PlayerSkill,
+): Competition {
+  let competition = createCompetition(seed)
+  for (let round = 1; round <= ROUND_COUNT; round++) {
+    competition = playRivals(competition, round, TUNING)
+    const next = findNextJump(competition)
+    if (next) {
+      competition = addJump(
+        competition,
+        playComputerJump(next.start, playerSkill, TUNING),
+      )
+    }
+    competition = playRivals(competition, round, TUNING)
+  }
+  return competition
+}
+
+export type PlacesOfAthlete = {
+  name: string
+  winShare: number
+  podiumShare: number
+  averagePlace: number
+}
+
+const LAST_PODIUM_PLACE = 3
+
+export function summarizePlaces(
+  competitions: Competition[],
+): PlacesOfAthlete[] {
+  const places = new Map<string, number[]>()
+  for (const competition of competitions) {
+    for (const { athlete, place } of rankAthletes(competition)) {
+      const own = places.get(athlete.name) ?? []
+      own.push(place)
+      places.set(athlete.name, own)
+    }
+  }
+  const shareOf = (own: number[], lastPlace: number) =>
+    own.filter((place) => place <= lastPlace).length / competitions.length
+  return [...places].map(([name, own]) => ({
+    name,
+    winShare: shareOf(own, 1),
+    podiumShare: shareOf(own, LAST_PODIUM_PLACE),
+    averagePlace: own.reduce((sum, place) => sum + place, 0) / own.length,
+  }))
+}

@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { HOVER_GLOW } from '@/ui/shared/Button.tsx'
 
-export type JumpMode = 'competition' | 'training'
+export type JumpMode = 'free-jump' | 'competition' | 'training'
 
-const MODES: JumpMode[] = ['competition', 'training']
+const MODES: JumpMode[] = ['free-jump', 'competition', 'training']
 
 type JumpModeSwitchProps = {
   mode: JumpMode

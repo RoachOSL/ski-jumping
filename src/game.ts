@@ -2,7 +2,7 @@ import { CAMERA_SETTINGS } from './content/camera.ts'
 import { LARGE_HILL } from './content/hill.ts'
 import { CONTROL_SETTINGS, type ControlSettings } from './content/controls.ts'
 import { TUNING, type Tuning } from './content/tuning.ts'
-import { CALM, type WindSetting } from './content/wind.ts'
+import { CALM } from './content/wind.ts'
 import { createMouseInput } from './input/mouse.ts'
 import { createGameScene } from './render/scene.ts'
 import type { JumperFrame } from './render/jumperView.ts'
@@ -11,6 +11,7 @@ import {
   explainJump,
   type JumpExplanation,
 } from './simulation/jump/explainJump.ts'
+import type { JumpStart } from './competition/competition.ts'
 import { createHill } from './simulation/jump/hill.ts'
 import { mix } from './simulation/exactMath.ts'
 import { isRiding, type JumpState, type Phase } from './simulation/jump/jump.ts'
@@ -34,7 +35,7 @@ export type JumpParameters = Readonly<{
 }>
 
 export type Game = {
-  startJump: (wind: WindSetting, seed: number) => void
+  startJump: (start: JumpStart) => void
   pause: () => void
   showRecord: (distance: number | null) => void
   showClickMark: (x: number | null) => void
@@ -67,8 +68,8 @@ export function createGame(
   const before = createFrame()
   const drawn = createFrame()
 
-  function startJump(wind: WindSetting, seed: number) {
-    jump = createRecordedJump({ hill, tuning: TUNING, wind, seed })
+  function startJump(start: JumpStart) {
+    jump = createRecordedJump({ hill, tuning: TUNING, ...start })
     mouse.resetSteering()
     phase = jump.state.phase
     mouse.release()

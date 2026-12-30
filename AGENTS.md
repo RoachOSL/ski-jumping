@@ -28,7 +28,8 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 
 ## Layout
 
-- `src/simulation` calculates the jump without Three.js, React or the browser. It has the folders `jump`, `wind` and `scoring` (the judges and the points); `exactMath.ts` and `random.ts`, which all of them use, lie next to them. In `jump`, `jump.ts` is the jump itself, `explainJump.ts` replays the recorded commands with one part made perfect at a time, `testPlayers.ts` plays without a person, and `balance.ts` holds the lengths those players must reach, for the tests and `npm run simulate` alike.
+- `src/simulation` calculates the jump without Three.js, React or the browser. It has the folders `jump`, `wind` and `scoring` (the judges and the points); `exactMath.ts` and `random.ts`, which all of them use, lie next to them. In `jump`, `jump.ts` is the jump itself, `explainJump.ts` replays the recorded commands with one part made perfect at a time, `computerPlayer.ts` plays a jump without a person, `testPlayers.ts` holds the skills of the players used in tests, and `balance.ts` holds the lengths those players must reach, for the tests and `npm run simulate` alike.
+- `src/competition` runs a competition: who jumps when, the jumps of the rivals, the wind and the judges that all share, and the ranking. It joins `content` with `simulation` and shows nothing. `competitionBalance.ts` plays whole competitions to measure who wins, for the tests and `npm run simulate`.
 - `src/content` holds the data: the hill, the wind, every number of the simulation (`tuning.ts`), the camera and the controls.
 - `src/render`, `src/input` and `src/ui` are the scene, the mouse and the menus. `src/game.ts` joins them and owns the loop. ESLint reports an import that breaks these borders. `src/test` holds the helpers that only tests use.
 - `src/ui` has a folder for each part of the menus: `features/hud` (the gauges during the jump), `features/training` (the result of a training jump and the best jumps), `features/competition` and `features/settings`. `shared` holds what several of them use, and `app` joins them into the start screen and the game view. A feature never imports another feature, and ESLint reports it.
@@ -42,7 +43,7 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 
 - `npm run dev` starts the game. Only there is a "Camera" panel, on the start screen, that changes the camera while the game runs.
 - `npm run lint`, `npm run format:check`, `npm test`, `npm run build`; one test file: `npm test -- src/simulation/jump/jump.test.ts`
-- `npm run simulate` lets the test players make thousands of jumps and prints the lengths, in about 15 seconds.
+- `npm run simulate` lets the test players make thousands of jumps and prints the lengths and the places in whole competitions, in about 20 seconds.
 - `npm run e2e` builds the game and plays it in Edge. On a workstation it draws with the graphics card in two browsers at once; in CI (`CI` is set) it draws with the processor in one. Do not raise the number of browsers or force the software renderer locally: four of them kept the processor at 100% for a minute.
 
 ## How to verify a change
@@ -67,9 +68,11 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 - **Camera distance, height, angle and smoothing are values in one settings file** and can be changed while the game runs. The user chooses the final ones by playing.
 - **A new player reaches the first jump without any settings**, and the jump screen has no control that can break the hill.
 - **Easy to play, hard to master.** After every change of the physics or the controls, the test players must still jump the lengths given in the plan; a player who knows only the basics flies about 90 m on the K 120 hill, never 120 m.
-- **The gauge of the best flight position is shown only in training jumps.** In a normal jump it would make the game too easy. The mark of the last take-off click is a separate option, also only in training. A competition jump has no hints and no training help.
+- **The gauge of the best flight position is shown only in training jumps.** In a normal jump it would make the game too easy. The mark of the last take-off click is a separate option, also only in training. A free jump and a competition jump have no hints and no training help.
+- **There are three kinds of jumps.** Training has hints and its own wind setting. The free jump is one jump with marks, compared with a fixed list. The competition has two rounds against ten rivals, the second from the last place to the first. It waits while the player trains.
+- **The rivals jump in the same simulation as the player,** with the same wind, judges and points. Only their skill (`level` in `src/content/competition.ts`) decides how large their mistakes are. After a change of the physics or the levels, `npm run simulate` must still show a favourite who usually wins, but not always.
 - **Everything learned about real ski jumping goes to `docs/how-ski-jumping-works.md`, with its source, so that nobody searches for it again:** physics, styles of jumpers, hills, rules and curiosities, and results measured with our simulation, with the date and the `SIMULATION_VERSION`. Look there before searching the web and before changing the flight, and update its last section when the version changes.
-- **A change of `uprightLeanDegrees` or `flattestLeanDegrees` also changes the feel of the mouse, the telemark and the test players,** because the pull is a share of that range. Scale `pixelsForFullPull`, the `telemark…Share` values and the numbers in `testPlayers.ts` with it.
+- **A change of `uprightLeanDegrees` or `flattestLeanDegrees` also changes the feel of the mouse, the telemark and the test players,** because the pull is a share of that range. Scale `pixelsForFullPull`, the `telemark…Share` values, the numbers in `testPlayers.ts`, the pulls in `computerPlayer.ts` and the `aimSpread` values in `src/content/competition.ts` with it.
 - **The numbers of the simulation are plain values.** Which of them come from a source is in `docs/physics-sources.md`; all others may be tuned freely. Change that page together with a number it names.
 - **After the user has changed a `.blend` file by hand, that file is the source.** A script must not overwrite it.
 - The interface exists in Polish and English.
