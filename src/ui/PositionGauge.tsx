@@ -2,31 +2,37 @@ import { useImperativeHandle, useRef, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GaugeHandle } from './gaugeHandle.ts'
 import {
-  LEAN_TARGET_TOP,
   leanCorrection,
-  leanMarkerShare,
+  leanFieldBottom,
+  leanFieldTop,
+  leanShare,
 } from './leanGauge.ts'
 import { Panel } from './Panel.tsx'
 import { writeText } from './writeText.ts'
 
-const LEAN_FIELD = { insetBlock: `${LEAN_TARGET_TOP * 100}%` }
-
 export function PositionGauge({ ref }: { ref: Ref<GaugeHandle> }) {
   const { t } = useTranslation()
   const markerRef = useRef<HTMLDivElement>(null)
+  const fieldRef = useRef<HTMLDivElement>(null)
   const hintRef = useRef<HTMLSpanElement>(null)
 
   useImperativeHandle(ref, () => ({
     update({ lean, bestLean, landingPressTime }) {
-      const markerShare = leanMarkerShare(lean - bestLean)
       if (markerRef.current) {
-        markerRef.current.style.top = `${markerShare * 100}%`
+        markerRef.current.style.top = `${leanShare(lean) * 100}%`
+      }
+      const correction = leanCorrection(lean, bestLean)
+      if (fieldRef.current) {
+        fieldRef.current.style.top = `${leanFieldTop(bestLean) * 100}%`
+        fieldRef.current.style.bottom = `${(1 - leanFieldBottom(bestLean)) * 100}%`
+        fieldRef.current.toggleAttribute(
+          'data-active',
+          correction === 'holdPosition',
+        )
       }
       writeText(
         hintRef.current,
-        landingPressTime === null
-          ? t(`hud.${leanCorrection(markerShare)}`)
-          : '',
+        landingPressTime === null ? t(`hud.${correction}`) : '',
       )
     },
   }))
@@ -40,8 +46,8 @@ export function PositionGauge({ ref }: { ref: Ref<GaugeHandle> }) {
         aria-label={t('hud.position')}
       >
         <div
-          className="absolute inset-x-0 bg-gauge-target"
-          style={LEAN_FIELD}
+          ref={fieldRef}
+          className="absolute inset-x-0 bg-gauge-target data-active:bg-gauge-target-active data-active:shadow-[0_0_12px_var(--color-gauge-target-active)] transition-[background-color,box-shadow] duration-300 motion-reduce:transition-none"
         />
         <div
           ref={markerRef}
