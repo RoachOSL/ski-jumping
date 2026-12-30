@@ -89,7 +89,7 @@ export type Jump = {
   advance: (command: Command) => void
 }
 
-export function isRiding(phase: Phase): boolean {
+export function isRiding(phase: Phase): phase is 'inrun' | 'flight' {
   return phase === 'inrun' || phase === 'flight'
 }
 
@@ -99,6 +99,10 @@ export function timeSincePush({
   takeOffPressTime,
 }: Pick<JumpState, 'time' | 'edgeTime' | 'takeOffPressTime'>): number {
   return Math.max(0, time - Math.max(edgeTime, takeOffPressTime ?? edgeTime))
+}
+
+export function scoredDistance(exactDistance: number): number {
+  return Math.floor(exactDistance * 2) / 2
 }
 
 export function leanLimits(tuning: Tuning) {
@@ -501,7 +505,7 @@ export function createJump(setup: JumpSetup): Jump {
 
     state.result = {
       exactDistance,
-      distance: Math.floor(exactDistance * 2) / 2,
+      distance: scoredDistance(exactDistance),
       landingStyle: fallCause ? 'fall' : judgeLanding(),
       fallCause,
       impactSpeed,

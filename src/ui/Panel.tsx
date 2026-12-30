@@ -9,5 +9,10 @@ export function Panel({
   className = '',
   ...props
 }: PanelProps) {
-  return <Element {...props} className={`bg-background ${className}`} />
+  return (
+    <Element
+      {...props}
+      className={`bg-panel backdrop-blur-[9px] ${className}`}
+    />
+  )
 }

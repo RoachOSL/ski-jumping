@@ -1,35 +1,47 @@
 import { expect, test } from 'vitest'
-import { STRONG_WIND } from '../content/wind.ts'
-import { TUNING } from '../content/tuning.ts'
 import { DEGREE } from '../simulation/exactMath.ts'
-import { leanCorrection, leanMarkerShare } from './leanGauge.ts'
+import {
+  leanCorrection,
+  leanFieldBottom,
+  leanFieldTop,
+  leanShare,
+} from './leanGauge.ts'
 
-const errorAfterTakeOff =
-  (TUNING.uprightLeanDegrees - TUNING.earlyBestLeanDegrees) * DEGREE
-
-test('the marker stands in the middle at the best lean', () => {
-  expect(leanMarkerShare(0)).toBe(0.5)
+test('the marker shows the lean from the upright top to the flattest bottom', () => {
+  expect(leanShare(46 * DEGREE)).toBeCloseTo(0)
+  expect(leanShare(33 * DEGREE)).toBeCloseTo(0.5)
+  expect(leanShare(20 * DEGREE)).toBeCloseTo(1)
 })
 
-test('the marker answers the first movement after the take-off, also in the strongest gust', () => {
-  const strongestGust = STRONG_WIND.headwind + STRONG_WIND.gustStrength
-  const shift = -TUNING.headwindLeanShiftDegrees * strongestGust * DEGREE
-  for (const error of [errorAfterTakeOff, errorAfterTakeOff + shift]) {
-    const moved = leanMarkerShare(error - 2 * DEGREE) - leanMarkerShare(error)
-
-    expect(moved).toBeGreaterThan(0.015)
-  }
+test('the marker stays on the bar beyond both ends of the scale', () => {
+  expect(leanShare(60 * DEGREE)).toBeCloseTo(0)
+  expect(leanShare(5 * DEGREE)).toBeCloseTo(1)
 })
 
-test('the marker is above the middle when too upright and below when too flat', () => {
-  expect(leanMarkerShare(5 * DEGREE)).toBeLessThan(0.35)
-  expect(leanMarkerShare(-5 * DEGREE)).toBeGreaterThan(0.65)
-  expect(leanMarkerShare(90 * DEGREE)).toBe(0)
-  expect(leanMarkerShare(-90 * DEGREE)).toBe(1)
+test('the marker moves evenly along the bar', () => {
+  const nearUpright = leanShare(44 * DEGREE) - leanShare(46 * DEGREE)
+  const nearFlat = leanShare(22 * DEGREE) - leanShare(24 * DEGREE)
+
+  expect(nearUpright).toBeCloseTo(0.0769, 4)
+  expect(nearFlat).toBeCloseTo(0.0769, 4)
+  expect(nearUpright).toBeCloseTo(nearFlat)
 })
 
-test('the training cue points back to the target from either side', () => {
-  expect(leanCorrection(leanMarkerShare(3 * DEGREE))).toBe('pullBack')
-  expect(leanCorrection(leanMarkerShare(-3 * DEGREE))).toBe('pushForward')
-  expect(leanCorrection(leanMarkerShare(DEGREE))).toBe('holdPosition')
+test('the field moves with the best lean while the marker stands still', () => {
+  expect(leanFieldTop(25 * DEGREE)).toBeCloseTo(0.7308, 4)
+  expect(leanFieldBottom(25 * DEGREE)).toBeCloseTo(0.8846, 4)
+  expect(leanFieldTop(38 * DEGREE)).toBeCloseTo(0.2308, 4)
+  expect(leanFieldBottom(38 * DEGREE)).toBeCloseTo(0.3846, 4)
+})
+
+test('the field stays on the bar at the flattest best lean', () => {
+  expect(leanFieldTop(19 * DEGREE)).toBeCloseTo(0.9615, 4)
+  expect(leanFieldBottom(19 * DEGREE)).toBeCloseTo(1)
+})
+
+test('the cue points back to the best lean from either side', () => {
+  expect(leanCorrection(28 * DEGREE, 25 * DEGREE)).toBe('pullBack')
+  expect(leanCorrection(22 * DEGREE, 25 * DEGREE)).toBe('pushForward')
+  expect(leanCorrection(26 * DEGREE, 25 * DEGREE)).toBe('holdPosition')
+  expect(leanCorrection(28 * DEGREE, 38 * DEGREE)).toBe('pushForward')
 })

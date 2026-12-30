@@ -1,5 +1,6 @@
 export const en = {
   title: 'Ski jumping',
+  otherLanguage: 'PL',
   switchLanguage: 'PL – przełącz na polski',
   smallScreen: {
     title: 'The game needs a larger window',
@@ -12,21 +13,21 @@ export const en = {
   },
   hint: {
     gate: 'Click to leave the bar',
-    inrun:
-      'Counter the shaking of the skis, it slows you down. Click on the red line and pull the mouse back',
-    flight:
-      'Pull the mouse to open the skis. Before the ground push it and click',
-    trainingFlight:
-      'Pull the mouse, keep the marker in the bright field. Before the ground push it and click',
+    inrun: 'Click on the red line and pull the mouse towards you',
+    flight: 'Before the ground push the mouse and click',
   },
-  training: 'Training: show the flight position',
-  clickMark: 'Click mark: show it on the inrun',
+  bestJumps: {
+    title: 'Your best jumps',
+    empty: 'Your jumps will appear here.',
+  },
+  trainingTitle: 'Training',
+  training: 'Show the flight position',
+  clickMark: 'Click mark on the inrun',
   takeOffStrip: {
     title: 'Where you clicked',
     edge: 'edge',
     you: 'you',
   },
-  jumpSettings: 'Jump settings',
   windPreset: 'Wind preset',
   paused: 'Paused – click to go on',
   hud: {
@@ -71,7 +72,6 @@ export const en = {
       'late-landing': 'You clicked too late, just above the ground',
       'hard-landing': 'You hit the ground too hard',
     },
-    takeOff: 'Take-off',
     early: '{{milliseconds}} ms too early, {{metres}} m before the edge',
     late: 'overshot the edge by {{metres}} m, {{milliseconds}} ms too late',
     onTime: 'on the edge',
@@ -143,10 +143,14 @@ export const en = {
     copy: 'Copy the values',
   },
   graph: {
-    title: 'Height above the slope',
+    title: 'The jump from the side',
     yours: 'Your jump',
-    best: 'A very good jump',
-    point: '{{distance}} m: {{height}} m above the slope',
+    best: 'A very good jump in this wind',
+    kPoint: 'K-point',
+    hillSize: 'hill size',
+    heights: 'Height above the slope',
+    distance: 'Distance',
+    landed: 'landed',
   },
 }
 

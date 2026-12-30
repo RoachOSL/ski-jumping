@@ -2,6 +2,7 @@ import type { en, enTuning } from './en.ts'
 
 export const pl: typeof en = {
   title: 'Skoki narciarskie',
+  otherLanguage: 'EN',
   switchLanguage: 'EN – switch to English',
   smallScreen: {
     title: 'Gra potrzebuje większego okna',
@@ -14,21 +15,21 @@ export const pl: typeof en = {
   },
   hint: {
     gate: 'Kliknij, aby ruszyć z belki',
-    inrun:
-      'Kontruj drżenie nart, bo zwalnia. Kliknij na czerwonej linii i pociągnij mysz do siebie',
-    flight:
-      'Pociągnij mysz, aby rozłożyć narty. Przed ziemią popchnij ją i kliknij',
-    trainingFlight:
-      'Pociągnij mysz i trzymaj znacznik w jasnym polu. Przed ziemią popchnij ją i kliknij',
+    inrun: 'Kliknij na czerwonej linii i pociągnij mysz do siebie',
+    flight: 'Przed ziemią popchnij mysz i kliknij',
   },
-  training: 'Trening: pokaż pozycję w locie',
-  clickMark: 'Ślad kliknięcia: pokaż na rozbiegu',
+  bestJumps: {
+    title: 'Twoje najlepsze skoki',
+    empty: 'Tu pojawią się Twoje skoki.',
+  },
+  trainingTitle: 'Trening',
+  training: 'Pokaż pozycję w locie',
+  clickMark: 'Ślad kliknięcia na rozbiegu',
   takeOffStrip: {
     title: 'Gdzie było kliknięcie',
     edge: 'próg',
     you: 'ty',
   },
-  jumpSettings: 'Ustawienia skoku',
   windPreset: 'Tryb wiatru',
   paused: 'Pauza – kliknij, aby grać dalej',
   hud: {
@@ -73,7 +74,6 @@ export const pl: typeof en = {
       'late-landing': 'Kliknięcie za późno, tuż nad ziemią',
       'hard-landing': 'Zbyt mocne uderzenie o ziemię',
     },
-    takeOff: 'Wybicie',
     early: '{{milliseconds}} ms za wcześnie, {{metres}} m przed progiem',
     late: 'próg przestrzelony o {{metres}} m, {{milliseconds}} ms za późno',
     onTime: 'idealnie na progu',
@@ -145,10 +145,14 @@ export const pl: typeof en = {
     copy: 'Skopiuj wartości',
   },
   graph: {
-    title: 'Wysokość nad zeskokiem',
+    title: 'Skok z boku',
     yours: 'Twój skok',
-    best: 'Bardzo dobry skok',
-    point: '{{distance}} m: {{height}} m nad zeskokiem',
+    best: 'Bardzo dobry skok przy tym wietrze',
+    kPoint: 'punkt K',
+    hillSize: 'rozmiar skoczni',
+    heights: 'Wysokość nad zeskokiem',
+    distance: 'Odległość',
+    landed: 'po lądowaniu',
   },
 }
 

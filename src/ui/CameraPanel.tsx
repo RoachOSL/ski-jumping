@@ -51,10 +51,10 @@ export function CameraPanel() {
   }
 
   return (
-    <Panel as="details" className="rounded-[10px] px-4 py-2.5 text-sm/normal">
+    <Panel as="details" className="px-4 py-2.5 text-sm/normal">
       <summary className="cursor-pointer">{t('camera.title')}</summary>
       {VIEWS.map((view) => (
-        <fieldset key={view} className="my-2 rounded-lg border border-border">
+        <fieldset key={view} className="my-2 border border-border">
           <legend>{t(`camera.view.${view}`)}</legend>
           {FIELDS.map((field) => (
             <SettingsSlider

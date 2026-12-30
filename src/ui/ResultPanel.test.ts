@@ -137,3 +137,24 @@ test('shows no tip when the loss in flight is small', async () => {
     'of the flight you',
   )
 })
+
+test('rounds the very good jump down to half a metre like the own one', async () => {
+  const panel = await renderPanel('en', {
+    ...explanation,
+    bestPath: [
+      { distance: 0, height: 3 },
+      { distance: 139.4, height: 0 },
+    ],
+  })
+
+  expect(panel).toContain('139.0 m')
+  expect(panel).not.toContain('139.4 m')
+})
+
+test('lists the heights of both jumps for a screen reader', async () => {
+  const panel = await renderPanel('en')
+
+  expect(panel).toContain(
+    '<th scope="row">40 m</th><td>1.8 m</td><td>1.9 m</td>',
+  )
+})
