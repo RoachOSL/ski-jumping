@@ -11,6 +11,7 @@
   --color-primary-foreground: #ffffff;
   --color-highlight: #accfe2;
   --color-ring: var(--color-foreground);
+  --color-glow: rgb(31 118 176 / 35%);
   --color-overlay: rgb(13 47 69 / 65%);
   --color-graph-yours: var(--color-primary);
   --color-graph-best: var(--color-foreground);
@@ -54,6 +55,11 @@
     rgb(188 216 230 / 90%),
     rgb(236 236 236 / 90%)
   );
+}
+
+@utility glow {
+  filter: brightness(1.08);
+  box-shadow: 0 0 0.5rem var(--color-glow);
 }
 
 @layer base {

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { HOVER_GLOW } from './Button.tsx'
 
 export type JumpMode = 'competition' | 'training'
 
@@ -28,7 +29,7 @@ export function JumpModeSwitch({ mode, onChange }: JumpModeSwitchProps) {
               onChange(option)
             }
           }}
-          className="cursor-pointer border-0 bg-transparent px-5 text-lg font-bold text-foreground hover:bg-highlight aria-pressed:bg-primary aria-pressed:text-primary-foreground forced-colors:aria-pressed:underline focus-visible:outline-3 focus-visible:outline-ring"
+          className={`cursor-pointer border-0 bg-transparent px-5 text-lg font-bold text-foreground hover:bg-background/60 aria-pressed:bg-primary aria-pressed:text-primary-foreground forced-colors:aria-pressed:underline focus-visible:outline-3 focus-visible:outline-ring ${HOVER_GLOW}`}
         >
           {t(`mode.${option}`)}
         </button>

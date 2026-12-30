@@ -5,6 +5,7 @@ import { Button } from './Button.tsx'
 import { CompetitionBar } from './CompetitionBar.tsx'
 import { scoreCompetitionJump } from './competitionScore.ts'
 import { JudgesMarks } from './JudgesMarks.tsx'
+import { NEXT_KEY } from './useGameKey.ts'
 
 type CompetitionResultProps = {
   explanation: JumpExplanation
@@ -39,11 +40,30 @@ export function CompetitionResult({
       <Button
         ref={nextRef}
         variant="primary"
-        className="absolute right-6 bottom-6 h-45 w-68.5 text-[1.625rem]"
+        className="group absolute right-6 bottom-6 flex h-45 w-61 flex-col items-center justify-center gap-2.5 text-[1.625rem]/tight"
         onClick={onNext}
       >
+        <NextArrow />
         {t('competitionResult.next')}
+        <kbd
+          aria-hidden="true"
+          className="border-2 px-3 py-0.5 text-base/tight font-semibold [font-family:inherit]"
+        >
+          {NEXT_KEY}
+        </kbd>
       </Button>
     </section>
+  )
+}
+
+function NextArrow() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 40"
+      className="h-10 w-6 fill-none stroke-current stroke-6 transition duration-150 motion-reduce:transition-none group-hover:translate-x-1"
+    >
+      <path d="M3 3L20 20L3 37" />
+    </svg>
   )
 }

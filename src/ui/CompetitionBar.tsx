@@ -23,7 +23,7 @@ export function CompetitionBar({
   const hasTags = hasFall || isRecord
 
   return (
-    <div className="absolute bottom-6 left-6 grid w-[78.375rem] gap-1">
+    <div className="absolute right-68 bottom-6 left-6 grid gap-1">
       {hasTags && (
         <div className="flex gap-1">
           {hasFall && <Tag text={t('result.landing.fall')} />}
