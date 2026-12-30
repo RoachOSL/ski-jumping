@@ -2,8 +2,8 @@ import { createInstance } from 'i18next'
 import { createElement, type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
-import { en } from './i18n/en.ts'
-import { pl } from './i18n/pl.ts'
+import { en } from '../ui/i18n/en.ts'
+import { pl } from '../ui/i18n/pl.ts'
 
 export async function renderInLanguage(
   language: 'en' | 'pl',

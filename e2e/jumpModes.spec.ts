@@ -100,7 +100,7 @@ test('a fall in a competition is shown with the marks of the judges', async ({
   await expect(result).toBeVisible({ timeout: 60_000 })
   await expect(result.getByText('Fall', { exact: true })).toBeVisible()
   await expect(
-    page.getByRole('list', { name: 'Judges’ marks' }).getByRole('listitem'),
+    result.getByRole('list', { name: 'Judges’ marks' }).getByRole('listitem'),
   ).toHaveCount(5)
 })
 

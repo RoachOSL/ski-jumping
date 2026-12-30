@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { expect, test } from 'vitest'
 import type { JudgedMark } from '../simulation/scoring.ts'
-import { renderInLanguage } from './renderInLanguage.ts'
+import { renderInLanguage } from '../test/renderInLanguage.ts'
 import { JudgesMarks } from './JudgesMarks.tsx'
 
 const MARKS: JudgedMark[] = [
@@ -38,7 +38,7 @@ test('says which marks do not count', async () => {
 
 test('shows a judge from each country', async () => {
   const markup = await renderMarks('en')
-  const names = [...markup.matchAll(/role="img" aria-label="(\w+)"/g)]
+  const names = [...markup.matchAll(/aria-label="(\w+)"/g)]
 
   expect(names.map(([, name]) => name)).toEqual(COUNTRIES)
 })

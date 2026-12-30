@@ -2,7 +2,7 @@ import { createElement } from 'react'
 import { expect, test } from 'vitest'
 import { DEGREE } from '../simulation/exactMath.ts'
 import type { JumpExplanation } from '../simulation/explainJump.ts'
-import { renderInLanguage } from './renderInLanguage.ts'
+import { renderInLanguage } from '../test/renderInLanguage.ts'
 import { ResultPanel } from './ResultPanel.tsx'
 
 const STEADY = { mean: 0, size: 0 }

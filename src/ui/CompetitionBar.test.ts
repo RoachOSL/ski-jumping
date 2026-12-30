@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import type { JumpResult } from '../simulation/jump.ts'
 import type { CompetitionScore } from './competitionScore.ts'
 import { CompetitionBar } from './CompetitionBar.tsx'
-import { renderInLanguage } from './renderInLanguage.ts'
+import { renderInLanguage } from '../test/renderInLanguage.ts'
 
 const RESULT: Pick<JumpResult, 'distance' | 'landingStyle'> = {
   distance: 128.5,
@@ -41,36 +41,39 @@ test.each([
   },
 )
 
+const TAGS = ['Fall', 'New longest jump']
+
 test.each([
   {
     name: 'a landed jump without a record',
     landingStyle: 'telemark',
     isRecord: false,
-    flags: [false, false],
+    tags: [],
   },
   {
     name: 'a record',
     landingStyle: 'telemark',
     isRecord: true,
-    flags: [false, true],
+    tags: ['New longest jump'],
   },
   {
     name: 'a fall',
     landingStyle: 'fall',
     isRecord: false,
-    flags: [true, false],
+    tags: ['Fall'],
   },
-] as const)('$name', async ({ landingStyle, isRecord, flags }) => {
-  const bar = await renderInLanguage(
-    'en',
-    createElement(CompetitionBar, {
-      result: { ...RESULT, landingStyle },
-      score: SCORE,
-      isRecord,
-    }),
-  )
+] as const)(
+  '$name shows the tags $tags',
+  async ({ landingStyle, isRecord, tags }) => {
+    const bar = await renderInLanguage(
+      'en',
+      createElement(CompetitionBar, {
+        result: { ...RESULT, landingStyle },
+        score: SCORE,
+        isRecord,
+      }),
+    )
 
-  expect([bar.includes('Fall'), bar.includes('New longest jump')]).toEqual(
-    flags,
-  )
-})
+    expect(TAGS.filter((tag) => bar.includes(tag))).toEqual(tags)
+  },
+)

@@ -5,7 +5,6 @@ import type { CompetitionScore } from './competitionScore.ts'
 import { Country } from './Country.tsx'
 import { createOneDecimalFormat } from './oneDecimalFormat.ts'
 
-const TITLE_ID = 'result-title'
 const NO_WIND_POINTS = '–'
 
 type CompetitionBarProps = {
@@ -24,22 +23,16 @@ export function CompetitionBar({
   const hasTags = hasFall || isRecord
 
   return (
-    <section
-      aria-labelledby={TITLE_ID}
-      className="absolute bottom-6 left-6 grid w-[78.375rem] gap-1"
-    >
-      <h2 id={TITLE_ID} className="sr-only">
-        {t('result.title')}
-      </h2>
+    <div className="absolute bottom-6 left-6 grid w-[78.375rem] gap-1">
       {hasTags && (
         <div className="flex gap-1">
           {hasFall && <Tag text={t('result.landing.fall')} />}
           {isRecord && <Tag text={t('result.record')} />}
         </div>
       )}
-      <UpperRow result={result} place={score.place} />
-      <LowerRow score={score} />
-    </section>
+      <JumperRow result={result} place={score.place} />
+      <PointsRow score={score} />
+    </div>
   )
 }
 
@@ -51,7 +44,7 @@ function Tag({ text }: { text: string }) {
   )
 }
 
-function UpperRow({
+function JumperRow({
   result,
   place,
 }: {
@@ -89,7 +82,7 @@ function UpperRow({
   )
 }
 
-function LowerRow({ score }: { score: CompetitionScore }) {
+function PointsRow({ score }: { score: CompetitionScore }) {
   const { t, i18n } = useTranslation()
   const format = createOneDecimalFormat(i18n.language)
 

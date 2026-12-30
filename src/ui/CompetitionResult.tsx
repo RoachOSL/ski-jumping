@@ -26,7 +26,10 @@ export function CompetitionResult({
   }, [])
 
   return (
-    <>
+    <section aria-labelledby="result-title" className="absolute inset-0">
+      <h2 id="result-title" className="sr-only">
+        {t('result.title')}
+      </h2>
       <CompetitionBar result={result} score={score} isRecord={isRecord} />
       <JudgesMarks marks={score.marks} />
       <Button
@@ -37,6 +40,6 @@ export function CompetitionResult({
       >
         {t('competitionResult.next')}
       </Button>
-    </>
+    </section>
   )
 }
