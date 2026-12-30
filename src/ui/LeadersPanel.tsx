@@ -45,7 +45,7 @@ export function LeadersPanel() {
           <RankedRow
             key={name}
             rank={index + 1}
-            columns="grid-cols-[3.5rem_1fr_auto_5.5rem_5.5rem]"
+            columns="grid-cols-[3.5rem_1fr_5.75rem_5.5rem_5.5rem]"
           >
             <span className="px-3.5">{name}</span>
             <Country code={country} />
