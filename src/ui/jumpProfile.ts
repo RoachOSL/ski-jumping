@@ -13,7 +13,7 @@ const SNOW_STEP = 2
 const SNOW_MARGIN = 2000
 const SHORTEST_FAR_DISTANCE = 150
 const FAR_DISTANCE_MARGIN = 10
-const TENTH = 10
+const STEPS_PER_UNIT = 10
 
 type Scale = { hill: Hill; farX: number; scaleX: number; scaleY: number }
 
@@ -85,5 +85,5 @@ function snowOutline(scale: Scale): string {
 }
 
 function round(value: number): number {
-  return Math.round(value * TENTH) / TENTH
+  return Math.round(value * STEPS_PER_UNIT) / STEPS_PER_UNIT
 }

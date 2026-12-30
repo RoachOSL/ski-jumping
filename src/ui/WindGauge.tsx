@@ -4,12 +4,12 @@ import { windSpeed } from '../simulation/wind.ts'
 import type { GaugeHandle } from './gaugeHandle.ts'
 import { createOneDecimalFormat } from './oneDecimalFormat.ts'
 import {
-  flagAngle,
-  flagLength,
+  needleAngle,
+  needleLength,
   isStrongWind,
   windKind,
   type WindKind,
-} from './windFlag.ts'
+} from './windGauge.ts'
 import { writeText } from './writeText.ts'
 
 const TICK_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315]
@@ -36,11 +36,14 @@ function drawNeedle(
     needle.setAttribute('d', '')
     return
   }
-  const strength = flagLength(headwind, crosswind)
+  const strength = needleLength(headwind, crosswind)
   const length = NEEDLE_BASE_LENGTH + NEEDLE_LENGTH_GROWTH * strength
   const halfWidth = NEEDLE_BASE_HALF_WIDTH + NEEDLE_HALF_WIDTH_GROWTH * strength
   needle.setAttribute('d', `M${-halfWidth} 0L0 ${-length}L${halfWidth} 0Z`)
-  needle.setAttribute('transform', `rotate(${flagAngle(headwind, crosswind)})`)
+  needle.setAttribute(
+    'transform',
+    `rotate(${needleAngle(headwind, crosswind)})`,
+  )
 }
 
 export function WindGauge({ ref }: { ref: Ref<GaugeHandle> }) {

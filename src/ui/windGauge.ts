@@ -5,7 +5,7 @@ export type WindKind =
   'calm' | 'headwind' | 'tailwind' | 'fromLeft' | 'fromRight'
 
 const WEAKEST_NAMED_WIND = 0.2
-const WIND_FOR_FULL_FLAG = 4
+const WIND_FOR_FULL_NEEDLE = 4
 const STRONG_WIND_SPEED = 2
 
 export function windKind(headwind: number, crosswind: number): WindKind {
@@ -18,15 +18,15 @@ export function windKind(headwind: number, crosswind: number): WindKind {
   return headwind > 0 ? 'headwind' : 'tailwind'
 }
 
-export function flagAngle(headwind: number, crosswind: number): number {
+export function needleAngle(headwind: number, crosswind: number): number {
   return Math.atan2(crosswind, -headwind) / DEGREE
 }
 
-export function flagLength(headwind: number, crosswind: number): number {
+export function needleLength(headwind: number, crosswind: number): number {
   if (windKind(headwind, crosswind) === 'calm') {
     return 0
   }
-  return Math.min(windSpeed(headwind, crosswind) / WIND_FOR_FULL_FLAG, 1)
+  return Math.min(windSpeed(headwind, crosswind) / WIND_FOR_FULL_NEEDLE, 1)
 }
 
 export function isStrongWind(headwind: number, crosswind: number): boolean {

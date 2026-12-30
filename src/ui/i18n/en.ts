@@ -72,7 +72,6 @@ export const en = {
       'late-landing': 'You clicked too late, just above the ground',
       'hard-landing': 'You hit the ground too hard',
     },
-    takeOff: 'Take-off',
     early: '{{milliseconds}} ms too early, {{metres}} m before the edge',
     late: 'overshot the edge by {{metres}} m, {{milliseconds}} ms too late',
     onTime: 'on the edge',

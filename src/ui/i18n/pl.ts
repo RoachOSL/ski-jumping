@@ -74,7 +74,6 @@ export const pl: typeof en = {
       'late-landing': 'Kliknięcie za późno, tuż nad ziemią',
       'hard-landing': 'Zbyt mocne uderzenie o ziemię',
     },
-    takeOff: 'Wybicie',
     early: '{{milliseconds}} ms za wcześnie, {{metres}} m przed progiem',
     late: 'próg przestrzelony o {{metres}} m, {{milliseconds}} ms za późno',
     onTime: 'idealnie na progu',

@@ -1,47 +1,52 @@
 import { expect, test } from 'vitest'
 import { STRONG_WIND } from '../content/wind.ts'
 import { windSpeed } from '../simulation/wind.ts'
-import { flagAngle, flagLength, isStrongWind, windKind } from './windFlag.ts'
+import {
+  needleAngle,
+  needleLength,
+  isStrongWind,
+  windKind,
+} from './windGauge.ts'
 
-test('a headwind blows the flag towards the player', () => {
-  expect(flagAngle(2, 0)).toBe(180)
+test('a headwind blows the needle towards the player', () => {
+  expect(needleAngle(2, 0)).toBe(180)
   expect(windKind(2, 0)).toBe('headwind')
 })
 
-test('a tailwind blows the flag up the screen, away from the player', () => {
-  expect(flagAngle(-2, 0)).toBe(0)
+test('a tailwind blows the needle up the screen, away from the player', () => {
+  expect(needleAngle(-2, 0)).toBe(0)
   expect(windKind(-2, 0)).toBe('tailwind')
 })
 
-test('a gust to the right turns the flag to the right', () => {
-  expect(flagAngle(0, 1)).toBe(90)
-  expect(flagAngle(0, -1)).toBe(-90)
+test('a gust to the right turns the needle to the right', () => {
+  expect(needleAngle(0, 1)).toBe(90)
+  expect(needleAngle(0, -1)).toBe(-90)
 })
 
-test('the flag grows with the wind and stops at its full length', () => {
-  expect(flagLength(0.2, 0)).toBeLessThan(flagLength(0.5, 0))
-  expect(flagLength(0.5, 0)).toBeLessThan(flagLength(1, 0))
-  expect(flagLength(1, 0)).toBeLessThan(flagLength(1, 1))
-  expect(flagLength(30, 0)).toBe(1)
+test('the needle grows with the wind and stops at its full length', () => {
+  expect(needleLength(0.2, 0)).toBeLessThan(needleLength(0.5, 0))
+  expect(needleLength(0.5, 0)).toBeLessThan(needleLength(1, 0))
+  expect(needleLength(1, 0)).toBeLessThan(needleLength(1, 1))
+  expect(needleLength(30, 0)).toBe(1)
 })
 
-test('the flag still grows up to the strongest gust', () => {
+test('the needle still grows up to the strongest gust', () => {
   const { headwind, gustStrength } = STRONG_WIND
   const strongestGust = headwind + gustStrength
 
-  expect(flagLength(strongestGust - 0.5, 0)).toBeLessThan(
-    flagLength(strongestGust, 0),
+  expect(needleLength(strongestGust - 0.5, 0)).toBeLessThan(
+    needleLength(strongestGust, 0),
   )
 })
 
-test('a calm shows no flag, so it points nowhere', () => {
+test('a calm shows no needle, so it points nowhere', () => {
   expect(windKind(0, 0)).toBe('calm')
-  expect(flagLength(0, 0)).toBe(0)
+  expect(needleLength(0, 0)).toBe(0)
   expect(windKind(0.1, -0.1)).toBe('calm')
-  expect(flagLength(0.1, -0.1)).toBe(0)
+  expect(needleLength(0.1, -0.1)).toBe(0)
 })
 
-test('the name and the speed describe the same wind as the flag', () => {
+test('the name and the speed describe the same wind as the needle', () => {
   expect(windKind(1.4, 0.5)).toBe('headwind')
   expect(windKind(-1.4, 0.5)).toBe('tailwind')
   expect(windKind(0.5, -1.4)).toBe('fromRight')
