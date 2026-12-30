@@ -1,6 +1,7 @@
 import {
   createJump,
   isRiding,
+  NO_COMMAND,
   type Command,
   type Jump,
   type JumpSetup,
@@ -27,4 +28,9 @@ export function createRecordedJump(setup: JumpSetup): RecordedJump {
   }
 
   return recorded
+}
+
+export function createCommandReader(commands: Command[]): () => Command {
+  let step = 0
+  return () => commands[step++] ?? NO_COMMAND
 }

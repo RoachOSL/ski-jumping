@@ -1,16 +1,28 @@
 import { describe, expect, test } from 'vitest'
 import { PLAYER, RIVALS, type Athlete } from '../content/competition.ts'
 import { TUNING } from '../content/tuning.ts'
+import { explainJump } from '../simulation/jump/explainJump.ts'
+import {
+  createCommandReader,
+  createRecordedJump,
+} from '../simulation/jump/recordedJump.ts'
+import { createStepClock } from '../simulation/jump/stepClock.ts'
+import { CALM } from '../content/wind.ts'
 import { TEST_PLAYERS } from '../simulation/jump/testPlayers.ts'
 import {
   addJump,
   createCompetition,
   findNextJump,
+  isPlayerStillToJump,
+  isRoundFinished,
+  placeOfLastJump,
   playRivals,
   pointsToLead,
   rankAthletes,
+  recordRivalJump,
   type Competition,
   type PlayedJump,
+  type RecordedRivalJump,
 } from './competition.ts'
 import { playCompetition } from './competitionBalance.ts'
 
@@ -128,6 +140,55 @@ describe('the ranking', () => {
   })
 })
 
+test('the last jump has its place among those who have already jumped', () => {
+  const competition = addJumps(createCompetition(1), [110, 130, 120])
+
+  expect(placeOfLastJump(competition)).toBe(2)
+})
+
+describe('the end of a round', () => {
+  test.each([
+    { jumps: 0, isFinished: false },
+    { jumps: ATHLETE_COUNT - 1, isFinished: false },
+    { jumps: ATHLETE_COUNT, isFinished: true },
+    { jumps: ATHLETE_COUNT + 1, isFinished: false },
+    { jumps: 2 * ATHLETE_COUNT, isFinished: true },
+  ])('after $jumps jumps: $isFinished', ({ jumps, isFinished }) => {
+    const competition = addJumps(
+      createCompetition(1),
+      Array.from({ length: jumps }, () => 120),
+    )
+
+    expect(isRoundFinished(competition)).toBe(isFinished)
+  })
+})
+
+describe('the player still has a jump in the round', () => {
+  const OWN_INDEX = createCompetition(1).firstRoundOrder.indexOf(PLAYER)
+
+  test.each([
+    { moment: 'before their jump', jumps: OWN_INDEX, isStillToJump: true },
+    { moment: 'after their jump', jumps: OWN_INDEX + 1, isStillToJump: false },
+    {
+      moment: 'when the next round begins',
+      jumps: ATHLETE_COUNT,
+      isStillToJump: true,
+    },
+    {
+      moment: 'when everything is finished',
+      jumps: 2 * ATHLETE_COUNT,
+      isStillToJump: false,
+    },
+  ])('$moment: $isStillToJump', ({ jumps, isStillToJump }) => {
+    const competition = addJumps(
+      createCompetition(1),
+      Array.from({ length: jumps }, () => 120),
+    )
+
+    expect(isPlayerStillToJump(competition)).toBe(isStillToJump)
+  })
+})
+
 describe('the points that the player needs to lead', () => {
   const rival: Athlete = { name: 'Rival', country: PLAYER.country }
   const jumpWith = (athlete: Athlete, round: number, points: number) => ({
@@ -215,4 +276,57 @@ test('all jumps of a competition share one wind that goes on', () => {
     FIRST_ROUND.map((_, index) => index * 3),
   )
   expect(new Set(starts.map((start) => start?.seed)).size).toBe(ATHLETE_COUNT)
+})
+
+describe('watching a rival', () => {
+  const FRAME = 1000 / 60
+  const RIVAL_OPENS = 1
+  const skip = Infinity
+
+  function watchJump({ setup, commands }: RecordedRivalJump, speed: number) {
+    const jump = createRecordedJump(setup)
+    const nextCommand = createCommandReader(commands)
+    const advance = () => jump.advance(nextCommand())
+    const clock = createStepClock()
+    for (let now = 0; !jump.state.result; now += FRAME) {
+      if (speed === skip) {
+        advance()
+      } else {
+        clock.passTime(now, speed)
+        clock.runSteps(now, advance)
+      }
+    }
+    return explainJump(jump.setup, jump.commands, CALM)
+  }
+
+  test.each([1, 2, 4, skip])(
+    'at the speed %d the jump has the result that counts',
+    (speed) => {
+      const competition = createCompetition(RIVAL_OPENS)
+      const [counted] = playRivals(competition, 1, TUNING).jumps
+      const recorded = recordRivalJump(competition, TUNING)
+      if (!recorded) {
+        throw new Error('A rival has to open this competition')
+      }
+
+      const watched = addJump(competition, watchJump(recorded, speed))
+
+      expect(watched.jumps).toEqual([counted])
+    },
+  )
+
+  test('there is nothing to watch when the player is next', () => {
+    const competition = playRivals(createCompetition(1), 1, TUNING)
+
+    expect(recordRivalJump(competition, TUNING)).toBeNull()
+  })
+
+  test('there is nothing to watch after the last jump', () => {
+    const finished = addJumps(createCompetition(1), [
+      ...FIRST_ROUND,
+      ...FIRST_ROUND,
+    ])
+
+    expect(recordRivalJump(finished, TUNING)).toBeNull()
+  })
 })

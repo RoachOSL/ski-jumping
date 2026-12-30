@@ -15,6 +15,7 @@ import { RestartHint } from './RestartHint.tsx'
 import { useGame } from './useGame.ts'
 import { drawFreeJump, useJumpModes } from './useJumpModes.ts'
 import { useShownExplanation } from './useShownExplanation.ts'
+import { WatchControls } from './WatchControls.tsx'
 
 const NO_AIDS: JumpAids = { training: false, clickMark: false }
 
@@ -37,7 +38,7 @@ export function GameView({ isCovered }: GameViewProps) {
     firstFreeJump.wind,
     activeAids.clickMark,
   )
-  const modes = useJumpModes(mode, setMode, game.startJump, firstFreeJump)
+  const modes = useJumpModes(mode, setMode, game, firstFreeJump)
   const shownExplanation = useShownExplanation(explanation, mode)
   const showsRidingHints = isTraining && isRiding(phase)
   const goOn = () => modes.goOn(shownExplanation)
@@ -48,7 +49,7 @@ export function GameView({ isCovered }: GameViewProps) {
     return <GraphicsLostNotice />
   }
 
-  const isWaiting = phase === 'gate' && !explanation
+  const isWaiting = phase === 'gate' && !explanation && !modes.watchedRival
 
   return (
     <div className="relative h-dvh overflow-hidden" inert={isCovered}>
@@ -71,11 +72,6 @@ export function GameView({ isCovered }: GameViewProps) {
         />
       )}
       {showsRidingHints && <RidingHints phase={phase} />}
-      {isPaused && (
-        <Button type="button" variant="overlay" onClick={game.resume}>
-          {t('paused')}
-        </Button>
-      )}
       {shownExplanation && (
         <JumpEnd
           mode={mode}
@@ -87,6 +83,13 @@ export function GameView({ isCovered }: GameViewProps) {
           showsClickMark={activeAids.clickMark}
           onNext={goOn}
         />
+      )}
+      {isPaused ? (
+        <Button type="button" variant="overlay" onClick={game.resume}>
+          {t('paused')}
+        </Button>
+      ) : (
+        <WatchControls watching={game} modes={modes} isJumping={!explanation} />
       )}
     </div>
   )

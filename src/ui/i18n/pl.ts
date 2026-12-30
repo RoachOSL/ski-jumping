@@ -50,6 +50,13 @@ export const pl: typeof en = {
     jump: 'Skok {{round}}',
     points: 'Punkty',
   },
+  watch: {
+    speed: 'Tempo skoku',
+    times: '×{{speed}}',
+    skipJump: 'Pomiń ten skok',
+    skipToPlayer: 'Przejdź do mojego skoku',
+    skipToResults: 'Przejdź do wyników',
+  },
   country: {
     AUT: 'Austria',
     CZE: 'Czechy',

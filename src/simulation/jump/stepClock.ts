@@ -5,7 +5,7 @@ const MILLISECONDS = 1000
 
 export type StepClock = {
   restart: () => void
-  passTime: (now: number) => number
+  passTime: (now: number, speed: number) => number
   runSteps: (now: number, advance: (stepEnd: number) => void) => void
   shareOfNextStep: () => number
 }
@@ -19,11 +19,9 @@ export function createStepClock(): StepClock {
     restart() {
       waitingTime = 0
     },
-    passTime(now) {
-      elapsed = Math.min(
-        (now - (previousFrame ?? now)) / MILLISECONDS,
-        LONGEST_CATCH_UP,
-      )
+    passTime(now, speed) {
+      const sinceFrame = (now - (previousFrame ?? now)) / MILLISECONDS
+      elapsed = Math.min(sinceFrame, LONGEST_CATCH_UP) * speed
       previousFrame = now
       return elapsed
     },

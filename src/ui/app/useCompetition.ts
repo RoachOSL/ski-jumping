@@ -3,58 +3,83 @@ import {
   addJump,
   createCompetition,
   findNextJump,
+  isPlayerStillToJump,
+  isRival,
+  isRoundFinished,
   playRivals,
+  recordRivalJump,
   type Competition,
   type JumpStart,
   type PlayedJump,
+  type RecordedRivalJump,
 } from '@/competition/competition.ts'
 import { readJumpParameters } from '@/ui/features/settings/jumpTuning.ts'
 import { randomSeed } from './randomSeed.ts'
 
-export function useCompetition() {
+export type CompetitionGame = {
+  startJump: (start: JumpStart) => void
+  watchJump: (recorded: RecordedRivalJump) => void
+  skipWatchedJump: () => void
+}
+
+export function useCompetition(game: CompetitionGame) {
   const [competition, setCompetition] = useState<Competition | null>(null)
   const [isRoundOver, setIsRoundOver] = useState(false)
+  const next = competition && findNextJump(competition)
 
-  function prepareJump(): JumpStart {
-    const running =
-      competition && findNextJump(competition)
-        ? competition
-        : createCompetition(randomSeed())
-    const prepared = playRivals(
-      running,
-      nextJumpOf(running).round,
-      readJumpParameters().tuning,
-    )
-    setCompetition(prepared)
+  function startNextJump(running: Competition) {
+    setCompetition(running)
     setIsRoundOver(false)
-    return nextJumpOf(prepared).start
-  }
-
-  function finishRound(playerJump: PlayedJump) {
-    if (!competition) {
-      return
+    const { tuning } = readJumpParameters()
+    const rivalJump = recordRivalJump(running, tuning)
+    if (rivalJump) {
+      game.watchJump(rivalJump)
+    } else {
+      game.startJump(nextJumpOf(running).start)
     }
-    const { round } = nextJumpOf(competition)
-    setCompetition(
-      playRivals(
-        addJump(competition, playerJump),
-        round,
-        readJumpParameters().tuning,
-      ),
-    )
-    setIsRoundOver(true)
   }
 
-  function endCompetition() {
-    setCompetition(null)
+  function enterCompetition() {
+    startNextJump(
+      competition && next ? competition : createCompetition(randomSeed()),
+    )
+  }
+
+  function goOnAfter(jumped: Competition) {
+    if (isRoundFinished(jumped)) {
+      setCompetition(jumped)
+      setIsRoundOver(true)
+    } else {
+      startNextJump(jumped)
+    }
+  }
+
+  function goOn(finishedJump: PlayedJump | null) {
+    if (competition && finishedJump && !isRoundOver) {
+      goOnAfter(addJump(competition, finishedJump))
+    } else {
+      enterCompetition()
+    }
+  }
+
+  function skipRivals() {
+    if (competition && next) {
+      game.skipWatchedJump()
+      const { tuning } = readJumpParameters()
+      goOnAfter(playRivals(competition, next.round, tuning))
+    }
   }
 
   return {
     competition,
     isRoundOver,
-    prepareJump,
-    finishRound,
-    endCompetition,
+    watchedRival:
+      next && !isRoundOver && isRival(next.athlete) ? next.athlete : null,
+    isPlayerNext: competition !== null && isPlayerStillToJump(competition),
+    enterCompetition,
+    goOn,
+    skipRivals,
+    endCompetition: () => setCompetition(null),
   }
 }
 

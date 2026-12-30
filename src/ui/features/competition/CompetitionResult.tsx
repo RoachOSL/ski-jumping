@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { CountryCode } from '@/content/competition.ts'
+import type { Athlete, CountryCode } from '@/content/competition.ts'
 import type { JumpScore } from '@/competition/scoreJump.ts'
 import type { JumpResult } from '@/simulation/jump/jump.ts'
 import { CompetitionBar } from './CompetitionBar.tsx'
@@ -7,6 +7,7 @@ import { JudgesMarks } from './JudgesMarks.tsx'
 import { NextButton } from './NextButton.tsx'
 
 type CompetitionResultProps = {
+  athlete: Athlete
   judges: CountryCode[]
   result: Pick<JumpResult, 'distance' | 'landingStyle'>
   score: JumpScore
@@ -16,6 +17,7 @@ type CompetitionResultProps = {
 }
 
 export function CompetitionResult({
+  athlete,
   judges,
   result,
   score,
@@ -31,6 +33,7 @@ export function CompetitionResult({
         {t('result.title')}
       </h2>
       <CompetitionBar
+        athlete={athlete}
         result={result}
         score={score}
         place={place}

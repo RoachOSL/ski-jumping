@@ -48,6 +48,13 @@ export const en = {
     jump: 'Jump {{round}}',
     points: 'Points',
   },
+  watch: {
+    speed: 'Speed of the jump',
+    times: '×{{speed}}',
+    skipJump: 'Skip this jump',
+    skipToPlayer: 'Skip to my jump',
+    skipToResults: 'Skip to the results',
+  },
   country: {
     AUT: 'Austria',
     CZE: 'Czechia',

@@ -10,6 +10,7 @@ import type { BestJumps } from '@/ui/shared/bestJumps.ts'
 import type { JumpMode } from './JumpModeSwitch.tsx'
 import { randomSeed } from './randomSeed.ts'
 import { useBestJumps, type CurrentJump } from './useBestJumps.ts'
+import { useWatching } from './useWatching.ts'
 
 export function useGame(
   canvasRef: RefObject<HTMLCanvasElement | null>,
@@ -46,11 +47,16 @@ export function useGame(
   }, [canvasRef, hudRef, firstWind, showResult])
 
   useGameView(gameRef, bestJumps, clickMarkX, isCovered)
+  const watching = useWatching(gameRef, prepareScreen)
 
   function startJump(start: JumpStart, mode: JumpMode) {
-    clearResult({ windId: start.wind.id, mode })
-    setIsPaused(false)
+    prepareScreen({ windId: start.wind.id, mode })
     gameRef.current?.startJump(start)
+  }
+
+  function prepareScreen(nextJump: CurrentJump) {
+    clearResult(nextJump)
+    setIsPaused(false)
   }
 
   function resume() {
@@ -64,6 +70,7 @@ export function useGame(
     bestJumps,
     isPaused,
     hasLostGraphics,
+    ...watching,
     startJump,
     resume,
   }
