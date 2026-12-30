@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { TUNING } from '@/content/tuning.ts'
 import { DEGREE } from '@/simulation/exactMath.ts'
 import {
   leanCorrection,
@@ -33,9 +34,16 @@ test('the field moves with the best lean while the marker stands still', () => {
   expect(leanFieldBottom(38 * DEGREE)).toBeCloseTo(0.3846, 4)
 })
 
-test('the field stays on the bar at the flattest best lean', () => {
-  expect(leanFieldTop(19 * DEGREE)).toBeCloseTo(0.9615, 4)
-  expect(leanFieldBottom(19 * DEGREE)).toBeCloseTo(1)
+test.each([
+  { wind: 'headwind', degrees: TUNING.flattestBestLeanDegrees },
+  { wind: 'tailwind', degrees: TUNING.uprightBestLeanDegrees },
+])('the whole field stays on the bar in the strongest $wind', ({ degrees }) => {
+  const bestLean = degrees * DEGREE
+
+  expect(leanFieldBottom(bestLean) - leanFieldTop(bestLean)).toBeCloseTo(
+    0.1538,
+    4,
+  )
 })
 
 test.each([

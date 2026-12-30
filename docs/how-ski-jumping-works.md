@@ -182,23 +182,34 @@ The player cannot lean flatter than 20°, so −10° is reached only in the late
 - **Telemark in version 12.** The mouse has to move forward by about 52 pixels, quickly, around the landing click, 5% less than before. The movement counts only down to the upright position. In calm air the best position at the end of the flight leaves about 65 pixels for it, so a jumper who already flies too upright cannot make a telemark.
 - **Zero is the best result for the technique.** The inrun, the take-off, the position, the balance and the landing show only lost metres. A click about 20 ms after the edge counts as perfect and could make the jump up to 0.6 m longer than a click exactly at the edge, which looked like a reward for being late. Only the wind can add metres.
 - **Wind direction in version 10.** The part along the hill changes the speed of the air and the best lean. Wind across the hill pushes the jumper off balance and calls for a mouse correction in the opposite direction. Changing wind adds slow variation and shorter gusts in both directions. The wind moves while the jumper waits on the bar, and a recording keeps the time at which the jumper started so a replay gets the same wind.
+- **The wind and the best lean in version 14.** Each m/s of headwind moves the best lean 2.5° flatter and each m/s of tailwind 2.5° more upright, about twice as much as before (1.2°), so the wind has to be flown and not only watched. The best lean stays between 22° and 39°: flatter would leave no room on the position gauge, and more upright none for the movement of a telemark. The direction is real, and the size is set by feel. Measured on 2026-12-30 over 80 jumps for each day, everything else perfect: the metres lost by a jumper who flies as if there were no wind, as a median and for the worst tenth.
+
+  | Day                   | Version 13   | Version 14    |
+  | --------------------- | ------------ | ------------- |
+  | Medium under the skis | 2.2 m, 3.7 m | 8.7 m, 13.2 m |
+  | Light under the skis  | 0.3 m, 0.8 m | 1.6 m, 3.8 m  |
+  | From behind           | 0.3 m, 0.8 m | 1.2 m, 2.7 m  |
+  | Changing              | 0.3 m, 1.1 m | 1.4 m, 4.4 m  |
+
+  A jumper who follows the wind loses nothing compared with version 13, and one who follows it 0.25 s late loses 0.1–0.3 m. The training result shows the metres of the wind for a well flown jump, and names the wind when ignoring it explains at least 30% of the mistake in the position, unless the position was very good. It judges the average wind of the flight, so it stays silent when the wind turned around in the air.
+
 - **Wind days in version 13.** A day has one average speed, one average direction and one side, drawn when the day is chosen. They stay for every jump until another day is chosen, and only the gusts differ. The changes around the average are small, except on the changing day, where the wind can turn around during one jump; the numbers are in `src/content/wind.ts`. The whole wind never passes 3 m/s. A wind from the front or from behind is 10–25° off the line of the hill, so on average it pushes a little to one side. In a weak wind the gusts can turn that side for a moment.
 - **The wind of a competition** is drawn each time the player enters the competition and stays for all its jumps. The changing day comes in 40% of the competitions, almost calm, light and from behind in 15% each, medium and from the side in 7.5% each. The numbers are in `src/content/competitionWind.ts`.
-- **Lengths on the wind days,** measured on 2026-12-30 in version 13, 250 jumps for each, a new wind of that day in every jump:
+- **Lengths on the wind days,** measured on 2026-12-30 in version 14, 250 jumps for each, a new wind of that day in every jump:
 
   | Day                   | Median of the average player | Median of the very good player | Median and longest of the perfect player |
   | --------------------- | ---------------------------- | ------------------------------ | ---------------------------------------- |
   | No wind               | 117 m                        | 135.5 m                        | 139.5 m, 139.5 m                         |
   | Almost calm           | 117 m                        | 135.5 m                        | 140 m, 141 m                             |
   | Light under the skis  | 119 m                        | 137.5 m                        | 142 m, 143.5 m                           |
-  | Medium under the skis | 122 m                        | 140.5 m                        | 145 m, 147.5 m                           |
+  | Medium under the skis | 122.5 m                      | 140.5 m                        | 145 m, 147.5 m                           |
   | From behind           | 113.5 m                      | 131.5 m                        | 136 m, 139 m                             |
   | From the side         | 116 m                        | 135 m                          | 139.5 m, 141 m                           |
   | Changing              | 116.5 m                      | 133.5 m                        | 139 m, 147 m                             |
 
 - **The changing day turns less often** since 2026-12-30: the gusts are half as strong and the slow variation is a little stronger. In 10 seconds the wind turns by about 260° in total instead of 450°, and passes from the front to the back or the other way 1.5 times instead of 2.6. The lengths stayed almost the same.
 
-- **A telemark is not possible after the longest flights.** From about 144 m the jumper hits the ground too hard for a telemark but not for two feet. On a medium day the perfect test player therefore lands on two feet in 242 of 250 jumps, and the very good one in 89. Up to version 12 the perfect test player always tried a telemark and fell in every jump with a steady headwind of 1.5 m/s.
+- **A telemark is not possible after the longest flights.** From about 144 m the jumper hits the ground too hard for a telemark but not for two feet. On a medium day the perfect test player therefore lands on two feet in 240 of 250 jumps, and the very good one in 71. Up to version 12 the perfect test player always tried a telemark and fell in every jump with a steady headwind of 1.5 m/s.
 - **Close to reality:** the best lean rises during the flight and is smaller in a headwind. The effect of the wind has a similar size, between 8 and 10 m for 2 m/s here and 12 to 16 m in the study.
 - **Different from reality:** the loss around the best lean is steeper than measured, on purpose, because the flight has to need constant attention. A flatter position never lowers the drag below that of the best lean, so it never pays off, not even in the first second. The best lean is also one curve for everybody, without styles.
 

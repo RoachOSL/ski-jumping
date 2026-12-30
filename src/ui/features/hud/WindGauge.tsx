@@ -5,6 +5,7 @@ import type { GaugeHandle } from './gaugeHandle.ts'
 import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
 import {
   needleAngle,
+  needleHalfWidth,
   needleLength,
   isStrongWind,
   windKind,
@@ -18,8 +19,6 @@ const MAJOR_TICK = 'M0 -40V-34'
 const MINOR_TICK = 'M0 -40V-37'
 const NEEDLE_BASE_LENGTH = 17
 const NEEDLE_LENGTH_GROWTH = 18
-const NEEDLE_BASE_HALF_WIDTH = 5
-const NEEDLE_HALF_WIDTH_GROWTH = 2.5
 
 function tickPath(angle: number): string {
   return angle % MAJOR_TICK_STEP === 0 ? MAJOR_TICK : MINOR_TICK
@@ -38,7 +37,7 @@ function drawNeedle(
   }
   const strength = needleLength(headwind, crosswind)
   const length = NEEDLE_BASE_LENGTH + NEEDLE_LENGTH_GROWTH * strength
-  const halfWidth = NEEDLE_BASE_HALF_WIDTH + NEEDLE_HALF_WIDTH_GROWTH * strength
+  const halfWidth = needleHalfWidth(headwind, crosswind)
   needle.setAttribute('d', `M${-halfWidth} 0L0 ${-length}L${halfWidth} 0Z`)
   needle.setAttribute(
     'transform',

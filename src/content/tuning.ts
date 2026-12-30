@@ -32,7 +32,9 @@ export const TUNING = {
   earlyBestLeanDegrees: 25,
   lateBestLeanDegrees: 38,
   bestLeanRiseTime: 4,
-  headwindLeanShiftDegrees: -1.2, // for each m/s of headwind
+  flattestBestLeanDegrees: 22,
+  uprightBestLeanDegrees: 39,
+  headwindLeanShiftDegrees: -2.5, // for each m/s of headwind
   leanResponseTime: 0.08,
   freeLeanTime: 0.12,
   fullLeanPenaltyTime: 0.22,

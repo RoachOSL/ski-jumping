@@ -571,6 +571,31 @@ describe('jump', () => {
     },
   )
 
+  test.each([
+    { wind: 'calm air', headwind: 0, seconds: 2, bestLean: 31.5 },
+    { wind: 'a light headwind', headwind: 1, seconds: 2, bestLean: 29 },
+    { wind: 'a light tailwind', headwind: -1, seconds: 2, bestLean: 34 },
+    { wind: 'the strongest headwind', headwind: 3, seconds: 1, bestLean: 22 },
+    { wind: 'the strongest tailwind', headwind: -3, seconds: 3, bestLean: 39 },
+  ])(
+    'the best lean after $seconds s in $wind is $bestLean degrees',
+    ({ headwind, seconds, bestLean }) => {
+      const jump = createJump(
+        setupOf({ wind: steadyHeadwind(headwind), perfect: ALL_PERFECT }),
+      )
+      jump.advance({ ...NO_COMMAND, press: true })
+      const isTooEarly = () =>
+        jump.state.phase !== 'flight' ||
+        jump.state.time - jump.state.edgeTime < seconds
+      while (isTooEarly() && !jump.state.result) {
+        jump.advance(NO_COMMAND)
+      }
+
+      expect(jump.state.result).toBeNull()
+      expect(jump.state.bestLean / DEGREE).toBeCloseTo(bestLean, 0)
+    },
+  )
+
   test('a full pull goes only a little flatter than the best lean', () => {
     const jump = createJump(setupOf({ wind: steadyHeadwind(2) }))
     jump.advance({ ...NO_COMMAND, press: true })
@@ -661,9 +686,9 @@ describe('fixed recordings', () => {
       noLanding: replayRecording([0, 6.25], CORRECTED_FLIGHT),
     }).toMatchInlineSnapshot(`
       {
-        "noLanding": "110.811712 fall",
-        "telemark": "103.588920 telemark",
-        "twoFeet": "122.943518 two-feet",
+        "noLanding": "110.122694 fall",
+        "telemark": "102.848037 telemark",
+        "twoFeet": "123.970753 two-feet",
       }
     `)
   })

@@ -47,7 +47,7 @@ export function PositionGauge({ ref }: { ref: Ref<GaugeHandle> }) {
       >
         <div
           ref={fieldRef}
-          className="absolute inset-x-0 bg-gauge-target data-active:bg-gauge-target-active data-active:shadow-[0_0_12px_var(--color-gauge-target-active)] transition-[background-color,box-shadow] duration-300 motion-reduce:transition-none"
+          className="absolute inset-x-0 border-y-3 border-foreground bg-gauge-target data-active:bg-gauge-target-active data-active:shadow-[0_0_12px_var(--color-gauge-target-active)] transition-[background-color,box-shadow] duration-300 motion-reduce:transition-none"
         />
         <div
           ref={markerRef}

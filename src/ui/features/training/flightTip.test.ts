@@ -36,14 +36,17 @@ function tipFor({
   balanceMetres = 0,
   position = errorsOf({ start: UPRIGHT }),
   balance = errorsOf({ end: LEFT }),
+  headwind = 0,
 }: {
   positionMetres?: number
   balanceMetres?: number
   position?: FlightErrors | null
   balance?: FlightErrors | null
+  headwind?: number
 }) {
   const metres = { position: positionMetres, balance: balanceMetres }
-  return chooseFlightTip({ metres, position, balance }, 'telemark')
+  const flightWind = [{ distance: 50, headwind }]
+  return chooseFlightTip({ metres, position, balance, flightWind }, 'telemark')
 }
 
 test.each([
@@ -81,7 +84,9 @@ test.each([
 ])(
   'chooses $mistake for $positionMetres m of position and $balanceMetres m of balance',
   ({ positionMetres, balanceMetres, mistake }) => {
-    expect(tipFor({ positionMetres, balanceMetres })?.mistake).toBe(mistake)
+    expect(tipFor({ positionMetres, balanceMetres })).toMatchObject({
+      mistake,
+    })
   },
 )
 
@@ -120,11 +125,68 @@ test.each([
   },
 )
 
+function wholeFlight(degrees: number): FlightErrors {
+  const error = steadyError(degrees * DEGREE)
+  return errorsOf({ start: error, middle: error, end: error })
+}
+
+test.each([
+  { name: 'too upright', headwind: 1.5, degrees: 3.8, ignoredWind: 'headwind' },
+  { name: 'too flat', headwind: -1, degrees: -2.5, ignoredWind: 'tailwind' },
+])(
+  'tells a jumper who was $name about the ignored $ignoredWind',
+  ({ headwind, degrees, ignoredWind }) => {
+    const position = wholeFlight(degrees)
+    expect(tipFor({ positionMetres: -5, position, headwind })).toEqual({
+      ignoredWind,
+    })
+  },
+)
+
+test.each([
+  { name: 'too flat in a headwind', headwind: 1.5, degrees: -3.8 },
+  { name: 'too upright in a tailwind', headwind: -1, degrees: 2.5 },
+  { name: 'far too upright in a light wind', headwind: 0.6, degrees: 12 },
+  { name: 'following most of a headwind', headwind: 1.5, degrees: 1.5 },
+  { name: 'in a very good position', headwind: -0.6, degrees: -1.4 },
+])('does not blame the wind when the jumper was $name', (jump) => {
+  const position = wholeFlight(jump.degrees)
+  expect(
+    tipFor({ positionMetres: -5, position, headwind: jump.headwind }),
+  ).toBeNull()
+})
+
+test.each([
+  { degrees: 8, tip: { ignoredWind: 'headwind' } },
+  { degrees: 8.6, tip: null },
+])(
+  'compares $degrees° too upright with the 2.5° of a headwind of 1 m/s',
+  ({ degrees, tip }) => {
+    const position = wholeFlight(degrees)
+    expect(tipFor({ positionMetres: -5, position, headwind: 1 })).toEqual(tip)
+  },
+)
+
+test.each([
+  { wind: 'headwind', headwind: 0.5, error: UPRIGHT, mistake: 'upright' },
+  { wind: 'tailwind', headwind: -0.5, error: FLAT, mistake: 'flat' },
+])(
+  'names the moment and not the $wind when only the start was too $mistake',
+  ({ headwind, error, mistake }) => {
+    const position = errorsOf({ start: error })
+    expect(tipFor({ positionMetres: -5, position, headwind })).toEqual({
+      moment: 'start',
+      mistake,
+    })
+  },
+)
+
 test('gives no tip after a fall', () => {
   const explanation = {
     metres: { position: -5, balance: 0 },
     position: errorsOf({ start: UPRIGHT }),
     balance: errorsOf({}),
+    flightWind: [],
   }
 
   expect(chooseFlightTip(explanation, 'fall')).toBeNull()

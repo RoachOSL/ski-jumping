@@ -68,7 +68,10 @@ export function explainJump(
   const withInrun = replayWithPerfect(PERFECT_INRUN_TOO)
   const withPosition = replayWithPerfect(PERFECT_POSITION_TOO)
   const best = replayWithPerfect(PERFECT_BALANCE_TOO)
-  const withoutWind = replayAndMeasure({ ...setup, wind: calmWind }, commands)
+  const bestWithoutWind = replayAndMeasure(
+    { ...setup, wind: calmWind, perfect: PERFECT_BALANCE_TOO },
+    inTimeWithPerfectInrun,
+  )
 
   return {
     ...actual,
@@ -79,7 +82,7 @@ export function explainJump(
       position: lossBetween(withInrun, withPosition),
       balance: lossBetween(withPosition, best),
       landing: lossBetween(actual, withLanding),
-      wind: distanceOf(actual) - distanceOf(withoutWind),
+      wind: distanceOf(best) - distanceOf(bestWithoutWind),
     },
     bestPath: best.path,
   }

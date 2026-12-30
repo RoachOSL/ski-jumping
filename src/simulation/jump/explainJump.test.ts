@@ -168,6 +168,28 @@ test('shows the metres given by the wind', () => {
 })
 
 test.each([
+  { name: 'gives', headwind: 1.5 },
+  { name: 'takes', headwind: -1.5 },
+])(
+  'the wind $name the same metres when the jumper ignores it',
+  ({ headwind }) => {
+    const windySetup = { ...setup, wind: steadyHeadwind(headwind) }
+    const explainWith = (ignoresWind: boolean) =>
+      explainJump(
+        windySetup,
+        playJump(windySetup, { ...TEST_PLAYERS.perfect, ignoresWind }).commands,
+        CALM,
+      ).metres
+    const reacting = explainWith(false)
+    const ignoring = explainWith(true)
+
+    expect(ignoring.wind).toBeCloseTo(reacting.wind, 0)
+    expect(Math.sign(reacting.wind)).toBe(Math.sign(headwind))
+    expect(ignoring.position).toBeLessThan(reacting.position - 1)
+  },
+)
+
+test.each([
   { name: 'a headwind', headwind: 2 },
   { name: 'a tailwind', headwind: -1 },
 ])('measures $name in the whole flight', ({ headwind }) => {

@@ -143,6 +143,12 @@ export const pl: typeof en = {
         middle: 'W środku lotu',
         end: 'Pod koniec lotu',
       },
+      ignoredWind: {
+        headwind:
+          'Wiało pod narty. Przy takim wietrze pociągnij mysz do siebie mocniej niż bez wiatru.',
+        tailwind:
+          'Wiało w plecy. Przy takim wietrze pociągnij mysz do siebie słabiej niż bez wiatru.',
+      },
       upright: '{{moment}} sylwetka była za prosta.',
       flat: '{{moment}} sylwetka była za płaska.',
       left: '{{moment}} przechył w lewo był za duży.',

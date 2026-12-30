@@ -1,5 +1,6 @@
 import { clamp, speedIntoSlope } from '../exactMath.ts'
 import {
+  bestLeanWithoutWind,
   createJump,
   leanLimits,
   LONGEST_JUMP_TIME,
@@ -21,6 +22,7 @@ export type PlayerSkill = {
   heldPull: number | null
   correctsInrun: boolean
   avoidsHardTelemark: boolean
+  ignoresWind: boolean
 }
 
 export const TEST_PLAYERS: Record<PlayerSkill['id'], PlayerSkill> = {
@@ -34,6 +36,7 @@ export const TEST_PLAYERS: Record<PlayerSkill['id'], PlayerSkill> = {
     heldPull: 0,
     correctsInrun: false,
     avoidsHardTelemark: false,
+    ignoresWind: false,
   },
   average: {
     id: 'average',
@@ -45,6 +48,7 @@ export const TEST_PLAYERS: Record<PlayerSkill['id'], PlayerSkill> = {
     heldPull: null,
     correctsInrun: true,
     avoidsHardTelemark: false,
+    ignoresWind: false,
   },
   'very-good': {
     id: 'very-good',
@@ -56,6 +60,7 @@ export const TEST_PLAYERS: Record<PlayerSkill['id'], PlayerSkill> = {
     heldPull: null,
     correctsInrun: true,
     avoidsHardTelemark: true,
+    ignoresWind: false,
   },
   perfect: {
     id: 'perfect',
@@ -67,6 +72,7 @@ export const TEST_PLAYERS: Record<PlayerSkill['id'], PlayerSkill> = {
     heldPull: null,
     correctsInrun: true,
     avoidsHardTelemark: true,
+    ignoresWind: false,
   },
 }
 
@@ -123,7 +129,7 @@ function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
   let isLanding = false
 
   function nextCommand(state: JumpState): Command {
-    const seenBestLean = delayed(seenLeans, state.bestLean)
+    const seenBestLean = delayed(seenLeans, aimedLean(state))
     const seenBalance = delayed(seenBalances, state.balance)
     if (state.phase === 'gate') {
       return { press: true, pull, side }
@@ -139,6 +145,12 @@ function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
       steerInFlight(state, seenBestLean)
     }
     return { press: state.time < pressUntil, pull, side }
+  }
+
+  function aimedLean(state: JumpState): number {
+    return skill.ignoresWind && state.phase === 'flight'
+      ? bestLeanWithoutWind(tuning, state.time - state.edgeTime)
+      : state.bestLean
   }
 
   function press(now: number) {

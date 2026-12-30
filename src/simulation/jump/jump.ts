@@ -16,7 +16,7 @@ import { createOscillation, createRandom } from '../random.ts'
 import type { TrackSample } from './track.ts'
 import { createWindField, type WindVector } from '../wind/wind.ts'
 
-export const SIMULATION_VERSION = 13
+export const SIMULATION_VERSION = 14
 export const STEP = 1 / 240
 export const LONGEST_JUMP_TIME = 60
 
@@ -112,6 +112,13 @@ export function timeSincePush({
 
 export function scoredDistance(exactDistance: number): number {
   return Math.floor(exactDistance * 2) / 2
+}
+
+export function bestLeanWithoutWind(tuning: Tuning, flightTime: number) {
+  const rise = clamp(flightTime / tuning.bestLeanRiseTime, 0, 1)
+  return (
+    DEGREE * mix(tuning.earlyBestLeanDegrees, tuning.lateBestLeanDegrees, rise)
+  )
 }
 
 export function leanLimits(tuning: Tuning) {
@@ -370,11 +377,12 @@ export function createJump(setup: JumpSetup): Jump {
     if (state.landingPressTime !== null) {
       return
     }
-    const rise = clamp(flightTime / tuning.bestLeanRiseTime, 0, 1)
-    state.bestLean =
-      DEGREE *
-      (mix(tuning.earlyBestLeanDegrees, tuning.lateBestLeanDegrees, rise) +
-        tuning.headwindLeanShiftDegrees * state.headwind)
+    const windShift = DEGREE * tuning.headwindLeanShiftDegrees * state.headwind
+    state.bestLean = clamp(
+      bestLeanWithoutWind(tuning, flightTime) + windShift,
+      DEGREE * tuning.flattestBestLeanDegrees,
+      DEGREE * tuning.uprightBestLeanDegrees,
+    )
   }
 
   function steerLean(pull: number) {
