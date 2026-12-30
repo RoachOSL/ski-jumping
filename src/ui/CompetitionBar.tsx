@@ -23,7 +23,7 @@ export function CompetitionBar({
   const hasTags = hasFall || isRecord
 
   return (
-    <div className="absolute right-68 bottom-6 left-6 grid gap-1">
+    <div className="absolute right-108 bottom-6 left-67 grid gap-1">
       {hasTags && (
         <div className="flex gap-1">
           {hasFall && <Tag text={t('result.landing.fall')} />}
@@ -55,7 +55,7 @@ function JumperRow({
   const format = createOneDecimalFormat(i18n.language)
 
   return (
-    <div className="grid h-25 grid-cols-[6.25rem_1fr_10rem_20.625rem] backdrop-blur-[7px]">
+    <div className="grid h-25 grid-cols-[6.25rem_1fr_9rem_16.5rem] backdrop-blur-[7px]">
       <div className="flex items-center justify-center bg-primary text-[3.25rem]/none font-extrabold italic tabular-nums text-primary-foreground">
         <span aria-hidden="true">{place}</span>
         <span className="sr-only">

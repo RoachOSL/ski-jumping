@@ -40,7 +40,7 @@ export function CompetitionResult({
       <Button
         ref={nextRef}
         variant="primary"
-        className="group absolute right-6 bottom-6 flex h-45 w-61 flex-col items-center justify-center gap-2.5 text-[1.625rem]/tight"
+        className="group absolute right-67 bottom-6 flex h-45 w-40 flex-col items-center justify-center gap-2.5 text-[1.625rem]/tight"
         onClick={onNext}
       >
         <NextArrow />
