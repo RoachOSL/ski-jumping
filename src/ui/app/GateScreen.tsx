@@ -23,6 +23,7 @@ import type { useJumpModes } from './useJumpModes.ts'
 
 type GateScreenProps = {
   mode: JumpMode
+  isCovered: boolean
   jumps: BestJump[]
   modes: Pick<
     ReturnType<typeof useJumpModes>,
@@ -39,6 +40,7 @@ type GateScreenProps = {
 
 export function GateScreen({
   mode,
+  isCovered,
   jumps,
   modes,
   aids,
@@ -71,7 +73,10 @@ export function GateScreen({
         <>
           <CompetitionLeaders competition={modes.competition} />
           <OwnTurn competition={modes.competition} />
-          <EndCompetition onEnd={modes.leaveCompetition} />
+          <EndCompetition
+            isCovered={isCovered}
+            onEnd={modes.leaveCompetition}
+          />
         </>
       )}
       <p

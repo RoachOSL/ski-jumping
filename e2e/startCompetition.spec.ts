@@ -9,6 +9,8 @@ import {
   startWindowOf,
 } from './jumpSteps.ts'
 
+const PROMISE_TURNS_BEFORE_NEXT_TASK = 100
+
 const BESIDE_THE_BUTTON = { x: 400, y: 200 }
 
 async function openStartWindow(page: Page) {
@@ -86,6 +88,51 @@ test('a small window hides the start window and keeps what was typed', async ({
   await page.setViewportSize({ width: 1280, height: 720 })
 
   await expect(window.getByLabel('First name')).toHaveValue('Anna')
+})
+
+test('a window that is small only for a moment keeps the typed choices', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const screen = Object.assign(new EventTarget(), { matches: true })
+    window.matchMedia = () => screen as unknown as MediaQueryList
+  })
+  const startWindow = startWindowOf(page)
+  await openStartWindow(page)
+  await startWindow.getByLabel('First name').fill('Ewa')
+
+  const wasHidden = await page.evaluate(async (promiseTurns) => {
+    const screen = window.matchMedia('')
+    const changeTo = async (matches: boolean) => {
+      Object.assign(screen, { matches })
+      screen.dispatchEvent(new Event('change'))
+      for (let turn = 0; turn < promiseTurns; turn += 1) {
+        await Promise.resolve()
+      }
+      return document.querySelector('dialog[open]') === null
+    }
+    const isHidden = await changeTo(false)
+    await changeTo(true)
+    await new Promise((resolve) => setTimeout(resolve))
+    return isHidden
+  }, PROMISE_TURNS_BEFORE_NEXT_TASK)
+
+  expect(wasHidden).toBe(true)
+  await expect(startWindow.getByLabel('First name')).toHaveValue('Ewa')
+})
+
+test('the question about the end closes when the window is too small', async ({
+  page,
+}) => {
+  await startTwoPeople(page, '0')
+  await page.getByRole('button', { name: 'End competition' }).click()
+  const question = page.getByRole('dialog', { name: 'End this competition?' })
+  await expect(question).toBeVisible()
+
+  await page.setViewportSize({ width: 1000, height: 700 })
+
+  await expect(page.getByText('The game needs a larger window')).toBeVisible()
+  await expect(question).toBeHidden()
 })
 
 test('the final results lead back to the menu', async ({ page }) => {

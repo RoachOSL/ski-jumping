@@ -69,6 +69,7 @@ export function GameView({ isCovered }: GameViewProps) {
       {isWaiting && (
         <GateScreen
           mode={mode}
+          isCovered={isCovered}
           jumps={bestJumps.list}
           modes={modes}
           aids={aids}
@@ -150,6 +151,7 @@ function Overlays({
   return isPaused ? (
     <PauseMenu
       mode={mode}
+      isCovered={isCovered}
       onResume={game.resume}
       onRestart={modes.restartJump}
       onMenu={() => modes.changeMode('free-jump')}
