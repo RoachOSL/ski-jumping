@@ -152,3 +152,12 @@ test.each([
   })
   expect(warn.mock.calls).toEqual([[expect.stringContaining('jumpers')]])
 })
+
+test('a fifth saved jumper is left out with a warning', () => {
+  const warn = silenceWarnings()
+  const fourJumpers = [JUMPER, OTHER_JUMPER, JUMPER, OTHER_JUMPER]
+  store({ ...VERSION_1_SAVE, jumpers: [...fourJumpers, JUMPER] })
+
+  expect(loadChoices()).toEqual({ ...CHOICES, jumpers: fourJumpers })
+  expect(warn.mock.calls).toEqual([[expect.stringContaining('jumpers')]])
+})

@@ -54,6 +54,9 @@ function warnAboutJumpers(value: unknown, jumpers: Jumper[]) {
     return
   }
   const savedJumpers: unknown[] = value
+  if (savedJumpers.length > MOST_JUMPERS) {
+    warnWrongField('jumpers')
+  }
   savedJumpers.slice(0, MOST_JUMPERS).forEach((entry, index) => {
     const savedJumper = fieldsOf(entry)
     const jumper = jumpers[index]
