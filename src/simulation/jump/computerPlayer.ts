@@ -19,6 +19,7 @@ export type PlayerSkill = {
   landingLead: number
   landingSpread: number
   aimSpread: number
+  overleanSpread: number
   heldPull: number | null
   correctsInrun: boolean
   avoidsHardTelemark: boolean
@@ -30,6 +31,7 @@ const PRESS_DURATION = 0.08
 const TELEMARK_PULL_CHANGE = 0.44
 const AIM_CHANGE_INTERVAL = 0.5
 const PLAYER_SEED_OFFSET = 7919
+const OVERLEAN_SEED_OFFSET = 15485863
 const BALANCE_CORRECTION_SPEED = 3
 const OPENING_TIME = 0.6
 const PULL_CHANGE_SPEED_WHILE_OPENING = 7.3
@@ -56,7 +58,13 @@ export function playJump(setup: JumpSetup, skill: PlayerSkill): JumpRecording {
 function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
   const { hill, tuning } = setup
   const random = createRandom(setup.seed + PLAYER_SEED_OFFSET)
-  const spread = (range: number) => (random() + random() - 1) * range
+  const spread = (range: number, draw = random) => (draw() + draw() - 1) * range
+  const overlean = Math.abs(
+    spread(
+      skill.overleanSpread,
+      createRandom(setup.seed + OVERLEAN_SEED_OFFSET),
+    ),
+  )
   const takeOffError = spread(skill.takeOffSpread * 2)
   const landingLead = skill.landingLead + spread(skill.landingSpread)
   const delaySteps = Math.round(skill.reactionDelay / STEP)
@@ -103,7 +111,7 @@ function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
 
   function steerInFlight(state: JumpState, seenBestLean: number) {
     if (state.time >= nextAimChange) {
-      aimError = spread(skill.aimSpread)
+      aimError = overlean + spread(skill.aimSpread)
       nextAimChange = state.time + AIM_CHANGE_INTERVAL
     }
     if (isLanding) {
