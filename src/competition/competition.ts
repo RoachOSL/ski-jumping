@@ -222,6 +222,23 @@ export function isPlayerStillToJump(competition: Competition): boolean {
   )
 }
 
+export function athleteInFocus(
+  competition: Competition,
+  hasJustJumped: boolean,
+): Athlete | null {
+  const people = competition.firstRoundOrder.filter(
+    (athlete) => !isRival(athlete),
+  )
+  const [onlyPerson] = people
+  if (onlyPerson && people.length === 1) {
+    return onlyPerson
+  }
+  const jump = hasJustJumped
+    ? competition.jumps.at(-1)
+    : findNextJump(competition)
+  return jump?.athlete ?? null
+}
+
 export function pointsToLead(competition: Competition): number | null {
   const next = findNextJump(competition)
   const [leader] = next ? rankRound(competition, next.round) : []

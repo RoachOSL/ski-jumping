@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { isRival, type PresentStanding } from '@/competition/competition.ts'
+import type { PresentStanding } from '@/competition/competition.ts'
 import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
 import { Country } from './Country.tsx'
 
@@ -8,9 +8,14 @@ const NO_PLACE = '–'
 type StandingsTableProps = {
   standings: PresentStanding[]
   roundCount: number
+  highlightedId: string | null
 }
 
-export function StandingsTable({ standings, roundCount }: StandingsTableProps) {
+export function StandingsTable({
+  standings,
+  roundCount,
+  highlightedId,
+}: StandingsTableProps) {
   const { i18n } = useTranslation()
   const format = createOneDecimalFormat(i18n.language)
   const rounds = Array.from({ length: roundCount }, (_, index) => index + 1)
@@ -23,6 +28,7 @@ export function StandingsTable({ standings, roundCount }: StandingsTableProps) {
           <StandingRow
             key={standing.athlete.id}
             standing={standing}
+            isHighlighted={standing.athlete.id === highlightedId}
             rounds={rounds}
             format={format}
           />
@@ -61,18 +67,23 @@ function TableHead({ rounds }: { rounds: readonly number[] }) {
 
 type StandingRowProps = {
   standing: PresentStanding
+  isHighlighted: boolean
   rounds: readonly number[]
   format: Intl.NumberFormat
 }
 
-function StandingRow({ standing, rounds, format }: StandingRowProps) {
+function StandingRow({
+  standing,
+  isHighlighted,
+  rounds,
+  format,
+}: StandingRowProps) {
   const { t } = useTranslation()
-  const isPlayer = !isRival(standing.athlete)
 
   return (
     <tr
-      aria-current={isPlayer ? 'true' : undefined}
-      className={`h-11 border-t border-border${isPlayer ? ' bg-highlight font-bold' : ''}`}
+      aria-current={isHighlighted ? 'true' : undefined}
+      className={`h-11 border-t border-border${isHighlighted ? ' bg-highlight font-bold' : ''}`}
     >
       <td className="pr-3 pl-6">{standing.place ?? NO_PLACE}</td>
       <td className="px-3">{standing.athlete.name}</td>

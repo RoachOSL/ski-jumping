@@ -13,7 +13,7 @@ const competition = createCompetition(1, {
 test('shows the Polish title before the first jump', async () => {
   const html = await renderInLanguage(
     'pl',
-    createElement(PresentTable, { competition }),
+    createElement(PresentTable, { competition, hasJustJumped: false }),
   )
 
   expect(html).toContain('Seria 1: aktualna tabela')
@@ -22,7 +22,7 @@ test('shows the Polish title before the first jump', async () => {
 test('shows an en dash as the place of a waiting athlete', async () => {
   const html = await renderInLanguage(
     'en',
-    createElement(PresentTable, { competition }),
+    createElement(PresentTable, { competition, hasJustJumped: false }),
   )
   const body = html.match(/<tbody>([\s\S]*?)<\/tbody>/)?.[1] ?? ''
   const [row] = body.match(/<tr[\s\S]*?<\/tr>/g) ?? []
