@@ -1,6 +1,9 @@
 import { COMPETITION_SETUP } from '../content/competition.ts'
 import { TUNING } from '../content/tuning.ts'
+import type { WindDay } from '../content/wind.ts'
 import type { PlayerSkill } from '../simulation/jump/computerPlayer.ts'
+import { createRandom } from '../simulation/random.ts'
+import { drawWindOfDay } from '../simulation/wind/windDay.ts'
 import {
   addJump,
   createCompetition,
@@ -15,7 +18,24 @@ export function playCompetition(
   seed: number,
   playerSkill: PlayerSkill,
 ): Competition {
-  let competition = createCompetition(seed, COMPETITION_SETUP)
+  return playAllRounds(createCompetition(seed, COMPETITION_SETUP), playerSkill)
+}
+
+export function playCompetitionOnDay(
+  day: WindDay,
+  seed: number,
+  playerSkill: PlayerSkill,
+): Competition {
+  const wind = drawWindOfDay(day, createRandom(seed))
+  const competition = createCompetition(seed, COMPETITION_SETUP)
+  return playAllRounds({ ...competition, wind }, playerSkill)
+}
+
+function playAllRounds(
+  start: Competition,
+  playerSkill: PlayerSkill,
+): Competition {
+  let competition = start
   for (let round = 1; round <= competition.roundCount; round++) {
     competition = playRivals(competition, round, TUNING)
     const next = findNextJump(competition)

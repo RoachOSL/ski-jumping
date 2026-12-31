@@ -1,5 +1,6 @@
 import {
   playCompetition,
+  playCompetitionOnDay,
   summarizePlaces,
 } from '../src/competition/competitionBalance.ts'
 import { LARGE_HILL } from '../src/content/hill.ts'
@@ -105,6 +106,16 @@ const competitions = Array.from({ length: COMPETITIONS }, (_, index) =>
   playCompetition(index + 1, TEST_PLAYERS.average),
 )
 console.table(summarizePlaces(competitions))
+
+const placesPerDay = WIND_DAYS.flatMap((day) => {
+  const competitionsOfDay = Array.from({ length: COMPETITIONS }, (_, index) =>
+    playCompetitionOnDay(day, index + 1, TEST_PLAYERS.average),
+  )
+  return summarizePlaces(competitionsOfDay)
+    .toSorted((row, otherRow) => row.averagePlace - otherRow.averagePlace)
+    .map((row) => ({ wind: day.id, ...row }))
+})
+console.table(placesPerDay)
 
 for (let seed = 1; seed <= RANDOM_JUMPS; seed++) {
   const random = createRandom(seed)
