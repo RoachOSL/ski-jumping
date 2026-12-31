@@ -71,6 +71,15 @@ test('a wrong field gets its default and is named in a warning', () => {
   expect(warn.mock.calls).toEqual([[expect.stringContaining('rivalCount')]])
 })
 
+test('a field saved in the wrong section does not replace the right one', () => {
+  store({
+    ...VERSION_1_SAVE,
+    competition: { ...VERSION_1_SAVE.competition, country: 'GER' },
+  })
+
+  expect(loadChoices()).toEqual(CHOICES)
+})
+
 test('the first start has the default choices', () => {
   expect(loadChoices()).toEqual(DEFAULT_CHOICES)
 })
