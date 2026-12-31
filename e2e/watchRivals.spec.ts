@@ -188,6 +188,58 @@ test('the table shows on Tab when waiting for the own jump', async ({
   await page.keyboard.up('Tab')
 })
 
+test('the table on Tab counts the jump whose result is on the screen', async ({
+  page,
+}) => {
+  await startCompetition(page, TWO_RIVALS_BEFORE_PLAYER)
+  await skipJump(page)
+  await expect(resultOf(page)).toBeVisible()
+
+  await page.keyboard.down('Tab')
+
+  await expect(
+    page
+      .getByRole('region', { name: 'Round 1: the present table' })
+      .locator('tbody tr')
+      .first()
+      .getByRole('cell')
+      .first(),
+  ).toHaveText('1')
+  await page.keyboard.up('Tab')
+})
+
+test('Tab held since the gate does not leave the game during the jump', async ({
+  page,
+}) => {
+  await startCompetition(page, TWO_RIVALS_BEFORE_PLAYER)
+  await skipToOwnJump(page)
+  await page.keyboard.down('Tab')
+  await leaveTheBar(page)
+
+  const isIgnored = await page.evaluate(
+    () =>
+      !window.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Tab', cancelable: true }),
+      ),
+  )
+
+  expect(isIgnored).toBe(true)
+})
+
+test('Tab moves between the buttons of the question about the end', async ({
+  page,
+}) => {
+  await startCompetition(page, TWO_RIVALS_BEFORE_PLAYER)
+  await skipToOwnJump(page)
+  await page.getByRole('button', { name: 'End competition' }).click()
+  const buttons = page.getByRole('dialog').getByRole('button')
+  await expect(buttons.first()).toBeFocused()
+
+  await page.keyboard.press('Tab')
+
+  await expect(buttons.last()).toBeFocused()
+})
+
 test('the hint for the table leaves the marks of the judges free', async ({
   page,
 }) => {
