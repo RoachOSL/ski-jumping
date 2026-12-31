@@ -13,7 +13,7 @@ export const COUNTRIES = [
 
 export type CountryCode = (typeof COUNTRIES)[number]
 
-export type Athlete = { name: string; country: CountryCode }
+export type Athlete = { id: string; name: string; country: CountryCode }
 
 export type Rival = Athlete & { level: number }
 
@@ -29,10 +29,19 @@ export const DEFAULT_JUMPER: Jumper = {
   country: 'POL',
 }
 
-export const PLAYER = athleteOf(DEFAULT_JUMPER)
+const FIRST_PLAYER_NUMBER = 1
 
-export function athleteOf({ firstName, lastName, country }: Jumper): Athlete {
-  return { name: `${firstName} ${lastName}`, country }
+export const PLAYER = athleteOf(DEFAULT_JUMPER, 0)
+
+export function athleteOf(
+  { firstName, lastName, country }: Jumper,
+  index: number,
+): Athlete {
+  return {
+    id: `player-${index + FIRST_PLAYER_NUMBER}`,
+    name: `${firstName} ${lastName}`,
+    country,
+  }
 }
 
 export const JUDGE_COUNT = 5
@@ -56,20 +65,20 @@ export const STRONGEST_RIVAL_SKILL = {
 }
 
 export const RIVALS: Rival[] = [
-  { name: 'Jonas Falkner', country: 'AUT', level: 0.9 },
-  { name: 'Eirik Solheim', country: 'NOR', level: 0.82 },
-  { name: 'Rok Zupančar', country: 'SLO', level: 0.8 },
-  { name: 'Lukas Brandner', country: 'GER', level: 0.74 },
-  { name: 'Matti Koskela', country: 'FIN', level: 0.68 },
-  { name: 'Paweł Groń', country: 'POL', level: 0.6 },
-  { name: 'Haruto Minase', country: 'JPN', level: 0.5 },
-  { name: 'Reto Amsler', country: 'SUI', level: 0.35 },
-  { name: 'Vojtěch Skálar', country: 'CZE', level: 0.15 },
-  { name: 'Davide Morandel', country: 'ITA', level: 0 },
+  { id: 'rival-falkner', name: 'Jonas Falkner', country: 'AUT', level: 0.9 },
+  { id: 'rival-solheim', name: 'Eirik Solheim', country: 'NOR', level: 0.82 },
+  { id: 'rival-zupancar', name: 'Rok Zupančar', country: 'SLO', level: 0.8 },
+  { id: 'rival-brandner', name: 'Lukas Brandner', country: 'GER', level: 0.74 },
+  { id: 'rival-koskela', name: 'Matti Koskela', country: 'FIN', level: 0.68 },
+  { id: 'rival-gron', name: 'Paweł Groń', country: 'POL', level: 0.6 },
+  { id: 'rival-minase', name: 'Haruto Minase', country: 'JPN', level: 0.5 },
+  { id: 'rival-amsler', name: 'Reto Amsler', country: 'SUI', level: 0.35 },
+  { id: 'rival-skalar', name: 'Vojtěch Skálar', country: 'CZE', level: 0.15 },
+  { id: 'rival-morandel', name: 'Davide Morandel', country: 'ITA', level: 0 },
 ]
 
 export const COMPETITION_SETUP = {
-  player: PLAYER,
+  players: [PLAYER],
   rivalCount: RIVALS.length,
   roundCount: 2,
 }

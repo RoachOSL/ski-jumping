@@ -3,17 +3,26 @@ import {
   DEFAULT_CHOICES,
   type CompetitionChoices,
 } from '@/competition/competitionChoices.ts'
+import { DEFAULT_JUMPER, type Jumper } from '@/content/competition.ts'
 import { loadChoices, saveChoices } from './savedGame.ts'
 
+const JUMPER: Jumper = { firstName: 'Anna', lastName: 'Nowak', country: 'NOR' }
+
+const OTHER_JUMPER: Jumper = {
+  firstName: 'Jan',
+  lastName: 'Kowalski',
+  country: 'POL',
+}
+
 const CHOICES: CompetitionChoices = {
-  jumper: { firstName: 'Anna', lastName: 'Nowak', country: 'NOR' },
+  jumpers: [JUMPER],
   rivalCount: 1,
   roundCount: 3,
 }
 
 const VERSION_1_SAVE = {
   version: 1,
-  jumpers: [{ firstName: 'Anna', lastName: 'Nowak', country: 'NOR' }],
+  jumpers: [JUMPER],
   competition: { rivalCount: 1, roundCount: 3 },
 }
 
@@ -103,4 +112,43 @@ test('a browser without storage gives the default choices', () => {
   })
 
   expect(loadChoices()).toEqual(DEFAULT_CHOICES)
+})
+
+test('two jumpers are saved and loaded', () => {
+  const choices: CompetitionChoices = {
+    ...CHOICES,
+    jumpers: [JUMPER, OTHER_JUMPER],
+  }
+
+  saveChoices(choices)
+
+  expect(loadChoices()).toEqual(choices)
+})
+
+test('a wrong country of a jumper is named in a warning', () => {
+  const warn = silenceWarnings()
+  store({
+    ...VERSION_1_SAVE,
+    jumpers: [JUMPER, { ...OTHER_JUMPER, country: 'XYZ' }],
+  })
+
+  expect(loadChoices()).toEqual({
+    ...CHOICES,
+    jumpers: [JUMPER, OTHER_JUMPER],
+  })
+  expect(warn.mock.calls).toEqual([[expect.stringContaining('country')]])
+})
+
+test.each([
+  { what: 'an empty list of jumpers', jumpers: [] },
+  { what: 'a list of jumpers that is no list', jumpers: 7 },
+])('$what is named in a warning', ({ jumpers }) => {
+  const warn = silenceWarnings()
+  store({ ...VERSION_1_SAVE, jumpers })
+
+  expect(loadChoices()).toEqual({
+    ...CHOICES,
+    jumpers: [DEFAULT_JUMPER],
+  })
+  expect(warn.mock.calls).toEqual([[expect.stringContaining('jumpers')]])
 })

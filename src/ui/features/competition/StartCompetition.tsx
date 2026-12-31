@@ -15,7 +15,7 @@ import {
   type ChoiceField,
   type CompetitionChoices,
 } from '@/competition/competitionChoices.ts'
-import { COUNTRIES } from '@/content/competition.ts'
+import { COUNTRIES, DEFAULT_JUMPER } from '@/content/competition.ts'
 import { Button } from '@/ui/shared/Button.tsx'
 
 const TITLE_ID = 'start-competition-title'
@@ -31,13 +31,14 @@ type StartCompetitionProps = {
 }
 
 export function StartCompetition({
-  choices: { jumper, rivalCount, roundCount },
+  choices: { jumpers, rivalCount, roundCount },
   isCovered,
   onStart,
   onCancel,
 }: StartCompetitionProps) {
   const { t } = useTranslation()
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const jumper = jumpers[0] ?? DEFAULT_JUMPER
 
   useEffect(() => {
     if (isCovered) {
@@ -58,7 +59,13 @@ export function StartCompetition({
     const fields = Object.fromEntries(new FormData(event.currentTarget))
     onStart(
       readChoices({
-        ...fields,
+        jumpers: [
+          {
+            firstName: fields.firstName,
+            lastName: fields.lastName,
+            country: fields.country,
+          },
+        ],
         rivalCount: Number(fields.rivalCount),
         roundCount: Number(fields.roundCount),
       }),

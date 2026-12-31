@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import {
   findNextJump,
-  idOfAthlete,
   rankAthletes,
   type Competition,
 } from '@/competition/competition.ts'
@@ -35,7 +34,7 @@ export function CompetitionLeaders({
       rows={standings
         .slice(0, SHOWN_PLACES)
         .map(({ athlete, place, distances, points }) => ({
-          id: idOfAthlete(athlete),
+          id: athlete.id,
           description: (
             <span className="grid grid-cols-[1fr_4.875rem]">
               {athlete.name}
