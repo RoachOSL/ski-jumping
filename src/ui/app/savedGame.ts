@@ -1,11 +1,22 @@
 import {
   DEFAULT_CHOICES,
+  fieldsOf,
+  MOST_JUMPERS,
   readChoices,
   type CompetitionChoices,
 } from '@/competition/competitionChoices.ts'
+import type { Jumper } from '@/content/competition.ts'
 
 const STORAGE_KEY = 'saved-game'
 const SAVE_VERSION = 1
+
+const JUMPER_FIELDS: readonly (keyof Jumper)[] = [
+  'firstName',
+  'lastName',
+  'country',
+]
+
+type SavedFields = Partial<Record<keyof CompetitionChoices, unknown>>
 
 export function loadChoices(): CompetitionChoices {
   const save = readSave()
@@ -17,32 +28,60 @@ export function loadChoices(): CompetitionChoices {
     console.warn(`The saved game has an unknown version: ${String(version)}`)
     return DEFAULT_CHOICES
   }
-  const jumper = fieldsOf(Array.isArray(jumpers) ? jumpers[0] : null)
   const { rivalCount, roundCount } = fieldsOf(competition)
-  const fields = { ...jumper, rivalCount, roundCount }
+  const fields = { jumpers, rivalCount, roundCount }
   const choices = readChoices(fields)
   warnAboutReplacedFields(fields, choices)
   return choices
 }
 
 function warnAboutReplacedFields(
-  fields: Record<string, unknown>,
-  { jumper, ...competition }: CompetitionChoices,
+  fields: SavedFields,
+  { jumpers, rivalCount, roundCount }: CompetitionChoices,
 ) {
-  Object.entries({ ...jumper, ...competition })
-    .filter(([name, value]) => fields[name] !== value)
-    .forEach(([name]) => {
-      console.warn(`The saved game has a wrong field: ${name}`)
-    })
+  if (fields.rivalCount !== rivalCount) {
+    warnWrongField('rivalCount')
+  }
+  if (fields.roundCount !== roundCount) {
+    warnWrongField('roundCount')
+  }
+  warnAboutJumpers(fields.jumpers, jumpers)
 }
 
-export function saveChoices({ jumper, ...competition }: CompetitionChoices) {
+function warnAboutJumpers(value: unknown, jumpers: Jumper[]) {
+  if (!Array.isArray(value) || value.length === 0) {
+    warnWrongField('jumpers')
+    return
+  }
+  const savedJumpers: unknown[] = value
+  if (savedJumpers.length > MOST_JUMPERS) {
+    warnWrongField('jumpers')
+  }
+  savedJumpers.slice(0, MOST_JUMPERS).forEach((entry, index) => {
+    const savedJumper = fieldsOf(entry)
+    const jumper = jumpers[index]
+    if (!jumper) {
+      return
+    }
+    JUMPER_FIELDS.forEach((field) => {
+      if (savedJumper[field] !== jumper[field]) {
+        warnWrongField(field)
+      }
+    })
+  })
+}
+
+function warnWrongField(name: string) {
+  console.warn(`The saved game has a wrong field: ${name}`)
+}
+
+export function saveChoices({ jumpers, ...competition }: CompetitionChoices) {
   try {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
         version: SAVE_VERSION,
-        jumpers: [jumper],
+        jumpers,
         competition,
       }),
     )
@@ -57,8 +96,4 @@ function readSave(): unknown {
   } catch {
     return null
   }
-}
-
-function fieldsOf(value: unknown): Record<string, unknown> {
-  return typeof value === 'object' && value !== null ? { ...value } : {}
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
+import type { Athlete } from '@/content/competition.ts'
 import type { WindSetting } from '@/content/wind.ts'
 import { createGame, type Game, type GameEvents } from '@/game.ts'
 import type { JumpStart } from '@/competition/competition.ts'
@@ -52,8 +53,8 @@ export function useGame(
   const showSlopeLines = useGameView(gameRef, clickMarkX, isCovered)
   const watching = useWatching(gameRef, prepareScreen)
 
-  function startJump(start: JumpStart, mode: JumpMode) {
-    prepareScreen({ windId: start.wind.id, mode })
+  function startJump(start: JumpStart, mode: JumpMode, player?: Athlete) {
+    prepareScreen({ windId: start.wind.id, mode, player })
     gameRef.current?.startJump(start)
   }
 

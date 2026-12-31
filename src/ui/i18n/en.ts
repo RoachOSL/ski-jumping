@@ -61,6 +61,9 @@ export const en = {
     nameNeeded: 'Enter a name',
     cancel: 'Cancel',
     confirm: 'Start',
+    jumper: 'Jumper {{number}}',
+    addJumper: 'Add a person',
+    removeJumper: 'Remove jumper {{number}}',
   },
   endCompetition: {
     open: 'End competition',
@@ -74,6 +77,7 @@ export const en = {
     times: '×{{speed}}',
     skipJump: 'Skip this jump',
     skipToPlayer: 'Skip to my jump',
+    skipToAnyPlayer: 'Skip to a player’s jump',
     skipToResults: 'Skip to the results',
     placeSoFar: 'Now in place {{place}}',
     toLead: 'To lead: about {{length}}',

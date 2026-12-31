@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest'
 import {
+  athleteOf,
   COMPETITION_SETUP,
+  DEFAULT_JUMPER,
   PLAYER,
   RIVALS,
   type Athlete,
@@ -68,6 +70,19 @@ const FIRST_ROUND = Array.from(
   { length: ATHLETE_COUNT },
   (_, index) => 100 + index,
 )
+
+function playersOf(count: number): Athlete[] {
+  return Array.from({ length: count }, (_, index) =>
+    athleteOf(
+      {
+        firstName: 'Player',
+        lastName: `${index + 1}`,
+        country: DEFAULT_JUMPER.country,
+      },
+      index,
+    ),
+  )
+}
 
 describe('the order of the starts', () => {
   test('everybody jumps once in the first round', () => {
@@ -227,7 +242,12 @@ describe('the player still has a jump in the round', () => {
 })
 
 const DEFAULT_ROUND_COUNT = COMPETITION_SETUP.roundCount
-const rival: Rival = { name: 'Rival', country: PLAYER.country, level: 0.5 }
+const rival: Rival = {
+  id: 'rival-test',
+  name: 'Rival',
+  country: PLAYER.country,
+  level: 0.5,
+}
 
 function jumpWith(athlete: Athlete, round: number, points: number) {
   return { athlete, round, distance: 120, points, windStart: 0 }
@@ -459,9 +479,9 @@ describe('the chosen size of a competition', () => {
 })
 
 describe('a player with the name of a rival', () => {
-  const namesake: Athlete = { name: RIVALS[0]?.name ?? '', country: 'POL' }
+  const namesake: Athlete = { ...PLAYER, name: RIVALS[0]?.name ?? '' }
   const competition: Competition = {
-    ...newCompetition(1, { player: namesake }),
+    ...newCompetition(1, { players: [namesake] }),
     firstRoundOrder: [namesake, ...RIVALS],
   }
 
@@ -482,6 +502,122 @@ describe('a player with the name of a rival', () => {
     }
 
     expect(isPlayerStillToJump(addJumps(rivalFirst, [120]))).toBe(true)
+  })
+})
+
+describe('several people at one computer', () => {
+  const playerOne = athleteOf(DEFAULT_JUMPER, 0)
+  const playerTwo = athleteOf(DEFAULT_JUMPER, 1)
+
+  test('all people take part', () => {
+    const competition = newCompetition(1, {
+      players: playersOf(3),
+      rivalCount: 2,
+      roundCount: 2,
+    })
+
+    expect(competition.firstRoundOrder).toHaveLength(5)
+    expect(competition.jumpSeeds).toHaveLength(10)
+  })
+
+  test('people without rivals', () => {
+    const players = playersOf(2)
+    const competition = newCompetition(1, {
+      players,
+      rivalCount: 0,
+      roundCount: 1,
+    })
+    const finished = addJumps(competition, [100, 110])
+
+    expect(competition.firstRoundOrder.map(({ id }) => id).sort()).toEqual(
+      players.map(({ id }) => id).sort(),
+    )
+    expect(findNextJump(finished)).toBeNull()
+  })
+
+  test('the second round goes from the last place to the first', () => {
+    const competition = newCompetition(1, {
+      players: playersOf(3),
+      rivalCount: 0,
+      roundCount: 2,
+    })
+    const [first, second, third] = competition.firstRoundOrder
+    const played = addJumps(competition, [120, 100, 110])
+    const nextIds = [[], [90], [90, 90]].map(
+      (distances) => findNextJump(addJumps(played, distances))?.athlete.id,
+    )
+
+    expect(nextIds).toEqual([second?.id, third?.id, first?.id])
+  })
+
+  test('two people with the same name', () => {
+    const competition = newCompetition(1, {
+      players: [playerOne, playerTwo],
+      rivalCount: 0,
+      roundCount: 1,
+    })
+    const standings = rankAthletes(addJumps(competition, [100, 120]))
+
+    expect(standings.map(({ place }) => place)).toEqual([1, 2])
+    expect(standings.map(({ distances }) => distances)).toEqual([[120], [100]])
+    expect(standings.map(({ athlete }) => athlete.name)).toEqual([
+      PLAYER.name,
+      PLAYER.name,
+    ])
+  })
+
+  test('rivals stop before each person', () => {
+    const players = playersOf(2)
+    const [first, second] = players
+    const [firstRival, secondRival] = RIVALS
+    if (!first || !second || !firstRival || !secondRival) {
+      throw new Error('Two players and two rivals are needed')
+    }
+    const competition: Competition = {
+      ...newCompetition(1, { players, rivalCount: 2, roundCount: 1 }),
+      firstRoundOrder: [firstRival, first, secondRival, second],
+    }
+    const beforeFirst = playRivals(competition, 1, TUNING)
+    const beforeSecond = playRivals(
+      addJump(beforeFirst, jumpOf(120)),
+      1,
+      TUNING,
+    )
+
+    expect(findNextJump(beforeFirst)?.athlete).toBe(first)
+    expect(findNextJump(beforeSecond)?.athlete).toBe(second)
+  })
+
+  test('one person has jumped, another not', () => {
+    const [firstRival] = RIVALS
+    if (!firstRival) {
+      throw new Error('A rival is needed')
+    }
+    const competition: Competition = {
+      ...newCompetition(1, {
+        players: [playerOne, playerTwo],
+        rivalCount: 1,
+      }),
+      firstRoundOrder: [playerOne, firstRival, playerTwo],
+    }
+
+    expect(isPlayerStillToJump(addJumps(competition, [120]))).toBe(true)
+  })
+
+  test('all people have jumped', () => {
+    const [firstRival] = RIVALS
+    if (!firstRival) {
+      throw new Error('A rival is needed')
+    }
+    const competition: Competition = {
+      ...newCompetition(1, {
+        players: [playerOne, playerTwo],
+        rivalCount: 1,
+      }),
+      firstRoundOrder: [playerOne, playerTwo, firstRival],
+    }
+
+    expect(isPlayerStillToJump(addJumps(competition, [120, 130]))).toBe(false)
   })
 })
 
@@ -539,6 +675,7 @@ describe('the place before the jump', () => {
 
 describe('the present table', () => {
   const otherRival: Rival = {
+    id: 'rival-other',
     name: 'Other Rival',
     country: PLAYER.country,
     level: 0.5,

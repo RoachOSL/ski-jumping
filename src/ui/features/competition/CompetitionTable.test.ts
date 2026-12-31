@@ -5,7 +5,12 @@ import type { Standing } from '@/competition/competition.ts'
 import { CompetitionTable } from './CompetitionTable.tsx'
 import { renderInLanguage } from '@/test/renderInLanguage.ts'
 
-const RIVAL: Rival = { name: 'Jonas Falkner', country: 'AUT', level: 0.5 }
+const RIVAL: Rival = {
+  id: 'rival-falkner',
+  name: 'Jonas Falkner',
+  country: 'AUT',
+  level: 0.5,
+}
 
 const PLAYER_STANDING: Standing = {
   athlete: PLAYER,

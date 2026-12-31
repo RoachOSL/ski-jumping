@@ -1,60 +1,55 @@
 import { useTranslation } from 'react-i18next'
 import type { Athlete } from '@/content/competition.ts'
 import { Button } from '@/ui/shared/Button.tsx'
-import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
 import { OptionSwitch } from '@/ui/shared/OptionSwitch.tsx'
 import { Panel } from '@/ui/shared/Panel.tsx'
-import { Country } from './Country.tsx'
+import {
+  JUMPER_TITLE,
+  JumperName,
+  JumpTargetLine,
+  type JumpTarget,
+} from './NextJumper.tsx'
 
 const TITLE_ID = 'watch-title'
 const WATCH_SPEEDS = [1, 2, 4]
+
+const SKIP_TEXTS = {
+  'only-player': 'watch.skipToPlayer',
+  'any-player': 'watch.skipToAnyPlayer',
+  results: 'watch.skipToResults',
+} as const
 
 type WatchPanelProps = {
   athlete: Athlete
   speed: number
   isJumping: boolean
-  isPlayerStillToJump: boolean
-  place: number | null
-  lengthToLead: number | null
+  skipsTo: keyof typeof SKIP_TEXTS
   onSpeedChange: (speed: number) => void
   onSkipJump: () => void
   onSkipRivals: () => void
-}
+} & JumpTarget
 
 export function WatchPanel({
   athlete,
   speed,
   isJumping,
-  isPlayerStillToJump,
-  place,
-  lengthToLead,
+  skipsTo,
   onSpeedChange,
   onSkipJump,
   onSkipRivals,
+  ...target
 }: WatchPanelProps) {
-  const { t, i18n } = useTranslation()
-  const format = createOneDecimalFormat(i18n.language)
-  const isShowingLine = isJumping && (place !== null || lengthToLead !== null)
+  const { t } = useTranslation()
 
   return (
     <Panel
       className={`absolute left-1/2 grid w-120 -translate-x-1/2 gap-3 p-3 ${isJumping ? 'bottom-6' : 'bottom-56 grid-cols-[11rem_1fr]'}`}
       aria-labelledby={TITLE_ID}
     >
-      <h2
-        id={TITLE_ID}
-        className={
-          isJumping
-            ? 'm-0 flex items-center justify-between gap-4 text-[1.375rem]/tight font-bold'
-            : 'sr-only'
-        }
-      >
-        {athlete.name}
-        <Country code={athlete.country} />
+      <h2 id={TITLE_ID} className={isJumping ? JUMPER_TITLE : 'sr-only'}>
+        <JumperName athlete={athlete} />
       </h2>
-      {isShowingLine && (
-        <InfoLine place={place} lengthToLead={lengthToLead} format={format} />
-      )}
+      {isJumping && <JumpTargetLine {...target} />}
       <OptionSwitch
         label={t('watch.speed')}
         options={WATCH_SPEEDS}
@@ -68,9 +63,7 @@ export function WatchPanel({
           className="h-11 flex-auto whitespace-nowrap"
           onClick={onSkipRivals}
         >
-          {t(
-            isPlayerStillToJump ? 'watch.skipToPlayer' : 'watch.skipToResults',
-          )}
+          {t(SKIP_TEXTS[skipsTo])}
         </Button>
         {isJumping && (
           <Button
@@ -82,28 +75,5 @@ export function WatchPanel({
         )}
       </div>
     </Panel>
-  )
-}
-
-type InfoLineProps = {
-  place: number | null
-  lengthToLead: number | null
-  format: Intl.NumberFormat
-}
-
-function InfoLine({ place, lengthToLead, format }: InfoLineProps) {
-  const { t } = useTranslation()
-
-  return (
-    <p className="m-0 flex justify-between gap-4 text-lg">
-      {place !== null && <span>{t('watch.placeSoFar', { place })}</span>}
-      {lengthToLead !== null && (
-        <span>
-          {t('watch.toLead', {
-            length: t('result.length', { metres: format.format(lengthToLead) }),
-          })}
-        </span>
-      )}
-    </p>
   )
 }

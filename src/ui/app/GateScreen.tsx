@@ -12,6 +12,13 @@ import { JumpTuningPanel } from '@/ui/features/settings/JumpTuningPanel.tsx'
 import { EndCompetition } from '@/ui/features/competition/EndCompetition.tsx'
 import { CompetitionLeaders } from '@/ui/features/competition/CompetitionLeaders.tsx'
 import { BestFreeJumps } from '@/ui/features/competition/BestFreeJumps.tsx'
+import { NextJumper } from '@/ui/features/competition/NextJumper.tsx'
+import { findLengthToLead } from '@/ui/features/competition/leaders.ts'
+import {
+  findNextJump,
+  placeBeforeJump,
+  type Competition,
+} from '@/competition/competition.ts'
 import type { useJumpModes } from './useJumpModes.ts'
 
 type GateScreenProps = {
@@ -63,6 +70,7 @@ export function GateScreen({
       {mode === 'competition' && modes.competition && (
         <>
           <CompetitionLeaders competition={modes.competition} />
+          <OwnTurn competition={modes.competition} />
           <EndCompetition onEnd={modes.leaveCompetition} />
         </>
       )}
@@ -78,5 +86,18 @@ export function GateScreen({
         </aside>
       )}
     </>
+  )
+}
+
+function OwnTurn({ competition }: { competition: Competition }) {
+  const next = findNextJump(competition)
+  return (
+    next && (
+      <NextJumper
+        athlete={next.athlete}
+        place={placeBeforeJump(competition)}
+        lengthToLead={findLengthToLead(competition)}
+      />
+    )
   )
 }

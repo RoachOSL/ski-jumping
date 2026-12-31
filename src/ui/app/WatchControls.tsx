@@ -1,4 +1,8 @@
-import { placeBeforeJump } from '@/competition/competition.ts'
+import {
+  isRival,
+  placeBeforeJump,
+  type Competition,
+} from '@/competition/competition.ts'
 import { findLengthToLead } from '@/ui/features/competition/leaders.ts'
 import { WatchPanel } from '@/ui/features/competition/WatchPanel.tsx'
 import type { useJumpModes } from './useJumpModes.ts'
@@ -29,7 +33,9 @@ export function WatchControls({
       athlete={modes.watchedRival}
       speed={watching.watchSpeed}
       isJumping={isJumping}
-      isPlayerStillToJump={modes.isPlayerStillToJump}
+      skipsTo={
+        modes.isPlayerStillToJump ? playersOf(modes.competition) : 'results'
+      }
       place={placeBeforeJump(modes.competition)}
       lengthToLead={findLengthToLead(modes.competition)}
       onSpeedChange={watching.setWatchSpeed}
@@ -37,4 +43,9 @@ export function WatchControls({
       onSkipRivals={modes.skipRivals}
     />
   )
+}
+
+function playersOf({ firstRoundOrder }: Competition) {
+  const players = firstRoundOrder.filter((athlete) => !isRival(athlete))
+  return players.length === 1 ? 'only-player' : 'any-player'
 }

@@ -1,9 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import {
-  idOfAthlete,
-  isRival,
-  type PresentStanding,
-} from '@/competition/competition.ts'
+import { isRival, type PresentStanding } from '@/competition/competition.ts'
 import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
 import { Country } from './Country.tsx'
 
@@ -25,7 +21,7 @@ export function StandingsTable({ standings, roundCount }: StandingsTableProps) {
       <tbody>
         {standings.map((standing) => (
           <StandingRow
-            key={idOfAthlete(standing.athlete)}
+            key={standing.athlete.id}
             standing={standing}
             rounds={rounds}
             format={format}

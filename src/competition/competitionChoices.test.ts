@@ -1,21 +1,33 @@
 import { describe, expect, test } from 'vitest'
-import { athleteOf, RIVALS } from '../content/competition.ts'
 import {
+  athleteOf,
+  DEFAULT_JUMPER,
+  RIVALS,
+  type Jumper,
+} from '../content/competition.ts'
+import {
+  competitionChoicesSchema,
   DEFAULT_CHOICES,
   readChoices,
   type CompetitionChoices,
 } from './competitionChoices.ts'
 
+const JUMPER: Jumper = { firstName: 'Anna', lastName: 'Nowak', country: 'NOR' }
+
+const OTHER_JUMPER: Jumper = {
+  firstName: 'Jan',
+  lastName: 'Kowalski',
+  country: 'POL',
+}
+
 const CHOICES: CompetitionChoices = {
-  jumper: { firstName: 'Anna', lastName: 'Nowak', country: 'NOR' },
+  jumpers: [JUMPER],
   rivalCount: 1,
   roundCount: 3,
 }
 
 const FIELDS = {
-  firstName: 'Anna',
-  lastName: 'Nowak',
-  country: 'NOR',
+  jumpers: [JUMPER],
   rivalCount: 1,
   roundCount: 3,
 }
@@ -26,36 +38,126 @@ describe('reading the choices', () => {
   })
 
   test('removes the spaces around a name', () => {
-    const { jumper } = readChoices({ ...FIELDS, firstName: '  Anna ' })
+    const { jumpers } = readChoices({
+      ...FIELDS,
+      jumpers: [{ ...JUMPER, firstName: '  Anna ' }],
+    })
 
-    expect(jumper.firstName).toBe('Anna')
+    expect(jumpers[0]?.firstName).toBe('Anna')
   })
 
   test('shortens a name that is too long for the screen', () => {
-    const { jumper } = readChoices({ ...FIELDS, lastName: 'x'.repeat(100) })
+    const { jumpers } = readChoices({
+      ...FIELDS,
+      jumpers: [{ ...JUMPER, lastName: 'x'.repeat(100) }],
+    })
 
-    expect(jumper.lastName).toHaveLength(16)
+    expect(jumpers[0]?.lastName).toHaveLength(16)
+  })
+
+  test('keeps two correct jumpers', () => {
+    const jumpers = [JUMPER, OTHER_JUMPER]
+
+    expect(readChoices({ ...FIELDS, jumpers }).jumpers).toEqual(jumpers)
+  })
+
+  test('cuts five jumpers to the first four', () => {
+    const jumpers = Array.from({ length: 5 }, (_, index) => ({
+      ...JUMPER,
+      firstName: `Anna${index}`,
+    }))
+
+    expect(readChoices({ ...FIELDS, jumpers }).jumpers).toEqual(
+      jumpers.slice(0, 4),
+    )
+  })
+
+  test('a wrong country of the second jumper leaves the first unchanged', () => {
+    const { jumpers } = readChoices({
+      ...FIELDS,
+      jumpers: [JUMPER, { ...OTHER_JUMPER, country: 'XYZ' }],
+    })
+
+    expect(jumpers).toEqual([
+      JUMPER,
+      { ...OTHER_JUMPER, country: DEFAULT_JUMPER.country },
+    ])
   })
 
   test.each([
-    { what: 'a blank first name', fields: { firstName: '  ' } },
-    { what: 'a last name that is no text', fields: { lastName: 7 } },
-    { what: 'an unknown country', fields: { country: 'XYZ' } },
-    { what: 'no rivals', fields: { rivalCount: 0 } },
+    {
+      what: 'a blank first name',
+      fields: { jumpers: [{ ...DEFAULT_JUMPER, firstName: '  ' }] },
+    },
+    {
+      what: 'a last name that is no text',
+      fields: { jumpers: [{ ...DEFAULT_JUMPER, lastName: 7 }] },
+    },
+    {
+      what: 'an unknown country',
+      fields: { jumpers: [{ ...DEFAULT_JUMPER, country: 'XYZ' }] },
+    },
+    { what: 'an empty list of jumpers', fields: { jumpers: [] } },
+    { what: 'a list that is no list', fields: { jumpers: 7 } },
+    { what: 'a rival count below zero', fields: { rivalCount: -1 } },
     { what: 'too many rivals', fields: { rivalCount: RIVALS.length + 1 } },
     { what: 'a count written as a text', fields: { rivalCount: '1' } },
     { what: 'a count that is a list', fields: { roundCount: [3] } },
     { what: 'half a round', fields: { roundCount: 1.5 } },
     { what: 'too many rounds', fields: { roundCount: 99 } },
   ])('replaces $what with the default', ({ fields }) => {
-    const { jumper, ...numbers } = readChoices(fields)
+    expect(readChoices(fields)).toEqual(DEFAULT_CHOICES)
+  })
 
-    expect({ jumper, ...numbers }).toEqual(DEFAULT_CHOICES)
+  test('no rivals is allowed', () => {
+    expect(readChoices({ rivalCount: 0 }).rivalCount).toBe(0)
+  })
+})
+
+describe('checking the choices', () => {
+  test.each([
+    {
+      what: 'a blank first name',
+      choices: { ...CHOICES, jumpers: [{ ...JUMPER, firstName: '   ' }] },
+    },
+    {
+      what: 'a last name of 17 characters',
+      choices: {
+        ...CHOICES,
+        jumpers: [{ ...JUMPER, lastName: 'x'.repeat(17) }],
+      },
+    },
+    { what: 'no jumpers', choices: { ...CHOICES, jumpers: [] } },
+    {
+      what: 'five jumpers',
+      choices: {
+        ...CHOICES,
+        jumpers: Array.from({ length: 5 }, () => JUMPER),
+      },
+    },
+    {
+      what: 'the country XYZ',
+      choices: { ...CHOICES, jumpers: [{ ...JUMPER, country: 'XYZ' }] },
+    },
+    { what: '-1 rivals', choices: { ...CHOICES, rivalCount: -1 } },
+    { what: '5 rounds', choices: { ...CHOICES, roundCount: 5 } },
+  ])('refuses $what', ({ choices }) => {
+    expect(competitionChoicesSchema.safeParse(choices).success).toBe(false)
+  })
+
+  test('accepts correct choices without the spaces around the first name', () => {
+    const result = competitionChoicesSchema.safeParse({
+      ...CHOICES,
+      jumpers: [{ ...JUMPER, firstName: '  Anna ' }],
+    })
+
+    expect(result.success && result.data).toEqual(CHOICES)
   })
 })
 
 test('the name in the results is the first name and the last name', () => {
-  expect(athleteOf(CHOICES.jumper)).toEqual({
+  expect(athleteOf(JUMPER, 0)).toEqual({
+    id: 'player-1',
     name: 'Anna Nowak',
     country: 'NOR',
   })
