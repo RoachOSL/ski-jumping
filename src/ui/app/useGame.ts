@@ -2,11 +2,11 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import type { WindSetting } from '@/content/wind.ts'
 import { createGame, type Game, type GameEvents } from '@/game.ts'
 import type { JumpStart } from '@/competition/competition.ts'
+import type { SlopeLines } from '@/render/slopeLines.ts'
 import type { JumpExplanation } from '@/simulation/jump/explainJump.ts'
 import type { Phase } from '@/simulation/jump/jump.ts'
 import type { GaugeHandle } from '@/ui/features/hud/gaugeHandle.ts'
 import { readJumpParameters } from '@/ui/features/settings/jumpTuning.ts'
-import type { BestJumps } from '@/ui/shared/bestJumps.ts'
 import type { JumpMode } from './JumpModeSwitch.tsx'
 import { randomSeed } from './randomSeed.ts'
 import { useBestJumps, type CurrentJump } from './useBestJumps.ts'
@@ -40,13 +40,16 @@ export function useGame(
       onGraphicsLost: () => setHasLostGraphics(true),
     })
     gameRef.current = game
-    return () => {
+
+    function endGame() {
       gameRef.current = null
       game?.dispose()
     }
+
+    return endGame
   }, [canvasRef, hudRef, firstWind, showResult])
 
-  useGameView(gameRef, bestJumps, clickMarkX, isCovered)
+  const showSlopeLines = useGameView(gameRef, clickMarkX, isCovered)
   const watching = useWatching(gameRef, prepareScreen)
 
   function startJump(start: JumpStart, mode: JumpMode) {
@@ -70,6 +73,7 @@ export function useGame(
     bestJumps,
     isPaused,
     hasLostGraphics,
+    showSlopeLines,
     ...watching,
     startJump,
     resume,
@@ -111,14 +115,9 @@ function useJumpResult(
 
 function useGameView(
   gameRef: RefObject<Game | null>,
-  bestJumps: BestJumps,
   clickMarkX: number | null,
   isCovered: boolean,
 ) {
-  useEffect(() => {
-    gameRef.current?.showRecord(bestJumps.longest)
-  }, [gameRef, bestJumps.longest])
-
   useEffect(() => {
     gameRef.current?.showClickMark(clickMarkX)
   }, [gameRef, clickMarkX])
@@ -128,6 +127,11 @@ function useGameView(
       gameRef.current?.pause()
     }
   }, [gameRef, isCovered])
+
+  return useCallback(
+    (lines: SlopeLines) => gameRef.current?.showSlopeLines(lines),
+    [gameRef],
+  )
 }
 
 function startGame(

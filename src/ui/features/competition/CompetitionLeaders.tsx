@@ -2,12 +2,11 @@ import { useTranslation } from 'react-i18next'
 import {
   findNextJump,
   idOfAthlete,
-  pointsToLead,
   rankAthletes,
   type Competition,
 } from '@/competition/competition.ts'
 import { Country } from './Country.tsx'
-import { goodLengthToLead } from './leaders.ts'
+import { findLengthToLead } from './leaders.ts'
 import { LeadersPanel } from './LeadersPanel.tsx'
 
 const SHOWN_PLACES = 5
@@ -22,7 +21,7 @@ export function CompetitionLeaders({
   const shownRound = competition.jumps.at(-1)?.round
   const nextRound = findNextJump(competition)?.round
   const isRoundRunning = shownRound === nextRound
-  const pointsToBeat = isRoundRunning ? pointsToLead(competition) : null
+  const lengthToLead = findLengthToLead(competition)
 
   return (
     <LeadersPanel
@@ -48,11 +47,11 @@ export function CompetitionLeaders({
           points,
         }))}
       target={
-        pointsToBeat === null
+        lengthToLead === null
           ? null
           : {
               label: t('leaders.toLead'),
-              length: goodLengthToLead(pointsToBeat, competition.wind.headwind),
+              length: lengthToLead,
             }
       }
     />

@@ -15,10 +15,11 @@ import { mix } from '../simulation/exactMath.ts'
 import type { Hill } from '../simulation/jump/hill.ts'
 import { createRandom } from '../simulation/random.ts'
 import type { WindVector } from '../simulation/wind/wind.ts'
-import { createCrossLine, createLandingMarks } from './landingMarks.ts'
+import { createLandingMarks } from './landingMarks.ts'
 import { landingHalfWidth } from './landingWidth.ts'
 import { createLineMaterial } from './lineMaterial.ts'
 import { LEFT, RIGHT, SIDES, type Side } from './side.ts'
+import { createSlopeLines, type SlopeLines } from './slopeLines.ts'
 import { createSurface, spread } from './surface.ts'
 import { createWindFlags, WIND_POLE_HEIGHT } from './windFlags.ts'
 
@@ -31,7 +32,6 @@ const INRUN_WALL = { below: 2, above: 0.45 }
 const GROOVE = { side: 0.17, halfWidth: 0.07, lift: 0.015 }
 const START_BAR = { above: 0.5, behind: 0.45 }
 const LINE_LIFT = 0.04
-const RECORD_LINE = { thickness: 0.5, lift: 0.06 }
 const CLICK_MARK = { height: 0.04, length: 0.5, lift: 0.08 }
 const WIND_FLAGS = {
   afterBar: 6,
@@ -51,14 +51,14 @@ const COLOURS = {
   groove: 0x9fb0c0,
   wall: 0x59636e,
   edge: 0xd7263d,
-  yours: 0x1d6fd8,
+  clickMark: 0x1d6fd8,
   tree: 0x47565a,
 }
 
 export type HillView = {
   group: Group
   groundAt: (x: number) => number
-  showRecord: (distance: number | null) => void
+  showSlopeLines: (lines: SlopeLines) => void
   showClickMark: (x: number | null) => void
   updateWind: (wind: WindVector) => void
   dispose: () => void
@@ -68,12 +68,14 @@ export function createHillView(hill: Hill): HillView {
   const { inrun, landing } = hill
   const group = new Group()
   const disposables: { dispose: () => void }[] = []
+  const slopeLines = createSlopeLines(hill)
+  group.add(slopeLines.group)
+  disposables.push(slopeLines)
   const farEnd = landing.endX + TERRAIN.beyondEnd
   const inrunPositions = [
     inrun.startX - PLATFORM_LENGTH,
     ...spread(inrun.startX, 0, 0.5),
   ]
-  let recordLine: Mesh | null = null
 
   addTerrain()
   addLandingSlope()
@@ -203,7 +205,7 @@ export function createHillView(hill: Hill): HillView {
         CLICK_MARK.height,
         CLICK_MARK.length,
       ),
-      createLineMaterial(COLOURS.yours),
+      createLineMaterial(COLOURS.clickMark),
     )
     mark.visible = false
     return mark
@@ -221,13 +223,6 @@ export function createHillView(hill: Hill): HillView {
     const marks = createLandingMarks(hill)
     group.add(marks.group)
     disposables.push(marks)
-  }
-
-  function addRecordLine(distance: number) {
-    return add(
-      createCrossLine(hill, distance, RECORD_LINE),
-      createLineMaterial(COLOURS.yours),
-    )
   }
 
   function addTrees() {
@@ -295,15 +290,7 @@ export function createHillView(hill: Hill): HillView {
     group,
     groundAt: (x) =>
       x < 0 ? inrun.heightAt(x) : landing.heightAt(Math.min(x, landing.endX)),
-    showRecord(distance) {
-      if (recordLine) {
-        group.remove(recordLine)
-        recordLine = null
-      }
-      if (distance !== null) {
-        recordLine = addRecordLine(distance)
-      }
-    },
+    showSlopeLines: slopeLines.show,
     showClickMark(x) {
       clickMark.visible = x !== null
       if (x !== null) {

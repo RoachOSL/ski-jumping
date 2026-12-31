@@ -4,6 +4,7 @@ import { CONTROL_SETTINGS, type ControlSettings } from './content/controls.ts'
 import { TUNING, type Tuning } from './content/tuning.ts'
 import { CALM } from './content/wind.ts'
 import { createMouseInput } from './input/mouse.ts'
+import type { SlopeLines } from './render/slopeLines.ts'
 import { createGameScene } from './render/scene.ts'
 import type { JumperFrame } from './render/jumperView.ts'
 import { takeOffRise } from './render/takeOffRise.ts'
@@ -46,7 +47,7 @@ export type Game = {
   setWatchSpeed: (speed: number) => void
   skipWatchedJump: () => void
   pause: () => void
-  showRecord: (distance: number | null) => void
+  showSlopeLines: (lines: SlopeLines) => void
   showClickMark: (x: number | null) => void
   resume: () => void
   dispose: () => void
@@ -210,7 +211,7 @@ export function createGame(
     },
     skipWatchedJump,
     pause,
-    showRecord: scene.showRecord,
+    showSlopeLines: scene.showSlopeLines,
     showClickMark: scene.showClickMark,
     resume() {
       isPaused = false

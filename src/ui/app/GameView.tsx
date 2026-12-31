@@ -14,6 +14,7 @@ import type { JumpMode } from './JumpModeSwitch.tsx'
 import { Notice } from './Notice.tsx'
 import { PauseMenu } from './PauseMenu.tsx'
 import { RestartHint } from './RestartHint.tsx'
+import { useSlopeLines } from './useSlopeLines.ts'
 import { useAutomaticNext } from './useAutomaticNext.ts'
 import { useGame } from './useGame.ts'
 import { drawFreeJump, useJumpModes } from './useJumpModes.ts'
@@ -41,13 +42,17 @@ export function GameView({ isCovered }: GameViewProps) {
     activeAids.clickMark,
   )
   const modes = useJumpModes(mode, setMode, game, firstFreeJump)
+  useSlopeLines(game.showSlopeLines, mode, bestJumps, modes.competition)
   const shownExplanation = useShownExplanation(explanation, mode)
   const showsRidingHints = isTraining && isRiding(phase)
-  const goOn = () => modes.goOn(shownExplanation)
   useGameKey(RESTART_KEY, showsRidingHints && !isCovered, modes.restartJump)
   const canGoOn = shownExplanation !== null && !isCovered && !modes.isChoosing
   useGameKey(NEXT_KEY, canGoOn, goOn)
   useAutomaticNext(canGoOn && modes.goesOnByItself, goOn)
+
+  function goOn() {
+    modes.goOn(shownExplanation)
+  }
 
   if (game.hasLostGraphics) {
     return <GraphicsLostNotice />

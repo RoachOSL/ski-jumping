@@ -224,17 +224,16 @@ export function isPlayerStillToJump(competition: Competition): boolean {
   )
 }
 
-export function pointsOfPlayer({ jumps }: Competition): number {
-  return sumPoints(
-    jumps
-      .filter(({ athlete }) => !isRival(athlete))
-      .map(({ points }) => points),
-  )
-}
-
-export function pointsToLead(competition: Competition): number {
-  const [leader] = rankAthletes(competition)
-  return sumPoints([leader?.points ?? 0, -pointsOfPlayer(competition)])
+export function pointsToLead(competition: Competition): number | null {
+  const next = findNextJump(competition)
+  const [leader] = next ? rankRound(competition, next.round) : []
+  if (!next || !leader) {
+    return null
+  }
+  const ownPoints = competition.jumps
+    .filter(({ athlete }) => isSameAthlete(athlete, next.athlete))
+    .map(({ points }) => points)
+  return sumPoints([leader.points, -sumPoints(ownPoints)])
 }
 
 export function placeOfLastJump(competition: Competition): number {

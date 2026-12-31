@@ -224,7 +224,7 @@ describe('the player still has a jump in the round', () => {
   })
 })
 
-describe('the points that the player needs to lead', () => {
+describe('the points that the next athlete needs to lead', () => {
   const rival: Rival = { name: 'Rival', country: PLAYER.country, level: 0.5 }
   const jumpWith = (athlete: Athlete, round: number, points: number) => ({
     athlete,
@@ -233,21 +233,81 @@ describe('the points that the player needs to lead', () => {
     points,
     windStart: 0,
   })
+  const DEFAULT_ROUND_COUNT = COMPETITION_SETUP.roundCount
+  const CASES: {
+    name: string
+    order: Athlete[]
+    jumps: Competition['jumps']
+    roundCount: number
+    expected: number | null
+  }[] = [
+    {
+      name: 'nobody has jumped',
+      order: [rival, PLAYER],
+      jumps: [],
+      roundCount: DEFAULT_ROUND_COUNT,
+      expected: null,
+    },
+    {
+      name: 'the player is next in the first round',
+      order: [rival, PLAYER],
+      jumps: [jumpWith(rival, 1, 120.4)],
+      roundCount: DEFAULT_ROUND_COUNT,
+      expected: 120.4,
+    },
+    {
+      name: 'a rival is next in the first round',
+      order: [PLAYER, rival],
+      jumps: [jumpWith(PLAYER, 1, 110.2)],
+      roundCount: DEFAULT_ROUND_COUNT,
+      expected: 110.2,
+    },
+    {
+      name: 'the first jump of the next one counts in the second round',
+      order: [PLAYER, rival],
+      jumps: [
+        jumpWith(PLAYER, 1, 120),
+        jumpWith(rival, 1, 100),
+        jumpWith(rival, 2, 130.5),
+      ],
+      roundCount: DEFAULT_ROUND_COUNT,
+      expected: 110.5,
+    },
+    {
+      name: 'a rival who is next in the second round needs their own first jump',
+      order: [rival, PLAYER],
+      jumps: [
+        jumpWith(rival, 1, 120),
+        jumpWith(PLAYER, 1, 100),
+        jumpWith(PLAYER, 2, 130.5),
+      ],
+      roundCount: DEFAULT_ROUND_COUNT,
+      expected: 110.5,
+    },
+    {
+      name: 'nobody has jumped in the second round',
+      order: [rival, PLAYER],
+      jumps: [jumpWith(rival, 1, 120), jumpWith(PLAYER, 1, 100)],
+      roundCount: DEFAULT_ROUND_COUNT,
+      expected: null,
+    },
+    {
+      name: 'the competition is over',
+      order: [rival, PLAYER],
+      jumps: [jumpWith(rival, 1, 120), jumpWith(PLAYER, 1, 100)],
+      roundCount: 1,
+      expected: null,
+    },
+  ]
 
-  test('in the first round they are the points of the leader', () => {
-    const jumps = [jumpWith(rival, 1, 120.4)]
+  test.each(CASES)('$name', ({ order, jumps, roundCount, expected }) => {
+    const competition: Competition = {
+      ...newCompetition(1, { rivalCount: 1, roundCount }),
+      firstRoundOrder: order,
+      jumps,
+    }
 
-    expect(pointsToLead({ ...newCompetition(1), jumps })).toBe(120.4)
-  })
-
-  test('in the second round the first jump of the player counts', () => {
-    const jumps = [
-      jumpWith(PLAYER, 1, 100),
-      jumpWith(rival, 1, 120),
-      jumpWith(rival, 2, 96.7),
-    ]
-
-    expect(pointsToLead({ ...newCompetition(1), jumps })).toBe(116.7)
+    expect(pointsToLead(competition)).toBe(expected)
   })
 })
 

@@ -8,6 +8,9 @@ type BestFreeJumpsProps = { jumps: BestJump[]; averageHeadwind: number }
 export function BestFreeJumps({ jumps, averageHeadwind }: BestFreeJumpsProps) {
   const { t } = useTranslation()
   const best = jumps[0]
+  const lengthToImprove = best
+    ? goodLengthToLead(best.points, averageHeadwind)
+    : null
 
   return (
     <LeadersPanel
@@ -19,12 +22,9 @@ export function BestFreeJumps({ jumps, averageHeadwind }: BestFreeJumpsProps) {
         description: t(`wind.${wind}`),
       }))}
       target={
-        best
-          ? {
-              label: t('bestFreeJumps.toImprove'),
-              length: goodLengthToLead(best.points, averageHeadwind),
-            }
-          : null
+        lengthToImprove === null
+          ? null
+          : { label: t('bestFreeJumps.toImprove'), length: lengthToImprove }
       }
     />
   )
