@@ -1,21 +1,26 @@
 import type { ComponentProps } from 'react'
 
 type ButtonProps = ComponentProps<'button'> & {
-  variant?: 'default' | 'primary' | 'overlay'
+  variant?: 'primary' | 'secondary' | 'overlay'
 }
 
 export const HOVER_GLOW =
   'transition duration-150 motion-reduce:transition-none hover:glow active:brightness-90'
 
+const FRAMED =
+  'border-0 px-5 py-2.5 font-extrabold outline-2 outline-solid -outline-offset-6 focus-visible:ring-4 focus-visible:ring-ring'
+
+export const PRIMARY_LOOK = `${FRAMED} bg-primary text-primary-foreground outline-primary-foreground`
+
 const VARIANTS = {
-  default: `border-0 bg-panel px-4.5 py-2.5 font-bold text-foreground backdrop-blur-[9px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring ${HOVER_GLOW}`,
-  primary: `border-0 bg-primary px-4.5 py-2.5 font-extrabold text-primary-foreground focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-primary-foreground ${HOVER_GLOW}`,
+  primary: `${PRIMARY_LOOK} ${HOVER_GLOW}`,
+  secondary: `${FRAMED} bg-background text-primary outline-primary ${HOVER_GLOW}`,
   overlay:
     'absolute inset-0 w-full border-0 bg-overlay px-4.5 py-2.5 text-3xl font-bold text-primary-foreground focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring',
 }
 
 export function Button({
-  variant = 'default',
+  variant = 'primary',
   className = '',
   type = 'button',
   ...props

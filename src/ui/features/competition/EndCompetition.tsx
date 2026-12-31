@@ -32,14 +32,10 @@ export function EndCompetition({ onEnd }: EndCompetitionProps) {
           {t('endCompetition.description')}
         </p>
         <div className="grid grid-cols-2 gap-4">
-          <Button
-            variant="primary"
-            className="h-12"
-            onClick={() => dialogRef.current?.close()}
-          >
+          <Button className="h-12" onClick={() => dialogRef.current?.close()}>
             {t('endCompetition.cancel')}
           </Button>
-          <Button className="h-12" onClick={onEnd}>
+          <Button variant="secondary" className="h-12" onClick={onEnd}>
             {t('endCompetition.confirm')}
           </Button>
         </div>
