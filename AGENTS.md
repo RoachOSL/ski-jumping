@@ -63,7 +63,7 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 
 - **One application with folders, as in `threejs.md` (Structure), not packages.** `simulation` becomes a package when a second program needs it.
 - **No backend, accounts or network calls.** Multiplayer is decided after the single-player game is released.
-- **Saved games are read and written in one place**, because a desktop version may later store them in files. The save holds a list of jumpers, with one entry for now, and the size of the last competition (`src/ui/app/savedGame.ts`). What is read is checked field by field, and a wrong field gets its default.
+- **Saved games are read and written in one place**, because a desktop version may later store them in files. The save holds a list of jumpers, with one entry for now, and the size of the last competition (`src/ui/app/savedGame.ts`). The save carries `version`, and a change of its format raises it, converts the older versions and keeps a test with a save of each. What is read is checked field by field, and a wrong field gets its default and a warning in the console.
 - **Own shaders are few and in one folder in `render`**, because they would have to be rewritten for WebGPU. Both renderers are compared at the end of stage 2.
 - **Camera distance, height, angle and smoothing are values in one settings file** and can be changed while the game runs. The user chooses the final ones by playing.
 - **A new player reaches the first jump without any settings**, and the jump screen has no control that can break the hill.
