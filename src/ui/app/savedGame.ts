@@ -1,5 +1,6 @@
 import {
   DEFAULT_CHOICES,
+  fieldsOf,
   MOST_JUMPERS,
   readChoices,
   type CompetitionChoices,
@@ -92,8 +93,4 @@ function readSave(): unknown {
   } catch {
     return null
   }
-}
-
-function fieldsOf(value: unknown): Record<string, unknown> {
-  return typeof value === 'object' && value !== null ? { ...value } : {}
 }

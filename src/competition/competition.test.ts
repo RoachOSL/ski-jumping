@@ -535,6 +535,21 @@ describe('several people at one computer', () => {
     expect(findNextJump(finished)).toBeNull()
   })
 
+  test('the second round goes from the last place to the first', () => {
+    const competition = newCompetition(1, {
+      players: playersOf(3),
+      rivalCount: 0,
+      roundCount: 2,
+    })
+    const [first, second, third] = competition.firstRoundOrder
+    const played = addJumps(competition, [120, 100, 110])
+    const nextIds = [[], [90], [90, 90]].map(
+      (distances) => findNextJump(addJumps(played, distances))?.athlete.id,
+    )
+
+    expect(nextIds).toEqual([second?.id, third?.id, first?.id])
+  })
+
   test('two people with the same name', () => {
     const competition = newCompetition(1, {
       players: [playerOne, playerTwo],

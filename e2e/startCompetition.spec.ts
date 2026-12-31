@@ -193,6 +193,21 @@ test('removing a person keeps the others', async ({ page }) => {
   ).toHaveValue('Ewa')
 })
 
+test('a double click on the cross removes only one person', async ({
+  page,
+}) => {
+  const window = startWindowOf(page)
+  await openStartWindow(page)
+  const add = window.getByRole('button', { name: 'Add a person' })
+  await add.click()
+  await add.click()
+  await add.click()
+
+  await window.getByRole('button', { name: 'Remove jumper 2' }).dblclick()
+
+  await expect(window.getByRole('group')).toHaveCount(3)
+})
+
 test('the people are remembered after a reload', async ({ page }) => {
   await startTwoPeople(page)
   await expect(startWindowOf(page)).toBeHidden()

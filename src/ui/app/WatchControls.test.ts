@@ -5,7 +5,12 @@ import {
   isRival,
   type Competition,
 } from '@/competition/competition.ts'
-import { COMPETITION_SETUP } from '@/content/competition.ts'
+import {
+  athleteOf,
+  COMPETITION_SETUP,
+  DEFAULT_JUMPER,
+  PLAYER,
+} from '@/content/competition.ts'
 import { CALM } from '@/content/wind.ts'
 import { renderInLanguage } from '@/test/renderInLanguage.ts'
 import { WatchControls } from './WatchControls.tsx'
@@ -34,6 +39,26 @@ function secondInLastRound(): Competition {
   }
 }
 
+function renderPanel(language: 'en' | 'pl', competition: Competition) {
+  return renderInLanguage(
+    language,
+    createElement(WatchControls, {
+      watching: {
+        watchSpeed: 1,
+        setWatchSpeed: () => {},
+        skipWatchedJump: () => {},
+      },
+      modes: {
+        competition,
+        watchedRival: competition.firstRoundOrder.find(isRival) ?? null,
+        isPlayerStillToJump: true,
+        skipRivals: () => {},
+      },
+      isJumping: true,
+    }),
+  )
+}
+
 test.each([
   {
     language: 'en',
@@ -48,26 +73,22 @@ test.each([
 ] as const)(
   'the panel in $language shows the place and the length to lead',
   async ({ language, place, toLead }) => {
-    const competition = secondInLastRound()
-    const html = await renderInLanguage(
-      language,
-      createElement(WatchControls, {
-        watching: {
-          watchSpeed: 1,
-          setWatchSpeed: () => {},
-          skipWatchedJump: () => {},
-        },
-        modes: {
-          competition,
-          watchedRival: competition.firstRoundOrder.find(isRival) ?? null,
-          isPlayerStillToJump: true,
-          skipRivals: () => {},
-        },
-        isJumping: true,
-      }),
-    )
+    const html = await renderPanel(language, secondInLastRound())
 
     expect(html).toContain(place)
     expect(html).toContain(toLead)
   },
 )
+
+test.each([
+  { people: 'one person', players: [PLAYER], label: 'Skip to my jump' },
+  {
+    people: 'two people',
+    players: [PLAYER, athleteOf(DEFAULT_JUMPER, 1)],
+    label: 'Skip to a player’s jump',
+  },
+])('with $people the button says "$label"', async ({ players, label }) => {
+  const competition = createCompetition(1, { ...COMPETITION_SETUP, players })
+
+  expect(await renderPanel('en', competition)).toContain(label)
+})

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MOST_JUMPERS } from '@/competition/competitionChoices.ts'
 import {
@@ -71,7 +71,7 @@ export function JumperList({ jumpers }: JumperListProps) {
             type="button"
             variant="secondary"
             className="h-12 w-full"
-            onClick={add}
+            onClick={(event) => isFirstClick(event) && add()}
           >
             {t('startCompetition.addJumper')}
           </Button>
@@ -127,7 +127,7 @@ function JumperRow({ row, number, canRemove, onRemove }: JumperRowProps) {
             variant="secondary"
             className="h-12"
             aria-label={t('startCompetition.removeJumper', { number })}
-            onClick={() => onRemove(row.id)}
+            onClick={(event) => isFirstClick(event) && onRemove(row.id)}
           >
             ×
           </Button>
@@ -135,6 +135,10 @@ function JumperRow({ row, number, canRemove, onRemove }: JumperRowProps) {
       </div>
     </fieldset>
   )
+}
+
+function isFirstClick({ detail: clicksInARow }: MouseEvent): boolean {
+  return clicksInARow <= 1
 }
 
 function nextId(rows: Row[]): number {
