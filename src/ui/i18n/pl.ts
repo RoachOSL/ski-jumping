@@ -60,7 +60,7 @@ export const pl: typeof en = {
     country: 'Kraj',
     rivalCount: 'Liczba rywali',
     roundCount: 'Liczba serii',
-    nameNeeded: 'Wpisz tekst w tym polu',
+    nameNeeded: 'Wpisz imię i nazwisko',
     cancel: 'Anuluj',
     confirm: 'Zacznij',
     jumper: 'Skoczek {{number}}',

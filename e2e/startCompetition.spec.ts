@@ -122,12 +122,31 @@ test('closing the window stays in the free jump', async ({ page }) => {
 })
 
 test('a blank name does not start the competition', async ({ page }) => {
+  const window = startWindowOf(page)
   await openStartWindow(page)
-  await startWindowOf(page).getByLabel('First name').fill('   ')
+  const firstName = window.getByLabel('First name')
+  await firstName.fill('   ')
 
-  await startWindowOf(page).getByRole('button', { name: 'Start' }).click()
+  await window.getByRole('button', { name: 'Start' }).click()
 
-  await expect(startWindowOf(page)).toBeVisible()
+  await expect(window).toBeVisible()
+  await expect(window.getByRole('alert')).toHaveText('Enter a name')
+  await expect(firstName).toBeFocused()
+})
+
+test('the message about a missing name disappears after typing a name', async ({
+  page,
+}) => {
+  const window = startWindowOf(page)
+  await openStartWindow(page)
+  const firstName = window.getByLabel('First name')
+  await firstName.fill('   ')
+  await window.getByRole('button', { name: 'Start' }).click()
+  await expect(window.getByRole('alert')).toHaveText('Enter a name')
+
+  await firstName.fill('Anna')
+
+  await expect(window.getByRole('alert')).toHaveCount(0)
 })
 
 test('two people take part in one competition', async ({ page }) => {
@@ -170,6 +189,17 @@ test('at most four people can be added', async ({ page }) => {
   await expect(add).toBeHidden()
 })
 
+test('a new person starts in the field of the first name', async ({ page }) => {
+  const window = startWindowOf(page)
+  await openStartWindow(page)
+
+  await window.getByRole('button', { name: 'Add a person' }).click()
+
+  await expect(
+    window.getByRole('group', { name: 'Jumper 2' }).getByLabel('First name'),
+  ).toBeFocused()
+})
+
 test('removing a person keeps the others', async ({ page }) => {
   const window = startWindowOf(page)
   await openStartWindow(page)
@@ -191,6 +221,19 @@ test('removing a person keeps the others', async ({ page }) => {
   await expect(
     window.getByRole('group', { name: 'Jumper 2' }).getByLabel('First name'),
   ).toHaveValue('Ewa')
+})
+
+test('after removing a person the focus goes to the button for adding', async ({
+  page,
+}) => {
+  const window = startWindowOf(page)
+  await openStartWindow(page)
+  const add = window.getByRole('button', { name: 'Add a person' })
+  await add.click()
+
+  await window.getByRole('button', { name: 'Remove jumper 2' }).click()
+
+  await expect(add).toBeFocused()
 })
 
 test('a double click on the cross removes only one person', async ({
@@ -231,4 +274,10 @@ test('a person without a name does not start the competition', async ({
   await window.getByRole('button', { name: 'Start' }).click()
 
   await expect(window).toBeVisible()
+  await expect(
+    window.getByRole('group', { name: 'Jumper 2' }).getByRole('alert'),
+  ).toHaveText('Enter a name')
+  await expect(
+    window.getByRole('group', { name: 'Jumper 1' }).getByRole('alert'),
+  ).toHaveCount(0)
 })

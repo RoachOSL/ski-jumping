@@ -1,7 +1,9 @@
-import { useEffect, useRef, type KeyboardEvent, type SubmitEvent } from 'react'
+import { useEffect, useRef, type KeyboardEvent } from 'react'
+import { useForm, type UseFormRegister } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
 import {
-  readChoices,
+  competitionChoicesSchema,
   RIVAL_COUNTS,
   ROUND_COUNTS,
   type CompetitionChoices,
@@ -20,13 +22,22 @@ type StartCompetitionProps = {
 }
 
 export function StartCompetition({
-  choices: { jumpers, rivalCount, roundCount },
+  choices,
   isCovered,
   onStart,
   onCancel,
 }: StartCompetitionProps) {
   const { t } = useTranslation()
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const {
+    control,
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<CompetitionChoices>({
+    resolver: zodResolver(competitionChoicesSchema),
+    defaultValues: choices,
+  })
 
   useEffect(() => {
     if (isCovered) {
@@ -42,11 +53,6 @@ export function StartCompetition({
     }
   }
 
-  function start(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-    onStart(choicesOf(event.currentTarget))
-  }
-
   return (
     <dialog
       ref={dialogRef}
@@ -58,17 +64,13 @@ export function StartCompetition({
         {t('startCompetition.title')}
       </h2>
       <form
-        onSubmit={start}
+        noValidate
+        onSubmit={(event) => void handleSubmit(onStart)(event)}
         onKeyDown={ignoreHeldKey}
         className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5"
       >
-        <JumperList jumpers={jumpers} />
-        <SelectField name="rivalCount" defaultValue={rivalCount}>
-          <CountOptions counts={RIVAL_COUNTS} />
-        </SelectField>
-        <SelectField name="roundCount" defaultValue={roundCount}>
-          <CountOptions counts={ROUND_COUNTS} />
-        </SelectField>
+        <JumperList control={control} register={register} errors={errors} />
+        <CountFields register={register} />
         <Button
           variant="secondary"
           className="mt-3 h-12"
@@ -84,21 +86,25 @@ export function StartCompetition({
   )
 }
 
-function choicesOf(form: HTMLFormElement): CompetitionChoices {
-  const fields = new FormData(form)
-  const firstNames = fields.getAll('firstName')
-  const lastNames = fields.getAll('lastName')
-  const countries = fields.getAll('country')
-  const jumpers = firstNames.map((firstName, index) => ({
-    firstName,
-    lastName: lastNames[index],
-    country: countries[index],
-  }))
-  return readChoices({
-    jumpers,
-    rivalCount: Number(fields.get('rivalCount')),
-    roundCount: Number(fields.get('roundCount')),
-  })
+type CountFieldsProps = { register: UseFormRegister<CompetitionChoices> }
+
+function CountFields({ register }: CountFieldsProps) {
+  return (
+    <>
+      <SelectField
+        name="rivalCount"
+        registration={register('rivalCount', { valueAsNumber: true })}
+      >
+        <CountOptions counts={RIVAL_COUNTS} />
+      </SelectField>
+      <SelectField
+        name="roundCount"
+        registration={register('roundCount', { valueAsNumber: true })}
+      >
+        <CountOptions counts={ROUND_COUNTS} />
+      </SelectField>
+    </>
+  )
 }
 
 function CountOptions({ counts }: { counts: readonly number[] }) {

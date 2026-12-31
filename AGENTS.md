@@ -24,7 +24,7 @@ The files are in `D:/Projekty/agent-kit`.
 
 ## Versions
 
-TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for the menus only, Vite 8, Vitest 5, Playwright 1.66 with the installed Edge, Node 26 (`.nvmrc`). The exact versions are pinned in `package.json`.
+TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for the menus only, React Hook Form 7 with Zod 4 for forms, Vite 8, Vitest 5, Playwright 1.66 with the installed Edge, Node 26 (`.nvmrc`). The exact versions are pinned in `package.json`.
 
 ## Layout
 

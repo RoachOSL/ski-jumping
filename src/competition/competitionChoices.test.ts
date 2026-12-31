@@ -6,6 +6,7 @@ import {
   type Jumper,
 } from '../content/competition.ts'
 import {
+  competitionChoicesSchema,
   DEFAULT_CHOICES,
   readChoices,
   type CompetitionChoices,
@@ -110,6 +111,47 @@ describe('reading the choices', () => {
 
   test('no rivals is allowed', () => {
     expect(readChoices({ rivalCount: 0 }).rivalCount).toBe(0)
+  })
+})
+
+describe('checking the choices', () => {
+  test.each([
+    {
+      what: 'a blank first name',
+      choices: { ...CHOICES, jumpers: [{ ...JUMPER, firstName: '   ' }] },
+    },
+    {
+      what: 'a last name of 17 characters',
+      choices: {
+        ...CHOICES,
+        jumpers: [{ ...JUMPER, lastName: 'x'.repeat(17) }],
+      },
+    },
+    { what: 'no jumpers', choices: { ...CHOICES, jumpers: [] } },
+    {
+      what: 'five jumpers',
+      choices: {
+        ...CHOICES,
+        jumpers: Array.from({ length: 5 }, () => JUMPER),
+      },
+    },
+    {
+      what: 'the country XYZ',
+      choices: { ...CHOICES, jumpers: [{ ...JUMPER, country: 'XYZ' }] },
+    },
+    { what: '-1 rivals', choices: { ...CHOICES, rivalCount: -1 } },
+    { what: '5 rounds', choices: { ...CHOICES, roundCount: 5 } },
+  ])('refuses $what', ({ choices }) => {
+    expect(competitionChoicesSchema.safeParse(choices).success).toBe(false)
+  })
+
+  test('accepts correct choices without the spaces around the first name', () => {
+    const result = competitionChoicesSchema.safeParse({
+      ...CHOICES,
+      jumpers: [{ ...JUMPER, firstName: '  Anna ' }],
+    })
+
+    expect(result.success && result.data).toEqual(CHOICES)
   })
 })
 

@@ -1,68 +1,71 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { MOST_JUMPERS } from '@/competition/competitionChoices.ts'
 import {
-  COUNTRIES,
-  DEFAULT_JUMPER,
-  type Jumper,
-} from '@/content/competition.ts'
+  useFieldArray,
+  type Control,
+  type FieldErrors,
+  type UseFormRegister,
+} from 'react-hook-form'
+import {
+  MOST_JUMPERS,
+  type CompetitionChoices,
+} from '@/competition/competitionChoices.ts'
+import { COUNTRIES, DEFAULT_JUMPER } from '@/content/competition.ts'
 import { Button } from '@/ui/shared/Button.tsx'
 import { NameField, SelectField } from './FormFields.tsx'
 
-type Row = { id: number; jumper: Jumper }
-
-const NEW_JUMPER: Jumper = {
+const NEW_JUMPER = {
   firstName: '',
   lastName: '',
   country: DEFAULT_JUMPER.country,
 }
 
-type JumperListProps = { jumpers: Jumper[] }
+type JumperListProps = {
+  control: Control<CompetitionChoices>
+  register: UseFormRegister<CompetitionChoices>
+  errors: FieldErrors<CompetitionChoices>
+}
 
-export function JumperList({ jumpers }: JumperListProps) {
+export function JumperList({ control, register, errors }: JumperListProps) {
   const { t } = useTranslation()
-  const [rows, setRows] = useState<Row[]>(() =>
-    jumpers.map((jumper, index) => ({ id: index, jumper })),
-  )
-  const listRef = useRef<HTMLDivElement>(null)
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: 'jumpers',
+  })
   const addRef = useRef<HTMLDivElement>(null)
-  const focusTarget = useRef<'new' | 'add' | null>(null)
+  const focusAdd = useRef(false)
 
   useEffect(() => {
-    const target = focusTarget.current
-    focusTarget.current = null
-    if (target === 'new') {
-      focusLastFirstName(listRef.current)
-    } else if (target === 'add') {
+    if (focusAdd.current) {
+      focusAdd.current = false
       addRef.current?.querySelector('button')?.focus()
     }
-  }, [rows])
+  }, [fields])
 
   function add() {
-    focusTarget.current = 'new'
-    setRows((current) => [
-      ...current,
-      { id: nextId(current), jumper: NEW_JUMPER },
-    ])
+    append(NEW_JUMPER, { shouldFocus: true })
   }
 
-  function remove(id: number) {
-    focusTarget.current = 'add'
-    setRows((current) => current.filter((row) => row.id !== id))
+  function removeJumper(index: number) {
+    focusAdd.current = true
+    remove(index)
   }
 
-  const canAdd = rows.length < MOST_JUMPERS
-  const canRemove = rows.length >= 2
+  const canAdd = fields.length < MOST_JUMPERS
+  const canRemove = fields.length >= 2
 
   return (
-    <div ref={listRef} className="col-span-2 grid gap-5">
-      {rows.map((row, index) => (
+    <div className="col-span-2 grid gap-5">
+      {fields.map((field, index) => (
         <JumperRow
-          key={row.id}
-          row={row}
-          number={index + 1}
+          key={field.id}
+          id={field.id}
+          index={index}
+          register={register}
+          firstNameInvalid={Boolean(errors.jumpers?.[index]?.firstName)}
+          lastNameInvalid={Boolean(errors.jumpers?.[index]?.lastName)}
           canRemove={canRemove}
-          onRemove={remove}
+          onRemove={removeJumper}
         />
       ))}
       {canAdd && (
@@ -82,15 +85,29 @@ export function JumperList({ jumpers }: JumperListProps) {
 }
 
 type JumperRowProps = {
-  row: Row
-  number: number
+  id: string
+  index: number
+  register: UseFormRegister<CompetitionChoices>
+  firstNameInvalid: boolean
+  lastNameInvalid: boolean
   canRemove: boolean
-  onRemove: (id: number) => void
+  onRemove: (index: number) => void
 }
 
-function JumperRow({ row, number, canRemove, onRemove }: JumperRowProps) {
+function JumperRow({
+  id,
+  index,
+  register,
+  firstNameInvalid,
+  lastNameInvalid,
+  canRemove,
+  onRemove,
+}: JumperRowProps) {
   const { t } = useTranslation()
-  const hideLabel = number > 1
+  const number = index + 1
+  const hideLabel = index > 0
+  const nameErrorId = `jumper-${id}-name-error`
+  const showsNameNeeded = firstNameInvalid || lastNameInvalid
   const columns = canRemove
     ? 'grid-cols-[repeat(3,minmax(0,1fr))_auto]'
     : 'grid-cols-3'
@@ -102,17 +119,21 @@ function JumperRow({ row, number, canRemove, onRemove }: JumperRowProps) {
       <div className={`grid items-end gap-x-4 ${columns}`}>
         <NameField
           name="firstName"
-          defaultValue={row.jumper.firstName}
+          registration={register(`jumpers.${index}.firstName`)}
           hideLabel={hideLabel}
+          invalid={firstNameInvalid}
+          describedBy={nameErrorId}
         />
         <NameField
           name="lastName"
-          defaultValue={row.jumper.lastName}
+          registration={register(`jumpers.${index}.lastName`)}
           hideLabel={hideLabel}
+          invalid={lastNameInvalid}
+          describedBy={nameErrorId}
         />
         <SelectField
           name="country"
-          defaultValue={row.jumper.country}
+          registration={register(`jumpers.${index}.country`)}
           hideLabel={hideLabel}
         >
           {COUNTRIES.map((country) => (
@@ -127,27 +148,26 @@ function JumperRow({ row, number, canRemove, onRemove }: JumperRowProps) {
             variant="secondary"
             className="h-12"
             aria-label={t('startCompetition.removeJumper', { number })}
-            onClick={(event) => isFirstClick(event) && onRemove(row.id)}
+            onClick={(event) => isFirstClick(event) && onRemove(index)}
           >
             ×
           </Button>
         )}
       </div>
+      {showsNameNeeded && <NameNeededMessage id={nameErrorId} />}
     </fieldset>
+  )
+}
+
+function NameNeededMessage({ id }: { id: string }) {
+  const { t } = useTranslation()
+  return (
+    <p id={id} role="alert" className="m-0 mt-2 text-base font-semibold">
+      {t('startCompetition.nameNeeded')}
+    </p>
   )
 }
 
 function isFirstClick({ detail: clicksInARow }: MouseEvent): boolean {
   return clicksInARow <= 1
-}
-
-function nextId(rows: Row[]): number {
-  return Math.max(-1, ...rows.map((row) => row.id)) + 1
-}
-
-function focusLastFirstName(root: HTMLElement | null) {
-  const inputs = root?.querySelectorAll<HTMLInputElement>(
-    'input[name="firstName"]',
-  )
-  inputs?.[inputs.length - 1]?.focus()
 }

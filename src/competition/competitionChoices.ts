@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import {
   COMPETITION_SETUP,
   COUNTRIES,
@@ -5,12 +6,6 @@ import {
   RIVALS,
   type Jumper,
 } from '../content/competition.ts'
-
-export type CompetitionChoices = {
-  jumpers: Jumper[]
-  rivalCount: number
-  roundCount: number
-}
 
 export type ChoiceField = keyof Jumper | 'rivalCount' | 'roundCount'
 
@@ -23,6 +18,28 @@ const MOST_ROUNDS = 4
 export const RIVAL_COUNTS = [0, ...numbersUpTo(RIVALS.length)]
 
 export const ROUND_COUNTS = numbersUpTo(MOST_ROUNDS)
+
+const nameSchema = z.string().trim().min(1).max(LONGEST_NAME)
+
+const countrySchema = z.enum(COUNTRIES)
+
+function countSchema(allowed: readonly number[]) {
+  return z.number().refine((value) => allowed.includes(value))
+}
+
+const jumperSchema = z.object({
+  firstName: nameSchema,
+  lastName: nameSchema,
+  country: countrySchema,
+})
+
+export const competitionChoicesSchema = z.object({
+  jumpers: z.array(jumperSchema).min(1).max(MOST_JUMPERS),
+  rivalCount: countSchema(RIVAL_COUNTS),
+  roundCount: countSchema(ROUND_COUNTS),
+})
+
+export type CompetitionChoices = z.infer<typeof competitionChoicesSchema>
 
 export const DEFAULT_CHOICES: CompetitionChoices = {
   jumpers: [DEFAULT_JUMPER],
@@ -57,9 +74,7 @@ function readJumper(value: unknown): Jumper {
   return {
     firstName: readName(fields.firstName, DEFAULT_JUMPER.firstName),
     lastName: readName(fields.lastName, DEFAULT_JUMPER.lastName),
-    country:
-      COUNTRIES.find((country) => country === fields.country) ??
-      DEFAULT_JUMPER.country,
+    country: readCountry(fields.country),
   }
 }
 
@@ -68,9 +83,15 @@ export function fieldsOf(value: unknown): Record<string, unknown> {
 }
 
 function readName(value: unknown, defaultName: string): string {
-  const name =
-    typeof value === 'string' ? value.trim().slice(0, LONGEST_NAME) : ''
-  return name === '' ? defaultName : name
+  const text =
+    typeof value === 'string' ? value.trim().slice(0, LONGEST_NAME) : value
+  const parsed = nameSchema.safeParse(text)
+  return parsed.success ? parsed.data : defaultName
+}
+
+function readCountry(value: unknown): Jumper['country'] {
+  const parsed = countrySchema.safeParse(value)
+  return parsed.success ? parsed.data : DEFAULT_JUMPER.country
 }
 
 function readCount(
@@ -78,5 +99,6 @@ function readCount(
   allowed: readonly number[],
   defaultCount: number,
 ): number {
-  return allowed.find((count) => count === value) ?? defaultCount
+  const parsed = countSchema(allowed).safeParse(value)
+  return parsed.success ? parsed.data : defaultCount
 }
