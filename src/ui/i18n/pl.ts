@@ -94,6 +94,7 @@ export const pl: typeof en = {
     edge: 'próg',
     you: 'ty',
   },
+  backToMenu: 'Powrót do menu',
   windDay: 'Wiatr dnia',
   pause: {
     resume: 'Pauza – kliknij, aby grać dalej',

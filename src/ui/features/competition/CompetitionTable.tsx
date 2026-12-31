@@ -4,6 +4,7 @@ import {
   isRival,
   type Standing,
 } from '@/competition/competition.ts'
+import { Button } from '@/ui/shared/Button.tsx'
 import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
 import { Panel } from '@/ui/shared/Panel.tsx'
 import { Country } from './Country.tsx'
@@ -17,6 +18,7 @@ type CompetitionTableProps = {
   title: string
   nextLabel: string
   onNext: () => void
+  onMenu: (() => void) | null
 }
 
 export function CompetitionTable({
@@ -25,8 +27,9 @@ export function CompetitionTable({
   title,
   nextLabel,
   onNext,
+  onMenu,
 }: CompetitionTableProps) {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
   const format = createOneDecimalFormat(i18n.language)
   const rounds = Array.from({ length: roundCount }, (_, index) => index + 1)
 
@@ -54,7 +57,16 @@ export function CompetitionTable({
           ))}
         </tbody>
       </table>
-      <div className="flex justify-end border-t border-border px-6 py-4">
+      <div className="flex justify-end gap-4 border-t border-border px-6 py-4">
+        {onMenu && (
+          <Button
+            variant="secondary"
+            className="px-6 py-3 text-xl"
+            onClick={onMenu}
+          >
+            {t('backToMenu')}
+          </Button>
+        )}
         <NextButton
           className="flex items-center gap-4 px-6 py-3 text-xl"
           onClick={onNext}

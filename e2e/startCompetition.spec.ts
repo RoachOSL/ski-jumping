@@ -61,6 +61,16 @@ test('Enter on the final results opens the window without starting', async ({
   await expect(startWindowOf(page).getByLabel('First name')).toHaveValue('Anna')
 })
 
+test('the final results lead back to the menu', async ({ page }) => {
+  await finishDuel(page)
+
+  await page.getByRole('button', { name: 'Back to the menu' }).click()
+
+  await expect(
+    page.getByRole('region', { name: 'Your best free jumps' }),
+  ).toBeVisible()
+})
+
 test('the choices are remembered after a reload', async ({ page }) => {
   await startDuel(page)
   await expect(startWindowOf(page)).toBeHidden()

@@ -11,6 +11,12 @@ const CHOICES: CompetitionChoices = {
   roundCount: 3,
 }
 
+const VERSION_1_SAVE = {
+  version: 1,
+  jumpers: [{ firstName: 'Anna', lastName: 'Nowak', country: 'NOR' }],
+  competition: { rivalCount: 1, roundCount: 3 },
+}
+
 let stored: Map<string, string>
 
 beforeEach(() => {
@@ -21,12 +27,48 @@ beforeEach(() => {
   })
 })
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+function silenceWarnings() {
+  return vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+}
+
+function store(save: unknown) {
+  localStorage.setItem('saved-game', JSON.stringify(save))
+}
 
 test('the saved choices come back', () => {
   saveChoices(CHOICES)
 
   expect(loadChoices()).toEqual(CHOICES)
+})
+
+test('a save of version 1 can be read', () => {
+  store(VERSION_1_SAVE)
+
+  expect(loadChoices()).toEqual(CHOICES)
+})
+
+test('a save of an unknown version gives the default choices and a warning', () => {
+  const warn = silenceWarnings()
+  store({ ...VERSION_1_SAVE, version: 99 })
+
+  expect(loadChoices()).toEqual(DEFAULT_CHOICES)
+  expect(warn).toHaveBeenCalledWith(expect.stringContaining('99'))
+})
+
+test('a wrong field gets its default and is named in a warning', () => {
+  const warn = silenceWarnings()
+  store({ ...VERSION_1_SAVE, competition: { rivalCount: 500, roundCount: 3 } })
+
+  expect(loadChoices()).toEqual({
+    ...CHOICES,
+    rivalCount: DEFAULT_CHOICES.rivalCount,
+  })
+  expect(warn.mock.calls).toEqual([[expect.stringContaining('rivalCount')]])
 })
 
 test('the first start has the default choices', () => {
@@ -36,6 +78,7 @@ test('the first start has the default choices', () => {
 test.each(['{', 'null', '7', '{"jumpers":7}', '{"jumpers":[null]}'])(
   'a damaged save %s gives the default choices',
   (damaged) => {
+    silenceWarnings()
     saveChoices(CHOICES)
     stored.forEach((_, key) => stored.set(key, damaged))
 

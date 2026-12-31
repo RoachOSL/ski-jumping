@@ -92,6 +92,7 @@ export const en = {
     edge: 'edge',
     you: 'you',
   },
+  backToMenu: 'Back to the menu',
   windDay: 'Wind',
   pause: {
     resume: 'Paused – click to go on',
