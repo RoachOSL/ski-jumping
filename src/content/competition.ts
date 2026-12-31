@@ -28,7 +28,7 @@ export const WEAKEST_RIVAL_SKILL = {
   takeOffSpread: 0.095,
   landingLead: 0.6,
   landingSpread: 0.15,
-  aimSpread: 1.05,
+  aimSpread: 1.1,
   balanceChangeWhileLanding: 0.12,
 }
 
@@ -37,7 +37,7 @@ export const STRONGEST_RIVAL_SKILL = {
   takeOffSpread: 0.022,
   landingLead: 0.48,
   landingSpread: 0.05,
-  aimSpread: 0.2,
+  aimSpread: 0.21,
   balanceChangeWhileLanding: 0.12,
 }
 
