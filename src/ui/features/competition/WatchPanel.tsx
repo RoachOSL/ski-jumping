@@ -31,12 +31,16 @@ export function WatchPanel({
 
   return (
     <Panel
-      className="absolute top-6 left-6 grid w-100 gap-4 p-6"
+      className={`absolute left-1/2 grid w-104 -translate-x-1/2 gap-3 p-3 ${isJumping ? 'bottom-6' : 'bottom-56 grid-cols-[8rem_1fr]'}`}
       aria-labelledby={TITLE_ID}
     >
       <h2
         id={TITLE_ID}
-        className="m-0 flex items-center justify-between gap-4 text-[1.375rem]/tight font-bold"
+        className={
+          isJumping
+            ? 'm-0 flex items-center justify-between gap-4 text-[1.375rem]/tight font-bold'
+            : 'sr-only'
+        }
       >
         {athlete.name}
         <Country code={athlete.country} />
@@ -47,16 +51,20 @@ export function WatchPanel({
         value={speed}
         textOf={(option) => t('watch.times', { speed: option })}
         onChange={onSpeedChange}
-        className="grid h-12 grid-cols-3 bg-background/40"
+        className="grid h-11 grid-cols-3 bg-background/40"
       />
-      <Button className="h-12" onClick={onSkipRivals}>
-        {t(isPlayerStillToJump ? 'watch.skipToPlayer' : 'watch.skipToResults')}
-      </Button>
-      {isJumping && (
-        <Button className="h-12" onClick={onSkipJump}>
-          {t('watch.skipJump')}
+      <div className="flex gap-3">
+        <Button className="h-11 flex-auto" onClick={onSkipRivals}>
+          {t(
+            isPlayerStillToJump ? 'watch.skipToPlayer' : 'watch.skipToResults',
+          )}
         </Button>
-      )}
+        {isJumping && (
+          <Button className="h-11 flex-auto" onClick={onSkipJump}>
+            {t('watch.skipJump')}
+          </Button>
+        )}
+      </div>
     </Panel>
   )
 }
