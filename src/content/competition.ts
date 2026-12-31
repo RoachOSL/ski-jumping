@@ -42,12 +42,12 @@ export const STRONGEST_RIVAL_SKILL = {
 }
 
 export const RIVALS: Rival[] = [
-  { name: 'Jonas Falkner', country: 'AUT', level: 0.95 },
-  { name: 'Eirik Solheim', country: 'NOR', level: 0.9 },
-  { name: 'Rok Zupančar', country: 'SLO', level: 0.88 },
-  { name: 'Lukas Brandner', country: 'GER', level: 0.82 },
-  { name: 'Matti Koskela', country: 'FIN', level: 0.76 },
-  { name: 'Paweł Groń', country: 'POL', level: 0.65 },
+  { name: 'Jonas Falkner', country: 'AUT', level: 0.9 },
+  { name: 'Eirik Solheim', country: 'NOR', level: 0.82 },
+  { name: 'Rok Zupančar', country: 'SLO', level: 0.8 },
+  { name: 'Lukas Brandner', country: 'GER', level: 0.74 },
+  { name: 'Matti Koskela', country: 'FIN', level: 0.68 },
+  { name: 'Paweł Groń', country: 'POL', level: 0.6 },
   { name: 'Haruto Minase', country: 'JPN', level: 0.5 },
   { name: 'Reto Amsler', country: 'SUI', level: 0.35 },
   { name: 'Vojtěch Skálar', country: 'CZE', level: 0.15 },
