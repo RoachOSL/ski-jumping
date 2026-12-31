@@ -65,6 +65,10 @@ export type Standing = {
   points: number
 }
 
+export type PresentStanding = Omit<Standing, 'place'> & {
+  place: number | null
+}
+
 const hill = createHill(LARGE_HILL)
 
 export function createCompetition(
@@ -252,7 +256,11 @@ function isSameAthlete(athlete: Athlete, otherAthlete: Athlete): boolean {
 }
 
 export function rankAthletes(competition: Competition): Standing[] {
-  return rankRound(competition, competition.jumps.at(-1)?.round ?? 1)
+  return rankRound(competition, presentRound(competition))
+}
+
+export function presentRound({ jumps }: Competition): number {
+  return jumps.at(-1)?.round ?? 1
 }
 
 function rankRound({ jumps }: Competition, round: number): Standing[] {
@@ -275,4 +283,53 @@ function rankRound({ jumps }: Competition, round: number): Standing[] {
       place: placeAmong(result.points, allPoints),
     }))
     .sort((standing, otherStanding) => standing.place - otherStanding.place)
+}
+
+export function placeBeforeJump(competition: Competition): number | null {
+  const next = findNextJump(competition)
+  if (!next || next.round === 1) {
+    return null
+  }
+  const previous = rankRound(competition, next.round - 1)
+  return (
+    previous.find(({ athlete }) => isSameAthlete(athlete, next.athlete))
+      ?.place ?? null
+  )
+}
+
+export function rankEverybody(competition: Competition): PresentStanding[] {
+  return [
+    ...rankAthletes(competition),
+    ...waitingAthletes(competition, presentRound(competition)).map((athlete) =>
+      standingSoFar(competition, athlete),
+    ),
+  ]
+}
+
+function waitingAthletes(competition: Competition, round: number): Athlete[] {
+  const { jumps, firstRoundOrder } = competition
+  const hasJumped = (athlete: Athlete) =>
+    jumps.some(
+      (jump) => jump.round === round && isSameAthlete(jump.athlete, athlete),
+    )
+  const order =
+    round === 1
+      ? firstRoundOrder
+      : rankRound(competition, round - 1).map(({ athlete }) => athlete)
+  return order.filter((athlete) => !hasJumped(athlete))
+}
+
+function standingSoFar(
+  competition: Competition,
+  athlete: Athlete,
+): PresentStanding {
+  const own = competition.jumps.filter((jump) =>
+    isSameAthlete(jump.athlete, athlete),
+  )
+  return {
+    athlete,
+    place: null,
+    distances: own.map(({ distance }) => distance),
+    points: sumPoints(own.map(({ points }) => points)),
+  }
 }

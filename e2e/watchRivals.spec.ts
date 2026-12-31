@@ -12,6 +12,7 @@ import {
 const ONE_RIVAL_BEFORE_PLAYER = 0.85
 const TWO_RIVALS_BEFORE_PLAYER = 0.35
 const LONGER_THAN_RESULT_VIEW_MILLISECONDS = 6000
+const BESIDE_THE_TABLE = { x: 100, y: 400 }
 const SHORTEST_OWN_JUMP_MILLISECONDS = 6000
 
 async function startCompetition(page: Page, draw: number) {
@@ -148,4 +149,131 @@ test('a jump of a rival waits when the window loses focus right at its start', a
     })
 
   await expect(page.getByRole('button', { name: 'Paused' })).toBeVisible()
+})
+
+test('the second rival sees about how far they have to jump to lead', async ({
+  page,
+}) => {
+  await startCompetition(page, TWO_RIVALS_BEFORE_PLAYER)
+  await skipJump(page)
+  await expect(resultOf(page)).toBeVisible()
+  await page.keyboard.press('Enter')
+
+  const watchPanel = page
+    .getByRole('region')
+    .filter({ has: page.getByRole('button', { name: 'Skip this jump' }) })
+  await expect(watchPanel).toContainText('To lead: about')
+})
+
+test('holding Tab shows the table and releasing hides it', async ({ page }) => {
+  await startCompetition(page, TWO_RIVALS_BEFORE_PLAYER)
+  await page.keyboard.down('Tab')
+  const table = page.getByRole('region', {
+    name: 'Round 1: the present table',
+  })
+  await expect(table).toBeVisible()
+  await expect(table.locator('tbody tr')).toHaveCount(11)
+  await page.keyboard.up('Tab')
+  await expect(table).toBeHidden()
+})
+
+test('the table shows on Tab when waiting for the own jump', async ({
+  page,
+}) => {
+  await startCompetition(page, TWO_RIVALS_BEFORE_PLAYER)
+  await skipToOwnJump(page)
+  await page.keyboard.down('Tab')
+  await expect(
+    page.getByRole('region', { name: 'Round 1: the present table' }),
+  ).toBeVisible()
+  await page.keyboard.up('Tab')
+})
+
+test('a click on the table does not reach the button behind it', async ({
+  page,
+}) => {
+  await startCompetition(page, TWO_RIVALS_BEFORE_PLAYER)
+  await skipToOwnJump(page)
+  const freeJump = page.getByRole('button', { name: 'Free jump', exact: true })
+  const button = await freeJump.boundingBox()
+  await page.keyboard.down('Tab')
+  const table = page.getByRole('region', { name: 'Round 1: the present table' })
+  await expect(table).toBeVisible()
+
+  await page.mouse.click((button?.x ?? 0) + 4, (button?.y ?? 0) + 10)
+
+  await expect(table).toBeVisible()
+  await page.keyboard.up('Tab')
+})
+
+test('the table on Tab counts the jump whose result is on the screen', async ({
+  page,
+}) => {
+  await startCompetition(page, TWO_RIVALS_BEFORE_PLAYER)
+  await skipJump(page)
+  await expect(resultOf(page)).toBeVisible()
+
+  await page.keyboard.down('Tab')
+
+  await expect(
+    page
+      .getByRole('region', { name: 'Round 1: the present table' })
+      .locator('tbody tr')
+      .first()
+      .getByRole('cell')
+      .first(),
+  ).toHaveText('1')
+  await page.keyboard.up('Tab')
+})
+
+test('Tab held since the gate does not leave the game during the jump', async ({
+  page,
+}) => {
+  await startCompetition(page, TWO_RIVALS_BEFORE_PLAYER)
+  await skipToOwnJump(page)
+  await page.keyboard.down('Tab')
+  const table = page.getByRole('region', { name: 'Round 1: the present table' })
+  await expect(table).toBeVisible()
+  await page.locator('canvas').click({ position: BESIDE_THE_TABLE })
+  await expect(page.getByRole('img', { name: 'Balance' })).toBeVisible({
+    timeout: 30_000,
+  })
+  await expect(table).toBeHidden()
+
+  const isIgnored = await page.evaluate(
+    () =>
+      !window.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Tab', cancelable: true }),
+      ),
+  )
+
+  expect(isIgnored).toBe(true)
+})
+
+test('Tab moves between the buttons of the question about the end', async ({
+  page,
+}) => {
+  await startCompetition(page, TWO_RIVALS_BEFORE_PLAYER)
+  await skipToOwnJump(page)
+  await page.getByRole('button', { name: 'End competition' }).click()
+  const buttons = page.getByRole('dialog').getByRole('button')
+  await expect(buttons.first()).toBeFocused()
+
+  await page.keyboard.press('Tab')
+
+  await expect(buttons.last()).toBeFocused()
+})
+
+test('the hint for the table leaves the marks of the judges free', async ({
+  page,
+}) => {
+  await startCompetition(page, TWO_RIVALS_BEFORE_PLAYER)
+  await skipJump(page)
+  await expect(resultOf(page)).toBeVisible()
+
+  const hint = await page.getByText('Hold for the table').boundingBox()
+  const marks = await page
+    .getByRole('list', { name: 'Judges’ marks' })
+    .boundingBox()
+  expect(hint && marks && hint.x + hint.width <= marks.x).toBe(true)
 })

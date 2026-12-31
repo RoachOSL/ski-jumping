@@ -23,10 +23,12 @@ import {
   isRival,
   isRivalFollowedByRival,
   isRoundFinished,
+  placeBeforeJump,
   placeOfLastJump,
   playRivals,
   pointsToLead,
   rankAthletes,
+  rankEverybody,
   recordRivalJump,
   type Competition,
   type CompetitionSetup,
@@ -224,16 +226,14 @@ describe('the player still has a jump in the round', () => {
   })
 })
 
+const DEFAULT_ROUND_COUNT = COMPETITION_SETUP.roundCount
+const rival: Rival = { name: 'Rival', country: PLAYER.country, level: 0.5 }
+
+function jumpWith(athlete: Athlete, round: number, points: number) {
+  return { athlete, round, distance: 120, points, windStart: 0 }
+}
+
 describe('the points that the next athlete needs to lead', () => {
-  const rival: Rival = { name: 'Rival', country: PLAYER.country, level: 0.5 }
-  const jumpWith = (athlete: Athlete, round: number, points: number) => ({
-    athlete,
-    round,
-    distance: 120,
-    points,
-    windStart: 0,
-  })
-  const DEFAULT_ROUND_COUNT = COMPETITION_SETUP.roundCount
   const CASES: {
     name: string
     order: Athlete[]
@@ -482,6 +482,146 @@ describe('a player with the name of a rival', () => {
     }
 
     expect(isPlayerStillToJump(addJumps(rivalFirst, [120]))).toBe(true)
+  })
+})
+
+describe('the place before the jump', () => {
+  test.each([
+    {
+      name: 'nobody has jumped',
+      order: [rival, PLAYER],
+      jumps: [],
+      roundCount: DEFAULT_ROUND_COUNT,
+      expected: null,
+    },
+    {
+      name: 'the first round is running',
+      order: [rival, PLAYER],
+      jumps: [jumpWith(rival, 1, 120)],
+      roundCount: DEFAULT_ROUND_COUNT,
+      expected: null,
+    },
+    {
+      name: 'the next athlete was last of two',
+      order: [rival, PLAYER],
+      jumps: [jumpWith(rival, 1, 130), jumpWith(PLAYER, 1, 100)],
+      roundCount: DEFAULT_ROUND_COUNT,
+      expected: 2,
+    },
+    {
+      name: 'the next athlete won the first round',
+      order: [rival, PLAYER],
+      jumps: [
+        jumpWith(rival, 1, 130),
+        jumpWith(PLAYER, 1, 100),
+        jumpWith(PLAYER, 2, 110),
+      ],
+      roundCount: DEFAULT_ROUND_COUNT,
+      expected: 1,
+    },
+    {
+      name: 'the competition is over',
+      order: [rival, PLAYER],
+      jumps: [jumpWith(rival, 1, 120), jumpWith(PLAYER, 1, 100)],
+      roundCount: 1,
+      expected: null,
+    },
+  ])('$name', ({ order, jumps, roundCount, expected }) => {
+    const competition: Competition = {
+      ...newCompetition(1, { rivalCount: 1, roundCount }),
+      firstRoundOrder: order,
+      jumps,
+    }
+
+    expect(placeBeforeJump(competition)).toBe(expected)
+  })
+})
+
+describe('the present table', () => {
+  const otherRival: Rival = {
+    name: 'Other Rival',
+    country: PLAYER.country,
+    level: 0.5,
+  }
+
+  function competitionWith(
+    order: Athlete[],
+    jumps: Competition['jumps'],
+  ): Competition {
+    return {
+      ...newCompetition(1, { rivalCount: order.length - 1 }),
+      firstRoundOrder: order,
+      jumps,
+    }
+  }
+
+  test('before the first jump everybody waits without a place', () => {
+    const order = [rival, otherRival, PLAYER]
+    const rows = rankEverybody(competitionWith(order, []))
+
+    expect(namesOf(rows)).toEqual(order.map(({ name }) => name))
+    expect(
+      rows.map(({ place, distances, points }) => ({
+        place,
+        distances,
+        points,
+      })),
+    ).toEqual(order.map(() => ({ place: null, distances: [], points: 0 })))
+  })
+
+  test('in the first round the one who has jumped comes first', () => {
+    const order = [rival, otherRival, PLAYER]
+    const rows = rankEverybody(
+      competitionWith(order, [jumpWith(otherRival, 1, 120)]),
+    )
+
+    expect(
+      rows.map(({ athlete, place, distances, points }) => ({
+        name: athlete.name,
+        place,
+        distances,
+        points,
+      })),
+    ).toEqual([
+      { name: otherRival.name, place: 1, distances: [120], points: 120 },
+      { name: rival.name, place: null, distances: [], points: 0 },
+      { name: PLAYER.name, place: null, distances: [], points: 0 },
+    ])
+  })
+
+  test('in the second round the waiting one follows the one who jumped twice', () => {
+    const competition = competitionWith(
+      [rival, PLAYER],
+      [
+        jumpWith(rival, 1, 130),
+        jumpWith(PLAYER, 1, 100),
+        jumpWith(PLAYER, 2, 110),
+      ],
+    )
+    const rows = rankEverybody(competition)
+
+    expect(
+      rows.map(({ athlete, place, distances, points }) => ({
+        name: athlete.name,
+        place,
+        distances,
+        points,
+      })),
+    ).toEqual([
+      { name: PLAYER.name, place: 1, distances: [120, 120], points: 210 },
+      { name: rival.name, place: null, distances: [120], points: 130 },
+    ])
+  })
+
+  test('after a whole round nobody waits without a place', () => {
+    const rows = rankEverybody(
+      competitionWith(
+        [rival, PLAYER],
+        [jumpWith(rival, 1, 130), jumpWith(PLAYER, 1, 100)],
+      ),
+    )
+
+    expect(rows.map(({ place }) => place)).toEqual([1, 2])
   })
 })
 
