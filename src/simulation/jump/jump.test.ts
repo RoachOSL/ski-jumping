@@ -32,6 +32,14 @@ function setupOf(changes: Partial<JumpSetup> = {}): JumpSetup {
   return { hill, tuning: TUNING, wind: CALM, seed: 1, ...changes }
 }
 
+function rideToKnownEdge() {
+  const jump = createJump(setupOf({ perfect: { inrun: true } }))
+  const { edgeTime } = playJump(jump.setup, TEST_PLAYERS.perfect).jump.state
+  jump.advance({ ...NO_COMMAND, press: true })
+  jump.advance(NO_COMMAND)
+  return { jump, edgeTime }
+}
+
 function runToResult(
   setup: JumpSetup,
   commandAt: (time: number) => Command = () => NO_COMMAND,
@@ -353,29 +361,39 @@ describe('jump', () => {
     expect(uprightLean - jump.state.lean).toBeGreaterThan(leanRange * 0.7)
   })
 
-  test('the mouse moved between the click and the edge does not move the jumper', () => {
-    const { uprightLean } = leanLimits(TUNING)
-    const flyAfterPulling = (pullBeforeEdge: number, pullAfterEdge: number) => {
-      const jump = createJump(setupOf({ perfect: { inrun: true } }))
-      const { edgeTime } = playJump(jump.setup, TEST_PLAYERS.perfect).jump.state
-      jump.advance({ ...NO_COMMAND, press: true })
-      while (jump.state.phase === 'inrun') {
-        const press = jump.state.time > edgeTime - 0.2
-        const pull = jump.state.time > edgeTime - 0.1 ? pullBeforeEdge : 0
-        jump.advance({ ...NO_COMMAND, press, pull })
+  test.each([
+    { what: 'after an early click', clickAt: -0.2, pullAt: -0.1, counted: 0.8 },
+    { what: 'before an early click', clickAt: -0.1, pullAt: -0.2, counted: 0 },
+    { what: 'before a late click', clickAt: 0.1, pullAt: 0.05, counted: 0.8 },
+    {
+      what: 'on the inrun, click late',
+      clickAt: 0.1,
+      pullAt: -0.1,
+      counted: 0,
+    },
+    {
+      what: 'after the edge, no click',
+      clickAt: 9,
+      pullAt: 0.05,
+      counted: 0.8,
+    },
+  ])(
+    'the mouse pulled $what moves the jumper by $counted of a pull',
+    ({ clickAt, pullAt, counted }) => {
+      const { uprightLean, leanRange } = leanLimits(TUNING)
+      const { jump, edgeTime } = rideToKnownEdge()
+      while (jump.state.time < edgeTime + 1) {
+        const sinceEdge = jump.state.time - edgeTime
+        jump.advance({
+          ...NO_COMMAND,
+          press: sinceEdge > clickAt,
+          pull: sinceEdge > pullAt ? 0.8 : 0,
+        })
       }
-      while (jump.state.time < edgeTime + 0.4) {
-        jump.advance({ ...NO_COMMAND, pull: pullAfterEdge })
-      }
-      return jump.state
-    }
 
-    expect(flyAfterPulling(0.8, 0.8).lean).toBeCloseTo(uprightLean, 6)
-    expect(flyAfterPulling(0.8, 1.6).lean).toBeCloseTo(
-      flyAfterPulling(0, 0.8).lean,
-      6,
-    )
-  })
+      expect(jump.state.lean).toBeCloseTo(uprightLean - leanRange * counted, 3)
+    },
+  )
 
   test('the ski position costs nothing in the first 120 ms after take-off', () => {
     const fallingSpeedAfter = (
