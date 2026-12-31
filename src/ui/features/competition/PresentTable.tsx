@@ -17,7 +17,7 @@ export function PresentTable({ competition }: PresentTableProps) {
 
   return (
     <Panel
-      className="pointer-events-none absolute top-4 left-1/2 z-10 w-max min-w-230 -translate-x-1/2"
+      className="absolute top-4 left-1/2 z-10 w-max min-w-230 -translate-x-1/2"
       aria-labelledby={TITLE_ID}
     >
       <h2
