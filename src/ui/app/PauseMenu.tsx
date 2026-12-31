@@ -5,6 +5,7 @@ import type { JumpMode } from './JumpModeSwitch.tsx'
 
 type PauseMenuProps = {
   mode: JumpMode
+  isCovered: boolean
   onResume: () => void
   onRestart: () => void
   onMenu: () => void
@@ -13,6 +14,7 @@ type PauseMenuProps = {
 
 export function PauseMenu({
   mode,
+  isCovered,
   onResume,
   onRestart,
   onMenu,
@@ -26,7 +28,7 @@ export function PauseMenu({
         {t('pause.resume')}
       </Button>
       {mode === 'competition' ? (
-        <EndCompetition onEnd={onCompetitionEnd} />
+        <EndCompetition isCovered={isCovered} onEnd={onCompetitionEnd} />
       ) : (
         <div className="absolute top-[calc(50%+3rem)] left-1/2 grid w-120 -translate-x-1/2 grid-cols-2 gap-4 text-lg">
           <Button className="h-14" onClick={onRestart}>

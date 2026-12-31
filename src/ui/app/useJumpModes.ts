@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import {
   athleteOf,
+  athletesOf,
   DEFAULT_JUMPER,
   type Athlete,
 } from '@/content/competition.ts'
@@ -55,7 +56,7 @@ export function useJumpModes(
     setIsChoosing(false)
     setMode('competition')
     const { jumpers, ...counts } = chosen
-    startCompetition({ players: jumpers.map(athleteOf), ...counts })
+    startCompetition({ players: athletesOf(jumpers), ...counts })
   }
 
   function changeMode(nextMode: JumpMode) {

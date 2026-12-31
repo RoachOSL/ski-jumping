@@ -48,7 +48,8 @@ export function StartCompetition({
   }, [isCovered])
 
   function cancelUnlessCovered() {
-    if (!isCovered) {
+    const isShownAgain = dialogRef.current?.open === true
+    if (!isCovered && !isShownAgain) {
       onCancel()
     }
   }

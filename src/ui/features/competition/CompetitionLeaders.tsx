@@ -36,8 +36,8 @@ export function CompetitionLeaders({
         .map(({ athlete, place, distances, points }) => ({
           id: athlete.id,
           description: (
-            <span className="grid grid-cols-[1fr_4.875rem]">
-              {athlete.name}
+            <span className="grid grid-cols-[1fr_4.875rem] items-center">
+              <span className="py-1 leading-tight">{athlete.name}</span>
               <Country code={athlete.country} />
             </span>
           ),

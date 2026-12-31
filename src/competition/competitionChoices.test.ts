@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
   athleteOf,
+  athletesOf,
   DEFAULT_JUMPER,
   RIVALS,
   type Jumper,
@@ -161,4 +162,24 @@ test('the name in the results is the first name and the last name', () => {
     name: 'Anna Nowak',
     country: 'NOR',
   })
+})
+
+test('people with the same name and country get a number', () => {
+  const people = athletesOf([JUMPER, JUMPER, JUMPER])
+  const { name } = athleteOf(JUMPER, 0)
+
+  expect(people.map((person) => person.name)).toEqual([
+    name,
+    `${name} (2)`,
+    `${name} (3)`,
+  ])
+})
+
+test('people with the same name from two countries get no number', () => {
+  const people = athletesOf([
+    { ...JUMPER, country: 'POL' },
+    { ...JUMPER, country: 'NOR' },
+  ])
+
+  expect(new Set(people.map(({ name }) => name)).size).toBe(1)
 })
