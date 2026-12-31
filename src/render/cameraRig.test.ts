@@ -23,6 +23,7 @@ const FLIGHTS = [
 type Shot = {
   timeInFlight: number
   distance: number
+  fieldOfView: number
   jumperOnScreen: number
   groundOnScreen: number
 }
@@ -31,7 +32,10 @@ function groundAt(x: number) {
   return x < 0 ? hill.inrun.heightAt(x) : hill.landing.heightAt(x)
 }
 
-function filmFlight(takeOffTuning: Partial<typeof TUNING> = {}): Shot[] {
+function filmFlight(
+  takeOffTuning: Partial<typeof TUNING> = {},
+  hasReducedMotion = false,
+): Shot[] {
   const jump = createJump({
     hill,
     tuning: { ...TUNING, ...takeOffTuning },
@@ -42,7 +46,7 @@ function filmFlight(takeOffTuning: Partial<typeof TUNING> = {}): Shot[] {
   const { camera, update } = createCameraRig(
     CAMERA_SETTINGS,
     groundAt,
-    () => false,
+    () => hasReducedMotion,
   )
   const shots: Shot[] = []
   jump.advance({ ...NO_COMMAND, press: true })
@@ -60,6 +64,7 @@ function filmFlight(takeOffTuning: Partial<typeof TUNING> = {}): Shot[] {
       shots.push({
         timeInFlight: state.time - state.edgeTime,
         distance: camera.position.distanceTo(jumper),
+        fieldOfView: camera.fov,
         jumperOnScreen: jumper.project(camera).y,
         groundOnScreen: ground.project(camera).y,
       })
@@ -108,12 +113,24 @@ test.each(FLIGHTS)(
   },
 )
 
-test.each(FLIGHTS)(
-  'the snow under the jumper stays visible in a $name flight',
-  ({ tuning }) => {
-    const lowest = filmFlight(tuning)
+test.each([
+  ...FLIGHTS.map((flight) => ({ ...flight, hasReducedMotion: false })),
+  ...FLIGHTS.map(({ name, tuning }) => ({
+    name: `${name} (reduced motion)`,
+    tuning,
+    hasReducedMotion: true,
+  })),
+])(
+  'the snow under the jumper stays visible in a flight: $name',
+  ({ tuning, hasReducedMotion }) => {
+    const lowest = filmFlight(tuning, hasReducedMotion)
       .filter(({ timeInFlight }) => timeInFlight > 0.4)
       .map(({ groundOnScreen }) => groundOnScreen)
     expect(Math.min(...lowest)).toBeGreaterThan(LOWEST_VISIBLE)
   },
 )
+
+test('with reduced motion the angle of view never changes', () => {
+  const angles = filmFlight({}, true).map(({ fieldOfView }) => fieldOfView)
+  expect(new Set(angles).size).toBe(1)
+})

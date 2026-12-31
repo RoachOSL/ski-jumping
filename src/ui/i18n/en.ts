@@ -16,6 +16,11 @@ export const en = {
     inrun: 'Click on the red line and pull the mouse towards you',
     flight: 'Before the ground push the mouse and click',
   },
+  firstJumpHint: {
+    inrun:
+      'The skis shake: move the mouse sideways and keep the marker in the green field',
+    flight: 'After the take-off pull the mouse towards you to open the skis',
+  },
   restartHint: 'Start again',
   bestJumps: {
     title: 'Your best jumps',

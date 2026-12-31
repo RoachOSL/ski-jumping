@@ -38,7 +38,7 @@ export function createCameraRig(
     approachView(frame, elapsed)
     placeCamera(frame)
     camera.fov = hasReducedMotion()
-      ? settings.inrun.fieldOfView
+      ? settings.flight.fieldOfView
       : view.fieldOfView
     camera.updateProjectionMatrix()
   }

@@ -18,6 +18,11 @@ export const pl: typeof en = {
     inrun: 'Kliknij na czerwonej linii i pociągnij mysz do siebie',
     flight: 'Przed ziemią popchnij mysz i kliknij',
   },
+  firstJumpHint: {
+    inrun:
+      'Narty drżą: ruszaj myszą na boki i trzymaj znacznik na zielonym polu',
+    flight: 'Po wybiciu pociągnij mysz do siebie, aby rozłożyć narty',
+  },
   restartHint: 'Zacznij od nowa',
   bestJumps: {
     title: 'Twoje najlepsze skoki',

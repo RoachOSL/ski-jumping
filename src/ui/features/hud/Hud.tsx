@@ -44,7 +44,7 @@ export function Hud({ ref, phase, isTraining, isWatching }: HudProps) {
         hidden={phase === 'gate'}
       >
         <dt className="sr-only">{t('hud.speed')}</dt>
-        <dd className="m-0 text-lg">
+        <dd className="m-0 text-lg text-shadow-on-scene">
           <span
             ref={speedRef}
             className="mr-1.5 text-[3.875rem]/none font-extrabold italic"
