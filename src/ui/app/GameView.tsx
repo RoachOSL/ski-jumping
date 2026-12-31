@@ -86,6 +86,7 @@ export function GameView({ isCovered }: GameViewProps) {
         />
       )}
       <Overlays
+        isCovered={isCovered}
         game={game}
         modes={modes}
         isPaused={isPaused}
@@ -96,6 +97,7 @@ export function GameView({ isCovered }: GameViewProps) {
 }
 
 type OverlaysProps = {
+  isCovered: boolean
   game: ComponentProps<typeof WatchControls>['watching'] & {
     resume: () => void
   }
@@ -104,11 +106,18 @@ type OverlaysProps = {
   isJumping: boolean
 }
 
-function Overlays({ game, modes, isPaused, isJumping }: OverlaysProps) {
+function Overlays({
+  isCovered,
+  game,
+  modes,
+  isPaused,
+  isJumping,
+}: OverlaysProps) {
   if (modes.isChoosing) {
     return (
       <StartCompetition
         choices={modes.choices}
+        isCovered={isCovered}
         onStart={modes.confirmChoices}
         onCancel={modes.cancelChoices}
       />
