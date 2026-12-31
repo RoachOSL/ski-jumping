@@ -76,7 +76,7 @@ export function GameView({ isCovered }: GameViewProps) {
           onAidsChange={setAids}
         />
       )}
-      {showsRidingHints && <RidingHints phase={phase} />}
+      {showsRidingHints && <RidingHints phase={phase} jumps={bestJumps} />}
       {shownExplanation && (
         <JumpEnd
           mode={mode}
@@ -169,12 +169,22 @@ function Overlays({
   )
 }
 
-function RidingHints({ phase }: { phase: RidingPhase }) {
+type RidingHintsProps = {
+  phase: RidingPhase
+  jumps: ReturnType<typeof useGame>['bestJumps']
+}
+
+function RidingHints({ phase, jumps }: RidingHintsProps) {
   const { t } = useTranslation()
+  const isFirstJump = jumps.last === null
+
   return (
     <>
-      <Panel className="pointer-events-none absolute top-6 left-1/2 -translate-x-1/2 px-6.5 py-3.5 text-xl font-semibold whitespace-nowrap">
-        {t(`hint.${phase}`)}
+      <Panel className="pointer-events-none absolute top-6 left-1/2 -translate-x-1/2 px-6.5 py-3.5 text-center text-xl font-semibold whitespace-nowrap">
+        {isFirstJump && (
+          <p className="m-0 mb-1.5">{t(`firstJumpHint.${phase}`)}</p>
+        )}
+        <p className="m-0">{t(`hint.${phase}`)}</p>
       </Panel>
       <RestartHint />
     </>

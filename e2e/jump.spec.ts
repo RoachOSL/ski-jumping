@@ -71,6 +71,31 @@ test('a jump ends with a result and the next one starts from the bar', async ({
   expect(errors).toEqual([])
 })
 
+test('only the first training jump explains the shaking and the opening of the skis', async ({
+  page,
+}) => {
+  const shakeHint = page.getByText(/^The skis shake/)
+  const openingHint = page.getByText(/to open the skis$/)
+  await openTraining(page)
+
+  await page.locator('canvas').click()
+  await expect(shakeHint).toBeVisible()
+  await expect(openingHint).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole('region', { name: 'Result' })).toBeVisible({
+    timeout: 60_000,
+  })
+  await page.keyboard.press('Enter')
+  await page.getByText('Click to leave the bar').waitFor()
+  await page.locator('canvas').click()
+
+  await expect(page.getByText('Click on the red line')).toBeVisible()
+  await expect(shakeHint).toBeHidden()
+  await expect(page.getByText(/Before the ground push/)).toBeVisible({
+    timeout: 30_000,
+  })
+  await expect(openingHint).toBeHidden()
+})
+
 test('a landed jump explains the flight in English and Polish', async ({
   page,
 }) => {

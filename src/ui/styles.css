@@ -12,6 +12,9 @@
   --color-highlight: #accfe2;
   --color-ring: var(--color-foreground);
   --color-glow: rgb(31 118 176 / 35%);
+  --text-shadow-on-scene:
+    0 0 0.125rem var(--color-background), 0 0 0.25rem var(--color-background),
+    0 0 0.375rem var(--color-background), 0 0 0.75rem var(--color-background);
   --color-overlay: rgb(13 47 69 / 65%);
   --color-graph-yours: var(--color-primary);
   --color-graph-best: var(--color-foreground);
