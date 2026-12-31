@@ -15,14 +15,11 @@ import { mix } from '../simulation/exactMath.ts'
 import type { Hill } from '../simulation/jump/hill.ts'
 import { createRandom } from '../simulation/random.ts'
 import type { WindVector } from '../simulation/wind/wind.ts'
-import {
-  createCrossLine,
-  createLandingMarks,
-  type LineShape,
-} from './landingMarks.ts'
+import { createLandingMarks } from './landingMarks.ts'
 import { landingHalfWidth } from './landingWidth.ts'
 import { createLineMaterial } from './lineMaterial.ts'
 import { LEFT, RIGHT, SIDES, type Side } from './side.ts'
+import { createSlopeLines, type SlopeLines } from './slopeLines.ts'
 import { createSurface, spread } from './surface.ts'
 import { createWindFlags, WIND_POLE_HEIGHT } from './windFlags.ts'
 
@@ -35,8 +32,6 @@ const INRUN_WALL = { below: 2, above: 0.45 }
 const GROOVE = { side: 0.17, halfWidth: 0.07, lift: 0.015 }
 const START_BAR = { above: 0.5, behind: 0.45 }
 const LINE_LIFT = 0.04
-const LONGEST_LINE = { thickness: 0.5, lift: 0.06 }
-const LINE_TO_BEAT = { thickness: 1, lift: 0.06 }
 const CLICK_MARK = { height: 0.04, length: 0.5, lift: 0.08 }
 const WIND_FLAGS = {
   afterBar: 6,
@@ -56,14 +51,8 @@ const COLOURS = {
   groove: 0x9fb0c0,
   wall: 0x59636e,
   edge: 0xd7263d,
-  yours: 0x1d6fd8,
-  toBeat: 0x2b9348,
+  clickMark: 0x1d6fd8,
   tree: 0x47565a,
-}
-
-export type SlopeLines = {
-  longest: number | null
-  toBeat: number | null
 }
 
 export type HillView = {
@@ -75,13 +64,13 @@ export type HillView = {
   dispose: () => void
 }
 
-type SlopeLine = { mesh: Mesh; dispose: () => void }
-
 export function createHillView(hill: Hill): HillView {
   const { inrun, landing } = hill
   const group = new Group()
   const disposables: { dispose: () => void }[] = []
-  let slopeLines: SlopeLine[] = []
+  const slopeLines = createSlopeLines(hill)
+  group.add(slopeLines.group)
+  disposables.push(slopeLines)
   const farEnd = landing.endX + TERRAIN.beyondEnd
   const inrunPositions = [
     inrun.startX - PLATFORM_LENGTH,
@@ -216,7 +205,7 @@ export function createHillView(hill: Hill): HillView {
         CLICK_MARK.height,
         CLICK_MARK.length,
       ),
-      createLineMaterial(COLOURS.yours),
+      createLineMaterial(COLOURS.clickMark),
     )
     mark.visible = false
     return mark
@@ -234,27 +223,6 @@ export function createHillView(hill: Hill): HillView {
     const marks = createLandingMarks(hill)
     group.add(marks.group)
     disposables.push(marks)
-  }
-
-  function addSlopeLine(distance: number, shape: LineShape, color: number) {
-    const geometry = createCrossLine(hill, distance, shape)
-    const material = createLineMaterial(color)
-    const mesh = addMesh(geometry, material)
-    slopeLines.push({
-      mesh,
-      dispose: () => {
-        geometry.dispose()
-        material.dispose()
-      },
-    })
-  }
-
-  function clearSlopeLines() {
-    slopeLines.forEach((line) => {
-      group.remove(line.mesh)
-      line.dispose()
-    })
-    slopeLines = []
   }
 
   function addTrees() {
@@ -298,15 +266,11 @@ export function createHillView(hill: Hill): HillView {
   }
 
   function add(geometry: BufferGeometry, material: Material) {
-    disposables.push(geometry, material)
-    return addMesh(geometry, material)
-  }
-
-  function addMesh(geometry: BufferGeometry, material: Material) {
     const mesh = new Mesh(geometry, material)
     mesh.receiveShadow = true
     mesh.matrixAutoUpdate = false
     group.add(mesh)
+    disposables.push(geometry, material)
     return mesh
   }
 
@@ -326,15 +290,7 @@ export function createHillView(hill: Hill): HillView {
     group,
     groundAt: (x) =>
       x < 0 ? inrun.heightAt(x) : landing.heightAt(Math.min(x, landing.endX)),
-    showSlopeLines(lines) {
-      clearSlopeLines()
-      if (lines.longest !== null) {
-        addSlopeLine(lines.longest, LONGEST_LINE, COLOURS.yours)
-      }
-      if (lines.toBeat !== null) {
-        addSlopeLine(lines.toBeat, LINE_TO_BEAT, COLOURS.toBeat)
-      }
-    },
+    showSlopeLines: slopeLines.show,
     showClickMark(x) {
       clickMark.visible = x !== null
       if (x !== null) {
@@ -343,7 +299,6 @@ export function createHillView(hill: Hill): HillView {
     },
     updateWind: windFlags.update,
     dispose() {
-      clearSlopeLines()
       disposables.forEach((item) => item.dispose())
     },
   }

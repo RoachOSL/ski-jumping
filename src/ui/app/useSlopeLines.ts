@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import type { Competition } from '@/competition/competition.ts'
-import type { SlopeLines } from '@/render/hillView.ts'
+import type { SlopeLines } from '@/render/slopeLines.ts'
 import { findLengthToLead } from '@/ui/features/competition/leaders.ts'
 import type { BestJumps } from '@/ui/shared/bestJumps.ts'
 import type { JumpMode } from './JumpModeSwitch.tsx'

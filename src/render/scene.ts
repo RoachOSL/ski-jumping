@@ -11,8 +11,9 @@ import type { CameraSettings } from '../content/camera.ts'
 import type { Hill } from '../simulation/jump/hill.ts'
 import type { WindVector } from '../simulation/wind/wind.ts'
 import { createCameraRig } from './cameraRig.ts'
-import { createHillView, type SlopeLines } from './hillView.ts'
+import { createHillView } from './hillView.ts'
 import { createJumperView, type JumperFrame } from './jumperView.ts'
+import type { SlopeLines } from './slopeLines.ts'
 
 const HIGHEST_PIXEL_RATIO = 2
 const SKY = 0xb9cbdc

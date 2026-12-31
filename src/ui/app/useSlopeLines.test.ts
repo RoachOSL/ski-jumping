@@ -7,7 +7,7 @@ import {
 import { COMPETITION_SETUP } from '@/content/competition.ts'
 import { findLengthToLead } from '@/ui/features/competition/leaders.ts'
 import type { BestJumps } from '@/ui/shared/bestJumps.ts'
-import type { SlopeLines } from '@/render/hillView.ts'
+import type { SlopeLines } from '@/render/slopeLines.ts'
 import type { JumpMode } from './JumpModeSwitch.tsx'
 import { chooseSlopeLines } from './useSlopeLines.ts'
 
