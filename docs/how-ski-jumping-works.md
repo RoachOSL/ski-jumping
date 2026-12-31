@@ -116,9 +116,35 @@ The norm gives no example of the table length, the table height and the angle β
 
 ## Scoring
 
-- A jump to the K point is worth 60 points, on flying hills 120. Each metre more or less changes it by 2.0 points on normal, 1.8 on large and 1.2 on flying hills.
+- A jump to the K point is worth 60 points, on flying hills 120. Each metre more or less changes it by the points in the table below, and the points for the distance never fall below zero. The length is measured to 0.5 m.
 - Five judges give up to 20 points each. The highest and the lowest note are dropped.
 - A headwind takes points away and a tailwind adds them. A lower gate adds points.
+
+| K point of the hill (m) | Points for a metre |
+| ----------------------- | ------------------ |
+| 20–24                   | 4.8                |
+| 25–29                   | 4.4                |
+| 30–34                   | 4.0                |
+| 35–39                   | 3.6                |
+| 40–49                   | 3.2                |
+| 50–59                   | 2.8                |
+| 60–69                   | 2.4                |
+| 70–79                   | 2.2                |
+| 80–99                   | 2.0                |
+| 100–134                 | 1.8                |
+| 135–164                 | 1.6                |
+| from 180 (ski flying)   | 1.2                |
+
+The rules give no value for K 165–179, so the game rejects such a hill. Source: articles 432.2, 433.2, 433.3 and 454.4.4 of the [FIS competition rules](https://assets.fis-ski.com/f/252177/x/c67426c343/icr-ski-jumping-2024_e_clean.pdf) of October 2026.
+
+**Markings on the landing slope** (articles 417.3 and 417.4 of the same rules):
+
+- Lines across the slope every 5 m, from 10 m before P to the hill size (HS).
+- Bands at both sides, each as long as the way from K to HS: blue ends at K, red goes from K to HS, and green ends at the fall line. Green therefore does not start at HS.
+- HS has its own red marking, and the fall line crosses the outrun, usually at the end of the curve.
+- World Cup competitions also show the "to beat" line, the length needed for the lead. The rules name no colour for the line at K.
+
+**In the game** the K line is red, the HS line is red and dashed, and the lines every 5 m start at 60 m. Green is kept for the "to beat" line, so HS is red in the graph of a training jump too.
 
 Each judge starts from 20 and deducts in steps of 0.5: at most 5 points for the flight, 5 for the landing and 7 for the outrun. Source: [FIS guidelines for judges](https://assets.fis-ski.com/f/252177/x/727b866905/judgingguidelines-2024-09-26.pdf) of 2024.
 
