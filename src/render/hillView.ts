@@ -15,7 +15,11 @@ import { mix } from '../simulation/exactMath.ts'
 import type { Hill } from '../simulation/jump/hill.ts'
 import { createRandom } from '../simulation/random.ts'
 import type { WindVector } from '../simulation/wind/wind.ts'
-import { createCrossLine, createLandingMarks } from './landingMarks.ts'
+import {
+  createCrossLine,
+  createLandingMarks,
+  type LineShape,
+} from './landingMarks.ts'
 import { landingHalfWidth } from './landingWidth.ts'
 import { createLineMaterial } from './lineMaterial.ts'
 import { LEFT, RIGHT, SIDES, type Side } from './side.ts'
@@ -31,7 +35,8 @@ const INRUN_WALL = { below: 2, above: 0.45 }
 const GROOVE = { side: 0.17, halfWidth: 0.07, lift: 0.015 }
 const START_BAR = { above: 0.5, behind: 0.45 }
 const LINE_LIFT = 0.04
-const JUMP_LINE = { thickness: 0.5, lift: 0.06 }
+const LONGEST_LINE = { thickness: 0.5, lift: 0.06 }
+const LINE_TO_BEAT = { thickness: 1, lift: 0.06 }
 const CLICK_MARK = { height: 0.04, length: 0.5, lift: 0.08 }
 const WIND_FLAGS = {
   afterBar: 6,
@@ -231,13 +236,10 @@ export function createHillView(hill: Hill): HillView {
     disposables.push(marks)
   }
 
-  function addSlopeLine(distance: number, color: number) {
-    const geometry = createCrossLine(hill, distance, JUMP_LINE)
+  function addSlopeLine(distance: number, shape: LineShape, color: number) {
+    const geometry = createCrossLine(hill, distance, shape)
     const material = createLineMaterial(color)
-    const mesh = new Mesh(geometry, material)
-    mesh.receiveShadow = true
-    mesh.matrixAutoUpdate = false
-    group.add(mesh)
+    const mesh = addMesh(geometry, material)
     slopeLines.push({
       mesh,
       dispose: () => {
@@ -296,11 +298,15 @@ export function createHillView(hill: Hill): HillView {
   }
 
   function add(geometry: BufferGeometry, material: Material) {
+    disposables.push(geometry, material)
+    return addMesh(geometry, material)
+  }
+
+  function addMesh(geometry: BufferGeometry, material: Material) {
     const mesh = new Mesh(geometry, material)
     mesh.receiveShadow = true
     mesh.matrixAutoUpdate = false
     group.add(mesh)
-    disposables.push(geometry, material)
     return mesh
   }
 
@@ -323,10 +329,10 @@ export function createHillView(hill: Hill): HillView {
     showSlopeLines(lines) {
       clearSlopeLines()
       if (lines.longest !== null) {
-        addSlopeLine(lines.longest, COLOURS.yours)
+        addSlopeLine(lines.longest, LONGEST_LINE, COLOURS.yours)
       }
       if (lines.toBeat !== null) {
-        addSlopeLine(lines.toBeat, COLOURS.toBeat)
+        addSlopeLine(lines.toBeat, LINE_TO_BEAT, COLOURS.toBeat)
       }
     },
     showClickMark(x) {

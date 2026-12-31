@@ -9,7 +9,7 @@ import { findLengthToLead } from '@/ui/features/competition/leaders.ts'
 import type { BestJumps } from '@/ui/shared/bestJumps.ts'
 import type { SlopeLines } from '@/render/hillView.ts'
 import type { JumpMode } from './JumpModeSwitch.tsx'
-import { chooseSlopeLines } from './slopeLines.ts'
+import { chooseSlopeLines } from './useSlopeLines.ts'
 
 type Case = {
   name: string

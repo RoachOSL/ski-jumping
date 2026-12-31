@@ -7,8 +7,8 @@ import { lengthToLead, windPoints } from '@/simulation/scoring/scoring.ts'
 export function goodLengthToLead(
   pointsToBeat: number,
   averageHeadwind: number,
-): number {
-  return lengthToLead(
+): number | null {
+  const length = lengthToLead(
     pointsToBeat,
     {
       judgesPoints: GOOD_MARK * LARGE_HILL_SCORING.countedMarks,
@@ -17,6 +17,7 @@ export function goodLengthToLead(
     LARGE_HILL.kPoint,
     LARGE_HILL_SCORING,
   )
+  return length > 0 ? length : null
 }
 
 export function findLengthToLead(competition: Competition): number | null {

@@ -63,7 +63,7 @@ export function LeadersPanel({
           </RankedRow>
         ))}
       </ol>
-      {target && target.length > 0 && (
+      {target && (
         <p className="m-0 flex items-center justify-between bg-background/40 px-6 py-4 text-xl">
           {target.label}
           <strong className="text-[2.5rem]/none font-extrabold italic tabular-nums whitespace-nowrap">
