@@ -13,6 +13,7 @@ const ONE_RIVAL_BEFORE_PLAYER = 0.85
 const TWO_RIVALS_BEFORE_PLAYER = 0.35
 const LONGER_THAN_RESULT_VIEW_MILLISECONDS = 6000
 const BESIDE_THE_TABLE = { x: 100, y: 400 }
+const PROMISE_TURNS_BEFORE_NEXT_FRAME = 100
 const SHORTEST_OWN_JUMP_MILLISECONDS = 6000
 
 async function startCompetition(page: Page, draw: number) {
@@ -143,10 +144,13 @@ test('a jump of a rival waits when the window loses focus right at its start', a
   await chooseMode(page, 'Competition')
   await startWindowOf(page)
     .getByRole('button', { name: 'Start' })
-    .evaluate((button: HTMLElement) => {
+    .evaluate(async (button: HTMLElement, promiseTurns) => {
       button.click()
+      for (let turn = 0; turn < promiseTurns; turn += 1) {
+        await Promise.resolve()
+      }
       window.dispatchEvent(new Event('blur'))
-    })
+    }, PROMISE_TURNS_BEFORE_NEXT_FRAME)
 
   await expect(page.getByRole('button', { name: 'Paused' })).toBeVisible()
 })
