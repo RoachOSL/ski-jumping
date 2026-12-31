@@ -5,11 +5,15 @@ import type { JumpScore } from '@/competition/scoreJump.ts'
 import { Country } from './Country.tsx'
 import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
 
+const LONGEST_LARGE_NAME = 14
+
+export type Placing = { place: number; athleteCount: number }
+
 type CompetitionBarProps = {
   athlete: Athlete
   result: Pick<JumpResult, 'distance' | 'landingStyle'>
   score: JumpScore
-  place: number | null
+  placing: Placing | null
   isRecord: boolean
 }
 
@@ -17,7 +21,7 @@ export function CompetitionBar({
   athlete,
   result,
   score,
-  place,
+  placing,
   isRecord,
 }: CompetitionBarProps) {
   const { t } = useTranslation()
@@ -32,7 +36,7 @@ export function CompetitionBar({
           {isRecord && <Tag text={t('result.record')} />}
         </div>
       )}
-      <JumperRow athlete={athlete} result={result} place={place} />
+      <JumperRow athlete={athlete} result={result} placing={placing} />
       <PointsRow score={score} />
     </div>
   )
@@ -49,27 +53,28 @@ function Tag({ text }: { text: string }) {
 function JumperRow({
   athlete,
   result,
-  place,
-}: Pick<CompetitionBarProps, 'athlete' | 'result' | 'place'>) {
+  placing,
+}: Pick<CompetitionBarProps, 'athlete' | 'result' | 'placing'>) {
   const { t, i18n } = useTranslation()
   const format = createOneDecimalFormat(i18n.language)
+  const nameSize =
+    athlete.name.length > LONGEST_LARGE_NAME
+      ? 'text-[1.625rem]/tight'
+      : 'text-[2.625rem]/tight'
   const columns =
-    place === null
+    placing === null
       ? 'grid-cols-[1fr_9rem_16.5rem]'
       : 'grid-cols-[6.25rem_1fr_9rem_16.5rem]'
 
   return (
     <div className={`grid h-25 backdrop-blur-[7px] ${columns}`}>
-      {place !== null && (
-        <div className="flex items-center justify-center bg-primary text-[3.25rem]/none font-extrabold italic tabular-nums text-primary-foreground">
-          <span aria-hidden="true">{place}</span>
-          <span className="sr-only">
-            {t('competitionResult.place', { place })}
-          </span>
-        </div>
-      )}
-      <div className="flex min-w-0 items-center bg-result-name px-7.5 text-[2.625rem]/tight font-extrabold">
-        <span className="truncate">{athlete.name}</span>
+      {placing && <PlaceCell {...placing} />}
+      <div
+        className={`flex min-w-0 items-center bg-result-name px-7.5 font-extrabold ${nameSize}`}
+      >
+        <span className="line-clamp-2 min-w-0 wrap-anywhere">
+          {athlete.name}
+        </span>
       </div>
       <div className="flex items-center justify-center bg-result-country text-[1.625rem] font-bold">
         <Country code={athlete.country} size="large" />
@@ -83,6 +88,27 @@ function JumperRow({
             components={{ unit: <span className="text-[2rem]" /> }}
           />
         </span>
+      </div>
+    </div>
+  )
+}
+
+function PlaceCell({ place, athleteCount }: Placing) {
+  const { t } = useTranslation()
+  return (
+    <div className="bg-primary text-primary-foreground">
+      <p className="sr-only">
+        {t('competitionResult.place', { place, athleteCount })}
+      </p>
+      <div
+        aria-hidden="true"
+        className="flex h-full flex-col items-center justify-center text-base/tight font-semibold tabular-nums"
+      >
+        <span>{t('standings.place')}</span>
+        <span className="text-[2.75rem]/none font-extrabold italic">
+          {place}
+        </span>
+        <span>{t('competitionResult.athleteCount', { athleteCount })}</span>
       </div>
     </div>
   )

@@ -17,11 +17,25 @@ export type Athlete = { name: string; country: CountryCode }
 
 export type Rival = Athlete & { level: number }
 
-export const PLAYER: Athlete = { name: 'Kamil Wierch', country: 'POL' }
+export type Jumper = {
+  firstName: string
+  lastName: string
+  country: CountryCode
+}
+
+export const DEFAULT_JUMPER: Jumper = {
+  firstName: 'Kamil',
+  lastName: 'Wierch',
+  country: 'POL',
+}
+
+export const PLAYER = athleteOf(DEFAULT_JUMPER)
+
+export function athleteOf({ firstName, lastName, country }: Jumper): Athlete {
+  return { name: `${firstName} ${lastName}`, country }
+}
 
 export const JUDGE_COUNT = 5
-
-export const ROUND_COUNT = 2
 
 export const WEAKEST_RIVAL_SKILL = {
   reactionDelay: 0.25,
@@ -53,3 +67,9 @@ export const RIVALS: Rival[] = [
   { name: 'Vojtěch Skálar', country: 'CZE', level: 0.15 },
   { name: 'Davide Morandel', country: 'ITA', level: 0 },
 ]
+
+export const COMPETITION_SETUP = {
+  player: PLAYER,
+  rivalCount: RIVALS.length,
+  roundCount: 2,
+}

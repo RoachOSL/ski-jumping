@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { Athlete, CountryCode } from '@/content/competition.ts'
 import type { JumpScore } from '@/competition/scoreJump.ts'
 import type { JumpResult } from '@/simulation/jump/jump.ts'
-import { CompetitionBar } from './CompetitionBar.tsx'
+import { CompetitionBar, type Placing } from './CompetitionBar.tsx'
 import { JudgesMarks } from './JudgesMarks.tsx'
 import { NextButton } from './NextButton.tsx'
 
@@ -11,7 +11,7 @@ type CompetitionResultProps = {
   judges: CountryCode[]
   result: Pick<JumpResult, 'distance' | 'landingStyle'>
   score: JumpScore
-  place: number | null
+  placing: Placing | null
   isRecord: boolean
   onNext: () => void
 }
@@ -21,7 +21,7 @@ export function CompetitionResult({
   judges,
   result,
   score,
-  place,
+  placing,
   isRecord,
   onNext,
 }: CompetitionResultProps) {
@@ -36,7 +36,7 @@ export function CompetitionResult({
         athlete={athlete}
         result={result}
         score={score}
-        place={place}
+        placing={placing}
         isRecord={isRecord}
       />
       <JudgesMarks judges={judges} marks={score.marks} />

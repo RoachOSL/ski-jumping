@@ -16,6 +16,7 @@ export function RoundResult({ competition, onNext }: RoundResultProps) {
   return (
     <CompetitionTable
       standings={rankAthletes(competition)}
+      roundCount={competition.roundCount}
       title={
         isFinal ? t('standings.final') : t('standings.afterRound', { round })
       }

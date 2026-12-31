@@ -24,6 +24,7 @@ export function useGameKey(
       if (event.repeat || isShortcut || isOtherKey || pressesButton(event)) {
         return
       }
+      event.preventDefault()
       press()
     }
     window.addEventListener('keydown', handleKeyDown)

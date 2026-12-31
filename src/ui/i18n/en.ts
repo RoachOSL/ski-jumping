@@ -47,6 +47,17 @@ export const en = {
     jump: 'Jump {{round}}',
     points: 'Points',
   },
+  startCompetition: {
+    title: 'New competition',
+    firstName: 'First name',
+    lastName: 'Last name',
+    country: 'Country',
+    rivalCount: 'Number of rivals',
+    roundCount: 'Number of rounds',
+    nameNeeded: 'Enter a name',
+    cancel: 'Cancel',
+    confirm: 'Start',
+  },
   endCompetition: {
     open: 'End competition',
     title: 'End this competition?',
@@ -197,7 +208,8 @@ export const en = {
   },
   competitionResult: {
     length: '{{metres}}<unit> m</unit>',
-    place: 'Place {{place}}',
+    place: 'Place {{place}} of {{athleteCount}}',
+    athleteCount: 'of {{athleteCount}}',
     judges: 'Judges’ marks',
     notCounted: 'not counted',
     distance: 'Distance',

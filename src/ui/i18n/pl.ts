@@ -49,6 +49,17 @@ export const pl: typeof en = {
     jump: 'Skok {{round}}',
     points: 'Punkty',
   },
+  startCompetition: {
+    title: 'Nowy konkurs',
+    firstName: 'Imię',
+    lastName: 'Nazwisko',
+    country: 'Kraj',
+    rivalCount: 'Liczba rywali',
+    roundCount: 'Liczba serii',
+    nameNeeded: 'Wpisz tekst w tym polu',
+    cancel: 'Anuluj',
+    confirm: 'Zacznij',
+  },
   endCompetition: {
     open: 'Zakończ konkurs',
     title: 'Zakończyć ten konkurs?',
@@ -199,7 +210,8 @@ export const pl: typeof en = {
   },
   competitionResult: {
     length: '{{metres}}<unit> m</unit>',
-    place: 'Miejsce {{place}}',
+    place: 'Miejsce {{place}} z {{athleteCount}}',
+    athleteCount: 'z {{athleteCount}}',
     judges: 'Noty sędziów',
     notCounted: 'nie liczy się',
     distance: 'Odległość',

@@ -8,6 +8,15 @@ export async function chooseMode(
   await page.getByRole('button', { name, exact: true }).click()
 }
 
+export function startWindowOf(page: Page) {
+  return page.getByRole('dialog', { name: 'New competition' })
+}
+
+export async function openCompetition(page: Page) {
+  await chooseMode(page, 'Competition')
+  await startWindowOf(page).getByRole('button', { name: 'Start' }).click()
+}
+
 export async function openTraining(page: Page) {
   await page.goto('/')
   await chooseMode(page, 'Training')

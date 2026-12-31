@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { athleteOf } from '@/content/competition.ts'
 import { CALM, type WindSetting } from '@/content/wind.ts'
+import type { CompetitionChoices } from '@/competition/competitionChoices.ts'
 import type { JumpStart, RecordedRivalJump } from '@/competition/competition.ts'
 import {
   drawCompetition,
@@ -10,6 +12,7 @@ import { createRandom } from '@/simulation/random.ts'
 import { drawTrainingWind } from '@/ui/features/settings/trainingWind.ts'
 import type { JumpMode } from './JumpModeSwitch.tsx'
 import { randomSeed } from './randomSeed.ts'
+import { loadChoices, saveChoices } from './savedGame.ts'
 import { useCompetition } from './useCompetition.ts'
 
 type JumpModesGame = {
@@ -26,13 +29,28 @@ export function useJumpModes(
 ) {
   const [trainingWind, setTrainingWind] = useState(CALM)
   const [freeJump, setFreeJump] = useState(firstFreeJump)
-  const { enterCompetition, endCompetition, ...running } = useCompetition({
+  const [choices, setChoices] = useState(loadChoices)
+  const [isChoosing, setIsChoosing] = useState(false)
+  const { startCompetition, endCompetition, ...running } = useCompetition({
     startJump: (start) => startJump(start, 'competition'),
     watchJump: (recorded) => watchJump(recorded, 'competition'),
     skipWatchedJump,
   })
 
+  function confirmChoices(chosen: CompetitionChoices) {
+    saveChoices(chosen)
+    setChoices(chosen)
+    setIsChoosing(false)
+    setMode('competition')
+    const { jumper, ...counts } = chosen
+    startCompetition({ player: athleteOf(jumper), ...counts })
+  }
+
   function changeMode(nextMode: JumpMode) {
+    if (nextMode === 'competition' && !running.isRunning) {
+      setIsChoosing(true)
+      return
+    }
     setMode(nextMode)
     switch (nextMode) {
       case 'training':
@@ -45,7 +63,7 @@ export function useJumpModes(
         break
       }
       case 'competition':
-        enterCompetition()
+        running.resumeCompetition()
         break
     }
   }
@@ -70,12 +88,21 @@ export function useJumpModes(
         startJump(startIn(freeJump.wind), mode)
         break
       case 'competition':
-        running.goOn(explanation)
+        if (running.isRunning) {
+          running.goOn(explanation)
+        } else {
+          setIsChoosing(true)
+        }
         break
     }
   }
 
   return {
+    player: athleteOf(choices.jumper),
+    choices,
+    isChoosing,
+    confirmChoices,
+    cancelChoices: () => setIsChoosing(false),
     trainingWind,
     freeJump,
     competition: running.competition,

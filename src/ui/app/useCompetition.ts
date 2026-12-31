@@ -10,6 +10,7 @@ import {
   playRivals,
   recordRivalJump,
   type Competition,
+  type CompetitionSetup,
   type JumpStart,
   type PlayedJump,
   type RecordedRivalJump,
@@ -40,10 +41,10 @@ export function useCompetition(game: CompetitionGame) {
     }
   }
 
-  function enterCompetition() {
-    startNextJump(
-      competition && next ? competition : createCompetition(randomSeed()),
-    )
+  function resumeCompetition() {
+    if (competition) {
+      startNextJump(competition)
+    }
   }
 
   function goOnAfter(jumped: Competition) {
@@ -59,7 +60,7 @@ export function useCompetition(game: CompetitionGame) {
     if (competition && finishedJump && !isRoundOver) {
       goOnAfter(addJump(competition, finishedJump))
     } else {
-      enterCompetition()
+      resumeCompetition()
     }
   }
 
@@ -82,7 +83,10 @@ export function useCompetition(game: CompetitionGame) {
       isRivalFollowedByRival(competition),
     isPlayerStillToJump:
       competition !== null && isPlayerStillToJump(competition),
-    enterCompetition,
+    isRunning: next !== null,
+    startCompetition: (setup: CompetitionSetup) =>
+      startNextJump(createCompetition(randomSeed(), setup)),
+    resumeCompetition,
     goOn,
     skipRivals,
     endCompetition: () => setCompetition(null),

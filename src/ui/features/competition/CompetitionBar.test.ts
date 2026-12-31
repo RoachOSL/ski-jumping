@@ -20,10 +20,13 @@ const SCORE: JumpScore = {
 }
 
 test.each([
-  { language: 'en', texts: ['128.5 m', '75.3', '54.5', '129.8', 'Place 1'] },
+  {
+    language: 'en',
+    texts: ['128.5 m', '75.3', '54.5', '129.8', 'Place 1 of 4'],
+  },
   {
     language: 'pl',
-    texts: ['128,5 m', '75,3', '54,5', '129,8', 'Miejsce 1'],
+    texts: ['128,5 m', '75,3', '54,5', '129,8', 'Miejsce 1 z 4'],
   },
 ] as const)(
   'shows the length and the points in $language',
@@ -34,7 +37,7 @@ test.each([
         athlete: PLAYER,
         result: RESULT,
         score: SCORE,
-        place: 1,
+        placing: { place: 1, athleteCount: 4 },
         isRecord: false,
       }),
     )
@@ -58,7 +61,7 @@ test.each([
         athlete: PLAYER,
         result: RESULT,
         score: { ...SCORE, windPoints },
-        place: 1,
+        placing: { place: 1, athleteCount: 4 },
         isRecord: false,
       }),
     )
@@ -74,7 +77,7 @@ test.each(RIVALS.slice(0, 1))('names the rival $name', async (rival) => {
       athlete: rival,
       result: RESULT,
       score: SCORE,
-      place: 1,
+      placing: { place: 1, athleteCount: 4 },
       isRecord: false,
     }),
   )
@@ -89,7 +92,7 @@ test('a jump without rivals shows no place', async () => {
       athlete: PLAYER,
       result: RESULT,
       score: SCORE,
-      place: null,
+      placing: null,
       isRecord: false,
     }),
   )
@@ -127,7 +130,7 @@ test.each([
         athlete: PLAYER,
         result: { ...RESULT, landingStyle },
         score: SCORE,
-        place: 1,
+        placing: { place: 1, athleteCount: 4 },
         isRecord,
       }),
     )
