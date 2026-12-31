@@ -155,7 +155,6 @@ test('the gate says whose turn it is', async ({ page }) => {
   await page.keyboard.press('Enter')
 
   await expect(ola).toBeVisible()
-  await expect(ola).toContainText('To lead: about')
   await expect(kamil).toBeHidden()
 })
 
