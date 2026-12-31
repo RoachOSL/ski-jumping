@@ -17,8 +17,9 @@ export function loadChoices(): CompetitionChoices {
     console.warn(`The saved game has an unknown version: ${String(version)}`)
     return DEFAULT_CHOICES
   }
-  const jumper: unknown = Array.isArray(jumpers) ? jumpers[0] : null
-  const fields = { ...fieldsOf(jumper), ...fieldsOf(competition) }
+  const jumper = fieldsOf(Array.isArray(jumpers) ? jumpers[0] : null)
+  const { rivalCount, roundCount } = fieldsOf(competition)
+  const fields = { ...jumper, rivalCount, roundCount }
   const choices = readChoices(fields)
   warnAboutReplacedFields(fields, choices)
   return choices

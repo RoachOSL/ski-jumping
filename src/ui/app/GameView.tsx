@@ -59,7 +59,12 @@ export function GameView({ isCovered }: GameViewProps) {
     <div className="relative h-dvh overflow-hidden" inert={isCovered}>
       <canvas ref={canvasRef} className="block size-full" />
       {!shownExplanation && (
-        <Hud ref={hudRef} phase={phase} isTraining={activeAids.training} />
+        <Hud
+          ref={hudRef}
+          phase={phase}
+          isTraining={activeAids.training}
+          isWatching={modes.watchedRival !== null}
+        />
       )}
       {isWaiting && (
         <GateScreen
@@ -83,6 +88,7 @@ export function GameView({ isCovered }: GameViewProps) {
       )}
       <Overlays
         mode={mode}
+        isCovered={isCovered}
         game={game}
         modes={modes}
         isPaused={isPaused}
@@ -94,6 +100,7 @@ export function GameView({ isCovered }: GameViewProps) {
 
 type OverlaysProps = {
   mode: JumpMode
+  isCovered: boolean
   game: ComponentProps<typeof WatchControls>['watching'] & {
     resume: () => void
   }
@@ -102,11 +109,19 @@ type OverlaysProps = {
   isJumping: boolean
 }
 
-function Overlays({ mode, game, modes, isPaused, isJumping }: OverlaysProps) {
+function Overlays({
+  isCovered,
+  mode,
+  game,
+  modes,
+  isPaused,
+  isJumping,
+}: OverlaysProps) {
   if (modes.isChoosing) {
     return (
       <StartCompetition
         choices={modes.choices}
+        isCovered={isCovered}
         onStart={modes.confirmChoices}
         onCancel={modes.cancelChoices}
       />

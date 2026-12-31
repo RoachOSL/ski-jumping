@@ -7,13 +7,11 @@ import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
 
 const LONGEST_LARGE_NAME = 14
 
-export type Placing = { place: number; athleteCount: number }
-
 type CompetitionBarProps = {
   athlete: Athlete
   result: Pick<JumpResult, 'distance' | 'landingStyle'>
   score: JumpScore
-  placing: Placing | null
+  place: number | null
   isRecord: boolean
 }
 
@@ -21,7 +19,7 @@ export function CompetitionBar({
   athlete,
   result,
   score,
-  placing,
+  place,
   isRecord,
 }: CompetitionBarProps) {
   const { t } = useTranslation()
@@ -36,7 +34,7 @@ export function CompetitionBar({
           {isRecord && <Tag text={t('result.record')} />}
         </div>
       )}
-      <JumperRow athlete={athlete} result={result} placing={placing} />
+      <JumperRow athlete={athlete} result={result} place={place} />
       <PointsRow score={score} />
     </div>
   )
@@ -53,8 +51,8 @@ function Tag({ text }: { text: string }) {
 function JumperRow({
   athlete,
   result,
-  placing,
-}: Pick<CompetitionBarProps, 'athlete' | 'result' | 'placing'>) {
+  place,
+}: Pick<CompetitionBarProps, 'athlete' | 'result' | 'place'>) {
   const { t, i18n } = useTranslation()
   const format = createOneDecimalFormat(i18n.language)
   const nameSize =
@@ -62,13 +60,13 @@ function JumperRow({
       ? 'text-[1.625rem]/tight'
       : 'text-[2.625rem]/tight'
   const columns =
-    placing === null
+    place === null
       ? 'grid-cols-[1fr_9rem_16.5rem]'
       : 'grid-cols-[6.25rem_1fr_9rem_16.5rem]'
 
   return (
     <div className={`grid h-25 backdrop-blur-[7px] ${columns}`}>
-      {placing && <PlaceCell {...placing} />}
+      {place !== null && <PlaceCell place={place} />}
       <div
         className={`flex min-w-0 items-center bg-result-name px-7.5 font-extrabold ${nameSize}`}
       >
@@ -93,23 +91,12 @@ function JumperRow({
   )
 }
 
-function PlaceCell({ place, athleteCount }: Placing) {
+function PlaceCell({ place }: { place: number }) {
   const { t } = useTranslation()
   return (
-    <div className="bg-primary text-primary-foreground">
-      <p className="sr-only">
-        {t('competitionResult.place', { place, athleteCount })}
-      </p>
-      <div
-        aria-hidden="true"
-        className="flex h-full flex-col items-center justify-center text-base/tight font-semibold tabular-nums"
-      >
-        <span>{t('standings.place')}</span>
-        <span className="text-[2.75rem]/none font-extrabold italic">
-          {place}
-        </span>
-        <span>{t('competitionResult.athleteCount', { athleteCount })}</span>
-      </div>
+    <div className="flex items-center justify-center bg-primary text-[4rem]/none font-extrabold italic tabular-nums text-primary-foreground">
+      <span className="sr-only">{t('competitionResult.place', { place })}</span>
+      <span aria-hidden="true">{place}</span>
     </div>
   )
 }

@@ -60,5 +60,5 @@ function readCount(
   allowed: readonly number[],
   defaultCount: number,
 ): number {
-  return allowed.find((count) => count === Number(value)) ?? defaultCount
+  return allowed.find((count) => count === value) ?? defaultCount
 }

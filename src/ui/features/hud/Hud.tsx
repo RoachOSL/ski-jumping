@@ -12,9 +12,10 @@ type HudProps = {
   ref: Ref<GaugeHandle>
   phase: Phase
   isTraining: boolean
+  isWatching: boolean
 }
 
-export function Hud({ ref, phase, isTraining }: HudProps) {
+export function Hud({ ref, phase, isTraining, isWatching }: HudProps) {
   const { t } = useTranslation()
   const speedRef = useRef<HTMLSpanElement>(null)
   const windRef = useRef<GaugeHandle>(null)
@@ -51,7 +52,7 @@ export function Hud({ ref, phase, isTraining }: HudProps) {
           {t('hud.speedUnit')}
         </dd>
       </dl>
-      {isRiding(phase) && <BalanceGauge ref={balanceRef} />}
+      {isRiding(phase) && !isWatching && <BalanceGauge ref={balanceRef} />}
       {isTraining && phase === 'flight' && <PositionGauge ref={positionRef} />}
     </div>
   )

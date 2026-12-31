@@ -213,8 +213,7 @@ export const en = {
   },
   competitionResult: {
     length: '{{metres}}<unit> m</unit>',
-    place: 'Place {{place}} of {{athleteCount}}',
-    athleteCount: 'of {{athleteCount}}',
+    place: 'Place {{place}}',
     judges: 'Judges’ marks',
     notCounted: 'not counted',
     distance: 'Distance',

@@ -25,12 +25,14 @@ const FIELD =
 
 type StartCompetitionProps = {
   choices: CompetitionChoices
+  isCovered: boolean
   onStart: (choices: CompetitionChoices) => void
   onCancel: () => void
 }
 
 export function StartCompetition({
   choices: { jumper, rivalCount, roundCount },
+  isCovered,
   onStart,
   onCancel,
 }: StartCompetitionProps) {
@@ -38,19 +40,36 @@ export function StartCompetition({
   const dialogRef = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
-    dialogRef.current?.showModal()
-  }, [])
+    if (isCovered) {
+      dialogRef.current?.close()
+    } else {
+      dialogRef.current?.showModal()
+    }
+  }, [isCovered])
+
+  function cancelUnlessCovered() {
+    if (!isCovered) {
+      onCancel()
+    }
+  }
 
   function start(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    onStart(readChoices(Object.fromEntries(new FormData(event.currentTarget))))
+    const fields = Object.fromEntries(new FormData(event.currentTarget))
+    onStart(
+      readChoices({
+        ...fields,
+        rivalCount: Number(fields.rivalCount),
+        roundCount: Number(fields.roundCount),
+      }),
+    )
   }
 
   return (
     <dialog
       ref={dialogRef}
       aria-labelledby={TITLE_ID}
-      onClose={onCancel}
+      onClose={cancelUnlessCovered}
       className="m-auto w-160 border-0 bg-background p-8 text-foreground backdrop:bg-overlay"
     >
       <h2 id={TITLE_ID} className="m-0 text-2xl font-extrabold">

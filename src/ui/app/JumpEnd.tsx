@@ -1,8 +1,4 @@
-import {
-  addJump,
-  placeOfLastJump,
-  rankAthletes,
-} from '@/competition/competition.ts'
+import { addJump, placeOfLastJump } from '@/competition/competition.ts'
 import { scoreJump } from '@/competition/scoreJump.ts'
 import type { JumpExplanation } from '@/simulation/jump/explainJump.ts'
 import { CompetitionResult } from '@/ui/features/competition/CompetitionResult.tsx'
@@ -49,7 +45,7 @@ export function JumpEnd({
         {...shared}
         athlete={player}
         judges={freeJump.judges}
-        placing={null}
+        place={null}
       />
     )
   }
@@ -71,10 +67,7 @@ export function JumpEnd({
       {...shared}
       athlete={jumped.jumps.at(-1)?.athlete ?? player}
       judges={competition.judges}
-      placing={{
-        place: placeOfLastJump(jumped),
-        athleteCount: rankAthletes(jumped).length,
-      }}
+      place={placeOfLastJump(jumped)}
     />
   )
 }

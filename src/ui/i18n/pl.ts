@@ -215,8 +215,7 @@ export const pl: typeof en = {
   },
   competitionResult: {
     length: '{{metres}}<unit> m</unit>',
-    place: 'Miejsce {{place}} z {{athleteCount}}',
-    athleteCount: 'z {{athleteCount}}',
+    place: 'Miejsce {{place}}',
     judges: 'Noty sędziów',
     notCounted: 'nie liczy się',
     distance: 'Odległość',

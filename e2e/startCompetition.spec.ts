@@ -61,6 +61,20 @@ test('Enter on the final results opens the window without starting', async ({
   await expect(startWindowOf(page).getByLabel('First name')).toHaveValue('Anna')
 })
 
+test('a small window hides the start window and keeps what was typed', async ({
+  page,
+}) => {
+  const window = startWindowOf(page)
+  await openStartWindow(page)
+  await window.getByLabel('First name').fill('Anna')
+
+  await page.setViewportSize({ width: 1000, height: 700 })
+  await expect(window).toBeHidden()
+  await page.setViewportSize({ width: 1280, height: 720 })
+
+  await expect(window.getByLabel('First name')).toHaveValue('Anna')
+})
+
 test('the final results lead back to the menu', async ({ page }) => {
   await finishDuel(page)
 

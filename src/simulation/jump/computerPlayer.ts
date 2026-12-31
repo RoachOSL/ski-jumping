@@ -31,7 +31,9 @@ const TELEMARK_PULL_CHANGE = 0.44
 const AIM_CHANGE_INTERVAL = 0.5
 const PLAYER_SEED_OFFSET = 7919
 const BALANCE_CORRECTION_SPEED = 3
-const PULL_CHANGE_SPEED = 7.3
+const OPENING_TIME = 0.6
+const PULL_CHANGE_SPEED_WHILE_OPENING = 7.3
+const PULL_CHANGE_SPEED_IN_FLIGHT = 1.5
 const CLOSING_ACCELERATION_WHILE_LANDING = 5.7
 
 export type JumpRecording = { jump: Jump; commands: Command[] }
@@ -117,7 +119,11 @@ function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
       const bestPull =
         skill.heldPull ?? (uprightLean - seenBestLean) / leanRange
       const wanted = clamp(bestPull + aimError, 0, 1)
-      const largestChange = PULL_CHANGE_SPEED * STEP
+      const isOpening = state.time - state.edgeTime < OPENING_TIME
+      const changeSpeed = isOpening
+        ? PULL_CHANGE_SPEED_WHILE_OPENING
+        : PULL_CHANGE_SPEED_IN_FLIGHT
+      const largestChange = changeSpeed * STEP
       pull += clamp(wanted - pull, -largestChange, largestChange)
     }
   }

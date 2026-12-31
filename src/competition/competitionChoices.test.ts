@@ -16,12 +16,12 @@ const FIELDS = {
   firstName: 'Anna',
   lastName: 'Nowak',
   country: 'NOR',
-  rivalCount: '1',
-  roundCount: '3',
+  rivalCount: 1,
+  roundCount: 3,
 }
 
 describe('reading the choices', () => {
-  test('takes the texts of a form', () => {
+  test('takes the allowed values', () => {
     expect(readChoices(FIELDS)).toEqual(CHOICES)
   })
 
@@ -43,6 +43,8 @@ describe('reading the choices', () => {
     { what: 'an unknown country', fields: { country: 'XYZ' } },
     { what: 'no rivals', fields: { rivalCount: 0 } },
     { what: 'too many rivals', fields: { rivalCount: RIVALS.length + 1 } },
+    { what: 'a count written as a text', fields: { rivalCount: '1' } },
+    { what: 'a count that is a list', fields: { roundCount: [3] } },
     { what: 'half a round', fields: { roundCount: 1.5 } },
     { what: 'too many rounds', fields: { roundCount: 99 } },
   ])('replaces $what with the default', ({ fields }) => {
