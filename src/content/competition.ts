@@ -44,6 +44,22 @@ export function athleteOf(
   }
 }
 
+export function athletesOf(jumpers: readonly Jumper[]): Athlete[] {
+  const athletes = jumpers.map(athleteOf)
+  return athletes.map((athlete, index) => {
+    const namesakesBefore = athletes
+      .slice(0, index)
+      .filter((other) => hasSameNameAndCountry(athlete, other)).length
+    return namesakesBefore === 0
+      ? athlete
+      : { ...athlete, name: `${athlete.name} (${namesakesBefore + 1})` }
+  })
+}
+
+function hasSameNameAndCountry(athlete: Athlete, other: Athlete): boolean {
+  return athlete.name === other.name && athlete.country === other.country
+}
+
 export const JUDGE_COUNT = 5
 
 export const WEAKEST_RIVAL_SKILL = {
