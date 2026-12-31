@@ -31,7 +31,7 @@ const INRUN_WALL = { below: 2, above: 0.45 }
 const GROOVE = { side: 0.17, halfWidth: 0.07, lift: 0.015 }
 const START_BAR = { above: 0.5, behind: 0.45 }
 const LINE_LIFT = 0.04
-const RECORD_LINE = { thickness: 0.5, lift: 0.06 }
+const JUMP_LINE = { thickness: 0.5, lift: 0.06 }
 const CLICK_MARK = { height: 0.04, length: 0.5, lift: 0.08 }
 const WIND_FLAGS = {
   afterBar: 6,
@@ -52,28 +52,36 @@ const COLOURS = {
   wall: 0x59636e,
   edge: 0xd7263d,
   yours: 0x1d6fd8,
+  toBeat: 0x2b9348,
   tree: 0x47565a,
+}
+
+export type SlopeLines = {
+  longest: number | null
+  toBeat: number | null
 }
 
 export type HillView = {
   group: Group
   groundAt: (x: number) => number
-  showRecord: (distance: number | null) => void
+  showSlopeLines: (lines: SlopeLines) => void
   showClickMark: (x: number | null) => void
   updateWind: (wind: WindVector) => void
   dispose: () => void
 }
 
+type SlopeLine = { mesh: Mesh; dispose: () => void }
+
 export function createHillView(hill: Hill): HillView {
   const { inrun, landing } = hill
   const group = new Group()
   const disposables: { dispose: () => void }[] = []
+  let slopeLines: SlopeLine[] = []
   const farEnd = landing.endX + TERRAIN.beyondEnd
   const inrunPositions = [
     inrun.startX - PLATFORM_LENGTH,
     ...spread(inrun.startX, 0, 0.5),
   ]
-  let recordLine: Mesh | null = null
 
   addTerrain()
   addLandingSlope()
@@ -223,11 +231,28 @@ export function createHillView(hill: Hill): HillView {
     disposables.push(marks)
   }
 
-  function addRecordLine(distance: number) {
-    return add(
-      createCrossLine(hill, distance, RECORD_LINE),
-      createLineMaterial(COLOURS.yours),
-    )
+  function addSlopeLine(distance: number, color: number) {
+    const geometry = createCrossLine(hill, distance, JUMP_LINE)
+    const material = createLineMaterial(color)
+    const mesh = new Mesh(geometry, material)
+    mesh.receiveShadow = true
+    mesh.matrixAutoUpdate = false
+    group.add(mesh)
+    slopeLines.push({
+      mesh,
+      dispose: () => {
+        geometry.dispose()
+        material.dispose()
+      },
+    })
+  }
+
+  function clearSlopeLines() {
+    slopeLines.forEach((line) => {
+      group.remove(line.mesh)
+      line.dispose()
+    })
+    slopeLines = []
   }
 
   function addTrees() {
@@ -295,13 +320,13 @@ export function createHillView(hill: Hill): HillView {
     group,
     groundAt: (x) =>
       x < 0 ? inrun.heightAt(x) : landing.heightAt(Math.min(x, landing.endX)),
-    showRecord(distance) {
-      if (recordLine) {
-        group.remove(recordLine)
-        recordLine = null
+    showSlopeLines(lines) {
+      clearSlopeLines()
+      if (lines.longest !== null) {
+        addSlopeLine(lines.longest, COLOURS.yours)
       }
-      if (distance !== null) {
-        recordLine = addRecordLine(distance)
+      if (lines.toBeat !== null) {
+        addSlopeLine(lines.toBeat, COLOURS.toBeat)
       }
     },
     showClickMark(x) {
@@ -312,6 +337,7 @@ export function createHillView(hill: Hill): HillView {
     },
     updateWind: windFlags.update,
     dispose() {
+      clearSlopeLines()
       disposables.forEach((item) => item.dispose())
     },
   }

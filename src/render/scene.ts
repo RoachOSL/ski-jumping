@@ -11,7 +11,7 @@ import type { CameraSettings } from '../content/camera.ts'
 import type { Hill } from '../simulation/jump/hill.ts'
 import type { WindVector } from '../simulation/wind/wind.ts'
 import { createCameraRig } from './cameraRig.ts'
-import { createHillView } from './hillView.ts'
+import { createHillView, type SlopeLines } from './hillView.ts'
 import { createJumperView, type JumperFrame } from './jumperView.ts'
 
 const HIGHEST_PIXEL_RATIO = 2
@@ -22,7 +22,7 @@ const SUN = { side: 6, height: 30, back: 9 }
 export type GameScene = {
   draw: (frame: JumperFrame, elapsed: number, wind: WindVector) => void
   startJump: () => void
-  showRecord: (distance: number | null) => void
+  showSlopeLines: (lines: SlopeLines) => void
   showClickMark: (x: number | null) => void
   setLoop: (loop: ((time: number) => void) | null) => void
   dispose: () => void
@@ -73,7 +73,7 @@ export function createGameScene(
       renderer.render(scene, rig.camera)
     },
     startJump: () => rig.snapToJumper(),
-    showRecord: (distance) => hillView.showRecord(distance),
+    showSlopeLines: (lines) => hillView.showSlopeLines(lines),
     showClickMark: (x) => hillView.showClickMark(x),
     setLoop(loop) {
       void renderer.setAnimationLoop(loop)

@@ -26,6 +26,7 @@ test('the first safe jump is on the list with its wind and is a record', () => {
   expect(next).toEqual({
     list: [{ id: 1, distance: 90, points: 51.5, wind: 'light' }],
     longest: 90,
+    last: 90,
     isRecord: true,
     nextId: 2,
   })
@@ -101,13 +102,19 @@ test('the longest jump stays the record after it leaves the list', () => {
 })
 
 test.each([
-  { name: 'a fall', landingStyle: 'fall', countsForRecord: true },
+  {
+    name: 'a fall',
+    landingStyle: 'fall',
+    countsForRecord: true,
+    last: 140,
+  },
   {
     name: 'a jump that does not count',
     landingStyle: 'telemark',
     countsForRecord: false,
+    last: 120,
   },
-] as const)('$name is left out', ({ landingStyle, countsForRecord }) => {
+] as const)('$name is left out', ({ landingStyle, countsForRecord, last }) => {
   const first = addDistances(NO_JUMPS, [120])
   const next = addJump(
     first,
@@ -116,7 +123,13 @@ test.each([
     'distance',
   )
 
-  expect(next).toEqual({ ...first, isRecord: false })
+  expect(next).toEqual({ ...first, isRecord: false, last })
+})
+
+test('a shorter jump is the last one, but not the longest', () => {
+  const next = addDistances(NO_JUMPS, [120, 110])
+
+  expect(next).toMatchObject({ longest: 120, last: 110 })
 })
 
 test.each([
