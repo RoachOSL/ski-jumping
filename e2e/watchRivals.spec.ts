@@ -68,6 +68,27 @@ test('the next rival jumps after the result of the previous one', async ({
   await expect(rival).not.toHaveText(firstRival)
 })
 
+test('no button takes the place of "Skip this jump" after a click on it', async ({
+  page,
+}) => {
+  await startCompetition(page, TWO_RIVALS_BEFORE_PLAYER)
+  const skip = page.getByRole('button', { name: 'Skip this jump' })
+  const centre = await skip.evaluate((button) => {
+    const { x, y, width, height } = button.getBoundingClientRect()
+    return { x: x + width / 2, y: y + height / 2 }
+  })
+
+  await page.mouse.click(centre.x, centre.y)
+  await expect(resultOf(page)).toBeVisible()
+
+  const buttonInItsPlace = await page.evaluate(
+    ({ x, y }) =>
+      document.elementFromPoint(x, y)?.closest('button')?.textContent ?? null,
+    centre,
+  )
+  expect(buttonInItsPlace).toBeNull()
+})
+
 test('the next rival starts without a key when the window has focus', async ({
   page,
 }) => {
