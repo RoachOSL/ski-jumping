@@ -15,6 +15,7 @@ const LONGER_THAN_RESULT_VIEW_MILLISECONDS = 6000
 const BESIDE_THE_TABLE = { x: 100, y: 400 }
 const PROMISE_TURNS_BEFORE_NEXT_FRAME = 100
 const SHORTEST_OWN_JUMP_MILLISECONDS = 6000
+const LONG_ENOUGH_TO_LEAVE_THE_BAR_MILLISECONDS = 1500
 
 async function startCompetition(page: Page, draw: number) {
   await fixEveryDraw(page, draw)
@@ -111,6 +112,41 @@ test('the next rival starts without a key when the window has focus', async ({
   await expect(rival).not.toHaveText(firstRival)
 })
 
+test('the own turn comes by itself after the jump of a rival', async ({
+  page,
+}) => {
+  await startCompetition(page, ONE_RIVAL_BEFORE_PLAYER)
+  await skipJump(page)
+  await expect(resultOf(page)).toBeVisible()
+
+  await expect(page.getByText('Click to leave the bar')).toBeVisible({
+    timeout: 15_000,
+  })
+})
+
+test('a late click on "Next" does not start the own jump', async ({ page }) => {
+  await startCompetition(page, ONE_RIVAL_BEFORE_PLAYER)
+  await skipJump(page)
+  const hint = page.getByText('Click to leave the bar')
+  await page.evaluate(() => {
+    new MutationObserver((_, observer) => {
+      if (document.body.innerText.includes('Click to leave the bar')) {
+        observer.disconnect()
+        document
+          .querySelector('canvas')
+          ?.dispatchEvent(
+            new PointerEvent('pointerdown', { button: 0, bubbles: true }),
+          )
+      }
+    }).observe(document.body, { childList: true, subtree: true })
+  })
+
+  await expect(hint).toBeVisible({ timeout: 15_000 })
+  await page.waitForTimeout(LONG_ENOUGH_TO_LEAVE_THE_BAR_MILLISECONDS)
+
+  await expect(hint).toBeVisible()
+})
+
 test('the skipped rivals are in the table', async ({ page }) => {
   await startCompetition(page, TWO_RIVALS_BEFORE_PLAYER)
 
@@ -166,7 +202,7 @@ test('the second rival sees about how far they have to jump to lead', async ({
   const watchPanel = page
     .getByRole('region')
     .filter({ has: page.getByRole('button', { name: 'Skip this jump' }) })
-  await expect(watchPanel).toContainText('To lead: about')
+  await expect(watchPanel).toContainText('To lead you need about')
 })
 
 test('holding Tab shows the table and releasing hides it', async ({ page }) => {

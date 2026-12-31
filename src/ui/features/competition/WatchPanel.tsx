@@ -3,12 +3,7 @@ import type { Athlete } from '@/content/competition.ts'
 import { Button } from '@/ui/shared/Button.tsx'
 import { OptionSwitch } from '@/ui/shared/OptionSwitch.tsx'
 import { Panel } from '@/ui/shared/Panel.tsx'
-import {
-  JUMPER_TITLE,
-  JumperName,
-  JumpTargetLine,
-  type JumpTarget,
-} from './NextJumper.tsx'
+import { JumperCard, type JumpTarget } from './NextJumper.tsx'
 
 const TITLE_ID = 'watch-title'
 const WATCH_SPEEDS = [1, 2, 4]
@@ -43,22 +38,25 @@ export function WatchPanel({
 
   return (
     <Panel
-      className={`absolute left-1/2 grid w-120 -translate-x-1/2 gap-3 p-3 ${isJumping ? 'bottom-6' : 'bottom-56 grid-cols-[11rem_1fr]'}`}
+      className={`absolute left-1/2 w-168 -translate-x-1/2 ${isJumping ? 'bottom-6' : 'bottom-56'}`}
       aria-labelledby={TITLE_ID}
     >
-      <h2 id={TITLE_ID} className={isJumping ? JUMPER_TITLE : 'sr-only'}>
-        <JumperName athlete={athlete} />
-      </h2>
-      {isJumping && <JumpTargetLine {...target} />}
-      <OptionSwitch
-        label={t('watch.speed')}
-        options={WATCH_SPEEDS}
-        value={speed}
-        textOf={(option) => t('watch.times', { speed: option })}
-        onChange={onSpeedChange}
-        className="grid h-11 grid-cols-3 bg-background/40"
-      />
-      <div className="flex gap-3">
+      {isJumping ? (
+        <JumperCard athlete={athlete} {...target} titleId={TITLE_ID} />
+      ) : (
+        <h2 id={TITLE_ID} className="sr-only">
+          {athlete.name}
+        </h2>
+      )}
+      <div className="flex gap-3 p-3">
+        <OptionSwitch
+          label={t('watch.speed')}
+          options={WATCH_SPEEDS}
+          value={speed}
+          textOf={(option) => t('watch.times', { speed: option })}
+          onChange={onSpeedChange}
+          className="grid h-11 w-48 shrink-0 grid-cols-3 bg-background/40"
+        />
         <Button
           className="h-11 flex-auto whitespace-nowrap"
           onClick={onSkipRivals}

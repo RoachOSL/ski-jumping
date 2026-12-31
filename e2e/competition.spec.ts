@@ -153,7 +153,7 @@ test('an ended competition leads to a free jump and the next one is new', async 
 
   await page.getByRole('button', { name: 'End competition' }).click()
   await page.getByRole('button', { name: 'End it' }).click()
-  await expect(tableOf(page, 'Your best free jumps')).toBeVisible()
+  await expect(tableOf(page, 'Leaderboard')).toBeVisible()
   await openCompetition(page)
   await skipToOwnJump(page)
 

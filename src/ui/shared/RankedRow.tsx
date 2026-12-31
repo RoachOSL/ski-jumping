@@ -1,11 +1,22 @@
 import type { ReactNode } from 'react'
 
-type RankedRowProps = { rank: number; columns: string; children: ReactNode }
+type RankedRowProps = {
+  rank: number
+  columns: string
+  isEmpty?: boolean
+  children: ReactNode
+}
 
-export function RankedRow({ rank, columns, children }: RankedRowProps) {
+export function RankedRow({
+  rank,
+  columns,
+  isEmpty = false,
+  children,
+}: RankedRowProps) {
   return (
     <li
-      className={`grid min-h-12 items-center border-t border-border first:bg-highlight first:font-bold ${columns}`}
+      aria-hidden={isEmpty}
+      className={`grid min-h-12 items-center border-t border-border first:bg-highlight first:font-bold ${isEmpty ? 'text-muted-foreground' : ''} ${columns}`}
     >
       <span
         className={`grid place-items-center self-stretch font-bold ${

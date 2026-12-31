@@ -5,7 +5,6 @@ import {
   findNextJump,
   isPlayerStillToJump,
   isRival,
-  isRivalFollowedByRival,
   isRoundFinished,
   playRivals,
   recordRivalJump,
@@ -29,6 +28,8 @@ export function useCompetition(game: CompetitionGame) {
   const [competition, setCompetition] = useState<Competition | null>(null)
   const [isRoundOver, setIsRoundOver] = useState(false)
   const next = competition && findNextJump(competition)
+  const watchedRival =
+    next && !isRoundOver && isRival(next.athlete) ? next.athlete : null
 
   function startNextJump(running: Competition) {
     setCompetition(running)
@@ -77,12 +78,7 @@ export function useCompetition(game: CompetitionGame) {
   return {
     competition,
     isRoundOver,
-    watchedRival:
-      next && !isRoundOver && isRival(next.athlete) ? next.athlete : null,
-    goesOnByItself:
-      competition !== null &&
-      !isRoundOver &&
-      isRivalFollowedByRival(competition),
+    watchedRival,
     isPlayerStillToJump:
       competition !== null && isPlayerStillToJump(competition),
     isRunning: next !== null,

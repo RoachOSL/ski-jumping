@@ -23,11 +23,10 @@ export const en = {
   },
   restartHint: 'Start again',
   bestJumps: {
-    title: 'Your best jumps',
+    title: 'Leaderboard',
     empty: 'Your jumps will appear here.',
   },
   bestFreeJumps: {
-    title: 'Your best free jumps',
     toImprove: 'To do better you need about',
   },
   mode: {
@@ -85,7 +84,6 @@ export const en = {
     skipToAnyPlayer: 'Skip to a player’s jump',
     skipToResults: 'Skip to the results',
     placeSoFar: 'Now in place {{place}}',
-    toLead: 'To lead: about {{length}}',
   },
   country: {
     AUT: 'Austria',

@@ -47,6 +47,22 @@ test('before the first jump there is no length to beat', async () => {
   expect(panel).not.toContain('</strong>')
 })
 
+test.each([
+  { name: 'no jump', jumps: [], emptyPlaces: 5 },
+  { name: 'two jumps', jumps: JUMPS, emptyPlaces: 3 },
+])(
+  'after $name $emptyPlaces of the five places are empty',
+  async ({ jumps, emptyPlaces }) => {
+    const panel = await renderInLanguage(
+      'en',
+      createElement(BestFreeJumps, { jumps, averageHeadwind: 0 }),
+    )
+
+    expect(panel.match(/<li/g)).toHaveLength(5)
+    expect(panel.match(/<li aria-hidden="true"/g)).toHaveLength(emptyPlaces)
+  },
+)
+
 test('no length is shown when any landed jump would be better', async () => {
   const panel = await renderInLanguage(
     'en',
