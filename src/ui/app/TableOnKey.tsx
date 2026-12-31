@@ -26,7 +26,14 @@ export function TableOnKey({
     explanation === null
       ? modes.competition
       : addJump(modes.competition, explanation)
-  return isHeld ? <PresentTable competition={competition} /> : <TableHint />
+  return isHeld ? (
+    <PresentTable
+      competition={competition}
+      hasJustJumped={explanation !== null}
+    />
+  ) : (
+    <TableHint />
+  )
 }
 
 function TableHint() {

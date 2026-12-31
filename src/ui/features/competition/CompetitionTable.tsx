@@ -10,6 +10,7 @@ const TITLE_ID = 'standings-title'
 type CompetitionTableProps = {
   standings: Standing[]
   roundCount: number
+  highlightedId: string | null
   title: string
   nextLabel: string
   onNext: () => void
@@ -19,6 +20,7 @@ type CompetitionTableProps = {
 export function CompetitionTable({
   standings,
   roundCount,
+  highlightedId,
   title,
   nextLabel,
   onNext,
@@ -37,7 +39,11 @@ export function CompetitionTable({
       >
         {title}
       </h2>
-      <StandingsTable standings={standings} roundCount={roundCount} />
+      <StandingsTable
+        standings={standings}
+        roundCount={roundCount}
+        highlightedId={highlightedId}
+      />
       <div className="flex justify-end gap-4 border-t border-border px-6 py-4">
         {onMenu && (
           <Button

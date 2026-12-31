@@ -19,6 +19,7 @@ import { CALM } from '../content/wind.ts'
 import { TEST_PLAYERS } from '../simulation/jump/testPlayers.ts'
 import {
   addJump,
+  athleteInFocus,
   createCompetition,
   findNextJump,
   isPlayerStillToJump,
@@ -503,6 +504,58 @@ describe('a player with the name of a rival', () => {
 
     expect(isPlayerStillToJump(addJumps(rivalFirst, [120]))).toBe(true)
   })
+})
+
+describe('the athlete in focus', () => {
+  const [rival] = RIVALS.slice(0, 1)
+  const [person, otherPerson] = playersOf(2)
+  if (!rival || !person || !otherPerson) {
+    throw new Error('Two people and a rival are needed')
+  }
+
+  function focusAfter(
+    firstRoundOrder: Athlete[],
+    distances: number[],
+    hasJustJumped: boolean,
+  ) {
+    const competition = { ...newCompetition(1), firstRoundOrder }
+    return athleteInFocus(addJumps(competition, distances), hasJustJumped)
+  }
+
+  test.each([
+    { moment: 'before a jump', distances: [], hasJustJumped: false },
+    { moment: 'after a rival', distances: [120], hasJustJumped: true },
+  ])('is the only person $moment', ({ distances, hasJustJumped }) => {
+    expect(focusAfter([rival, person], distances, hasJustJumped)).toBe(person)
+  })
+
+  test.each([
+    {
+      moment: 'before the jump of a person',
+      distances: [120],
+      hasJustJumped: false,
+      expected: person,
+    },
+    {
+      moment: 'after the jump of a person',
+      distances: [120, 110],
+      hasJustJumped: true,
+      expected: person,
+    },
+    {
+      moment: 'during the jump of a rival',
+      distances: [],
+      hasJustJumped: false,
+      expected: rival,
+    },
+  ])(
+    'is whoever jumps among several people $moment',
+    ({ distances, hasJustJumped, expected }) => {
+      const order = [rival, person, otherPerson]
+
+      expect(focusAfter(order, distances, hasJustJumped)).toBe(expected)
+    },
+  )
 })
 
 describe('several people at one computer', () => {

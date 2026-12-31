@@ -19,10 +19,15 @@ const PLAYER_STANDING: Standing = {
   points: 270.4,
 }
 
-function competitionTable(standings: Standing[], roundCount = 2) {
+function competitionTable(
+  standings: Standing[],
+  roundCount = 2,
+  highlightedId = PLAYER.id,
+) {
   return createElement(CompetitionTable, {
     standings,
     roundCount,
+    highlightedId,
     title: 'Standings',
     nextLabel: 'Next',
     onNext: () => {},
@@ -91,30 +96,36 @@ test('leaves a round without a jump empty', async () => {
   expect(cells).toHaveLength(headerColumnCount(html))
 })
 
-test("marks only the player's row as current", async () => {
-  const rival: Standing = {
-    athlete: RIVAL,
-    place: 1,
-    distances: [131, 129.5],
-    points: 275.1,
-  }
-  const player: Standing = {
-    athlete: PLAYER,
-    place: 2,
-    distances: [128.5, 131],
-    points: 270.4,
-  }
+test.each([RIVAL, PLAYER])(
+  'marks only the row of $name',
+  async ({ id, name }) => {
+    const rival: Standing = {
+      athlete: RIVAL,
+      place: 1,
+      distances: [131, 129.5],
+      points: 275.1,
+    }
+    const player: Standing = {
+      athlete: PLAYER,
+      place: 2,
+      distances: [128.5, 131],
+      points: 270.4,
+    }
 
-  const html = await renderInLanguage('en', competitionTable([rival, player]))
-  const rows = bodyRows(html)
-  const marked = rows.filter((row) => row.includes('aria-current="true"'))
-  const highlighted = rows.filter((row) => row.includes('bg-highlight'))
+    const html = await renderInLanguage(
+      'en',
+      competitionTable([rival, player], 2, id),
+    )
+    const rows = bodyRows(html)
+    const marked = rows.filter((row) => row.includes('aria-current="true"'))
+    const highlighted = rows.filter((row) => row.includes('bg-highlight'))
 
-  expect(marked).toHaveLength(1)
-  expect(marked[0]).toContain(PLAYER.name)
-  expect(html.split('aria-current="true"')).toHaveLength(2)
-  expect(highlighted).toEqual(marked)
-})
+    expect(marked).toHaveLength(1)
+    expect(marked[0]).toContain(name)
+    expect(html.split('aria-current="true"')).toHaveLength(2)
+    expect(highlighted).toEqual(marked)
+  },
+)
 
 test('shows a shared place on both rows', async () => {
   const first: Standing = {

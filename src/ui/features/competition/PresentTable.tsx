@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import {
+  athleteInFocus,
   presentRound,
   rankEverybody,
   type Competition,
@@ -9,9 +10,12 @@ import { StandingsTable } from './StandingsTable.tsx'
 
 const TITLE_ID = 'present-table-title'
 
-type PresentTableProps = { competition: Competition }
+type PresentTableProps = { competition: Competition; hasJustJumped: boolean }
 
-export function PresentTable({ competition }: PresentTableProps) {
+export function PresentTable({
+  competition,
+  hasJustJumped,
+}: PresentTableProps) {
   const { t } = useTranslation()
   const round = presentRound(competition)
 
@@ -29,6 +33,7 @@ export function PresentTable({ competition }: PresentTableProps) {
       <StandingsTable
         standings={rankEverybody(competition)}
         roundCount={competition.roundCount}
+        highlightedId={athleteInFocus(competition, hasJustJumped)?.id ?? null}
       />
     </Panel>
   )

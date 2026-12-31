@@ -177,6 +177,25 @@ test('the gate says whose turn it is', async ({ page }) => {
   await expect(kamil).toBeHidden()
 })
 
+test('the table marks only the person whose result is on the screen', async ({
+  page,
+}) => {
+  await fixEveryDraw(page, 0.35)
+  await startTwoPeople(page, '0')
+  await expect(page.getByRole('region', { name: 'Kamil Wierch' })).toBeVisible()
+  await leaveTheBar(page)
+  await expect(resultOf(page)).toBeVisible({ timeout: 60_000 })
+
+  await page.keyboard.down('Tab')
+
+  const marked = page
+    .getByRole('region', { name: /present table/i })
+    .locator('tbody tr[aria-current="true"]')
+  await expect(marked).toHaveCount(1)
+  await expect(marked).toContainText('Kamil Wierch')
+  await page.keyboard.up('Tab')
+})
+
 test('at most four people can be added', async ({ page }) => {
   const window = startWindowOf(page)
   await openStartWindow(page)
