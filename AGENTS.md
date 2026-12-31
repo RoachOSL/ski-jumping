@@ -43,7 +43,7 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 
 - `npm run dev` starts the game. Only there is a "Camera" panel, on the start screen, that changes the camera while the game runs.
 - `npm run lint`, `npm run format:check`, `npm test`, `npm run build`; one test file: `npm test -- src/simulation/jump/jump.test.ts`
-- `npm run simulate` lets the test players make thousands of jumps and prints the lengths and the places in whole competitions, in about 20 seconds.
+- `npm run simulate` lets the test players make thousands of jumps and prints the lengths and the places in whole competitions, also for each kind of wind day, in about 40 seconds.
 - `npm run e2e` builds the game and plays it in Edge. On a workstation it draws with the graphics card in two browsers at once; in CI (`CI` is set) it draws with the processor in one. Do not raise the number of browsers or force the software renderer locally: four of them kept the processor at 100% for a minute.
 
 ## How to verify a change
