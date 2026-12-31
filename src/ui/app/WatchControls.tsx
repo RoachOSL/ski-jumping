@@ -1,3 +1,5 @@
+import { placeBeforeJump } from '@/competition/competition.ts'
+import { findLengthToLead } from '@/ui/features/competition/leaders.ts'
 import { WatchPanel } from '@/ui/features/competition/WatchPanel.tsx'
 import type { useJumpModes } from './useJumpModes.ts'
 import type { useWatching } from './useWatching.ts'
@@ -9,7 +11,7 @@ type WatchControlsProps = {
   >
   modes: Pick<
     ReturnType<typeof useJumpModes>,
-    'watchedRival' | 'isPlayerStillToJump' | 'skipRivals'
+    'competition' | 'watchedRival' | 'isPlayerStillToJump' | 'skipRivals'
   >
   isJumping: boolean
 }
@@ -19,17 +21,20 @@ export function WatchControls({
   modes,
   isJumping,
 }: WatchControlsProps) {
+  if (!modes.watchedRival || !modes.competition) {
+    return null
+  }
   return (
-    modes.watchedRival && (
-      <WatchPanel
-        athlete={modes.watchedRival}
-        speed={watching.watchSpeed}
-        isJumping={isJumping}
-        isPlayerStillToJump={modes.isPlayerStillToJump}
-        onSpeedChange={watching.setWatchSpeed}
-        onSkipJump={watching.skipWatchedJump}
-        onSkipRivals={modes.skipRivals}
-      />
-    )
+    <WatchPanel
+      athlete={modes.watchedRival}
+      speed={watching.watchSpeed}
+      isJumping={isJumping}
+      isPlayerStillToJump={modes.isPlayerStillToJump}
+      place={placeBeforeJump(modes.competition)}
+      lengthToLead={findLengthToLead(modes.competition)}
+      onSpeedChange={watching.setWatchSpeed}
+      onSkipJump={watching.skipWatchedJump}
+      onSkipRivals={modes.skipRivals}
+    />
   )
 }

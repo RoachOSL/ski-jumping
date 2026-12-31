@@ -49,6 +49,10 @@ export const pl: typeof en = {
     jump: 'Skok {{round}}',
     points: 'Punkty',
   },
+  presentTable: {
+    title: 'Seria {{round}}: aktualna tabela',
+    hint: 'Przytrzymaj, by zobaczyć tabelę',
+  },
   startCompetition: {
     title: 'Nowy konkurs',
     firstName: 'Imię',
@@ -73,6 +77,8 @@ export const pl: typeof en = {
     skipJump: 'Pomiń ten skok',
     skipToPlayer: 'Przejdź do mojego skoku',
     skipToResults: 'Przejdź do wyników',
+    placeSoFar: 'Teraz {{place}}. miejsce',
+    toLead: 'Do prowadzenia około {{length}}',
   },
   country: {
     AUT: 'Austria',

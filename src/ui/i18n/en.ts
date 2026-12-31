@@ -47,6 +47,10 @@ export const en = {
     jump: 'Jump {{round}}',
     points: 'Points',
   },
+  presentTable: {
+    title: 'Round {{round}}: the present table',
+    hint: 'Hold for the table',
+  },
   startCompetition: {
     title: 'New competition',
     firstName: 'First name',
@@ -71,6 +75,8 @@ export const en = {
     skipJump: 'Skip this jump',
     skipToPlayer: 'Skip to my jump',
     skipToResults: 'Skip to the results',
+    placeSoFar: 'Now in place {{place}}',
+    toLead: 'To lead: about {{length}}',
   },
   country: {
     AUT: 'Austria',

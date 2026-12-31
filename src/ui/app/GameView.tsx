@@ -14,6 +14,7 @@ import type { JumpMode } from './JumpModeSwitch.tsx'
 import { Notice } from './Notice.tsx'
 import { PauseMenu } from './PauseMenu.tsx'
 import { RestartHint } from './RestartHint.tsx'
+import { TableOnKey } from './TableOnKey.tsx'
 import { useSlopeLines } from './useSlopeLines.ts'
 import { useAutomaticNext } from './useAutomaticNext.ts'
 import { useGame } from './useGame.ts'
@@ -46,13 +47,7 @@ export function GameView({ isCovered }: GameViewProps) {
   const shownExplanation = useShownExplanation(explanation, mode)
   const showsRidingHints = isTraining && isRiding(phase)
   useGameKey(RESTART_KEY, showsRidingHints && !isCovered, modes.restartJump)
-  const canGoOn = shownExplanation !== null && !isCovered && !modes.isChoosing
-  useGameKey(NEXT_KEY, canGoOn, goOn)
-  useAutomaticNext(canGoOn && modes.goesOnByItself, goOn)
-
-  function goOn() {
-    modes.goOn(shownExplanation)
-  }
+  const goOn = useGoingOn(modes, shownExplanation, isCovered)
 
   if (game.hasLostGraphics) {
     return <GraphicsLostNotice />
@@ -97,10 +92,27 @@ export function GameView({ isCovered }: GameViewProps) {
         game={game}
         modes={modes}
         isPaused={isPaused}
-        isJumping={!explanation}
+        phase={phase}
+        explanation={explanation}
       />
     </div>
   )
+}
+
+function useGoingOn(
+  modes: ReturnType<typeof useJumpModes>,
+  shownExplanation: ReturnType<typeof useShownExplanation>,
+  isCovered: boolean,
+) {
+  const canGoOn = shownExplanation !== null && !isCovered && !modes.isChoosing
+  useGameKey(NEXT_KEY, canGoOn, goOn)
+  useAutomaticNext(canGoOn && modes.goesOnByItself, goOn)
+
+  function goOn() {
+    modes.goOn(shownExplanation)
+  }
+
+  return goOn
 }
 
 type OverlaysProps = {
@@ -111,8 +123,7 @@ type OverlaysProps = {
   }
   modes: ReturnType<typeof useJumpModes>
   isPaused: boolean
-  isJumping: boolean
-}
+} & Pick<ReturnType<typeof useGame>, 'phase' | 'explanation'>
 
 function Overlays({
   isCovered,
@@ -120,8 +131,12 @@ function Overlays({
   game,
   modes,
   isPaused,
-  isJumping,
+  phase,
+  explanation,
 }: OverlaysProps) {
+  const isBetweenOwnJumps =
+    modes.watchedRival !== null || phase === 'gate' || explanation !== null
+
   if (modes.isChoosing) {
     return (
       <StartCompetition
@@ -141,7 +156,14 @@ function Overlays({
       onCompetitionEnd={modes.leaveCompetition}
     />
   ) : (
-    <WatchControls watching={game} modes={modes} isJumping={isJumping} />
+    <>
+      <WatchControls watching={game} modes={modes} isJumping={!explanation} />
+      <TableOnKey
+        modes={modes}
+        explanation={explanation}
+        isAvailable={mode === 'competition' && !isCovered && isBetweenOwnJumps}
+      />
+    </>
   )
 }
 
