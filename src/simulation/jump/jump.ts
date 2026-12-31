@@ -17,7 +17,7 @@ import { CLEAN_TELEMARK, judgeTelemark } from './telemark.ts'
 import type { TrackSample } from './track.ts'
 import { createWindField, type WindVector } from '../wind/wind.ts'
 
-export const SIMULATION_VERSION = 16
+export const SIMULATION_VERSION = 17
 export const STEP = 1 / 240
 export const LONGEST_JUMP_TIME = 60
 
@@ -223,6 +223,7 @@ export function createJump(setup: JumpSetup): Jump {
     const remaining = hill.inrun.length - state.trackLength
     steerBalance(command.side, inrunDriftBefore(remaining), perfect.inrun)
     updateInrunSlip()
+    updatePullOrigin(command)
     if (isPressed) {
       registerTakeOffPress()
     }
@@ -238,9 +239,7 @@ export function createJump(setup: JumpSetup): Jump {
 
     const inrunShare = clamp(remaining / travelled, 0, 1)
     state.speed += acceleration * step * inrunShare
-    if (state.takeOffPressTime !== null) {
-      startPull(command)
-    }
+    isFollowingPull = state.takeOffPressTime !== null
     leaveEdge(state.time - step * (1 - inrunShare))
     moveInAir(step * (1 - inrunShare))
   }
@@ -295,9 +294,10 @@ export function createJump(setup: JumpSetup): Jump {
     state.takeOffClick = { time: state.time, x: state.x }
   }
 
-  function startPull(command: Command) {
-    isFollowingPull = true
-    pullOrigin = command.pull
+  function updatePullOrigin({ pull }: Command) {
+    const isWaitingForClick =
+      state.phase === 'inrun' && state.takeOffPressTime === null
+    pullOrigin = isWaitingForClick ? pull : clamp(pullOrigin, pull - 1, pull)
   }
 
   function leaveEdge(edgeTime: number) {
@@ -354,7 +354,7 @@ export function createJump(setup: JumpSetup): Jump {
 
     if (isPressed) {
       if (flightTime < tuning.earliestLandingPressAfterEdge) {
-        handleLateTakeOffPress(command)
+        handleLateTakeOffPress()
       } else if (state.landingPressTime === null) {
         state.landingPressTime = state.time
       }
@@ -363,7 +363,7 @@ export function createJump(setup: JumpSetup): Jump {
     moveInAir(step)
   }
 
-  function handleLateTakeOffPress(command: Command) {
+  function handleLateTakeOffPress() {
     const hasClickedAfterEdge =
       state.takeOffClick !== null && state.takeOffClick.time > state.edgeTime
     if (state.takeOffPressTime === null && !hasClickedAfterEdge) {
@@ -376,21 +376,18 @@ export function createJump(setup: JumpSetup): Jump {
       state.takeOffPressTime = state.time
       applyTakeOffPush(state.time)
     }
-    startPull(command)
+    isFollowingPull = true
   }
 
   function updatePullSinceTakeOff(
     command: Command,
     flightTime: number,
   ): number {
-    if (!isFollowingPull && flightTime >= tuning.lateTakeOffTimeLimit) {
-      startPull(command)
+    updatePullOrigin(command)
+    if (flightTime >= tuning.lateTakeOffTimeLimit) {
+      isFollowingPull = true
     }
-    if (!isFollowingPull) {
-      return 0
-    }
-    pullOrigin = clamp(pullOrigin, command.pull - 1, command.pull)
-    return command.pull - pullOrigin
+    return isFollowingPull ? command.pull - pullOrigin : 0
   }
 
   function updateBestLean(flightTime: number) {
