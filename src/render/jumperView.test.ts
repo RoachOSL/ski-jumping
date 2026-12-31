@@ -1,5 +1,7 @@
-import { Mesh, SphereGeometry, Vector3, type Object3D } from 'three'
+import { Box3, Mesh, SphereGeometry, Vector3, type Object3D } from 'three'
 import { expect, test } from 'vitest'
+import { TUNING } from '../content/tuning.ts'
+import { DEGREE } from '../simulation/exactMath.ts'
 import { createJumperView, type JumperFrame } from './jumperView.ts'
 import { LEFT, RIGHT } from './side.ts'
 
@@ -10,6 +12,7 @@ const TOUCH_FRAME: JumperFrame = {
   phase: 'outrun',
   x: 0,
   y: 0,
+  flightTime: 0,
   takeOffRise: 0,
   slope: -0.4,
   lean: 0,
@@ -17,6 +20,27 @@ const TOUCH_FRAME: JumperFrame = {
   landingProgress: 1,
   isTelemark: true,
   landingStyle: 'touch',
+}
+
+const UPRIGHT_FLIGHT: JumperFrame = {
+  ...TOUCH_FRAME,
+  phase: 'flight',
+  lean: TUNING.uprightLeanDegrees * DEGREE,
+  landingProgress: 0,
+  isTelemark: false,
+  landingStyle: null,
+}
+
+const FRAME_TIME = 1 / 60
+
+function widthAfterTakeOff(seconds: number): number {
+  const view = createJumperView(() => true)
+  for (let flightTime = 0; flightTime <= seconds; flightTime += FRAME_TIME) {
+    view.update({ ...UPRIGHT_FLIGHT, flightTime }, FRAME_TIME)
+  }
+  const { x } = new Box3().setFromObject(view.group).getSize(new Vector3())
+  view.dispose()
+  return x
 }
 
 function findLowestHand(frame: JumperFrame) {
@@ -67,4 +91,8 @@ test.each([
 
   expect(Math.abs(hand.height)).toBeLessThan(LARGEST_GAP)
   expect(hand.side).toBe(side)
+})
+
+test('the skis go into a V soon after the take-off also when the player does not move the mouse', () => {
+  expect(widthAfterTakeOff(0.5)).toBeGreaterThan(widthAfterTakeOff(0) + 0.5)
 })

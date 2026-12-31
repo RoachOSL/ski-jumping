@@ -6,6 +6,7 @@ import { CALM } from './content/wind.ts'
 import { createMouseInput } from './input/mouse.ts'
 import { createGameScene } from './render/scene.ts'
 import type { JumperFrame } from './render/jumperView.ts'
+import { flightTimeOf } from './render/skiOpening.ts'
 import { takeOffRise } from './render/takeOffRise.ts'
 import {
   explainJump,
@@ -243,6 +244,7 @@ function createFrame(): JumperFrame {
     phase: 'gate',
     x: 0,
     y: 0,
+    flightTime: 0,
     takeOffRise: 0,
     slope: 0,
     lean: 0,
@@ -256,6 +258,7 @@ function createFrame(): JumperFrame {
 function copyFrame(target: JumperFrame, state: JumpState) {
   target.x = state.x
   target.y = state.y
+  target.flightTime = flightTimeOf(state)
   target.takeOffRise = takeOffRise(state)
   target.slope = state.slope
   target.lean = state.lean
@@ -274,6 +277,7 @@ function blendFrame(
   target.landingStyle = state.result?.landingStyle ?? null
   target.x = mix(before.x, state.x, share)
   target.y = mix(before.y, state.y, share)
+  target.flightTime = mix(before.flightTime, flightTimeOf(state), share)
   target.takeOffRise = mix(before.takeOffRise, takeOffRise(state), share)
   target.slope = mix(before.slope, state.slope, share)
   target.lean = mix(before.lean, state.lean, share)

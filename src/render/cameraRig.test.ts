@@ -50,7 +50,12 @@ function filmFlight(takeOffTuning: Partial<typeof TUNING> = {}): Shot[] {
     jump.advance(NO_COMMAND)
     const { state } = jump
     update(
-      { ...state, landingStyle: null, takeOffRise: takeOffRise(state) },
+      {
+        ...state,
+        landingStyle: null,
+        flightTime: 0,
+        takeOffRise: takeOffRise(state),
+      },
       STEP,
     )
     if (state.phase === 'flight') {

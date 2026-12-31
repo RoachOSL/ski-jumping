@@ -38,6 +38,7 @@ export type JumperFrame = {
   phase: Phase
   x: number
   y: number
+  flightTime: number
   takeOffRise: number
   slope: number
   lean: number
@@ -370,7 +371,7 @@ function setFlightPose(target: Pose, frame: JumperFrame) {
   const direction = Math.atan(frame.slope)
   const tilt = Math.PI / 2 - (direction + lean)
   const skiInFlight = direction + lean * FLIGHT_SKI_LIFT
-  const openingInFlight = FULL_SKI_OPENING * openShare(lean)
+  const openingInFlight = FULL_SKI_OPENING * openShare(frame.flightTime)
 
   target.shin = mix(tilt, LANDING_POSE.shin, landingProgress)
   target.thigh = mix(tilt, LANDING_POSE.thigh, landingProgress)
