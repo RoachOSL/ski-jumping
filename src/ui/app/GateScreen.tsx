@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next'
-import type { WindSetting } from '@/content/wind.ts'
 import type { BestJump } from '@/ui/shared/bestJumps.ts'
 import { BestJumpsPanel } from '@/ui/features/training/BestJumpsPanel.tsx'
 import { CameraPanel } from '@/ui/features/settings/CameraPanel.tsx'
@@ -9,34 +8,32 @@ import {
 } from '@/ui/features/settings/JumpSettings.tsx'
 import { JumpModeSwitch, type JumpMode } from './JumpModeSwitch.tsx'
 import { JumpTuningPanel } from '@/ui/features/settings/JumpTuningPanel.tsx'
-import type { Competition } from '@/competition/competition.ts'
 import { EndCompetition } from '@/ui/features/competition/EndCompetition.tsx'
 import { CompetitionLeaders } from '@/ui/features/competition/CompetitionLeaders.tsx'
 import { BestFreeJumps } from '@/ui/features/competition/BestFreeJumps.tsx'
+import type { useJumpModes } from './useJumpModes.ts'
 
 type GateScreenProps = {
   mode: JumpMode
   jumps: BestJump[]
-  windId: WindSetting['id']
-  freeJumpHeadwind: number
-  competition: Competition | null
+  modes: Pick<
+    ReturnType<typeof useJumpModes>,
+    | 'trainingWind'
+    | 'freeJump'
+    | 'competition'
+    | 'changeMode'
+    | 'leaveCompetition'
+    | 'changeWind'
+  >
   aids: JumpAids
-  onModeChange: (mode: JumpMode) => void
-  onCompetitionEnd: () => void
-  onWindChange: (windId: WindSetting['id']) => void
   onAidsChange: (aids: JumpAids) => void
 }
 
 export function GateScreen({
   mode,
   jumps,
-  windId,
-  freeJumpHeadwind,
-  competition,
+  modes,
   aids,
-  onModeChange,
-  onCompetitionEnd,
-  onWindChange,
   onAidsChange,
 }: GateScreenProps) {
   const { t } = useTranslation()
@@ -44,25 +41,28 @@ export function GateScreen({
 
   return (
     <>
-      <JumpModeSwitch mode={mode} onChange={onModeChange} />
+      <JumpModeSwitch mode={mode} onChange={modes.changeMode} />
       {isTraining && (
         <>
           <BestJumpsPanel jumps={jumps} />
           <JumpSettings
-            windId={windId}
+            windId={modes.trainingWind.id}
             aids={aids}
-            onWindChange={onWindChange}
+            onWindChange={modes.changeWind}
             onAidsChange={onAidsChange}
           />
         </>
       )}
       {mode === 'free-jump' && (
-        <BestFreeJumps jumps={jumps} averageHeadwind={freeJumpHeadwind} />
+        <BestFreeJumps
+          jumps={jumps}
+          averageHeadwind={modes.freeJump.wind.headwind}
+        />
       )}
-      {mode === 'competition' && competition && (
+      {mode === 'competition' && modes.competition && (
         <>
-          <CompetitionLeaders competition={competition} />
-          <EndCompetition onEnd={onCompetitionEnd} />
+          <CompetitionLeaders competition={modes.competition} />
+          <EndCompetition onEnd={modes.leaveCompetition} />
         </>
       )}
       <p className="pointer-events-none absolute bottom-6 left-1/2 m-0 grid h-19 -translate-x-1/2 place-items-center bg-primary px-10 text-2xl font-extrabold whitespace-nowrap text-primary-foreground">

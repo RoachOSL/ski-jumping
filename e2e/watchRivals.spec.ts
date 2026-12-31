@@ -41,6 +41,16 @@ test('a skipped jump has the same result as a watched one', async ({
   expect(await resultOf(page).innerText()).toBe(skippedResult)
 })
 
+test('the balance gauge is hidden during the jump of a rival', async ({
+  page,
+}) => {
+  await startCompetition(page, ONE_RIVAL_BEFORE_PLAYER)
+
+  await expect(page.getByText('km/h')).toBeVisible({ timeout: 30_000 })
+
+  await expect(page.getByRole('img', { name: 'Balance' })).toBeHidden()
+})
+
 test('the next rival jumps after the result of the previous one', async ({
   page,
 }) => {
