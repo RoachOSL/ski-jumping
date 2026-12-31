@@ -50,7 +50,7 @@ function makeJump({
 }
 
 const JUMP_BETWEEN_TWO_MARKS = makeJump({
-  positionDegrees: 2.375,
+  positionDegrees: 2.75,
   balance: 0.05,
   landingStyle: 'telemark',
 })
@@ -70,18 +70,18 @@ test.each([
     marks: [19],
   },
   {
-    name: 'half of the worst position',
-    positionDegrees: 6.75,
+    name: 'four fifths of the worst position',
+    positionDegrees: 11.5,
     balance: 0.05,
     landingStyle: 'telemark',
-    marks: [17.5],
+    marks: [17],
   },
   {
     name: 'a position beyond the worst',
     positionDegrees: 20,
     balance: 0.05,
     landingStyle: 'telemark',
-    marks: [16],
+    marks: [16.5],
   },
   {
     name: 'half of the worst balance',
@@ -123,7 +123,7 @@ test.each([
     positionDegrees: null,
     balance: null,
     landingStyle: 'two-feet',
-    marks: [12],
+    marks: [12.5],
   },
 ] as const)('$name', (jump) => {
   expect(giveMarks(makeJump(jump), 1, NO_JUDGE_DIFFERENCE)).toEqual(jump.marks)
