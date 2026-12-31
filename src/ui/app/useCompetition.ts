@@ -15,11 +15,12 @@ import {
   type PlayedJump,
   type RecordedRivalJump,
 } from '@/competition/competition.ts'
+import type { Athlete } from '@/content/competition.ts'
 import { readJumpParameters } from '@/ui/features/settings/jumpTuning.ts'
 import { randomSeed } from './randomSeed.ts'
 
 export type CompetitionGame = {
-  startJump: (start: JumpStart) => void
+  startJump: (start: JumpStart, player: Athlete) => void
   watchJump: (recorded: RecordedRivalJump) => void
   skipWatchedJump: () => void
 }
@@ -37,7 +38,8 @@ export function useCompetition(game: CompetitionGame) {
     if (rivalJump) {
       game.watchJump(rivalJump)
     } else {
-      game.startJump(nextJumpOf(running).start)
+      const { start, athlete } = nextJumpOf(running)
+      game.startJump(start, athlete)
     }
   }
 
