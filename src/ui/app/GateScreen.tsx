@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { PRIMARY_LOOK } from '@/ui/shared/Button.tsx'
 import type { WindSetting } from '@/content/wind.ts'
 import type { BestJump } from '@/ui/shared/bestJumps.ts'
 import { BestJumpsPanel } from '@/ui/features/training/BestJumpsPanel.tsx'
 import { CameraPanel } from '@/ui/features/settings/CameraPanel.tsx'
+import { PRIMARY_LOOK } from '@/ui/shared/Button.tsx'
 import {
   JumpSettings,
   type JumpAids,
