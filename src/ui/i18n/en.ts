@@ -47,6 +47,17 @@ export const en = {
     jump: 'Jump {{round}}',
     points: 'Points',
   },
+  startCompetition: {
+    title: 'New competition',
+    firstName: 'First name',
+    lastName: 'Last name',
+    country: 'Country',
+    rivalCount: 'Number of rivals',
+    roundCount: 'Number of rounds',
+    nameNeeded: 'Enter a name',
+    cancel: 'Cancel',
+    confirm: 'Start',
+  },
   endCompetition: {
     open: 'End competition',
     title: 'End this competition?',
@@ -81,6 +92,7 @@ export const en = {
     edge: 'edge',
     you: 'you',
   },
+  backToMenu: 'Back to the menu',
   windDay: 'Wind',
   paused: 'Paused – click to go on',
   hud: {

@@ -20,12 +20,7 @@ export function NextButton({ children, ...props }: NextButtonProps) {
   }, [])
 
   return (
-    <Button
-      {...props}
-      ref={buttonRef}
-      variant="primary"
-      onKeyDown={ignoreHeldKey}
-    >
+    <Button {...props} ref={buttonRef} onKeyDown={ignoreHeldKey}>
       {children}
       <kbd
         aria-hidden="true"

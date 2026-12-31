@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'vitest'
-import { PLAYER, RIVALS, type Athlete } from '../content/competition.ts'
+import {
+  COMPETITION_SETUP,
+  PLAYER,
+  RIVALS,
+  type Athlete,
+  type Rival,
+} from '../content/competition.ts'
 import { TUNING } from '../content/tuning.ts'
 import { explainJump } from '../simulation/jump/explainJump.ts'
 import {
@@ -14,6 +20,7 @@ import {
   createCompetition,
   findNextJump,
   isPlayerStillToJump,
+  isRival,
   isRivalFollowedByRival,
   isRoundFinished,
   placeOfLastJump,
@@ -22,12 +29,17 @@ import {
   rankAthletes,
   recordRivalJump,
   type Competition,
+  type CompetitionSetup,
   type PlayedJump,
   type RecordedRivalJump,
 } from './competition.ts'
 import { playCompetition } from './competitionBalance.ts'
 
 const ATHLETE_COUNT = RIVALS.length + 1
+
+function newCompetition(seed: number, changes: Partial<CompetitionSetup> = {}) {
+  return createCompetition(seed, { ...COMPETITION_SETUP, ...changes })
+}
 
 function jumpOf(distance: number, windStart = 0): PlayedJump {
   return {
@@ -57,7 +69,7 @@ const FIRST_ROUND = Array.from(
 
 describe('the order of the starts', () => {
   test('everybody jumps once in the first round', () => {
-    const { firstRoundOrder } = createCompetition(1)
+    const { firstRoundOrder } = newCompetition(1)
 
     expect(firstRoundOrder.map(({ name }) => name).sort()).toEqual(
       [PLAYER, ...RIVALS].map(({ name }) => name).sort(),
@@ -66,14 +78,14 @@ describe('the order of the starts', () => {
 
   test('another competition has another order', () => {
     const [order, otherOrder] = [1, 2].map(
-      (seed) => createCompetition(seed).firstRoundOrder,
+      (seed) => newCompetition(seed).firstRoundOrder,
     )
 
     expect(order).not.toEqual(otherOrder)
   })
 
   test('the second round goes from the last place to the first', () => {
-    const afterFirstRound = addJumps(createCompetition(1), FIRST_ROUND)
+    const afterFirstRound = addJumps(newCompetition(1), FIRST_ROUND)
     const finished = addJumps(afterFirstRound, FIRST_ROUND)
 
     expect(namesOf(finished.jumps.slice(ATHLETE_COUNT))).toEqual(
@@ -82,7 +94,7 @@ describe('the order of the starts', () => {
   })
 
   test('nobody jumps after the second round', () => {
-    const finished = addJumps(createCompetition(1), [
+    const finished = addJumps(newCompetition(1), [
       ...FIRST_ROUND,
       ...FIRST_ROUND,
     ])
@@ -101,7 +113,7 @@ describe('a rival followed by a rival', () => {
     { order: [rival], expected: false, next: 'the end of the round' },
   ])('after a rival comes $next', ({ order, expected }) => {
     const competition = {
-      ...createCompetition(1),
+      ...newCompetition(1),
       firstRoundOrder: order.filter((athlete) => athlete !== undefined),
     }
 
@@ -110,7 +122,7 @@ describe('a rival followed by a rival', () => {
 
   test('the jump of the player does not count as a jump of a rival', () => {
     const competition = {
-      ...createCompetition(1),
+      ...newCompetition(1),
       firstRoundOrder: [PLAYER, ...RIVALS],
     }
 
@@ -120,7 +132,7 @@ describe('a rival followed by a rival', () => {
 
 describe('the ranking', () => {
   test('a longer jump takes a better place', () => {
-    const competition = addJumps(createCompetition(1), [110, 130, 120])
+    const competition = addJumps(newCompetition(1), [110, 130, 120])
 
     expect(
       rankAthletes(competition).map(({ place, distances }) => ({
@@ -135,7 +147,7 @@ describe('the ranking', () => {
   })
 
   test('equal points share a place', () => {
-    const competition = addJumps(createCompetition(1), [120, 130, 120])
+    const competition = addJumps(newCompetition(1), [120, 130, 120])
 
     expect(rankAthletes(competition).map(({ place }) => place)).toEqual([
       1, 2, 2,
@@ -143,7 +155,7 @@ describe('the ranking', () => {
   })
 
   test('the second round adds the points of both jumps', () => {
-    const afterFirstRound = addJumps(createCompetition(1), FIRST_ROUND)
+    const afterFirstRound = addJumps(newCompetition(1), FIRST_ROUND)
     const [firstJump] = rankAthletes(afterFirstRound).slice(-1)
     const competition = addJumps(afterFirstRound, [130])
     const [standing] = rankAthletes(competition)
@@ -157,18 +169,14 @@ describe('the ranking', () => {
   })
 
   test('the second round ranks only those who have jumped in it', () => {
-    const competition = addJumps(createCompetition(1), [
-      ...FIRST_ROUND,
-      130,
-      120,
-    ])
+    const competition = addJumps(newCompetition(1), [...FIRST_ROUND, 130, 120])
 
     expect(rankAthletes(competition)).toHaveLength(2)
   })
 })
 
 test('the last jump has its place among those who have already jumped', () => {
-  const competition = addJumps(createCompetition(1), [110, 130, 120])
+  const competition = addJumps(newCompetition(1), [110, 130, 120])
 
   expect(placeOfLastJump(competition)).toBe(2)
 })
@@ -182,7 +190,7 @@ describe('the end of a round', () => {
     { jumps: 2 * ATHLETE_COUNT, isFinished: true },
   ])('after $jumps jumps: $isFinished', ({ jumps, isFinished }) => {
     const competition = addJumps(
-      createCompetition(1),
+      newCompetition(1),
       Array.from({ length: jumps }, () => 120),
     )
 
@@ -191,7 +199,7 @@ describe('the end of a round', () => {
 })
 
 describe('the player still has a jump in the round', () => {
-  const OWN_INDEX = createCompetition(1).firstRoundOrder.indexOf(PLAYER)
+  const OWN_INDEX = newCompetition(1).firstRoundOrder.indexOf(PLAYER)
 
   test.each([
     { moment: 'before their jump', jumps: OWN_INDEX, isStillToJump: true },
@@ -208,7 +216,7 @@ describe('the player still has a jump in the round', () => {
     },
   ])('$moment: $isStillToJump', ({ jumps, isStillToJump }) => {
     const competition = addJumps(
-      createCompetition(1),
+      newCompetition(1),
       Array.from({ length: jumps }, () => 120),
     )
 
@@ -217,7 +225,7 @@ describe('the player still has a jump in the round', () => {
 })
 
 describe('the points that the player needs to lead', () => {
-  const rival: Athlete = { name: 'Rival', country: PLAYER.country }
+  const rival: Rival = { name: 'Rival', country: PLAYER.country, level: 0.5 }
   const jumpWith = (athlete: Athlete, round: number, points: number) => ({
     athlete,
     round,
@@ -229,7 +237,7 @@ describe('the points that the player needs to lead', () => {
   test('in the first round they are the points of the leader', () => {
     const jumps = [jumpWith(rival, 1, 120.4)]
 
-    expect(pointsToLead({ ...createCompetition(1), jumps })).toBe(120.4)
+    expect(pointsToLead({ ...newCompetition(1), jumps })).toBe(120.4)
   })
 
   test('in the second round the first jump of the player counts', () => {
@@ -239,7 +247,7 @@ describe('the points that the player needs to lead', () => {
       jumpWith(rival, 2, 96.7),
     ]
 
-    expect(pointsToLead({ ...createCompetition(1), jumps })).toBe(116.7)
+    expect(pointsToLead({ ...newCompetition(1), jumps })).toBe(116.7)
   })
 })
 
@@ -247,13 +255,13 @@ describe('the jumps of the rivals', () => {
   const SEEDS = [1, 2, 3, 4, 5]
 
   test.each(SEEDS)('they stop when the player is next, seed %i', (seed) => {
-    const competition = playRivals(createCompetition(seed), 1, TUNING)
+    const competition = playRivals(newCompetition(seed), 1, TUNING)
 
     expect(findNextJump(competition)?.athlete).toBe(PLAYER)
   })
 
   test('they do not start the next round', () => {
-    const beforePlayer = playRivals(createCompetition(1), 1, TUNING)
+    const beforePlayer = playRivals(newCompetition(1), 1, TUNING)
     const competition = playRivals(
       addJump(beforePlayer, jumpOf(120)),
       1,
@@ -266,7 +274,7 @@ describe('the jumps of the rivals', () => {
   test('they jump with the given settings of the physics', () => {
     const heavierAir = { ...TUNING, airDensity: 2 * TUNING.airDensity }
     const [distances, otherDistances] = [TUNING, heavierAir].map((tuning) =>
-      playRivals(createCompetition(1), 1, tuning).jumps.map(
+      playRivals(newCompetition(1), 1, tuning).jumps.map(
         ({ distance }) => distance,
       ),
     )
@@ -285,13 +293,13 @@ describe('the jumps of the rivals', () => {
 })
 
 test('the wind goes on from the moment when the player left the bar', () => {
-  const waited = addJump(createCompetition(1), jumpOf(120, 10))
+  const waited = addJump(newCompetition(1), jumpOf(120, 10))
 
   expect(findNextJump(waited)?.start.windStart).toBe(13)
 })
 
 test('all jumps of a competition share one wind that goes on', () => {
-  let competition = createCompetition(1)
+  let competition = newCompetition(1)
   const starts = FIRST_ROUND.map((distance) => {
     const next = findNextJump(competition)
     competition = addJump(competition, jumpOf(distance, next?.start.windStart))
@@ -332,7 +340,7 @@ describe('watching a rival', () => {
     { way: 'at four times the speed', speed: 4 },
     { way: 'when it is skipped', speed: skip },
   ])('the jump has the result that counts $way', ({ speed }) => {
-    const competition = createCompetition(RIVAL_OPENS)
+    const competition = newCompetition(RIVAL_OPENS)
     const [counted] = playRivals(competition, 1, TUNING).jumps
     const recorded = recordRivalJump(competition, TUNING)
     if (!recorded) {
@@ -345,13 +353,13 @@ describe('watching a rival', () => {
   })
 
   test('there is nothing to watch when the player is next', () => {
-    const competition = playRivals(createCompetition(1), 1, TUNING)
+    const competition = playRivals(newCompetition(1), 1, TUNING)
 
     expect(recordRivalJump(competition, TUNING)).toBeNull()
   })
 
   test('there is nothing to watch after the last jump', () => {
-    const finished = addJumps(createCompetition(1), [
+    const finished = addJumps(newCompetition(1), [
       ...FIRST_ROUND,
       ...FIRST_ROUND,
     ])
@@ -359,3 +367,64 @@ describe('watching a rival', () => {
     expect(recordRivalJump(finished, TUNING)).toBeNull()
   })
 })
+
+describe('the chosen size of a competition', () => {
+  const countPlayers = ({ firstRoundOrder }: Competition) =>
+    firstRoundOrder.filter((athlete) => !isRival(athlete)).length
+
+  test.each([1, 4, RIVALS.length])('%i rivals jump', (rivalCount) => {
+    const competition = newCompetition(1, { rivalCount })
+
+    expect(competition.firstRoundOrder).toHaveLength(rivalCount + 1)
+    expect(countPlayers(competition)).toBe(1)
+  })
+
+  test('other competitions have other rivals', () => {
+    const rivals = Array.from({ length: 20 }, (_, seed) =>
+      namesOf(rivalsOf(newCompetition(seed, { rivalCount: 1 }))),
+    )
+
+    expect(new Set(rivals.flat()).size).toBeGreaterThan(3)
+  })
+
+  test.each([1, 2, 4])('it ends after %i rounds', (roundCount) => {
+    const competition = newCompetition(1, { rivalCount: 1, roundCount })
+    const jumps = Array.from({ length: 2 * roundCount }, () => 120)
+
+    const beforeLast = addJumps(competition, jumps.slice(1))
+
+    expect(findNextJump(beforeLast)?.round).toBe(roundCount)
+    expect(findNextJump(addJumps(competition, jumps))).toBeNull()
+  })
+})
+
+describe('a player with the name of a rival', () => {
+  const namesake: Athlete = { name: RIVALS[0]?.name ?? '', country: 'POL' }
+  const competition: Competition = {
+    ...newCompetition(1, { player: namesake }),
+    firstRoundOrder: [namesake, ...RIVALS],
+  }
+
+  test('has their own row in the table', () => {
+    const standings = rankAthletes(addJumps(competition, [100, 120]))
+
+    expect(standings.map(({ distances }) => distances)).toEqual([[120], [100]])
+  })
+
+  test('gets the place of their own jump', () => {
+    expect(placeOfLastJump(addJumps(competition, [120, 100]))).toBe(2)
+  })
+
+  test('still has to jump after the jump of that rival', () => {
+    const rivalFirst = {
+      ...competition,
+      firstRoundOrder: [...RIVALS.slice(0, 1), namesake],
+    }
+
+    expect(isPlayerStillToJump(addJumps(rivalFirst, [120]))).toBe(true)
+  })
+})
+
+function rivalsOf({ firstRoundOrder }: Competition) {
+  return firstRoundOrder.filter(isRival).map((athlete) => ({ athlete }))
+}

@@ -1,11 +1,11 @@
 import { createElement } from 'react'
 import { expect, test } from 'vitest'
-import { PLAYER, type Athlete } from '@/content/competition.ts'
+import { PLAYER, type Rival } from '@/content/competition.ts'
 import type { Standing } from '@/competition/competition.ts'
 import { CompetitionTable } from './CompetitionTable.tsx'
 import { renderInLanguage } from '@/test/renderInLanguage.ts'
 
-const RIVAL: Athlete = { name: 'Jonas Falkner', country: 'AUT' }
+const RIVAL: Rival = { name: 'Jonas Falkner', country: 'AUT', level: 0.5 }
 
 const PLAYER_STANDING: Standing = {
   athlete: PLAYER,
@@ -14,12 +14,14 @@ const PLAYER_STANDING: Standing = {
   points: 270.4,
 }
 
-function competitionTable(standings: Standing[]) {
+function competitionTable(standings: Standing[], roundCount = 2) {
   return createElement(CompetitionTable, {
     standings,
+    roundCount,
     title: 'Standings',
     nextLabel: 'Next',
     onNext: () => {},
+    onMenu: null,
   })
 }
 
@@ -55,6 +57,15 @@ test.each([
     texts.forEach((text) => expect(visibleText).toContain(text))
   },
 )
+
+test.each([1, 2, 4])('has a column for each of %i rounds', async (rounds) => {
+  const html = await renderInLanguage(
+    'en',
+    competitionTable([PLAYER_STANDING], rounds),
+  )
+
+  expect(html.match(/Jump \d/g)).toHaveLength(rounds)
+})
 
 test('leaves a round without a jump empty', async () => {
   const standing: Standing = {

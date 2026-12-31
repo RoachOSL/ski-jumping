@@ -1,6 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import { PLAYER, ROUND_COUNT } from '@/content/competition.ts'
-import type { Standing } from '@/competition/competition.ts'
+import {
+  idOfAthlete,
+  isRival,
+  type Standing,
+} from '@/competition/competition.ts'
+import { Button } from '@/ui/shared/Button.tsx'
 import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
 import { Panel } from '@/ui/shared/Panel.tsx'
 import { Country } from './Country.tsx'
@@ -10,24 +14,28 @@ const TITLE_ID = 'standings-title'
 
 type CompetitionTableProps = {
   standings: Standing[]
+  roundCount: number
   title: string
   nextLabel: string
   onNext: () => void
+  onMenu: (() => void) | null
 }
 
 export function CompetitionTable({
   standings,
+  roundCount,
   title,
   nextLabel,
   onNext,
+  onMenu,
 }: CompetitionTableProps) {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
   const format = createOneDecimalFormat(i18n.language)
-  const rounds = Array.from({ length: ROUND_COUNT }, (_, index) => index + 1)
+  const rounds = Array.from({ length: roundCount }, (_, index) => index + 1)
 
   return (
     <Panel
-      className="absolute top-6 left-1/2 w-230 -translate-x-1/2"
+      className="absolute top-1/2 left-1/2 w-max min-w-230 -translate-1/2"
       aria-labelledby={TITLE_ID}
     >
       <h2
@@ -36,12 +44,12 @@ export function CompetitionTable({
       >
         {title}
       </h2>
-      <table className="w-full border-collapse text-xl tabular-nums">
+      <table className="w-full border-collapse text-xl whitespace-nowrap tabular-nums">
         <TableHead rounds={rounds} />
         <tbody>
           {standings.map((standing) => (
             <StandingRow
-              key={standing.athlete.name}
+              key={idOfAthlete(standing.athlete)}
               standing={standing}
               rounds={rounds}
               format={format}
@@ -49,7 +57,16 @@ export function CompetitionTable({
           ))}
         </tbody>
       </table>
-      <div className="flex justify-end border-t border-border px-6 py-4">
+      <div className="flex justify-end gap-4 border-t border-border px-6 py-4">
+        {onMenu && (
+          <Button
+            variant="secondary"
+            className="px-6 py-3 text-xl"
+            onClick={onMenu}
+          >
+            {t('backToMenu')}
+          </Button>
+        )}
         <NextButton
           className="flex items-center gap-4 px-6 py-3 text-xl"
           onClick={onNext}
@@ -96,7 +113,7 @@ type StandingRowProps = {
 
 function StandingRow({ standing, rounds, format }: StandingRowProps) {
   const { t } = useTranslation()
-  const isPlayer = standing.athlete.name === PLAYER.name
+  const isPlayer = !isRival(standing.athlete)
 
   return (
     <tr
@@ -111,7 +128,7 @@ function StandingRow({ standing, rounds, format }: StandingRowProps) {
       {rounds.map((round) => {
         const metres = standing.distances[round - 1]
         return (
-          <td key={round} className="px-3 text-right whitespace-nowrap">
+          <td key={round} className="px-3 text-right">
             {metres === undefined
               ? null
               : t('result.length', { metres: format.format(metres) })}

@@ -6,9 +6,13 @@ import {
 } from '@/competition/competition.ts'
 import { CompetitionTable } from './CompetitionTable.tsx'
 
-type RoundResultProps = { competition: Competition; onNext: () => void }
+type RoundResultProps = {
+  competition: Competition
+  onNext: () => void
+  onMenu: () => void
+}
 
-export function RoundResult({ competition, onNext }: RoundResultProps) {
+export function RoundResult({ competition, onNext, onMenu }: RoundResultProps) {
   const { t } = useTranslation()
   const isFinal = findNextJump(competition) === null
   const round = competition.jumps.at(-1)?.round
@@ -16,6 +20,7 @@ export function RoundResult({ competition, onNext }: RoundResultProps) {
   return (
     <CompetitionTable
       standings={rankAthletes(competition)}
+      roundCount={competition.roundCount}
       title={
         isFinal ? t('standings.final') : t('standings.afterRound', { round })
       }
@@ -23,6 +28,7 @@ export function RoundResult({ competition, onNext }: RoundResultProps) {
         isFinal ? t('standings.newCompetition') : t('competitionResult.next')
       }
       onNext={onNext}
+      onMenu={isFinal ? onMenu : null}
     />
   )
 }

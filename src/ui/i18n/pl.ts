@@ -49,6 +49,17 @@ export const pl: typeof en = {
     jump: 'Skok {{round}}',
     points: 'Punkty',
   },
+  startCompetition: {
+    title: 'Nowy konkurs',
+    firstName: 'Imię',
+    lastName: 'Nazwisko',
+    country: 'Kraj',
+    rivalCount: 'Liczba rywali',
+    roundCount: 'Liczba serii',
+    nameNeeded: 'Wpisz tekst w tym polu',
+    cancel: 'Anuluj',
+    confirm: 'Zacznij',
+  },
   endCompetition: {
     open: 'Zakończ konkurs',
     title: 'Zakończyć ten konkurs?',
@@ -83,6 +94,7 @@ export const pl: typeof en = {
     edge: 'próg',
     you: 'ty',
   },
+  backToMenu: 'Powrót do menu',
   windDay: 'Wiatr dnia',
   paused: 'Pauza – kliknij, aby grać dalej',
   hud: {

@@ -3,8 +3,10 @@ import { expect, fixEveryDraw, test } from './gameTest.ts'
 import {
   chooseMode,
   leaveTheBar,
+  openCompetition,
   resultOf,
   skipToOwnJump,
+  startWindowOf,
 } from './jumpSteps.ts'
 
 const ONE_RIVAL_BEFORE_PLAYER = 0.85
@@ -15,7 +17,7 @@ const SHORTEST_OWN_JUMP_MILLISECONDS = 6000
 async function startCompetition(page: Page, draw: number) {
   await fixEveryDraw(page, draw)
   await page.goto('/')
-  await chooseMode(page, 'Competition')
+  await openCompetition(page)
 }
 
 async function skipJump(page: Page) {
@@ -34,7 +36,7 @@ test('a skipped jump has the same result as a watched one', async ({
   const skippedResult = await resultOf(page).innerText()
 
   await page.reload()
-  await chooseMode(page, 'Competition')
+  await openCompetition(page)
   await chooseHighestSpeed(page)
   await expect(resultOf(page)).toBeVisible({ timeout: 60_000 })
 
@@ -116,8 +118,9 @@ test('a jump of a rival waits when the window loses focus right at its start', a
   await fixEveryDraw(page, ONE_RIVAL_BEFORE_PLAYER)
   await page.goto('/')
 
-  await page
-    .getByRole('button', { name: 'Competition', exact: true })
+  await chooseMode(page, 'Competition')
+  await startWindowOf(page)
+    .getByRole('button', { name: 'Start' })
     .evaluate((button: HTMLElement) => {
       button.click()
       window.dispatchEvent(new Event('blur'))

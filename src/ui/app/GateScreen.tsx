@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { BestJump } from '@/ui/shared/bestJumps.ts'
 import { BestJumpsPanel } from '@/ui/features/training/BestJumpsPanel.tsx'
 import { CameraPanel } from '@/ui/features/settings/CameraPanel.tsx'
+import { PRIMARY_LOOK } from '@/ui/shared/Button.tsx'
 import {
   JumpSettings,
   type JumpAids,
@@ -65,7 +66,9 @@ export function GateScreen({
           <EndCompetition onEnd={modes.leaveCompetition} />
         </>
       )}
-      <p className="pointer-events-none absolute bottom-6 left-1/2 m-0 grid h-19 -translate-x-1/2 place-items-center bg-primary px-10 text-2xl font-extrabold whitespace-nowrap text-primary-foreground">
+      <p
+        className={`pointer-events-none absolute bottom-6 left-1/2 m-0 grid h-19 -translate-x-1/2 place-items-center text-2xl whitespace-nowrap ${PRIMARY_LOOK}`}
+      >
         {t('hint.gate')}
       </p>
       {import.meta.env.DEV && isTraining && (

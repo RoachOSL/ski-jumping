@@ -93,7 +93,6 @@ function ResultSide({
         <Button
           ref={againRef}
           type="button"
-          variant="primary"
           className="h-16 w-full text-xl"
           onClick={onAgain}
         >

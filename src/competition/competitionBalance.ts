@@ -1,4 +1,4 @@
-import { ROUND_COUNT } from '../content/competition.ts'
+import { COMPETITION_SETUP } from '../content/competition.ts'
 import { TUNING } from '../content/tuning.ts'
 import type { PlayerSkill } from '../simulation/jump/computerPlayer.ts'
 import {
@@ -15,8 +15,8 @@ export function playCompetition(
   seed: number,
   playerSkill: PlayerSkill,
 ): Competition {
-  let competition = createCompetition(seed)
-  for (let round = 1; round <= ROUND_COUNT; round++) {
+  let competition = createCompetition(seed, COMPETITION_SETUP)
+  for (let round = 1; round <= competition.roundCount; round++) {
     competition = playRivals(competition, round, TUNING)
     const next = findNextJump(competition)
     if (next) {

@@ -4,9 +4,11 @@ import {
   chooseMode,
   jumpAndReadJudges,
   leaveTheBar,
+  openCompetition,
   resultOf,
   skipToOwnJump,
   skipToRoundResults,
+  startWindowOf,
 } from './jumpSteps.ts'
 
 const EVERYBODY = 11
@@ -23,7 +25,7 @@ function rowsOf(page: Page, name: string) {
 
 async function startCompetition(page: Page) {
   await page.goto('/')
-  await chooseMode(page, 'Competition')
+  await openCompetition(page)
 }
 
 async function finishRound(page: Page) {
@@ -97,6 +99,7 @@ test('a new competition starts from the final results', async ({ page }) => {
   await finishRound(page)
 
   await page.getByRole('button', { name: 'New competition' }).click()
+  await startWindowOf(page).getByRole('button', { name: 'Start' }).click()
   await skipToOwnJump(page)
 
   await expect(page.getByText('Click to leave the bar')).toBeVisible()
@@ -151,7 +154,7 @@ test('an ended competition leads to a free jump and the next one is new', async 
   await page.getByRole('button', { name: 'End competition' }).click()
   await page.getByRole('button', { name: 'End it' }).click()
   await expect(tableOf(page, 'Your best free jumps')).toBeVisible()
-  await chooseMode(page, 'Competition')
+  await openCompetition(page)
   await skipToOwnJump(page)
 
   await expect(

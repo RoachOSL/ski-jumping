@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isRiding, type RidingPhase } from '@/simulation/jump/jump.ts'
 import type { GaugeHandle } from '@/ui/features/hud/gaugeHandle.ts'
+import { StartCompetition } from '@/ui/features/competition/StartCompetition.tsx'
 import { Hud } from '@/ui/features/hud/Hud.tsx'
 import type { JumpAids } from '@/ui/features/settings/JumpSettings.tsx'
 import { Button } from '@/ui/shared/Button.tsx'
@@ -43,7 +44,7 @@ export function GameView({ isCovered }: GameViewProps) {
   const showsRidingHints = isTraining && isRiding(phase)
   const goOn = () => modes.goOn(shownExplanation)
   useGameKey(RESTART_KEY, showsRidingHints && !isCovered, goOn)
-  const canGoOn = shownExplanation !== null && !isCovered
+  const canGoOn = shownExplanation !== null && !isCovered && !modes.isChoosing
   useGameKey(NEXT_KEY, canGoOn, goOn)
   useAutomaticNext(canGoOn && modes.goesOnByItself, goOn)
 
@@ -77,21 +78,55 @@ export function GameView({ isCovered }: GameViewProps) {
       {shownExplanation && (
         <JumpEnd
           mode={mode}
-          freeJumpJudges={modes.freeJump.judges}
-          competition={modes.competition}
-          isRoundOver={modes.isRoundOver}
+          modes={modes}
           explanation={shownExplanation}
           isRecord={bestJumps.isRecord}
           showsClickMark={activeAids.clickMark}
           onNext={goOn}
         />
       )}
-      {isPaused ? (
-        <PausedOverlay onResume={game.resume} />
-      ) : (
-        <WatchControls watching={game} modes={modes} isJumping={!explanation} />
-      )}
+      <Overlays
+        isCovered={isCovered}
+        game={game}
+        modes={modes}
+        isPaused={isPaused}
+        isJumping={!explanation}
+      />
     </div>
+  )
+}
+
+type OverlaysProps = {
+  isCovered: boolean
+  game: ComponentProps<typeof WatchControls>['watching'] & {
+    resume: () => void
+  }
+  modes: ReturnType<typeof useJumpModes>
+  isPaused: boolean
+  isJumping: boolean
+}
+
+function Overlays({
+  isCovered,
+  game,
+  modes,
+  isPaused,
+  isJumping,
+}: OverlaysProps) {
+  if (modes.isChoosing) {
+    return (
+      <StartCompetition
+        choices={modes.choices}
+        isCovered={isCovered}
+        onStart={modes.confirmChoices}
+        onCancel={modes.cancelChoices}
+      />
+    )
+  }
+  return isPaused ? (
+    <PausedOverlay onResume={game.resume} />
+  ) : (
+    <WatchControls watching={game} modes={modes} isJumping={isJumping} />
   )
 }
 

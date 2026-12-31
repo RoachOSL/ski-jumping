@@ -20,7 +20,10 @@ const SCORE: JumpScore = {
 }
 
 test.each([
-  { language: 'en', texts: ['128.5 m', '75.3', '54.5', '129.8', 'Place 1'] },
+  {
+    language: 'en',
+    texts: ['128.5 m', '75.3', '54.5', '129.8', 'Place 1'],
+  },
   {
     language: 'pl',
     texts: ['128,5 m', '75,3', '54,5', '129,8', 'Miejsce 1'],

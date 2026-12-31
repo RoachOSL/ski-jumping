@@ -59,7 +59,6 @@
 }
 
 @utility glow {
-  filter: brightness(1.08);
   box-shadow: 0 0 0.5rem var(--color-glow);
 }
 

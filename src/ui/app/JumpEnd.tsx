@@ -1,21 +1,18 @@
-import { PLAYER, type CountryCode } from '@/content/competition.ts'
-import {
-  addJump,
-  placeOfLastJump,
-  type Competition,
-} from '@/competition/competition.ts'
+import { addJump, placeOfLastJump } from '@/competition/competition.ts'
 import { scoreJump } from '@/competition/scoreJump.ts'
 import type { JumpExplanation } from '@/simulation/jump/explainJump.ts'
 import { CompetitionResult } from '@/ui/features/competition/CompetitionResult.tsx'
 import { RoundResult } from '@/ui/features/competition/RoundResult.tsx'
 import { ResultPanel } from '@/ui/features/training/ResultPanel.tsx'
 import type { JumpMode } from './JumpModeSwitch.tsx'
+import type { useJumpModes } from './useJumpModes.ts'
 
 type JumpEndProps = {
   mode: JumpMode
-  freeJumpJudges: CountryCode[]
-  competition: Competition | null
-  isRoundOver: boolean
+  modes: Pick<
+    ReturnType<typeof useJumpModes>,
+    'player' | 'freeJump' | 'competition' | 'isRoundOver' | 'leaveCompetition'
+  >
   explanation: JumpExplanation
   isRecord: boolean
   showsClickMark: boolean
@@ -24,9 +21,7 @@ type JumpEndProps = {
 
 export function JumpEnd({
   mode,
-  freeJumpJudges,
-  competition,
-  isRoundOver,
+  modes: { player, freeJump, competition, isRoundOver, leaveCompetition },
   explanation,
   isRecord,
   showsClickMark,
@@ -48,8 +43,8 @@ export function JumpEnd({
     return (
       <CompetitionResult
         {...shared}
-        athlete={PLAYER}
-        judges={freeJumpJudges}
+        athlete={player}
+        judges={freeJump.judges}
         place={null}
       />
     )
@@ -58,13 +53,19 @@ export function JumpEnd({
     return null
   }
   if (isRoundOver) {
-    return <RoundResult competition={competition} onNext={onNext} />
+    return (
+      <RoundResult
+        competition={competition}
+        onNext={onNext}
+        onMenu={leaveCompetition}
+      />
+    )
   }
   const jumped = addJump(competition, explanation)
   return (
     <CompetitionResult
       {...shared}
-      athlete={jumped.jumps.at(-1)?.athlete ?? PLAYER}
+      athlete={jumped.jumps.at(-1)?.athlete ?? player}
       judges={competition.judges}
       place={placeOfLastJump(jumped)}
     />

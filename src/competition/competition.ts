@@ -1,7 +1,5 @@
 import {
-  PLAYER,
   RIVALS,
-  ROUND_COUNT,
   type Athlete,
   type CountryCode,
   type Rival,
@@ -23,6 +21,7 @@ import { skillOfLevel } from './rivalSkill.ts'
 import { scoreJump, type ScoredJump } from './scoreJump.ts'
 
 const SECONDS_BETWEEN_STARTS = 3
+const PLAYER_ID = 'player'
 
 export type JumpStart = Pick<
   JumpSetup,
@@ -41,7 +40,14 @@ export type PlayedJump = ScoredJump & { windStart: number }
 
 export type RecordedRivalJump = { setup: JumpSetup; commands: Command[] }
 
+export type CompetitionSetup = {
+  player: Athlete
+  rivalCount: number
+  roundCount: number
+}
+
 export type Competition = {
+  roundCount: number
   wind: WindSetting
   judges: CountryCode[]
   windSeed: number
@@ -61,19 +67,27 @@ export type Standing = {
 
 const hill = createHill(LARGE_HILL)
 
-export function createCompetition(seed: number): Competition {
+export function createCompetition(
+  seed: number,
+  { player, rivalCount, roundCount }: CompetitionSetup,
+): Competition {
   const random = createRandom(seed)
   const { wind, judges } = drawCompetition(random)
-  const firstRoundOrder = shuffle<Athlete>([PLAYER, ...RIVALS], random)
+  const everybody = shuffle<Athlete>([player, ...RIVALS], random)
+  const windSeed = drawSeed(random)
+  const jumpSeeds = Array.from({ length: (rivalCount + 1) * roundCount }, () =>
+    drawSeed(random),
+  )
+  const chosenRivals = shuffle(RIVALS, random).slice(0, rivalCount)
   return {
+    roundCount,
     wind,
     judges,
-    windSeed: drawSeed(random),
-    jumpSeeds: Array.from(
-      { length: firstRoundOrder.length * ROUND_COUNT },
-      () => drawSeed(random),
+    windSeed,
+    jumpSeeds,
+    firstRoundOrder: everybody.filter(
+      (athlete) => !isRival(athlete) || chosenRivals.includes(athlete),
     ),
-    firstRoundOrder,
     jumps: [],
   }
 }
@@ -148,6 +162,10 @@ export function isRival(athlete: Athlete): athlete is Rival {
   return 'level' in athlete
 }
 
+export function idOfAthlete(athlete: Athlete): string {
+  return isRival(athlete) ? athlete.name : PLAYER_ID
+}
+
 export function playComputerJump(
   start: JumpStart,
   skill: PlayerSkill,
@@ -201,7 +219,7 @@ export function isPlayerStillToJump(competition: Competition): boolean {
   return (
     round !== undefined &&
     !competition.jumps.some(
-      (jump) => jump.round === round && jump.athlete.name === PLAYER.name,
+      (jump) => jump.round === round && !isRival(jump.athlete),
     )
   )
 }
@@ -209,7 +227,7 @@ export function isPlayerStillToJump(competition: Competition): boolean {
 export function pointsOfPlayer({ jumps }: Competition): number {
   return sumPoints(
     jumps
-      .filter(({ athlete }) => athlete.name === PLAYER.name)
+      .filter(({ athlete }) => !isRival(athlete))
       .map(({ points }) => points),
   )
 }
@@ -220,14 +238,18 @@ export function pointsToLead(competition: Competition): number {
 }
 
 export function placeOfLastJump(competition: Competition): number {
-  const name = competition.jumps.at(-1)?.athlete.name
+  const last = competition.jumps.at(-1)
   const own = rankAthletes(competition).find(
-    ({ athlete }) => athlete.name === name,
+    ({ athlete }) => last && isSameAthlete(athlete, last.athlete),
   )
   if (!own) {
     throw new Error('Nobody has jumped yet')
   }
   return own.place
+}
+
+function isSameAthlete(athlete: Athlete, otherAthlete: Athlete): boolean {
+  return idOfAthlete(athlete) === idOfAthlete(otherAthlete)
 }
 
 export function rankAthletes(competition: Competition): Standing[] {
@@ -239,7 +261,7 @@ function rankRound({ jumps }: Competition, round: number): Standing[] {
     .filter((jump) => jump.round === round)
     .map(({ athlete }) => {
       const own = jumps.filter(
-        (jump) => jump.athlete.name === athlete.name && jump.round <= round,
+        (jump) => isSameAthlete(jump.athlete, athlete) && jump.round <= round,
       )
       return {
         athlete,
