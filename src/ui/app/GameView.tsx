@@ -44,7 +44,7 @@ export function GameView({ isCovered }: GameViewProps) {
   const shownExplanation = useShownExplanation(explanation, mode)
   const showsRidingHints = isTraining && isRiding(phase)
   const goOn = () => modes.goOn(shownExplanation)
-  useGameKey(RESTART_KEY, showsRidingHints && !isCovered, modes.restartJump)
+  useGameKey(RESTART_KEY, showsRidingHints && !isCovered, game.restartJump)
   const canGoOn = shownExplanation !== null && !isCovered && !modes.isChoosing
   useGameKey(NEXT_KEY, canGoOn, goOn)
   useAutomaticNext(canGoOn && modes.goesOnByItself, goOn)
@@ -103,6 +103,7 @@ type OverlaysProps = {
   isCovered: boolean
   game: ComponentProps<typeof WatchControls>['watching'] & {
     resume: () => void
+    restartJump: () => void
   }
   modes: ReturnType<typeof useJumpModes>
   isPaused: boolean
@@ -131,7 +132,7 @@ function Overlays({
     <PauseMenu
       mode={mode}
       onResume={game.resume}
-      onRestart={modes.restartJump}
+      onRestart={game.restartJump}
       onMenu={() => modes.changeMode('free-jump')}
       onCompetitionEnd={modes.leaveCompetition}
     />

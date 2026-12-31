@@ -8,9 +8,9 @@ import type { GaugeHandle } from '@/ui/features/hud/gaugeHandle.ts'
 import { readJumpParameters } from '@/ui/features/settings/jumpTuning.ts'
 import type { BestJumps } from '@/ui/shared/bestJumps.ts'
 import type { JumpMode } from './JumpModeSwitch.tsx'
-import { randomSeed } from './randomSeed.ts'
+import { drawStart } from './jumpStart.ts'
 import { useBestJumps, type CurrentJump } from './useBestJumps.ts'
-import { useWatching } from './useWatching.ts'
+import { useJumpStarts } from './useJumpStarts.ts'
 
 export function useGame(
   canvasRef: RefObject<HTMLCanvasElement | null>,
@@ -21,6 +21,7 @@ export function useGame(
   showsClickMark: boolean,
 ) {
   const gameRef = useRef<Game>(null)
+  const [firstStart] = useState(() => drawStart(firstWind))
   const [phase, setPhase] = useState<Phase>('gate')
   const [isPaused, setIsPaused] = useState(false)
   const [hasLostGraphics, setHasLostGraphics] = useState(false)
@@ -32,7 +33,7 @@ export function useGame(
     if (!canvas) {
       return
     }
-    const game = startGame(canvas, firstWind, {
+    const game = startGame(canvas, firstStart, {
       onPhase: setPhase,
       onFrame: (state) => hudRef.current?.update(state),
       onResult: showResult,
@@ -44,15 +45,10 @@ export function useGame(
       gameRef.current = null
       game?.dispose()
     }
-  }, [canvasRef, hudRef, firstWind, showResult])
+  }, [canvasRef, hudRef, firstStart, showResult])
 
   useGameView(gameRef, bestJumps, clickMarkX, isCovered)
-  const watching = useWatching(gameRef, prepareScreen)
-
-  function startJump(start: JumpStart, mode: JumpMode) {
-    prepareScreen({ windId: start.wind.id, mode })
-    gameRef.current?.startJump(start)
-  }
+  const starts = useJumpStarts(gameRef, firstStart, mode, prepareScreen)
 
   function prepareScreen(nextJump: CurrentJump) {
     clearResult(nextJump)
@@ -70,8 +66,7 @@ export function useGame(
     bestJumps,
     isPaused,
     hasLostGraphics,
-    ...watching,
-    startJump,
+    ...starts,
     resume,
   }
 }
@@ -132,7 +127,7 @@ function useGameView(
 
 function startGame(
   canvas: HTMLCanvasElement,
-  firstWind: WindSetting,
+  firstStart: JumpStart,
   events: GameEvents,
 ): Game | null {
   try {
@@ -141,7 +136,7 @@ function startGame(
       events,
       import.meta.env.DEV ? readJumpParameters : undefined,
     )
-    game.startJump({ wind: firstWind, seed: randomSeed() })
+    game.startJump(firstStart)
     return game
   } catch (error) {
     console.error(error)

@@ -15,6 +15,7 @@ import {
   type TrainingWind,
 } from '@/ui/features/settings/trainingWind.ts'
 import type { JumpMode } from './JumpModeSwitch.tsx'
+import { drawStart } from './jumpStart.ts'
 import { randomSeed } from './randomSeed.ts'
 import { loadChoices, saveChoices } from './savedGame.ts'
 import { useCompetition } from './useCompetition.ts'
@@ -62,12 +63,12 @@ export function useJumpModes(
     setMode(nextMode)
     switch (nextMode) {
       case 'training':
-        startJump(startIn(trainingWind.drawn), nextMode)
+        startJump(drawStart(trainingWind.drawn), nextMode)
         break
       case 'free-jump': {
         const drawn = drawFreeJump()
         setFreeJump(drawn)
-        startJump(startIn(drawn.wind), nextMode)
+        startJump(drawStart(drawn.wind), nextMode)
         break
       }
       case 'competition':
@@ -84,12 +85,12 @@ export function useJumpModes(
   function changeWind(id: TrainingWind) {
     const drawn = drawTrainingWind(id, createRandom(randomSeed()))
     setTrainingWind({ id, drawn })
-    startJump(startIn(drawn), mode)
+    startJump(drawStart(drawn), mode)
   }
 
-  function restartJump() {
+  function startNextJump() {
     const wind = mode === 'training' ? trainingWind.drawn : freeJump.wind
-    startJump(startIn(wind), mode)
+    startJump(drawStart(wind), mode)
   }
 
   function goOn(explanation: JumpExplanation | null) {
@@ -98,11 +99,11 @@ export function useJumpModes(
         if (trainingWind.id === COMPETITION_WIND) {
           changeWind(trainingWind.id)
         } else {
-          restartJump()
+          startNextJump()
         }
         break
       case 'free-jump':
-        restartJump()
+        startNextJump()
         break
       case 'competition':
         if (running.isRunning) {
@@ -131,15 +132,10 @@ export function useJumpModes(
     changeMode,
     leaveCompetition,
     changeWind,
-    restartJump,
     goOn,
   }
 }
 
 export function drawFreeJump() {
   return drawCompetition(createRandom(randomSeed()))
-}
-
-function startIn(wind: WindSetting): JumpStart {
-  return { wind, seed: randomSeed() }
 }
