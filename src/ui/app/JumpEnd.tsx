@@ -15,7 +15,7 @@ type JumpEndProps = {
   mode: JumpMode
   modes: Pick<
     ReturnType<typeof useJumpModes>,
-    'player' | 'freeJump' | 'competition' | 'isRoundOver'
+    'player' | 'freeJump' | 'competition' | 'isRoundOver' | 'leaveCompetition'
   >
   explanation: JumpExplanation
   isRecord: boolean
@@ -25,7 +25,7 @@ type JumpEndProps = {
 
 export function JumpEnd({
   mode,
-  modes: { player, freeJump, competition, isRoundOver },
+  modes: { player, freeJump, competition, isRoundOver, leaveCompetition },
   explanation,
   isRecord,
   showsClickMark,
@@ -57,7 +57,13 @@ export function JumpEnd({
     return null
   }
   if (isRoundOver) {
-    return <RoundResult competition={competition} onNext={onNext} />
+    return (
+      <RoundResult
+        competition={competition}
+        onNext={onNext}
+        onMenu={leaveCompetition}
+      />
+    )
   }
   const jumped = addJump(competition, explanation)
   return (

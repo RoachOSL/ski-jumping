@@ -21,6 +21,7 @@ function competitionTable(standings: Standing[], roundCount = 2) {
     title: 'Standings',
     nextLabel: 'Next',
     onNext: () => {},
+    onMenu: null,
   })
 }
 
