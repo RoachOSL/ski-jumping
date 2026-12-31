@@ -57,19 +57,19 @@ export function GameView({ isCovered }: GameViewProps) {
     <div className="relative h-dvh overflow-hidden" inert={isCovered}>
       <canvas ref={canvasRef} className="block size-full" />
       {!shownExplanation && (
-        <Hud ref={hudRef} phase={phase} isTraining={activeAids.training} />
+        <Hud
+          ref={hudRef}
+          phase={phase}
+          isTraining={activeAids.training}
+          isWatching={modes.watchedRival !== null}
+        />
       )}
       {isWaiting && (
         <GateScreen
           mode={mode}
           jumps={bestJumps.list}
-          windId={modes.trainingWind.id}
-          freeJumpHeadwind={modes.freeJump.wind.headwind}
-          competition={modes.competition}
+          modes={modes}
           aids={aids}
-          onModeChange={modes.changeMode}
-          onCompetitionEnd={modes.leaveCompetition}
-          onWindChange={modes.changeWind}
           onAidsChange={setAids}
         />
       )}
