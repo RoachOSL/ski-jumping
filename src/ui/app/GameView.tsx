@@ -12,6 +12,7 @@ import { GateScreen } from './GateScreen.tsx'
 import { JumpEnd } from './JumpEnd.tsx'
 import type { JumpMode } from './JumpModeSwitch.tsx'
 import { Notice } from './Notice.tsx'
+import { PauseMenu } from './PauseMenu.tsx'
 import { RestartHint } from './RestartHint.tsx'
 import { useAutomaticNext } from './useAutomaticNext.ts'
 import { useGame } from './useGame.ts'
@@ -43,7 +44,7 @@ export function GameView({ isCovered }: GameViewProps) {
   const shownExplanation = useShownExplanation(explanation, mode)
   const showsRidingHints = isTraining && isRiding(phase)
   const goOn = () => modes.goOn(shownExplanation)
-  useGameKey(RESTART_KEY, showsRidingHints && !isCovered, goOn)
+  useGameKey(RESTART_KEY, showsRidingHints && !isCovered, modes.restartJump)
   const canGoOn = shownExplanation !== null && !isCovered && !modes.isChoosing
   useGameKey(NEXT_KEY, canGoOn, goOn)
   useAutomaticNext(canGoOn && modes.goesOnByItself, goOn)
@@ -86,6 +87,7 @@ export function GameView({ isCovered }: GameViewProps) {
         />
       )}
       <Overlays
+        mode={mode}
         isCovered={isCovered}
         game={game}
         modes={modes}
@@ -97,6 +99,7 @@ export function GameView({ isCovered }: GameViewProps) {
 }
 
 type OverlaysProps = {
+  mode: JumpMode
   isCovered: boolean
   game: ComponentProps<typeof WatchControls>['watching'] & {
     resume: () => void
@@ -108,6 +111,7 @@ type OverlaysProps = {
 
 function Overlays({
   isCovered,
+  mode,
   game,
   modes,
   isPaused,
@@ -124,18 +128,15 @@ function Overlays({
     )
   }
   return isPaused ? (
-    <PausedOverlay onResume={game.resume} />
+    <PauseMenu
+      mode={mode}
+      onResume={game.resume}
+      onRestart={modes.restartJump}
+      onMenu={() => modes.changeMode('free-jump')}
+      onCompetitionEnd={modes.leaveCompetition}
+    />
   ) : (
     <WatchControls watching={game} modes={modes} isJumping={isJumping} />
-  )
-}
-
-function PausedOverlay({ onResume }: { onResume: () => void }) {
-  const { t } = useTranslation()
-  return (
-    <Button variant="overlay" onClick={onResume}>
-      {t('paused')}
-    </Button>
   )
 }
 

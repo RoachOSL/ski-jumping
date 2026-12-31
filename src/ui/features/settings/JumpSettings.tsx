@@ -1,7 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import type { WindSetting } from '@/content/wind.ts'
 import { Panel } from '@/ui/shared/Panel.tsx'
-import { TRAINING_WINDS } from './trainingWind.ts'
+import {
+  COMPETITION_WIND,
+  TRAINING_WINDS,
+  type TrainingWind,
+} from './trainingWind.ts'
 
 export type JumpAids = { training: boolean; clickMark: boolean }
 
@@ -9,9 +12,9 @@ const AIDS = ['training', 'clickMark'] as const
 const TITLE_ID = 'training-title'
 
 type JumpSettingsProps = {
-  windId: WindSetting['id']
+  windId: TrainingWind
   aids: JumpAids
-  onWindChange: (windId: WindSetting['id']) => void
+  onWindChange: (windId: TrainingWind) => void
   onAidsChange: (aids: JumpAids) => void
 }
 
@@ -45,7 +48,7 @@ export function JumpSettings({
         >
           {TRAINING_WINDS.map((id) => (
             <option key={id} value={id}>
-              {t(`wind.${id}`)}
+              {id === COMPETITION_WIND ? t('competitionWind') : t(`wind.${id}`)}
             </option>
           ))}
         </select>
