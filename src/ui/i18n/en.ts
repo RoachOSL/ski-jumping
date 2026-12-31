@@ -93,7 +93,11 @@ export const en = {
     you: 'you',
   },
   windDay: 'Wind',
-  paused: 'Paused – click to go on',
+  pause: {
+    resume: 'Paused – click to go on',
+    restart: 'Restart the jump',
+    menu: 'Back to the menu',
+  },
   hud: {
     speed: 'Speed',
     speedUnit: 'km/h',
@@ -112,6 +116,7 @@ export const en = {
     pushForward: 'Push the mouse forward',
     holdPosition: 'Good position',
   },
+  competitionWind: 'As in a competition',
   wind: {
     none: 'No wind',
     almostCalm: 'Almost calm',

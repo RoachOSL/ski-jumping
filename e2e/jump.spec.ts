@@ -158,7 +158,7 @@ test('wind settings update the gauge while the jumper waits on the bar', async (
   await openTraining(page)
   const wind = page.getByRole('combobox', { name: 'Wind' })
 
-  await expect(wind.getByRole('option')).toHaveCount(7)
+  await expect(wind.getByRole('option')).toHaveCount(8)
   await wind.selectOption('tailwind')
   await expect(
     page.getByText('tailwind', { exact: true }).and(page.locator('strong')),

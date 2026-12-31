@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next'
-import type { WindSetting } from '@/content/wind.ts'
 import type { BestJump } from '@/ui/shared/bestJumps.ts'
 import { BestJumpsPanel } from '@/ui/features/training/BestJumpsPanel.tsx'
 import { CameraPanel } from '@/ui/features/settings/CameraPanel.tsx'
@@ -8,6 +7,7 @@ import {
   JumpSettings,
   type JumpAids,
 } from '@/ui/features/settings/JumpSettings.tsx'
+import type { TrainingWind } from '@/ui/features/settings/trainingWind.ts'
 import { JumpModeSwitch, type JumpMode } from './JumpModeSwitch.tsx'
 import { JumpTuningPanel } from '@/ui/features/settings/JumpTuningPanel.tsx'
 import type { Competition } from '@/competition/competition.ts'
@@ -18,20 +18,20 @@ import { BestFreeJumps } from '@/ui/features/competition/BestFreeJumps.tsx'
 type GateScreenProps = {
   mode: JumpMode
   jumps: BestJump[]
-  windId: WindSetting['id']
+  trainingWind: TrainingWind
   freeJumpHeadwind: number
   competition: Competition | null
   aids: JumpAids
   onModeChange: (mode: JumpMode) => void
   onCompetitionEnd: () => void
-  onWindChange: (windId: WindSetting['id']) => void
+  onWindChange: (wind: TrainingWind) => void
   onAidsChange: (aids: JumpAids) => void
 }
 
 export function GateScreen({
   mode,
   jumps,
-  windId,
+  trainingWind,
   freeJumpHeadwind,
   competition,
   aids,
@@ -50,7 +50,7 @@ export function GateScreen({
         <>
           <BestJumpsPanel jumps={jumps} />
           <JumpSettings
-            windId={windId}
+            wind={trainingWind}
             aids={aids}
             onWindChange={onWindChange}
             onAidsChange={onAidsChange}

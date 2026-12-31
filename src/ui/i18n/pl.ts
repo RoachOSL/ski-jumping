@@ -95,7 +95,11 @@ export const pl: typeof en = {
     you: 'ty',
   },
   windDay: 'Wiatr dnia',
-  paused: 'Pauza – kliknij, aby grać dalej',
+  pause: {
+    resume: 'Pauza – kliknij, aby grać dalej',
+    restart: 'Zrestartuj skok',
+    menu: 'Powrót do menu',
+  },
   hud: {
     speed: 'Prędkość',
     speedUnit: 'km/h',
@@ -114,6 +118,7 @@ export const pl: typeof en = {
     pushForward: 'Popchnij mysz do przodu',
     holdPosition: 'Dobra pozycja',
   },
+  competitionWind: 'Jak w konkursie',
   wind: {
     none: 'Bez wiatru',
     almostCalm: 'Prawie bez wiatru',
