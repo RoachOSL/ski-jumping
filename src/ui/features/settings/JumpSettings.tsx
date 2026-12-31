@@ -12,14 +12,14 @@ const AIDS = ['training', 'clickMark'] as const
 const TITLE_ID = 'training-title'
 
 type JumpSettingsProps = {
-  wind: TrainingWind
+  windId: TrainingWind
   aids: JumpAids
-  onWindChange: (wind: TrainingWind) => void
+  onWindChange: (windId: TrainingWind) => void
   onAidsChange: (aids: JumpAids) => void
 }
 
 export function JumpSettings({
-  wind,
+  windId,
   aids,
   onWindChange,
   onAidsChange,
@@ -38,7 +38,7 @@ export function JumpSettings({
         {t('windDay')}
         <select
           className="border border-muted-foreground bg-background px-2 py-1 text-foreground focus-visible:outline-3 focus-visible:outline-ring"
-          value={wind}
+          value={windId}
           onChange={(event) => {
             const chosen = TRAINING_WINDS.find(
               (id) => id === event.target.value,

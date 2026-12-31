@@ -65,13 +65,8 @@ export function GameView({ isCovered }: GameViewProps) {
         <GateScreen
           mode={mode}
           jumps={bestJumps.list}
-          trainingWind={modes.trainingWind}
-          freeJumpHeadwind={modes.freeJump.wind.headwind}
-          competition={modes.competition}
+          modes={modes}
           aids={aids}
-          onModeChange={modes.changeMode}
-          onCompetitionEnd={modes.leaveCompetition}
-          onWindChange={modes.changeWind}
           onAidsChange={setAids}
         />
       )}

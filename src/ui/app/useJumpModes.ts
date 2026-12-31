@@ -25,14 +25,17 @@ type JumpModesGame = {
   skipWatchedJump: () => void
 }
 
+type ChosenWind = { id: TrainingWind; drawn: WindSetting }
+
+const NO_WIND: ChosenWind = { id: CALM.id, drawn: CALM }
+
 export function useJumpModes(
   mode: JumpMode,
   setMode: (mode: JumpMode) => void,
   { startJump, watchJump, skipWatchedJump }: JumpModesGame,
   firstFreeJump: DrawnCompetition,
 ) {
-  const [trainingWind, setTrainingWind] = useState<TrainingWind>(CALM.id)
-  const [drawnTrainingWind, setDrawnTrainingWind] = useState(CALM)
+  const [trainingWind, setTrainingWind] = useState<ChosenWind>(NO_WIND)
   const [freeJump, setFreeJump] = useState(firstFreeJump)
   const [choices, setChoices] = useState(loadChoices)
   const [isChoosing, setIsChoosing] = useState(false)
@@ -59,7 +62,7 @@ export function useJumpModes(
     setMode(nextMode)
     switch (nextMode) {
       case 'training':
-        startJump(startIn(drawnTrainingWind), nextMode)
+        startJump(startIn(trainingWind.drawn), nextMode)
         break
       case 'free-jump': {
         const drawn = drawFreeJump()
@@ -78,27 +81,22 @@ export function useJumpModes(
     changeMode('free-jump')
   }
 
-  function changeWind(choice: TrainingWind) {
-    setTrainingWind(choice)
-    trainInNewWind(choice)
-  }
-
-  function trainInNewWind(choice: TrainingWind) {
-    const drawnWind = drawTrainingWind(choice, createRandom(randomSeed()))
-    setDrawnTrainingWind(drawnWind)
-    startJump(startIn(drawnWind), 'training')
+  function changeWind(id: TrainingWind) {
+    const drawn = drawTrainingWind(id, createRandom(randomSeed()))
+    setTrainingWind({ id, drawn })
+    startJump(startIn(drawn), mode)
   }
 
   function restartJump() {
-    const wind = mode === 'training' ? drawnTrainingWind : freeJump.wind
+    const wind = mode === 'training' ? trainingWind.drawn : freeJump.wind
     startJump(startIn(wind), mode)
   }
 
   function goOn(explanation: JumpExplanation | null) {
     switch (mode) {
       case 'training':
-        if (trainingWind === COMPETITION_WIND) {
-          trainInNewWind(trainingWind)
+        if (trainingWind.id === COMPETITION_WIND) {
+          changeWind(trainingWind.id)
         } else {
           restartJump()
         }

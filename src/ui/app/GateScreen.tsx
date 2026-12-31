@@ -7,37 +7,34 @@ import {
   JumpSettings,
   type JumpAids,
 } from '@/ui/features/settings/JumpSettings.tsx'
-import type { TrainingWind } from '@/ui/features/settings/trainingWind.ts'
 import { JumpModeSwitch, type JumpMode } from './JumpModeSwitch.tsx'
 import { JumpTuningPanel } from '@/ui/features/settings/JumpTuningPanel.tsx'
-import type { Competition } from '@/competition/competition.ts'
 import { EndCompetition } from '@/ui/features/competition/EndCompetition.tsx'
 import { CompetitionLeaders } from '@/ui/features/competition/CompetitionLeaders.tsx'
 import { BestFreeJumps } from '@/ui/features/competition/BestFreeJumps.tsx'
+import type { useJumpModes } from './useJumpModes.ts'
 
 type GateScreenProps = {
   mode: JumpMode
   jumps: BestJump[]
-  trainingWind: TrainingWind
-  freeJumpHeadwind: number
-  competition: Competition | null
+  modes: Pick<
+    ReturnType<typeof useJumpModes>,
+    | 'trainingWind'
+    | 'freeJump'
+    | 'competition'
+    | 'changeMode'
+    | 'leaveCompetition'
+    | 'changeWind'
+  >
   aids: JumpAids
-  onModeChange: (mode: JumpMode) => void
-  onCompetitionEnd: () => void
-  onWindChange: (wind: TrainingWind) => void
   onAidsChange: (aids: JumpAids) => void
 }
 
 export function GateScreen({
   mode,
   jumps,
-  trainingWind,
-  freeJumpHeadwind,
-  competition,
+  modes,
   aids,
-  onModeChange,
-  onCompetitionEnd,
-  onWindChange,
   onAidsChange,
 }: GateScreenProps) {
   const { t } = useTranslation()
@@ -45,25 +42,28 @@ export function GateScreen({
 
   return (
     <>
-      <JumpModeSwitch mode={mode} onChange={onModeChange} />
+      <JumpModeSwitch mode={mode} onChange={modes.changeMode} />
       {isTraining && (
         <>
           <BestJumpsPanel jumps={jumps} />
           <JumpSettings
-            wind={trainingWind}
+            windId={modes.trainingWind.id}
             aids={aids}
-            onWindChange={onWindChange}
+            onWindChange={modes.changeWind}
             onAidsChange={onAidsChange}
           />
         </>
       )}
       {mode === 'free-jump' && (
-        <BestFreeJumps jumps={jumps} averageHeadwind={freeJumpHeadwind} />
+        <BestFreeJumps
+          jumps={jumps}
+          averageHeadwind={modes.freeJump.wind.headwind}
+        />
       )}
-      {mode === 'competition' && competition && (
+      {mode === 'competition' && modes.competition && (
         <>
-          <CompetitionLeaders competition={competition} />
-          <EndCompetition onEnd={onCompetitionEnd} />
+          <CompetitionLeaders competition={modes.competition} />
+          <EndCompetition onEnd={modes.leaveCompetition} />
         </>
       )}
       <p
