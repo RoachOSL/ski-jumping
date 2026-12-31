@@ -67,6 +67,7 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 - **Own shaders are few and in one folder in `render`**, because they would have to be rewritten for WebGPU. Both renderers are compared at the end of stage 2.
 - **Camera distance, height, angle and smoothing are values in one settings file** and can be changed while the game runs. The user chooses the final ones by playing.
 - **A new player reaches the first jump without any settings**, and the jump screen has no control that can break the hill.
+- **Nothing in the jump happens for the player.** The skis open only as far as the player pulls the mouse; skis that open by themselves after the take-off were tried and rejected.
 - **Easy to play, hard to master.** After every change of the physics or the controls, the test players must still jump the lengths given in the plan; a player who knows only the basics flies about 90 m on the K 120 hill, never 120 m.
 - **The gauge of the best flight position is shown only in training jumps.** In a normal jump it would make the game too easy. The mark of the last take-off click is a separate option, also only in training. A free jump and a competition jump have no hints and no training help.
 - **All buttons share one look, that of "Next": blue with a white frame inside** (`src/ui/shared/Button.tsx`). The less important choice of a pair is the same button in white, and the hint at the bar uses the look too.
