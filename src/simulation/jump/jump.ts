@@ -17,7 +17,7 @@ import { CLEAN_TELEMARK, judgeTelemark } from './telemark.ts'
 import type { TrackSample } from './track.ts'
 import { createWindField, type WindVector } from '../wind/wind.ts'
 
-export const SIMULATION_VERSION = 17
+export const SIMULATION_VERSION = 18
 export const STEP = 1 / 240
 export const LONGEST_JUMP_TIME = 60
 
