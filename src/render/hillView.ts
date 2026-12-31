@@ -1,16 +1,12 @@
 import {
   BoxGeometry,
-  CanvasTexture,
   ConeGeometry,
   DoubleSide,
   Group,
   InstancedMesh,
   Matrix4,
   Mesh,
-  MeshBasicMaterial,
   MeshStandardMaterial,
-  PlaneGeometry,
-  SRGBColorSpace,
   Vector3,
   type BufferGeometry,
   type Material,
@@ -19,6 +15,9 @@ import { mix } from '../simulation/exactMath.ts'
 import type { Hill } from '../simulation/jump/hill.ts'
 import { createRandom } from '../simulation/random.ts'
 import type { WindVector } from '../simulation/wind/wind.ts'
+import { createCrossLine, createLandingMarks } from './landingMarks.ts'
+import { landingHalfWidth } from './landingWidth.ts'
+import { createLineMaterial } from './lineMaterial.ts'
 import { LEFT, RIGHT, SIDES, type Side } from './side.ts'
 import { createSurface, spread } from './surface.ts'
 import { createWindFlags, WIND_POLE_HEIGHT } from './windFlags.ts'
@@ -28,14 +27,12 @@ const PLATFORM_LENGTH = 9
 const TERRAIN = { halfWidth: 260, behindStart: 60, beyondEnd: 150 }
 const TERRAIN_UNDER_INRUN = { depth: 3.4, growth: 0.1, growsUntil: 40 }
 const TERRAIN_UNDER_LANDING = 0.4
-const LANDING_HALF_WIDTH = { atTable: 6, growth: 0.07, growsUntil: 130 }
 const INRUN_WALL = { below: 2, above: 0.45 }
 const GROOVE = { side: 0.17, halfWidth: 0.07, lift: 0.015 }
 const START_BAR = { above: 0.5, behind: 0.45 }
 const LINE_LIFT = 0.04
+const RECORD_LINE = { thickness: 0.5, lift: 0.06 }
 const CLICK_MARK = { height: 0.04, length: 0.5, lift: 0.08 }
-const MARKED_DISTANCES = { first: 60, last: 150, step: 10 }
-const BOARD = { besideSlope: 1.8, above: 1.1 }
 const WIND_FLAGS = {
   afterBar: 6,
   beforeEdge: 8,
@@ -54,9 +51,6 @@ const COLOURS = {
   groove: 0x9fb0c0,
   wall: 0x59636e,
   edge: 0xd7263d,
-  metreLine: 0x8fa3b5,
-  kLine: 0xd7263d,
-  hillSizeLine: 0x2b9348,
   yours: 0x1d6fd8,
   tree: 0x47565a,
 }
@@ -87,7 +81,7 @@ export function createHillView(hill: Hill): HillView {
   addTakeOffEdge()
   addStartBar()
   const clickMark = addClickMark()
-  addDistanceMarks()
+  addLandingMarks()
   addTrees()
   const windFlags = addWindFlags()
 
@@ -223,43 +217,17 @@ export function createHillView(hill: Hill): HillView {
     clickMark.updateMatrix()
   }
 
-  function addDistanceMarks() {
-    const { first, last, step } = MARKED_DISTANCES
-    for (let distance = first; distance <= last; distance += step) {
-      if (distance !== hill.kPoint) {
-        addLine(distance, 0.15, COLOURS.metreLine)
-      }
-      addBoards(distance)
-    }
-    addLine(hill.kPoint, 0.4, COLOURS.kLine)
-    addLine(hill.hillSize, 0.4, COLOURS.hillSizeLine)
+  function addLandingMarks() {
+    const marks = createLandingMarks(hill)
+    group.add(marks.group)
+    disposables.push(marks)
   }
 
-  function addLine(distance: number, thickness: number, color: number) {
-    const x = hill.xAtDistance(distance)
-    return addFlatSurface(
-      [x - thickness / 2, x + thickness / 2],
-      landingHalfWidth,
-      (position) => landing.heightAt(position) + LINE_LIFT,
-      createLineMaterial(color),
+  function addRecordLine(distance: number) {
+    return add(
+      createCrossLine(hill, distance, RECORD_LINE),
+      createLineMaterial(COLOURS.yours),
     )
-  }
-
-  function addBoards(distance: number) {
-    const texture = createNumberTexture(String(distance))
-    const material = new MeshBasicMaterial({ map: texture })
-    const geometry = new PlaneGeometry(2.4, 1.2)
-    disposables.push(texture, material, geometry)
-    const x = hill.xAtDistance(distance)
-    for (const direction of SIDES) {
-      const board = new Mesh(geometry, material)
-      board.position.set(
-        direction * (landingHalfWidth(x) + BOARD.besideSlope),
-        landing.heightAt(x) + BOARD.above,
-        -x,
-      )
-      group.add(board)
-    }
   }
 
   function addTrees() {
@@ -333,7 +301,7 @@ export function createHillView(hill: Hill): HillView {
         recordLine = null
       }
       if (distance !== null) {
-        recordLine = addLine(distance, 0.5, COLOURS.yours)
+        recordLine = addRecordLine(distance)
       }
     },
     showClickMark(x) {
@@ -349,34 +317,6 @@ export function createHillView(hill: Hill): HillView {
   }
 }
 
-function landingHalfWidth(x: number): number {
-  const { atTable, growth, growsUntil } = LANDING_HALF_WIDTH
-  return atTable + Math.min(x, growsUntil) * growth
-}
-
 function createSurfaceMaterial(color: number): MeshStandardMaterial {
   return new MeshStandardMaterial({ color, roughness: 0.95, side: DoubleSide })
-}
-
-function createLineMaterial(color: number): MeshBasicMaterial {
-  return new MeshBasicMaterial({ color, side: DoubleSide })
-}
-
-function createNumberTexture(text: string): CanvasTexture {
-  const canvas = document.createElement('canvas')
-  canvas.width = 256
-  canvas.height = 128
-  const context = canvas.getContext('2d')
-  if (context) {
-    context.fillStyle = '#26323d'
-    context.fillRect(0, 0, 256, 128)
-    context.fillStyle = '#ffffff'
-    context.font = 'bold 96px sans-serif'
-    context.textAlign = 'center'
-    context.textBaseline = 'middle'
-    context.fillText(text, 128, 68)
-  }
-  const texture = new CanvasTexture(canvas)
-  texture.colorSpace = SRGBColorSpace
-  return texture
 }

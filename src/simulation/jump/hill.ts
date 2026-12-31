@@ -18,6 +18,7 @@ export type Hill = {
   name: string
   kPoint: number
   hillSize: number
+  fallLineDistance: number
   tableAngle: number
   inrun: Track
   landing: Track
@@ -35,15 +36,17 @@ export function createHill(definition: HillDefinition): Hill {
   const landing = createTrack(landingPoints(definition))
   const kPointLength = landing.lengthAt(kPointPosition(definition).x)
   const position = { x: 0, y: 0, slope: 0, curvature: 0 }
+  const distanceAt = (x: number) => kPoint + landing.lengthAt(x) - kPointLength
   return {
     id: definition.id,
     name: definition.name,
     kPoint,
     hillSize: kPoint / HILL_SIZE_RATIO,
+    fallLineDistance: distanceAt(landing.endX - definition.outrunLength),
     tableAngle,
     inrun: createTrack(inrunPoints(definition, tableAngle)),
     landing,
-    distanceAt: (x) => kPoint + landing.lengthAt(x) - kPointLength,
+    distanceAt,
     xAtDistance: (distance) =>
       landing.sampleAtLength(distance - kPoint + kPointLength, position).x,
   }
