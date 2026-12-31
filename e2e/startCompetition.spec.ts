@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './gameTest.ts'
+import { expect, fixEveryDraw, test } from './gameTest.ts'
 import {
   chooseMode,
   leaveTheBar,
@@ -33,6 +33,19 @@ async function finishDuel(page: Page) {
   await leaveTheBar(page)
   await expect(resultOf(page)).toBeVisible({ timeout: 60_000 })
   await skipToRoundResults(page)
+}
+
+async function startTwoPeople(page: Page, rivalCount = '1') {
+  const window = startWindowOf(page)
+  await openStartWindow(page)
+  await window.getByRole('button', { name: 'Add a person' }).click()
+  const second = window.getByRole('group', { name: 'Jumper 2' })
+  await second.getByLabel('First name').fill('Ola')
+  await second.getByLabel('Last name').fill('Lis')
+  await second.getByLabel('Country').selectOption('Austria')
+  await window.getByLabel('Number of rivals').selectOption(rivalCount)
+  await window.getByLabel('Number of rounds').selectOption('1')
+  await window.getByRole('button', { name: 'Start' }).click()
 }
 
 test('a competition of one round against one rival has the chosen jumper', async ({
@@ -115,4 +128,93 @@ test('a blank name does not start the competition', async ({ page }) => {
   await startWindowOf(page).getByRole('button', { name: 'Start' }).click()
 
   await expect(startWindowOf(page)).toBeVisible()
+})
+
+test('two people take part in one competition', async ({ page }) => {
+  await startTwoPeople(page)
+
+  await expect(page.getByText('Hold for the table')).toBeVisible()
+  await page.keyboard.down('Tab')
+  const table = page.getByRole('region', { name: /present table/i })
+  await expect(table).toBeVisible()
+  const rows = table.locator('tbody').getByRole('row')
+  await expect(rows).toHaveCount(3)
+  await expect(rows.filter({ hasText: 'Ola Lis' })).toHaveCount(1)
+  await page.keyboard.up('Tab')
+})
+
+test('the gate says whose turn it is', async ({ page }) => {
+  await fixEveryDraw(page, 0.35)
+  await startTwoPeople(page, '0')
+  const kamil = page.getByRole('region', { name: 'Kamil Wierch' })
+  const ola = page.getByRole('region', { name: 'Ola Lis' })
+  await expect(kamil).toBeVisible()
+
+  await leaveTheBar(page)
+  await expect(resultOf(page)).toBeVisible({ timeout: 60_000 })
+  await page.keyboard.press('Enter')
+
+  await expect(ola).toBeVisible()
+  await expect(ola).toContainText('To lead: about')
+  await expect(kamil).toBeHidden()
+})
+
+test('at most four people can be added', async ({ page }) => {
+  const window = startWindowOf(page)
+  await openStartWindow(page)
+  const add = window.getByRole('button', { name: 'Add a person' })
+  await add.click()
+  await add.click()
+  await add.click()
+
+  await expect(window.getByRole('group')).toHaveCount(4)
+  await expect(add).toBeHidden()
+})
+
+test('removing a person keeps the others', async ({ page }) => {
+  const window = startWindowOf(page)
+  await openStartWindow(page)
+  const add = window.getByRole('button', { name: 'Add a person' })
+  await add.click()
+  await add.click()
+  await window
+    .getByRole('group', { name: 'Jumper 2' })
+    .getByLabel('First name')
+    .fill('Ola')
+  await window
+    .getByRole('group', { name: 'Jumper 3' })
+    .getByLabel('First name')
+    .fill('Ewa')
+
+  await window.getByRole('button', { name: 'Remove jumper 2' }).click()
+
+  await expect(window.getByRole('group')).toHaveCount(2)
+  await expect(
+    window.getByRole('group', { name: 'Jumper 2' }).getByLabel('First name'),
+  ).toHaveValue('Ewa')
+})
+
+test('the people are remembered after a reload', async ({ page }) => {
+  await startTwoPeople(page)
+  await expect(startWindowOf(page)).toBeHidden()
+
+  await openStartWindow(page)
+
+  await expect(
+    startWindowOf(page)
+      .getByRole('group', { name: 'Jumper 2' })
+      .getByLabel('First name'),
+  ).toHaveValue('Ola')
+})
+
+test('a person without a name does not start the competition', async ({
+  page,
+}) => {
+  const window = startWindowOf(page)
+  await openStartWindow(page)
+  await window.getByRole('button', { name: 'Add a person' }).click()
+
+  await window.getByRole('button', { name: 'Start' }).click()
+
+  await expect(window).toBeVisible()
 })

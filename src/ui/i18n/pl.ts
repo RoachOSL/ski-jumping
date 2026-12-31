@@ -63,6 +63,9 @@ export const pl: typeof en = {
     nameNeeded: 'Wpisz tekst w tym polu',
     cancel: 'Anuluj',
     confirm: 'Zacznij',
+    jumper: 'Skoczek {{number}}',
+    addJumper: 'Dodaj osobę',
+    removeJumper: 'Usuń skoczka {{number}}',
   },
   endCompetition: {
     open: 'Zakończ konkurs',
@@ -76,6 +79,7 @@ export const pl: typeof en = {
     times: '×{{speed}}',
     skipJump: 'Pomiń ten skok',
     skipToPlayer: 'Przejdź do mojego skoku',
+    skipToAnyPlayer: 'Przejdź do skoku gracza',
     skipToResults: 'Przejdź do wyników',
     placeSoFar: 'Teraz {{place}}. miejsce',
     toLead: 'Do prowadzenia około {{length}}',
