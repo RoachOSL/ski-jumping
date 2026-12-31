@@ -99,7 +99,6 @@ export const pl: typeof en = {
   pause: {
     resume: 'Pauza – kliknij, aby grać dalej',
     restart: 'Zrestartuj skok',
-    menu: 'Powrót do menu',
   },
   hud: {
     speed: 'Prędkość',

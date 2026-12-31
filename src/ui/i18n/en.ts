@@ -97,7 +97,6 @@ export const en = {
   pause: {
     resume: 'Paused – click to go on',
     restart: 'Restart the jump',
-    menu: 'Back to the menu',
   },
   hud: {
     speed: 'Speed',

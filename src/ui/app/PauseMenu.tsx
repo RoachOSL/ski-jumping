@@ -33,7 +33,7 @@ export function PauseMenu({
             {t('pause.restart')}
           </Button>
           <Button variant="secondary" className="h-14" onClick={onMenu}>
-            {t('pause.menu')}
+            {t('backToMenu')}
           </Button>
         </div>
       )}
