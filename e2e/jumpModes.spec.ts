@@ -23,7 +23,6 @@ const STRONG_MEDIUM_WIND = 0.15
 const WEAK_MEDIUM_WIND = 0.55
 const STRONG_FREE_JUMP_WIND = 0.2
 const WEAK_FREE_JUMP_WIND = 0.22
-const WEAK_GUST = 0.85
 const STRONG_SPEED = /^(1\.[5-9]|2\.\d) m\/s$/
 const WEAK_SPEED = /^(0\.[1-9]|1\.0) m\/s$/
 
@@ -121,18 +120,6 @@ test('the drawn wind stays after a free jump', async ({ page }) => {
   await chooseMode(page, 'Free jump')
   await expect(windSpeedOf(page)).toHaveText(WEAK_SPEED)
   await chooseMode(page, 'Training')
-
-  await expect(windSpeedOf(page)).toHaveText(STRONG_SPEED)
-})
-
-test('the drawn wind stays when the jump starts again', async ({ page }) => {
-  await openTraining(page)
-  await chooseStrongMediumWind(page)
-  await leaveTheBar(page)
-
-  await page.keyboard.press('r')
-  await expect(page.getByText('Click to leave the bar')).toBeVisible()
-  await clearWindSpeed(page)
 
   await expect(windSpeedOf(page)).toHaveText(STRONG_SPEED)
 })
@@ -260,9 +247,7 @@ test('training in the wind of a competition draws a new day after a jump', async
   await expect(windSpeedOf(page)).toHaveText(WEAK_SPEED)
 })
 
-test('a restarted training jump keeps the drawn wind of a competition', async ({
-  page,
-}) => {
+test('a restarted training jump draws a new wind', async ({ page }) => {
   await trainInStrongWindOfCompetition(page)
   await page.waitForFunction(() => document.pointerLockElement !== null)
 
@@ -270,7 +255,23 @@ test('a restarted training jump keeps the drawn wind of a competition', async ({
 
   await expect(page.getByText('Click to leave the bar')).toBeVisible()
   await clearWindSpeed(page)
-  await expect(windSpeedOf(page)).toHaveText(STRONG_SPEED)
+  await expect(windSpeedOf(page)).toHaveText(WEAK_SPEED)
+})
+
+test('a restarted free jump draws a new wind', async ({ page }) => {
+  await openTraining(page)
+  await drawNextWindFrom(page, STRONG_FREE_JUMP_WIND)
+  await chooseMode(page, 'Free jump')
+  await drawNextWindFrom(page, WEAK_FREE_JUMP_WIND)
+  await leaveTheBar(page)
+  await page.waitForFunction(() => document.pointerLockElement !== null)
+  await page.evaluate(() => document.exitPointerLock())
+
+  await page.getByRole('button', { name: 'Restart the jump' }).click()
+
+  await expect(page.getByText('Click to leave the bar')).toBeVisible()
+  await clearWindSpeed(page)
+  await expect(windSpeedOf(page)).toHaveText(WEAK_SPEED)
 })
 
 for (const mode of ['Free jump', 'Training'] as const) {
@@ -290,32 +291,6 @@ for (const mode of ['Free jump', 'Training'] as const) {
     await expect(page.getByText('Click to leave the bar')).toBeVisible()
   })
 }
-
-async function trainInStrongGust(page: Page) {
-  await openTraining(page)
-  await page.evaluate(
-    ({ day, strongGust }) => {
-      const draws = [day]
-      Math.random = () => draws.shift() ?? strongGust
-    },
-    { day: 0.2, strongGust: 0.8 },
-  )
-  await page.getByRole('combobox', { name: 'Wind' }).selectOption('changing')
-  await expect(windSpeedOf(page)).toHaveText(STRONG_SPEED)
-  await drawNextWindFrom(page, WEAK_GUST)
-  await leaveTheBar(page)
-}
-
-test('a restarted jump has the same gusts', async ({ page }) => {
-  await trainInStrongGust(page)
-  await page.waitForFunction(() => document.pointerLockElement !== null)
-
-  await page.keyboard.press('r')
-
-  await expect(page.getByText('Click to leave the bar')).toBeVisible()
-  await clearWindSpeed(page)
-  await expect(windSpeedOf(page)).toHaveText(STRONG_SPEED, { timeout: 1500 })
-})
 
 test('the key R starts a training jump again', async ({ page }) => {
   await openTraining(page)

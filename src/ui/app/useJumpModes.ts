@@ -15,7 +15,6 @@ import {
   type TrainingWind,
 } from '@/ui/features/settings/trainingWind.ts'
 import type { JumpMode } from './JumpModeSwitch.tsx'
-import { drawStart } from './jumpStart.ts'
 import { randomSeed } from './randomSeed.ts'
 import { loadChoices, saveChoices } from './savedGame.ts'
 import { useCompetition } from './useCompetition.ts'
@@ -63,12 +62,12 @@ export function useJumpModes(
     setMode(nextMode)
     switch (nextMode) {
       case 'training':
-        startJump(drawStart(trainingWind.drawn), nextMode)
+        startJump(startIn(trainingWind.drawn), nextMode)
         break
       case 'free-jump': {
         const drawn = drawFreeJump()
         setFreeJump(drawn)
-        startJump(drawStart(drawn.wind), nextMode)
+        startJump(startIn(drawn.wind), nextMode)
         break
       }
       case 'competition':
@@ -85,12 +84,20 @@ export function useJumpModes(
   function changeWind(id: TrainingWind) {
     const drawn = drawTrainingWind(id, createRandom(randomSeed()))
     setTrainingWind({ id, drawn })
-    startJump(drawStart(drawn), mode)
+    startJump(startIn(drawn), mode)
+  }
+
+  function restartJump() {
+    if (mode === 'training') {
+      changeWind(trainingWind.id)
+    } else {
+      changeMode(mode)
+    }
   }
 
   function startNextJump() {
     const wind = mode === 'training' ? trainingWind.drawn : freeJump.wind
-    startJump(drawStart(wind), mode)
+    startJump(startIn(wind), mode)
   }
 
   function goOn(explanation: JumpExplanation | null) {
@@ -132,10 +139,15 @@ export function useJumpModes(
     changeMode,
     leaveCompetition,
     changeWind,
+    restartJump,
     goOn,
   }
 }
 
 export function drawFreeJump() {
   return drawCompetition(createRandom(randomSeed()))
+}
+
+function startIn(wind: WindSetting): JumpStart {
+  return { wind, seed: randomSeed() }
 }
