@@ -15,7 +15,7 @@ import {
 } from '../simulation/jump/computerPlayer.ts'
 import { measureJump } from '../simulation/jump/explainJump.ts'
 import { createHill } from '../simulation/jump/hill.ts'
-import type { JumpSetup } from '../simulation/jump/jump.ts'
+import type { Command, JumpSetup } from '../simulation/jump/jump.ts'
 import { createRandom, drawSeed, type Random } from '../simulation/random.ts'
 import { placeAmong, sumPoints } from '../simulation/scoring/scoring.ts'
 import { drawCompetition } from './drawCompetition.ts'
@@ -38,6 +38,8 @@ export type CompetitionJump = {
 }
 
 export type PlayedJump = ScoredJump & { windStart: number }
+
+export type RecordedRivalJump = { setup: JumpSetup; commands: Command[] }
 
 export type Competition = {
   wind: WindSetting
@@ -142,7 +144,7 @@ export function playRivals(
   return current
 }
 
-function isRival(athlete: Athlete): athlete is Rival {
+export function isRival(athlete: Athlete): athlete is Rival {
   return 'level' in athlete
 }
 
@@ -151,9 +153,57 @@ export function playComputerJump(
   skill: PlayerSkill,
   tuning: Tuning,
 ): PlayedJump {
-  const setup = { hill, tuning, ...start }
-  const { commands } = playJump(setup, skill)
+  const { setup, commands } = recordComputerJump(start, skill, tuning)
   return { ...measureJump(setup, commands), seed: start.seed }
+}
+
+function recordComputerJump(
+  start: JumpStart,
+  skill: PlayerSkill,
+  tuning: Tuning,
+): RecordedRivalJump {
+  const setup = { hill, tuning, ...start }
+  return { setup, commands: playJump(setup, skill).commands }
+}
+
+export function recordRivalJump(
+  competition: Competition,
+  tuning: Tuning,
+): RecordedRivalJump | null {
+  const next = findNextJump(competition)
+  return next && isRival(next.athlete)
+    ? recordComputerJump(next.start, skillOfLevel(next.athlete.level), tuning)
+    : null
+}
+
+export function isRivalFollowedByRival(competition: Competition): boolean {
+  const { jumps, firstRoundOrder } = competition
+  const round = findNextJump(competition)?.round
+  if (round === undefined) {
+    return false
+  }
+  const position = jumps.length % firstRoundOrder.length
+  const [current, following] = startOrder(competition, round).slice(position)
+  return [current, following].every(
+    (athlete) => athlete !== undefined && isRival(athlete),
+  )
+}
+
+export function isRoundFinished({
+  jumps,
+  firstRoundOrder,
+}: Competition): boolean {
+  return jumps.length > 0 && jumps.length % firstRoundOrder.length === 0
+}
+
+export function isPlayerStillToJump(competition: Competition): boolean {
+  const round = findNextJump(competition)?.round
+  return (
+    round !== undefined &&
+    !competition.jumps.some(
+      (jump) => jump.round === round && jump.athlete.name === PLAYER.name,
+    )
+  )
 }
 
 export function pointsOfPlayer({ jumps }: Competition): number {
@@ -169,12 +219,13 @@ export function pointsToLead(competition: Competition): number {
   return sumPoints([leader?.points ?? 0, -pointsOfPlayer(competition)])
 }
 
-export function placeOfPlayer(competition: Competition): number {
+export function placeOfLastJump(competition: Competition): number {
+  const name = competition.jumps.at(-1)?.athlete.name
   const own = rankAthletes(competition).find(
-    ({ athlete }) => athlete.name === PLAYER.name,
+    ({ athlete }) => athlete.name === name,
   )
   if (!own) {
-    throw new Error('The player has not jumped in this round')
+    throw new Error('Nobody has jumped yet')
   }
   return own.place
 }

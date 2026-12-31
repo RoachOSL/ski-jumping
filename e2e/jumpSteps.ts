@@ -13,6 +13,29 @@ export async function openTraining(page: Page) {
   await chooseMode(page, 'Training')
 }
 
+export async function skipToOwnJump(page: Page) {
+  const skip = page.getByRole('button', { name: 'Skip to my jump' })
+  const hint = page.getByText('Click to leave the bar')
+  await expect(skip.or(hint)).toBeVisible()
+  if (await skip.isVisible()) {
+    await skip.click()
+  }
+  await expect(hint).toBeVisible()
+}
+
+export async function skipToRoundResults(page: Page) {
+  const skip = page.getByRole('button', { name: 'Skip to the results' })
+  const results = page.getByRole('region', {
+    name: /^(Results after round 1|Final results)$/,
+  })
+  await page.keyboard.press('Enter')
+  await expect(skip.or(results)).toBeVisible()
+  if (await skip.isVisible()) {
+    await skip.click()
+  }
+  await expect(results).toBeVisible()
+}
+
 export async function leaveTheBar(page: Page) {
   await page.locator('canvas').click()
   await expect(page.getByRole('img', { name: 'Balance' })).toBeVisible({

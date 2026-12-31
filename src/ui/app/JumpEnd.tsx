@@ -1,7 +1,7 @@
-import type { CountryCode } from '@/content/competition.ts'
+import { PLAYER, type CountryCode } from '@/content/competition.ts'
 import {
   addJump,
-  placeOfPlayer,
+  placeOfLastJump,
   type Competition,
 } from '@/competition/competition.ts'
 import { scoreJump } from '@/competition/scoreJump.ts'
@@ -46,19 +46,27 @@ export function JumpEnd({
   const shared = { result: explanation.result, score, isRecord, onNext }
   if (mode === 'free-jump') {
     return (
-      <CompetitionResult {...shared} judges={freeJumpJudges} place={null} />
+      <CompetitionResult
+        {...shared}
+        athlete={PLAYER}
+        judges={freeJumpJudges}
+        place={null}
+      />
     )
   }
   if (!competition) {
     return null
   }
-  return isRoundOver ? (
-    <RoundResult competition={competition} onNext={onNext} />
-  ) : (
+  if (isRoundOver) {
+    return <RoundResult competition={competition} onNext={onNext} />
+  }
+  const jumped = addJump(competition, explanation)
+  return (
     <CompetitionResult
       {...shared}
+      athlete={jumped.jumps.at(-1)?.athlete ?? PLAYER}
       judges={competition.judges}
-      place={placeOfPlayer(addJump(competition, explanation))}
+      place={placeOfLastJump(jumped)}
     />
   )
 }

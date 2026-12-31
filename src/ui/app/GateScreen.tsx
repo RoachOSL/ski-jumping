@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { WindSetting } from '@/content/wind.ts'
 import type { BestJump } from '@/ui/shared/bestJumps.ts'
-import { Button } from '@/ui/shared/Button.tsx'
 import { BestJumpsPanel } from '@/ui/features/training/BestJumpsPanel.tsx'
 import { CameraPanel } from '@/ui/features/settings/CameraPanel.tsx'
 import {
@@ -11,6 +10,7 @@ import {
 import { JumpModeSwitch, type JumpMode } from './JumpModeSwitch.tsx'
 import { JumpTuningPanel } from '@/ui/features/settings/JumpTuningPanel.tsx'
 import type { Competition } from '@/competition/competition.ts'
+import { EndCompetition } from '@/ui/features/competition/EndCompetition.tsx'
 import { CompetitionLeaders } from '@/ui/features/competition/CompetitionLeaders.tsx'
 import { BestFreeJumps } from '@/ui/features/competition/BestFreeJumps.tsx'
 
@@ -62,12 +62,7 @@ export function GateScreen({
       {mode === 'competition' && competition && (
         <>
           <CompetitionLeaders competition={competition} />
-          <Button
-            className="absolute right-6 bottom-6 h-12"
-            onClick={onCompetitionEnd}
-          >
-            {t('standings.endCompetition')}
-          </Button>
+          <EndCompetition onEnd={onCompetitionEnd} />
         </>
       )}
       <p className="pointer-events-none absolute bottom-6 left-1/2 m-0 grid h-19 -translate-x-1/2 place-items-center bg-primary px-10 text-2xl font-extrabold whitespace-nowrap text-primary-foreground">

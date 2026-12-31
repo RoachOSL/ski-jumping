@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CALM, type WindSetting } from '@/content/wind.ts'
-import type { JumpStart } from '@/competition/competition.ts'
+import type { JumpStart, RecordedRivalJump } from '@/competition/competition.ts'
 import {
   drawCompetition,
   type DrawnCompetition,
@@ -12,16 +12,25 @@ import type { JumpMode } from './JumpModeSwitch.tsx'
 import { randomSeed } from './randomSeed.ts'
 import { useCompetition } from './useCompetition.ts'
 
+type JumpModesGame = {
+  startJump: (start: JumpStart, mode: JumpMode) => void
+  watchJump: (recorded: RecordedRivalJump, mode: JumpMode) => void
+  skipWatchedJump: () => void
+}
+
 export function useJumpModes(
   mode: JumpMode,
   setMode: (mode: JumpMode) => void,
-  startJump: (start: JumpStart, mode: JumpMode) => void,
+  { startJump, watchJump, skipWatchedJump }: JumpModesGame,
   firstFreeJump: DrawnCompetition,
 ) {
   const [trainingWind, setTrainingWind] = useState(CALM)
   const [freeJump, setFreeJump] = useState(firstFreeJump)
-  const { competition, isRoundOver, prepareJump, finishRound, endCompetition } =
-    useCompetition()
+  const { enterCompetition, endCompetition, ...running } = useCompetition({
+    startJump: (start) => startJump(start, 'competition'),
+    watchJump: (recorded) => watchJump(recorded, 'competition'),
+    skipWatchedJump,
+  })
 
   function changeMode(nextMode: JumpMode) {
     setMode(nextMode)
@@ -36,7 +45,7 @@ export function useJumpModes(
         break
       }
       case 'competition':
-        startJump(prepareJump(), nextMode)
+        enterCompetition()
         break
     }
   }
@@ -61,11 +70,7 @@ export function useJumpModes(
         startJump(startIn(freeJump.wind), mode)
         break
       case 'competition':
-        if (explanation && !isRoundOver) {
-          finishRound(explanation)
-        } else {
-          startJump(prepareJump(), mode)
-        }
+        running.goOn(explanation)
         break
     }
   }
@@ -73,8 +78,12 @@ export function useJumpModes(
   return {
     trainingWind,
     freeJump,
-    competition,
-    isRoundOver,
+    competition: running.competition,
+    isRoundOver: running.isRoundOver,
+    watchedRival: running.watchedRival,
+    goesOnByItself: running.goesOnByItself,
+    isPlayerStillToJump: running.isPlayerStillToJump,
+    skipRivals: running.skipRivals,
     changeMode,
     leaveCompetition,
     changeWind,

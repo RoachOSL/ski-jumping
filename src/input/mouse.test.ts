@@ -78,7 +78,7 @@ test.each([15, 30, 60, 144])(
     press(502)
     for (let frame = 0; frame <= framesPerSecond; frame++) {
       const now = (frame * 1000) / framesPerSecond
-      clock.passTime(now)
+      clock.passTime(now, 1)
       clock.runSteps(now, (stepEnd) =>
         presses.push(mouse.readCommand(stepEnd).press),
       )

@@ -19,9 +19,13 @@ function simulatePointerLock() {
 }
 
 export async function drawTheSameWindEveryTime(page: Page) {
-  await page.addInitScript(() => {
-    Math.random = () => 0.001
-  })
+  await fixEveryDraw(page, 0.001)
+}
+
+export async function fixEveryDraw(page: Page, draw: number) {
+  await page.addInitScript((value) => {
+    Math.random = () => value
+  }, draw)
 }
 
 export const test = base.extend({

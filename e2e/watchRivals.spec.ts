@@ -1,0 +1,117 @@
+import type { Page } from '@playwright/test'
+import { expect, fixEveryDraw, test } from './gameTest.ts'
+import {
+  chooseMode,
+  leaveTheBar,
+  resultOf,
+  skipToOwnJump,
+} from './jumpSteps.ts'
+
+const ONE_RIVAL_BEFORE_PLAYER = 0.85
+const TWO_RIVALS_BEFORE_PLAYER = 0.35
+const LONGER_THAN_RESULT_VIEW_MILLISECONDS = 6000
+const SHORTEST_OWN_JUMP_MILLISECONDS = 6000
+
+async function startCompetition(page: Page, draw: number) {
+  await fixEveryDraw(page, draw)
+  await page.goto('/')
+  await chooseMode(page, 'Competition')
+}
+
+async function skipJump(page: Page) {
+  await page.getByRole('button', { name: 'Skip this jump' }).click()
+}
+
+async function chooseHighestSpeed(page: Page) {
+  await page.getByRole('button', { name: '×4' }).click()
+}
+
+test('a skipped jump has the same result as a watched one', async ({
+  page,
+}) => {
+  await startCompetition(page, ONE_RIVAL_BEFORE_PLAYER)
+  await skipJump(page)
+  const skippedResult = await resultOf(page).innerText()
+
+  await page.reload()
+  await chooseMode(page, 'Competition')
+  await chooseHighestSpeed(page)
+  await expect(resultOf(page)).toBeVisible({ timeout: 60_000 })
+
+  expect(await resultOf(page).innerText()).toBe(skippedResult)
+})
+
+test('the next rival jumps after the result of the previous one', async ({
+  page,
+}) => {
+  await startCompetition(page, TWO_RIVALS_BEFORE_PLAYER)
+  const rival = page.getByRole('heading', { level: 2 }).first()
+  const firstRival = await rival.innerText()
+  await skipJump(page)
+  await expect(resultOf(page)).toBeVisible()
+
+  await page.keyboard.press('Enter')
+
+  await expect(
+    page.getByRole('button', { name: 'Skip this jump' }),
+  ).toBeVisible()
+  await expect(rival).not.toHaveText(firstRival)
+})
+
+test('the next rival starts without a key when the window has focus', async ({
+  page,
+}) => {
+  await startCompetition(page, TWO_RIVALS_BEFORE_PLAYER)
+  const rival = page.getByRole('heading', { level: 2 }).first()
+  const firstRival = await rival.innerText()
+  await skipJump(page)
+  await expect(resultOf(page)).toBeVisible()
+
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+  await page.waitForTimeout(LONGER_THAN_RESULT_VIEW_MILLISECONDS)
+  await expect(resultOf(page)).toBeVisible()
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+
+  await expect(resultOf(page)).toBeHidden({ timeout: 15_000 })
+  await expect(rival).not.toHaveText(firstRival)
+})
+
+test('the skipped rivals are in the table', async ({ page }) => {
+  await startCompetition(page, TWO_RIVALS_BEFORE_PLAYER)
+
+  await skipToOwnJump(page)
+
+  await expect(
+    page
+      .getByRole('region', { name: 'Round 1: the best so far' })
+      .getByRole('img'),
+  ).toHaveCount(2)
+})
+
+test('the speed of watching does not change the own jump', async ({ page }) => {
+  await startCompetition(page, ONE_RIVAL_BEFORE_PLAYER)
+  await chooseHighestSpeed(page)
+  await skipToOwnJump(page)
+
+  const start = Date.now()
+  await leaveTheBar(page)
+  await expect(resultOf(page)).toBeVisible({ timeout: 60_000 })
+
+  expect(Date.now() - start).toBeGreaterThan(SHORTEST_OWN_JUMP_MILLISECONDS)
+})
+
+test('a jump of a rival waits when the window loses focus right at its start', async ({
+  page,
+}) => {
+  await fixEveryDraw(page, ONE_RIVAL_BEFORE_PLAYER)
+  await page.goto('/')
+
+  await page
+    .getByRole('button', { name: 'Competition', exact: true })
+    .evaluate((button: HTMLElement) => {
+      button.click()
+      window.dispatchEvent(new Event('blur'))
+    })
+
+  await expect(page.getByRole('button', { name: 'Paused' })).toBeVisible()
+})

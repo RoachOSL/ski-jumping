@@ -1,11 +1,12 @@
 import { Trans, useTranslation } from 'react-i18next'
-import { PLAYER } from '@/content/competition.ts'
+import type { Athlete } from '@/content/competition.ts'
 import type { JumpResult } from '@/simulation/jump/jump.ts'
 import type { JumpScore } from '@/competition/scoreJump.ts'
 import { Country } from './Country.tsx'
 import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
 
 type CompetitionBarProps = {
+  athlete: Athlete
   result: Pick<JumpResult, 'distance' | 'landingStyle'>
   score: JumpScore
   place: number | null
@@ -13,6 +14,7 @@ type CompetitionBarProps = {
 }
 
 export function CompetitionBar({
+  athlete,
   result,
   score,
   place,
@@ -30,7 +32,7 @@ export function CompetitionBar({
           {isRecord && <Tag text={t('result.record')} />}
         </div>
       )}
-      <JumperRow result={result} place={place} />
+      <JumperRow athlete={athlete} result={result} place={place} />
       <PointsRow score={score} />
     </div>
   )
@@ -45,12 +47,10 @@ function Tag({ text }: { text: string }) {
 }
 
 function JumperRow({
+  athlete,
   result,
   place,
-}: {
-  result: CompetitionBarProps['result']
-  place: number | null
-}) {
+}: Pick<CompetitionBarProps, 'athlete' | 'result' | 'place'>) {
   const { t, i18n } = useTranslation()
   const format = createOneDecimalFormat(i18n.language)
   const columns =
@@ -69,10 +69,10 @@ function JumperRow({
         </div>
       )}
       <div className="flex min-w-0 items-center bg-result-name px-7.5 text-[2.625rem]/tight font-extrabold">
-        <span className="truncate">{PLAYER.name}</span>
+        <span className="truncate">{athlete.name}</span>
       </div>
       <div className="flex items-center justify-center bg-result-country text-[1.625rem] font-bold">
-        <Country code={PLAYER.country} size="large" />
+        <Country code={athlete.country} size="large" />
       </div>
       <div className="flex items-center justify-center bg-result-length text-[4rem]/none font-extrabold italic tabular-nums whitespace-nowrap">
         <span>

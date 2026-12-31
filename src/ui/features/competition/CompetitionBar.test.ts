@@ -2,6 +2,7 @@ import { createElement } from 'react'
 import { expect, test } from 'vitest'
 import type { JumpResult } from '@/simulation/jump/jump.ts'
 import type { JumpScore } from '@/competition/scoreJump.ts'
+import { PLAYER, RIVALS } from '@/content/competition.ts'
 import { CompetitionBar } from './CompetitionBar.tsx'
 import { renderInLanguage } from '@/test/renderInLanguage.ts'
 
@@ -30,6 +31,7 @@ test.each([
     const bar = await renderInLanguage(
       language,
       createElement(CompetitionBar, {
+        athlete: PLAYER,
         result: RESULT,
         score: SCORE,
         place: 1,
@@ -53,6 +55,7 @@ test.each([
     const bar = await renderInLanguage(
       language,
       createElement(CompetitionBar, {
+        athlete: PLAYER,
         result: RESULT,
         score: { ...SCORE, windPoints },
         place: 1,
@@ -64,10 +67,26 @@ test.each([
   },
 )
 
+test.each(RIVALS.slice(0, 1))('names the rival $name', async (rival) => {
+  const bar = await renderInLanguage(
+    'en',
+    createElement(CompetitionBar, {
+      athlete: rival,
+      result: RESULT,
+      score: SCORE,
+      place: 1,
+      isRecord: false,
+    }),
+  )
+
+  expect(bar).toContain(rival.name)
+})
+
 test('a jump without rivals shows no place', async () => {
   const bar = await renderInLanguage(
     'en',
     createElement(CompetitionBar, {
+      athlete: PLAYER,
       result: RESULT,
       score: SCORE,
       place: null,
@@ -105,6 +124,7 @@ test.each([
     const bar = await renderInLanguage(
       'en',
       createElement(CompetitionBar, {
+        athlete: PLAYER,
         result: { ...RESULT, landingStyle },
         score: SCORE,
         place: 1,

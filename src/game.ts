@@ -11,11 +11,17 @@ import {
   explainJump,
   type JumpExplanation,
 } from './simulation/jump/explainJump.ts'
-import type { JumpStart } from './competition/competition.ts'
+import type { JumpStart, RecordedRivalJump } from './competition/competition.ts'
 import { createHill } from './simulation/jump/hill.ts'
 import { mix } from './simulation/exactMath.ts'
-import { isRiding, type JumpState, type Phase } from './simulation/jump/jump.ts'
 import {
+  isRiding,
+  type Command,
+  type JumpState,
+  type Phase,
+} from './simulation/jump/jump.ts'
+import {
+  createCommandReader,
   createRecordedJump,
   type RecordedJump,
 } from './simulation/jump/recordedJump.ts'
@@ -36,6 +42,9 @@ export type JumpParameters = Readonly<{
 
 export type Game = {
   startJump: (start: JumpStart) => void
+  watchJump: (recorded: RecordedRivalJump) => void
+  setWatchSpeed: (speed: number) => void
+  skipWatchedJump: () => void
   pause: () => void
   showRecord: (distance: number | null) => void
   showClickMark: (x: number | null) => void
@@ -65,24 +74,38 @@ export function createGame(
   let phase: Phase = 'gate'
   let isPaused = false
   let countsForRecord = true
+  let readWatchedCommand: (() => Command) | null = null
+  let watchSpeed = 1
   const before = createFrame()
   const drawn = createFrame()
 
   function startJump(start: JumpStart) {
-    jump = createRecordedJump({ hill, tuning: TUNING, ...start })
+    readWatchedCommand = null
+    countsForRecord = true
+    begin(createRecordedJump({ hill, tuning: TUNING, ...start }))
+  }
+
+  function watchJump({ setup, commands }: RecordedRivalJump) {
+    readWatchedCommand = createCommandReader(commands)
+    countsForRecord = false
+    begin(createRecordedJump(setup))
+  }
+
+  function begin(started: RecordedJump) {
+    jump = started
     mouse.resetSteering()
     phase = jump.state.phase
     mouse.release()
     clock.restart()
     isPaused = false
-    countsForRecord = true
     copyFrame(before, jump.state)
     scene.startJump()
     events.onPhase(phase)
   }
 
   function pause() {
-    if (!isPaused && isRiding(phase)) {
+    const isWatchingStart = readWatchedCommand !== null && phase === 'gate'
+    if (!isPaused && (isWatchingStart || isRiding(phase))) {
       isPaused = true
       mouse.release()
       events.onPause()
@@ -93,8 +116,10 @@ export function createGame(
     if (!jump) {
       return
     }
-    const command = mouse.readCommand(stepEnd)
-    if (readParameters && phase === 'gate' && command.press) {
+    const command = readWatchedCommand?.() ?? mouse.readCommand(stepEnd)
+    const isPlayerLeaving =
+      !readWatchedCommand && phase === 'gate' && command.press
+    if (readParameters && isPlayerLeaving) {
       jump = prepareJump(jump, readParameters())
     }
     copyFrame(before, jump.state)
@@ -125,7 +150,7 @@ export function createGame(
   function handlePhaseChange(current: RecordedJump) {
     phase = current.state.phase
     events.onPhase(phase)
-    if (phase === 'inrun') {
+    if (phase === 'inrun' && !readWatchedCommand) {
       mouse.capture()
     }
     if (phase === 'flight') {
@@ -140,8 +165,14 @@ export function createGame(
     }
   }
 
+  function skipWatchedJump() {
+    while (readWatchedCommand && jump && !jump.state.result) {
+      advanceJump(0)
+    }
+  }
+
   function drawFrame(time: number) {
-    const elapsed = clock.passTime(time)
+    const elapsed = clock.passTime(time, readWatchedCommand ? watchSpeed : 1)
     if (!jump) {
       return
     }
@@ -173,12 +204,19 @@ export function createGame(
 
   return {
     startJump,
+    watchJump,
+    setWatchSpeed(speed) {
+      watchSpeed = speed
+    },
+    skipWatchedJump,
     pause,
     showRecord: scene.showRecord,
     showClickMark: scene.showClickMark,
     resume() {
       isPaused = false
-      mouse.capture()
+      if (!readWatchedCommand) {
+        mouse.capture()
+      }
     },
     dispose() {
       listeners.abort()
