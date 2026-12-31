@@ -1,6 +1,6 @@
 import { JUDGE_COUNT } from '../content/competition.ts'
 import { LARGE_HILL } from '../content/hill.ts'
-import { JUDGING, LARGE_HILL_SCORING } from '../content/scoring.ts'
+import { JUDGING } from '../content/scoring.ts'
 import type { JumpResult } from '../simulation/jump/jump.ts'
 import { giveMarks, type JudgedJump } from '../simulation/scoring/judging.ts'
 import {
@@ -15,6 +15,9 @@ import {
   averageHeadwind,
   type WindSample,
 } from '../simulation/wind/averageWind.ts'
+import { scoringRulesFor } from './hillScoring.ts'
+
+export const LARGE_HILL_SCORING = scoringRulesFor(LARGE_HILL.kPoint)
 
 export type ScoredJump = JudgedJump & {
   result: Pick<JumpResult, 'distance' | 'landingStyle'>

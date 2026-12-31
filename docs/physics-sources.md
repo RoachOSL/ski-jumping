@@ -8,6 +8,7 @@ The numbers are in `src/content/tuning.ts`, `src/content/hill.ts` and `src/conte
 2. [Luhtanen, wind tunnel and simulation for K 90](https://ojs.ub.uni-konstanz.de/cpa/article/view/2940/2787): measured flight positions and air forces.
 3. [Funato and Sakurai, 2026](https://doi.org/10.3389/fspor.2026.1784281): a review of the research on ski jumping.
 4. [FIS guidelines for judges, 2024](https://assets.fis-ski.com/f/252177/x/727b866905/judgingguidelines-2024-09-26.pdf): how the marks are given.
+5. [FIS competition rules, Book III Ski Jumping, October 2026](https://assets.fis-ski.com/f/252177/x/c67426c343/icr-ski-jumping-2024_e_clean.pdf): the points for the distance and the markings on the slope.
 
 ## Flight and inrun
 
@@ -31,7 +32,7 @@ The numbers are in `src/content/tuning.ts`, `src/content/hill.ts` and `src/conte
 
 ## Points and judges' marks
 
-`kPointPoints` (60), `pointsPerMetre` (1.8) and `countedMarks` (3) are official rules for large hills, described in `how-ski-jumping-works.md`, "Scoring". No link to their source is recorded yet. `metresPerWindSpeed` (4.1 m from the front, 4.5 m from behind) is measured in our own simulation, because the wind has to be worth what it gives in this game. `windMeasurements`, the seven places and their weights, follow the real wind compensation; no link to their source is recorded yet either.
+`DISTANCE_SCORING` holds `kPointPoints` and `pointsPerMetre` for every size of hill, from articles 433.2 and 454.4.4 of the rules (5); our K 120 hill gets 60 and 1.8. `countedMarks` (3) is an official rule as well, but no link to its source is recorded yet. All of them are described in `how-ski-jumping-works.md`, "Scoring". `metresPerWindSpeed` (4.1 m from the front, 4.5 m from behind) is measured in our own simulation, because the wind has to be worth what it gives in this game. `windMeasurements`, the seven places and their weights, follow the real wind compensation; no link to their source is recorded yet either.
 
 | Value                             | In the game | In the source                                                |
 | --------------------------------- | ----------- | ------------------------------------------------------------ |

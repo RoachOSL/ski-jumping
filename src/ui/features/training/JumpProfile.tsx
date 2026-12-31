@@ -42,6 +42,11 @@ const POST_CLASSES = {
 type PostKind = keyof typeof POST_CLASSES
 
 const POST_STROKE_WIDTHS = { plain: 2, kPoint: 5, hillSize: 5 }
+const POST_LINE_DASHES = {
+  plain: undefined,
+  kPoint: undefined,
+  hillSize: '6 6',
+}
 
 const LEGEND_LINES = {
   yours:
@@ -148,6 +153,7 @@ function Post({ distance, kind, positionOf, caption }: PostProps) {
       <line
         className={postClass}
         strokeWidth={POST_STROKE_WIDTHS[kind]}
+        strokeDasharray={POST_LINE_DASHES[kind]}
         x1={slope.x}
         x2={slope.x}
         y1={slope.y}
