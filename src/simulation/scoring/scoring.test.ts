@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { LARGE_HILL } from '../../content/hill.ts'
-import { LARGE_HILL_SCORING } from '../../content/scoring.ts'
+import { COMMON_SCORING } from '../../content/scoring.ts'
 import {
   distancePoints,
   judgeMarks,
@@ -12,6 +12,11 @@ import {
 } from './scoring.ts'
 
 const K_POINT = LARGE_HILL.kPoint
+const LARGE_HILL_SCORING = {
+  ...COMMON_SCORING,
+  kPointPoints: 60,
+  pointsPerMetre: 1.8,
+}
 
 test.each([
   { name: 'at the K point', distance: 120, points: 60 },

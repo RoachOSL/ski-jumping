@@ -1,5 +1,6 @@
+import { LARGE_HILL_SCORING } from '@/competition/scoreJump.ts'
 import { LARGE_HILL } from '@/content/hill.ts'
-import { GOOD_MARK, LARGE_HILL_SCORING } from '@/content/scoring.ts'
+import { GOOD_MARK } from '@/content/scoring.ts'
 import { lengthToLead, windPoints } from '@/simulation/scoring/scoring.ts'
 
 export function goodLengthToLead(

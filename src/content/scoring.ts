@@ -8,9 +8,90 @@ export type ScoringRules = {
   windMeasurements: WindMeasurement[]
 }
 
-export const LARGE_HILL_SCORING: ScoringRules = {
-  kPointPoints: 60,
-  pointsPerMetre: 1.8,
+export type DistanceScoring = Pick<
+  ScoringRules,
+  'kPointPoints' | 'pointsPerMetre'
+> & { fromKPoint: number; belowKPoint: number }
+
+export const DISTANCE_SCORING: DistanceScoring[] = [
+  {
+    fromKPoint: 20,
+    belowKPoint: 25,
+    kPointPoints: 60,
+    pointsPerMetre: 4.8,
+  },
+  {
+    fromKPoint: 25,
+    belowKPoint: 30,
+    kPointPoints: 60,
+    pointsPerMetre: 4.4,
+  },
+  {
+    fromKPoint: 30,
+    belowKPoint: 35,
+    kPointPoints: 60,
+    pointsPerMetre: 4,
+  },
+  {
+    fromKPoint: 35,
+    belowKPoint: 40,
+    kPointPoints: 60,
+    pointsPerMetre: 3.6,
+  },
+  {
+    fromKPoint: 40,
+    belowKPoint: 50,
+    kPointPoints: 60,
+    pointsPerMetre: 3.2,
+  },
+  {
+    fromKPoint: 50,
+    belowKPoint: 60,
+    kPointPoints: 60,
+    pointsPerMetre: 2.8,
+  },
+  {
+    fromKPoint: 60,
+    belowKPoint: 70,
+    kPointPoints: 60,
+    pointsPerMetre: 2.4,
+  },
+  {
+    fromKPoint: 70,
+    belowKPoint: 80,
+    kPointPoints: 60,
+    pointsPerMetre: 2.2,
+  },
+  {
+    fromKPoint: 80,
+    belowKPoint: 100,
+    kPointPoints: 60,
+    pointsPerMetre: 2,
+  },
+  {
+    fromKPoint: 100,
+    belowKPoint: 135,
+    kPointPoints: 60,
+    pointsPerMetre: 1.8,
+  },
+  {
+    fromKPoint: 135,
+    belowKPoint: 165,
+    kPointPoints: 60,
+    pointsPerMetre: 1.6,
+  },
+  {
+    fromKPoint: 180,
+    belowKPoint: Infinity,
+    kPointPoints: 120,
+    pointsPerMetre: 1.2,
+  },
+]
+
+export const COMMON_SCORING: Omit<
+  ScoringRules,
+  'kPointPoints' | 'pointsPerMetre'
+> = {
   countedMarks: 3,
   metresPerWindSpeed: { headwind: 4.1, tailwind: 4.5 },
   windMeasurements: [

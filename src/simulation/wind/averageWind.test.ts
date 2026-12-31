@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest'
-import { LARGE_HILL_SCORING } from '../../content/scoring.ts'
+import { COMMON_SCORING } from '../../content/scoring.ts'
 import { averageHeadwind, type WindSample } from './averageWind.ts'
 
 const K_POINT = 100
 
 function average(samples: WindSample[]): number {
-  return averageHeadwind(samples, K_POINT, LARGE_HILL_SCORING.windMeasurements)
+  return averageHeadwind(samples, K_POINT, COMMON_SCORING.windMeasurements)
 }
 
 function samplesUpTo(
