@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
 import type { BestJumps } from '@/ui/shared/utils/bestJumps.ts'
-import { BestJumpsPanel } from '@/ui/features/training/BestJumpsPanel.tsx'
 import { CameraPanel } from '@/ui/features/settings/CameraPanel.tsx'
 import { HintPanel } from '@/ui/shared/components/HintPanel.tsx'
 import { MouseClick } from '@/ui/shared/components/MouseClick.tsx'
@@ -8,16 +7,16 @@ import {
   JumpSettings,
   type JumpAids,
 } from '@/ui/features/settings/JumpSettings.tsx'
-import { NUMBER_OUTSIDE_COMPETITION, type JumpMode } from '../modes/jumpMode.ts'
+import type { JumpMode } from '../modes/jumpMode.ts'
 import { JumpModeSwitch } from '../modes/JumpModeSwitch.tsx'
 import { JumpTuningPanel } from '@/ui/features/settings/JumpTuningPanel.tsx'
+import { ChangeJumperButton } from '@/ui/features/competition/setup/ChangeJumperButton.tsx'
 import { EndCompetition } from '@/ui/features/competition/EndCompetition.tsx'
 import { CompetitionLeaders } from '@/ui/features/competition/leaders/CompetitionLeaders.tsx'
-import { BestFreeJumps } from '@/ui/features/competition/leaders/BestFreeJumps.tsx'
+import { BestOwnJumps } from '@/ui/features/competition/leaders/BestOwnJumps.tsx'
 import { JumperBar } from '@/ui/features/competition/jump/JumperBar.tsx'
 import {
   findLengthToLead,
-  findLengthToBeLongest,
   findLengthToTopTheList,
 } from '@/ui/features/competition/leaders/leaders.ts'
 import {
@@ -37,6 +36,8 @@ type GateScreenProps = {
     | 'trainingWind'
     | 'freeJump'
     | 'player'
+    | 'ownJumper'
+    | 'startNaming'
     | 'competition'
     | 'changeMode'
     | 'leaveCompetition'
@@ -56,39 +57,44 @@ export function GateScreen({
 }: GateScreenProps) {
   const { t } = useTranslation()
   const isTraining = mode === 'training'
+  const wind = isTraining ? modes.trainingWind.drawn : modes.freeJump.wind
 
   return (
     <>
       <JumpModeSwitch mode={mode} onChange={modes.changeMode} />
       {isTraining && (
+        <JumpSettings
+          windId={modes.trainingWind.id}
+          aids={aids}
+          onWindChange={modes.changeWind}
+          onAidsChange={onAidsChange}
+        />
+      )}
+      {mode !== 'competition' && (
         <>
-          <BestJumpsPanel jumps={jumps.list} />
-          <JumpSettings
-            windId={modes.trainingWind.id}
-            aids={aids}
-            onWindChange={modes.changeWind}
-            onAidsChange={onAidsChange}
+          <BestOwnJumps
+            jumps={jumps.list}
+            lastPlace={jumps.lastPlace}
+            athlete={modes.player}
+          />
+          <JumperBar
+            athlete={modes.player}
+            number={modes.ownJumper.number}
+            place={jumps.lastPlace}
+            lengthToLead={findLengthToTopTheList(jumps.list, wind.headwind)}
+          />
+          <ChangeJumperButton
+            athlete={modes.player}
+            onClick={modes.startNaming}
           />
         </>
-      )}
-      {mode === 'free-jump' && <BestFreeJumps jumps={jumps.list} />}
-      {mode !== 'competition' && (
-        <JumperBar
-          athlete={modes.player}
-          number={NUMBER_OUTSIDE_COMPETITION}
-          place={jumps.lastPlace}
-          lengthToLead={
-            isTraining
-              ? findLengthToBeLongest(jumps.longest)
-              : findLengthToTopTheList(jumps.list, modes.freeJump.wind.headwind)
-          }
-        />
       )}
       {mode === 'competition' && modes.competition && (
         <>
           <CompetitionLeaders competition={modes.competition} />
           <OwnTurn competition={modes.competition} />
           <EndCompetition
+            variant="corner"
             isCovered={isCovered}
             onEnd={modes.leaveCompetition}
           />

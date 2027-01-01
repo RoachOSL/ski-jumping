@@ -2,11 +2,7 @@ import { pointsToLead, type Competition } from '@/competition/competition.ts'
 import { LARGE_HILL_SCORING } from '@/competition/scoreJump.ts'
 import { LARGE_HILL } from '@/content/hill.ts'
 import { GOOD_MARK } from '@/content/scoring.ts'
-import {
-  HALF_METRE,
-  lengthToLead,
-  windPoints,
-} from '@/simulation/scoring/scoring.ts'
+import { lengthToLead, windPoints } from '@/simulation/scoring/scoring.ts'
 import type { BestJump } from '@/ui/shared/utils/bestJumps.ts'
 
 export function goodLengthToLead(
@@ -37,8 +33,4 @@ export function findLengthToLead(competition: Competition): number | null {
   return points === null
     ? null
     : goodLengthToLead(points, competition.wind.headwind)
-}
-
-export function findLengthToBeLongest(longest: number | null): number | null {
-  return longest === null ? null : longest + HALF_METRE
 }

@@ -26,7 +26,7 @@ export function useGame(
   const [isPaused, setIsPaused] = useState(false)
   const [hasLostGraphics, setHasLostGraphics] = useState(false)
   const { explanation, clickMarkX, bestJumps, showResult, clearResult } =
-    useJumpResult(mode, firstWind.id, showsClickMark)
+    useJumpResult(mode, showsClickMark)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -54,7 +54,7 @@ export function useGame(
   const watching = useWatching(gameRef, prepareScreen)
 
   function startJump(start: JumpStart, mode: JumpMode, player?: Athlete) {
-    prepareScreen({ windId: start.wind.id, mode, player })
+    prepareScreen({ mode, player })
     gameRef.current?.startJump(start)
   }
 
@@ -81,17 +81,10 @@ export function useGame(
   }
 }
 
-function useJumpResult(
-  mode: JumpMode,
-  firstWindId: WindSetting['id'],
-  showsClickMark: boolean,
-) {
+function useJumpResult(mode: JumpMode, showsClickMark: boolean) {
   const [explanation, setExplanation] = useState<JumpExplanation | null>(null)
   const [clickX, setClickX] = useState<number | null>(null)
-  const { bestJumps, setCurrentJump, addResult } = useBestJumps(
-    mode,
-    firstWindId,
-  )
+  const { bestJumps, setCurrentJump, addResult } = useBestJumps(mode)
 
   const showResult = useCallback(
     (result: JumpExplanation, countsForRecord: boolean) => {

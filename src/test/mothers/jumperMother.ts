@@ -1,8 +1,13 @@
 import type { CompetitionChoices } from '../../competition/competitionChoices.ts'
+import type { OwnJumper } from '../../competition/ownJumper.ts'
 import { PLAYER, type Jumper, type Rival } from '../../content/competition.ts'
 
 export function aJumper(changes: Partial<Jumper> = {}): Jumper {
   return { firstName: 'Anna', lastName: 'Nowak', country: 'NOR', ...changes }
+}
+
+export function anOwnJumper(changes: Partial<OwnJumper> = {}): OwnJumper {
+  return { ...aJumper(), number: 7, ...changes }
 }
 
 export function anotherJumper(): Jumper {

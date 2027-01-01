@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { CountryCode } from '@/content/competition.ts'
 import { CompetitionBar, type CompetitionBarProps } from './CompetitionBar.tsx'
 import { JudgesMarks } from './JudgesMarks.tsx'
-import { NextButton } from '../NextButton.tsx'
+import { NextButton } from '@/ui/shared/components/NextButton.tsx'
 
 type CompetitionResultProps = CompetitionBarProps & {
   judges: CountryCode[]

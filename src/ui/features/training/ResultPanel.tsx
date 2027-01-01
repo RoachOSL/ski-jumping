@@ -1,12 +1,10 @@
-import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { JumpExplanation } from '@/simulation/jump/explainJump.ts'
 import type { LandingVerdict } from '@/simulation/jump/jump.ts'
-import { Button } from '@/ui/shared/components/Button.tsx'
+import { NextButton } from '@/ui/shared/components/NextButton.tsx'
 import { JumpProfile } from './JumpProfile.tsx'
 import { MetreTiles } from './MetreTiles.tsx'
 import { createOneDecimalFormat } from '@/ui/shared/utils/oneDecimalFormat.ts'
-import { Panel } from '@/ui/shared/components/Panel.tsx'
 import { TakeOffStrip } from './TakeOffStrip.tsx'
 import { chooseFlightTip } from './flightTip.ts'
 
@@ -24,8 +22,8 @@ export function ResultPanel({
   onAgain,
 }: ResultPanelProps) {
   return (
-    <Panel
-      className="absolute inset-0 grid grid-cols-[26.875rem_1fr]"
+    <section
+      className="absolute inset-0 grid grid-cols-[26.875rem_1fr] bg-value"
       aria-labelledby="result-title"
     >
       <ResultSide
@@ -42,7 +40,7 @@ export function ResultPanel({
         />
         <MetreTiles explanation={explanation} />
       </div>
-    </Panel>
+    </section>
   )
 }
 
@@ -53,16 +51,11 @@ function ResultSide({
   onAgain,
 }: ResultPanelProps) {
   const { t, i18n } = useTranslation()
-  const againRef = useRef<HTMLButtonElement>(null)
   const { result, takeOffClick } = explanation
   const distanceFormat = createOneDecimalFormat(i18n.language)
 
-  useEffect(() => {
-    againRef.current?.focus()
-  }, [])
-
   return (
-    <div className="flex min-h-0 flex-col gap-5 overflow-auto px-7.5 py-8">
+    <div className="flex min-h-0 flex-col overflow-auto border-r border-outline px-7.5 pt-7 pb-7.5">
       <h2 id="result-title" className="sr-only">
         {t('result.title')}
       </h2>
@@ -71,35 +64,70 @@ function ResultSide({
           metres: distanceFormat.format(result.distance),
         })}
       </p>
-      <p className="m-0 text-2xl font-bold">
-        {t(`result.landing.${result.landingStyle}`)}
-      </p>
-      {result.landingFault && (
-        <p className="m-0 text-lg">
-          {t(`result.landingFault.${result.landingFault}`)}
-        </p>
-      )}
-      {isSaferOnTwoFeet(result) && (
-        <p className="m-0 text-lg">{t('result.twoFeetAdvice')}</p>
-      )}
-      {isRecord && (
-        <p className="m-0 w-fit bg-primary px-4 py-1.5 text-lg font-bold text-primary-foreground">
-          {t('result.record')}
-        </p>
-      )}
-      {showsClickMark && takeOffClick && <TakeOffStrip x={takeOffClick.x} />}
+      <div className="mt-3.5 flex h-10 shrink-0">
+        {isRecord && (
+          <span className="outlined flex h-10 w-fit items-center bg-title px-3.5 text-xl font-bold">
+            {t('result.record')}
+          </span>
+        )}
+      </div>
+      <LandingVerdictText verdict={result} />
+      <TakeOffSection
+        showsClickMark={showsClickMark}
+        x={takeOffClick?.x ?? null}
+      />
       <FlightTip explanation={explanation} />
-      <div className="mt-auto">
-        <Button
-          ref={againRef}
-          type="button"
-          className="h-16 w-full text-xl"
+      <div className="mt-auto pt-5">
+        <NextButton
+          className="flex h-16 w-full items-center justify-center gap-4 text-[1.625rem]"
           onClick={onAgain}
         >
           {t('result.again')}
-        </Button>
+        </NextButton>
       </div>
     </div>
+  )
+}
+
+function LandingVerdictText({ verdict }: { verdict: LandingVerdict }) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <h3 className="m-0 mt-5.5 text-[1.75rem]/tight font-extrabold">
+        {t(`result.landing.${verdict.landingStyle}`)}
+      </h3>
+      <div className="mt-1.5 min-h-[4.875rem] text-xl/[1.625rem] font-semibold">
+        {verdict.landingFault && (
+          <p className="m-0">
+            {t(`result.landingFault.${verdict.landingFault}`)}
+          </p>
+        )}
+        {isSaferOnTwoFeet(verdict) && (
+          <p className="m-0">{t('result.twoFeetAdvice')}</p>
+        )}
+      </div>
+    </>
+  )
+}
+
+function TakeOffSection({
+  showsClickMark,
+  x,
+}: {
+  showsClickMark: boolean
+  x: number | null
+}) {
+  const { t } = useTranslation()
+  if (!showsClickMark) {
+    return null
+  }
+  return (
+    <>
+      <h3 className="m-0 mt-5.5 text-[1.375rem]/tight font-bold">
+        {t('result.part.takeOff')}
+      </h3>
+      <TakeOffStrip x={x} />
+    </>
   )
 }
 
@@ -121,5 +149,5 @@ function FlightTip({ explanation }: Pick<ResultPanelProps, 'explanation'>) {
       : t(`result.tip.${tip.mistake}`, {
           moment: t(`result.tip.moment.${tip.moment}`),
         })
-  return <p className="m-0 text-lg">{text}</p>
+  return <p className="m-0 mt-5 text-xl/[1.625rem] font-semibold">{text}</p>
 }

@@ -3,6 +3,7 @@ import {
   COMPETITION_SETUP,
   COUNTRIES,
   DEFAULT_JUMPER,
+  LARGEST_COMPETITION,
   RIVALS,
   type Jumper,
 } from '../content/competition.ts'
@@ -15,8 +16,6 @@ export const MOST_JUMPERS = 4
 
 const MOST_ROUNDS = 4
 
-export const RIVAL_COUNTS = [0, ...numbersUpTo(RIVALS.length)]
-
 export const ROUND_COUNTS = numbersUpTo(MOST_ROUNDS)
 
 const nameSchema = z.string().trim().min(1).max(LONGEST_NAME)
@@ -27,17 +26,23 @@ function countSchema(allowed: readonly number[]) {
   return z.number().refine((value) => allowed.includes(value))
 }
 
-const jumperSchema = z.object({
+export const jumperSchema = z.object({
   firstName: nameSchema,
   lastName: nameSchema,
   country: countrySchema,
 })
 
-export const competitionChoicesSchema = z.object({
-  jumpers: z.array(jumperSchema).min(1).max(MOST_JUMPERS),
-  rivalCount: countSchema(RIVAL_COUNTS),
-  roundCount: countSchema(ROUND_COUNTS),
-})
+export const competitionChoicesSchema = z
+  .object({
+    jumpers: z.array(jumperSchema).min(1).max(MOST_JUMPERS),
+    rivalCount: z.number(),
+    roundCount: countSchema(ROUND_COUNTS),
+  })
+  .refine(
+    ({ jumpers, rivalCount }) =>
+      rivalCountsFor(jumpers.length).includes(rivalCount),
+    { path: ['rivalCount'] },
+  )
 
 export type CompetitionChoices = z.infer<typeof competitionChoicesSchema>
 
@@ -51,13 +56,27 @@ function numbersUpTo(largest: number): number[] {
   return Array.from({ length: largest }, (_, index) => index + 1)
 }
 
+export function mostRivalsFor(jumperCount: number): number {
+  return Math.min(RIVALS.length, LARGEST_COMPETITION - jumperCount)
+}
+
+export function rivalCountsFor(jumperCount: number): number[] {
+  return [0, ...numbersUpTo(mostRivalsFor(jumperCount))]
+}
+
 export function readChoices(
   fields: Partial<Record<keyof CompetitionChoices, unknown>>,
 ): CompetitionChoices {
-  const { jumpers, rivalCount, roundCount } = DEFAULT_CHOICES
+  const { rivalCount, roundCount } = DEFAULT_CHOICES
+  const jumpers = readJumpers(fields.jumpers, DEFAULT_CHOICES.jumpers)
+  const mostRivals = mostRivalsFor(jumpers.length)
   return {
-    jumpers: readJumpers(fields.jumpers, jumpers),
-    rivalCount: readCount(fields.rivalCount, RIVAL_COUNTS, rivalCount),
+    jumpers,
+    rivalCount: readCount(
+      fields.rivalCount,
+      rivalCountsFor(jumpers.length),
+      Math.min(rivalCount, mostRivals),
+    ),
     roundCount: readCount(fields.roundCount, ROUND_COUNTS, roundCount),
   }
 }
@@ -69,7 +88,7 @@ function readJumpers(value: unknown, defaultJumpers: Jumper[]): Jumper[] {
   return value.slice(0, MOST_JUMPERS).map((jumper) => readJumper(jumper))
 }
 
-function readJumper(value: unknown): Jumper {
+export function readJumper(value: unknown): Jumper {
   const fields = fieldsOf(value)
   return {
     firstName: readName(fields.firstName, DEFAULT_JUMPER.firstName),

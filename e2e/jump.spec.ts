@@ -3,6 +3,8 @@ import { drawTheSameWindEveryTime, expect, test } from './gameTest.ts'
 import {
   chooseMode,
   openTraining,
+  pauseOf,
+  resumeButtonOf,
   startHintOf,
   takeOffHintOf,
 } from './jumpSteps.ts'
@@ -162,9 +164,9 @@ test('a landed jump explains the flight in English and Polish', async ({
   await polishResult.getByRole('button', { name: 'Jeszcze raz' }).click()
   const bestJump = page
     .getByRole('region', { name: 'Ranking' })
-    .getByRole('listitem')
+    .getByRole('row')
+    .filter({ hasText: distance })
   await expect(bestJump).toHaveCount(1)
-  await expect(bestJump).toContainText(distance)
 })
 
 test('the jump waits after the mouse is released with Escape', async ({
@@ -178,12 +180,12 @@ test('the jump waits after the mouse is released with Escape', async ({
   await expect(speed).not.toHaveText('0 km/h')
 
   await page.evaluate(() => document.exitPointerLock())
-  await expect(page.getByRole('button', { name: 'Paused' })).toBeVisible()
+  await expect(pauseOf(page)).toBeVisible()
   const speedWhenPaused = await speed.innerText()
   await page.waitForTimeout(500)
   await expect(speed).toHaveText(speedWhenPaused)
 
-  await page.getByRole('button', { name: 'Paused' }).click()
+  await resumeButtonOf(page).click()
   await expect(speed).not.toHaveText(speedWhenPaused)
 })
 
@@ -191,17 +193,17 @@ test('the jump stays paused when the browser refuses the mouse', async ({
   page,
 }) => {
   const speed = page.getByRole('definition').first()
-  const paused = page.getByRole('button', { name: 'Paused' })
+  const paused = pauseOf(page)
   await page.goto('/')
   await page.locator('canvas').click()
   await expect(speed).not.toHaveText('0 km/h')
   await refuseNextPointerLock(page)
 
-  await paused.click()
+  await resumeButtonOf(page).click()
   await page.waitForTimeout(300)
   await expect(paused).toBeVisible()
 
-  await paused.click()
+  await resumeButtonOf(page).click()
   await page.waitForTimeout(300)
   await expect(paused).toBeHidden()
 })
@@ -253,13 +255,14 @@ test('the game keeps its state while the window is too small', async ({
   await page.setViewportSize({ width: 1280, height: 720 })
 
   await expect(notice).toBeHidden()
-  await expect(page.getByRole('button', { name: 'Paused' })).toBeVisible()
+  await expect(pauseOf(page)).toBeVisible()
   await expect(speed).not.toHaveText('0 km/h')
 })
 
 test('the game opens when the browser blocks the storage', async ({ page }) => {
   await blockStorage(page)
   await page.goto('/')
+  await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'przełącz na polski' }).click()
 
   await expect(page.getByText('Kliknij, aby ruszyć z belki')).toBeVisible()

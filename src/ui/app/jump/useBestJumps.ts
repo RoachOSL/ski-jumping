@@ -1,19 +1,16 @@
 import { useCallback, useState } from 'react'
 import { scoreJump } from '@/competition/scoreJump.ts'
 import type { Athlete } from '@/content/competition.ts'
-import type { WindSetting } from '@/content/wind.ts'
 import type { JumpExplanation } from '@/simulation/jump/explainJump.ts'
 import {
   addJump,
   NO_JUMPS,
   type BestJumps,
   type FinishedJump,
-  type RankedBy,
 } from '@/ui/shared/utils/bestJumps.ts'
 import type { JumpMode } from '../modes/jumpMode.ts'
 
 export type CurrentJump = {
-  windId: WindSetting['id']
   mode: JumpMode
   player?: Athlete
 }
@@ -23,15 +20,9 @@ export type JumpLists = {
   byKey: Record<string, BestJumps>
 }
 
-const RANKED_BY: Record<JumpMode, RankedBy> = {
-  'free-jump': 'points',
-  competition: 'points',
-  training: 'distance',
-}
-
-export function useBestJumps(mode: JumpMode, firstWindId: WindSetting['id']) {
+export function useBestJumps(mode: JumpMode) {
   const [lists, setLists] = useState<JumpLists>({
-    current: { windId: firstWindId, mode },
+    current: { mode },
     byKey: {},
   })
 
@@ -59,16 +50,11 @@ export function currentListOf({ current, byKey }: JumpLists): BestJumps {
 
 export function addToCurrentList(
   lists: JumpLists,
-  jump: Omit<FinishedJump, 'wind'>,
+  jump: FinishedJump,
   counts: boolean,
 ): JumpLists {
   const { current, byKey } = lists
-  const next = addJump(
-    currentListOf(lists),
-    { ...jump, wind: current.windId },
-    counts,
-    RANKED_BY[current.mode],
-  )
+  const next = addJump(currentListOf(lists), jump, counts)
   return { current, byKey: { ...byKey, [listKeyOf(current)]: next } }
 }
 

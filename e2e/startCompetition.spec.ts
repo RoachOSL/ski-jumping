@@ -5,12 +5,15 @@ import {
   chooseMode,
   finishRound,
   jumpToResult,
+  resultsOf,
+  rowsOf,
   startWindowOf,
+  tableOnKeyOf,
 } from './jumpSteps.ts'
 
 const PROMISE_TURNS_BEFORE_NEXT_TASK = 100
 
-const RIVALS_BEFORE_PEOPLE = 0.35
+const RIVALS_BEFORE_PEOPLE = 0.9
 
 async function openStartWindow(page: Page) {
   await page.goto('/')
@@ -41,8 +44,8 @@ async function startDuel(page: Page) {
   await window.getByLabel('First name').fill('Anna')
   await window.getByLabel('Last name').fill('Nowak')
   await window.getByLabel('Country').selectOption('Norway')
-  await window.getByLabel('Number of rivals').selectOption('1')
-  await window.getByLabel('Number of rounds').selectOption('1')
+  await window.getByLabel('Rivals').selectOption('1')
+  await window.getByLabel('Rounds').selectOption('1')
   await window.getByLabel('Last name').press('Enter')
 }
 
@@ -65,12 +68,12 @@ async function openWindowAndAddPeople(page: Page, count: number) {
 
 async function startTwoPeople(page: Page, rivalCount = '1') {
   const window = await openWindowAndAddPeople(page, 1)
-  const second = window.getByRole('group', { name: 'Jumper 2' })
+  const second = window.getByRole('group', { name: 'Ski jumper 2' })
   await second.getByLabel('First name').fill('Ola')
   await second.getByLabel('Last name').fill('Lis')
   await second.getByLabel('Country').selectOption('Austria')
-  await window.getByLabel('Number of rivals').selectOption(rivalCount)
-  await window.getByLabel('Number of rounds').selectOption('1')
+  await window.getByLabel('Rivals').selectOption(rivalCount)
+  await window.getByLabel('Rounds').selectOption('1')
   await window.getByRole('button', { name: 'Start' }).click()
 }
 
@@ -79,10 +82,7 @@ test('a competition of one round against one rival has the chosen jumper', async
 }) => {
   await finishDuel(page)
 
-  const rows = page
-    .getByRole('region', { name: 'Final results' })
-    .locator('tbody')
-    .getByRole('row')
+  const rows = rowsOf(resultsOf(page))
   await expect(rows).toHaveCount(2)
   await expect(rows.filter({ hasText: 'Anna Nowak' })).toContainText('NOR')
 })
@@ -136,7 +136,7 @@ test('the question about the end closes when the window is too small', async ({
 }) => {
   await startTwoPeople(page, '0')
   await page.getByRole('button', { name: 'End competition' }).click()
-  const question = page.getByRole('dialog', { name: 'End this competition?' })
+  const question = page.getByRole('dialog', { name: 'End competition?' })
   await expect(question).toBeVisible()
 
   await page.setViewportSize({ width: 1000, height: 700 })
@@ -162,7 +162,7 @@ test('the choices are remembered after a reload', async ({ page }) => {
   const window = startWindowOf(page)
   await expect(window.getByLabel('Last name')).toHaveValue('Nowak')
   await expect(window.getByLabel('Country')).toHaveValue('NOR')
-  await expect(window.getByLabel('Number of rivals')).toHaveValue('1')
+  await expect(window.getByLabel('Rivals')).toHaveValue('1')
 })
 
 test('closing the window stays in the free jump', async ({ page }) => {
@@ -207,9 +207,9 @@ test('two people take part in one competition', async ({ page }) => {
 
   await expect(page.getByText('Hold for the table')).toBeVisible()
   await page.keyboard.down('Tab')
-  const table = page.getByRole('region', { name: /present table/i })
+  const table = tableOnKeyOf(page)
   await expect(table).toBeVisible()
-  const rows = table.locator('tbody').getByRole('row')
+  const rows = rowsOf(table)
   await expect(rows).toHaveCount(3)
   await expect(rows.filter({ hasText: 'Ola Lis' })).toHaveCount(1)
   await page.keyboard.up('Tab')
@@ -239,12 +239,20 @@ test('the table marks only the person whose result is on the screen', async ({
 
   await page.keyboard.down('Tab')
 
-  const marked = page
-    .getByRole('region', { name: /present table/i })
-    .locator('tbody tr[aria-current="true"]')
+  const marked = tableOnKeyOf(page).locator('tbody tr[aria-current="true"]')
   await expect(marked).toHaveCount(1)
   await expect(marked).toContainText('Kamil Wierch')
   await page.keyboard.up('Tab')
+})
+
+test('adding people takes rivals away so that at most 20 ski jumpers start', async ({
+  page,
+}) => {
+  const window = await openWindowAndAddPeople(page, 3)
+  const rivals = window.getByLabel('Rivals')
+
+  await expect(rivals).toHaveValue('16')
+  await expect(rivals.getByRole('option').last()).toHaveText('16')
 })
 
 test('at most four people can be added', async ({ page }) => {
@@ -261,26 +269,30 @@ test('a new person starts in the field of the first name', async ({ page }) => {
   await addPersonButtonOf(page).click()
 
   await expect(
-    window.getByRole('group', { name: 'Jumper 2' }).getByLabel('First name'),
+    window
+      .getByRole('group', { name: 'Ski jumper 2' })
+      .getByLabel('First name'),
   ).toBeFocused()
 })
 
 test('removing a person keeps the others', async ({ page }) => {
   const window = await openWindowAndAddPeople(page, 2)
   await window
-    .getByRole('group', { name: 'Jumper 2' })
+    .getByRole('group', { name: 'Ski jumper 2' })
     .getByLabel('First name')
     .fill('Ola')
   await window
-    .getByRole('group', { name: 'Jumper 3' })
+    .getByRole('group', { name: 'Ski jumper 3' })
     .getByLabel('First name')
     .fill('Ewa')
 
-  await window.getByRole('button', { name: 'Remove jumper 2' }).click()
+  await window.getByRole('button', { name: 'Remove ski jumper 2' }).click()
 
   await expect(window.getByRole('group')).toHaveCount(2)
   await expect(
-    window.getByRole('group', { name: 'Jumper 2' }).getByLabel('First name'),
+    window
+      .getByRole('group', { name: 'Ski jumper 2' })
+      .getByLabel('First name'),
   ).toHaveValue('Ewa')
 })
 
@@ -289,7 +301,7 @@ test('after removing a person the focus goes to the button for adding', async ({
 }) => {
   const window = await openWindowAndAddPeople(page, 1)
 
-  await window.getByRole('button', { name: 'Remove jumper 2' }).click()
+  await window.getByRole('button', { name: 'Remove ski jumper 2' }).click()
 
   await expect(addPersonButtonOf(page)).toBeFocused()
 })
@@ -299,7 +311,7 @@ test('a double click on the cross removes only one person', async ({
 }) => {
   const window = await openWindowAndAddPeople(page, 3)
 
-  await window.getByRole('button', { name: 'Remove jumper 2' }).dblclick()
+  await window.getByRole('button', { name: 'Remove ski jumper 2' }).dblclick()
 
   await expect(window.getByRole('group')).toHaveCount(3)
 })
@@ -333,7 +345,7 @@ test('the people are remembered after a reload', async ({ page }) => {
 
   await expect(
     startWindowOf(page)
-      .getByRole('group', { name: 'Jumper 2' })
+      .getByRole('group', { name: 'Ski jumper 2' })
       .getByLabel('First name'),
   ).toHaveValue('Ola')
 })
@@ -347,9 +359,9 @@ test('a person without a name does not start the competition', async ({
 
   await expect(window).toBeVisible()
   await expect(
-    window.getByRole('group', { name: 'Jumper 2' }).getByRole('alert'),
+    window.getByRole('group', { name: 'Ski jumper 2' }).getByRole('alert'),
   ).toHaveText('Enter a name')
   await expect(
-    window.getByRole('group', { name: 'Jumper 1' }).getByRole('alert'),
+    window.getByRole('group', { name: 'Ski jumper 1' }).getByRole('alert'),
   ).toHaveCount(0)
 })

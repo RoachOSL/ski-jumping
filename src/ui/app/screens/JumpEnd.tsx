@@ -9,14 +9,19 @@ import type { JumpExplanation } from '@/simulation/jump/explainJump.ts'
 import { CompetitionResult } from '@/ui/features/competition/jump/CompetitionResult.tsx'
 import { RoundResult } from '@/ui/features/competition/tables/RoundResult.tsx'
 import { ResultPanel } from '@/ui/features/training/ResultPanel.tsx'
-import { NUMBER_OUTSIDE_COMPETITION, type JumpMode } from '../modes/jumpMode.ts'
+import type { JumpMode } from '../modes/jumpMode.ts'
 import type { useJumpModes } from '../modes/useJumpModes.ts'
 
 type JumpEndProps = {
   mode: JumpMode
   modes: Pick<
     ReturnType<typeof useJumpModes>,
-    'player' | 'freeJump' | 'competition' | 'isRoundOver' | 'leaveCompetition'
+    | 'player'
+    | 'ownJumper'
+    | 'freeJump'
+    | 'competition'
+    | 'isRoundOver'
+    | 'leaveCompetition'
   >
   explanation: JumpExplanation
   isRecord: boolean
@@ -27,7 +32,14 @@ type JumpEndProps = {
 
 export function JumpEnd({
   mode,
-  modes: { player, freeJump, competition, isRoundOver, leaveCompetition },
+  modes: {
+    player,
+    ownJumper,
+    freeJump,
+    competition,
+    isRoundOver,
+    leaveCompetition,
+  },
   explanation,
   isRecord,
   placeOnList,
@@ -51,7 +63,7 @@ export function JumpEnd({
       <CompetitionResult
         {...shared}
         athlete={player}
-        number={NUMBER_OUTSIDE_COMPETITION}
+        number={ownJumper.number}
         isWatched={false}
         judges={freeJump.judges}
         place={placeOnList}

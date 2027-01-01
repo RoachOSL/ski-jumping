@@ -11,7 +11,6 @@ const ANNA = { firstName: 'Anna', lastName: 'Lis', country: 'POL' } as const
 const JAN = { firstName: 'Jan', lastName: 'Lis', country: 'POL' } as const
 
 const ANNA_JUMPS: CurrentJump = {
-  windId: 'none',
   mode: 'competition',
   player: athleteOf(ANNA, 0),
 }
@@ -53,7 +52,7 @@ test.each([
   },
   {
     name: 'a training jump does not compete with a competition jump',
-    next: { windId: 'none', mode: 'training' } as const,
+    next: { mode: 'training' } as const,
     isRecord: true,
   },
 ])('$name', ({ next, isRecord }) => {

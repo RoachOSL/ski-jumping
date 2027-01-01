@@ -7,6 +7,9 @@ import {
   jumpToResult,
   leaveTheBar,
   openCompetition,
+  resultsOf,
+  roundTableOf,
+  rowsOf,
   skipToOwnJump,
   skipToRoundResults,
   startCompetition,
@@ -14,21 +17,13 @@ import {
   startWindowOf,
 } from './jumpSteps.ts'
 
-const EVERYBODY = 11
+const EVERYBODY = 20
 const WHOLE_COMPETITION = 180_000
-const PLAYER_JUMPS_LAST = 0.9
-
-function tableOf(page: Page, name: string | RegExp) {
-  return page.getByRole('region', { name })
-}
-
-function rowsOf(page: Page, name: string) {
-  return tableOf(page, name).locator('tbody').getByRole('row')
-}
+const PLAYER_JUMPS_LAST = 0.7
 
 async function goToSecondRound(page: Page) {
   await finishRound(page)
-  await expect(tableOf(page, 'Results after round 1')).toBeVisible()
+  await expect(resultsOf(page)).toBeVisible()
   await page.keyboard.press('Enter')
 }
 
@@ -39,7 +34,7 @@ test('the results of everybody come after the jump of the player', async ({
 
   await finishRound(page)
 
-  await expect(rowsOf(page, 'Results after round 1')).toHaveCount(EVERYBODY)
+  await expect(rowsOf(resultsOf(page))).toHaveCount(EVERYBODY)
 })
 
 test('holding Enter does not skip the results', async ({ page }) => {
@@ -49,11 +44,11 @@ test('holding Enter does not skip the results', async ({ page }) => {
   await jumpToResult(page)
 
   await page.keyboard.down('Enter')
-  await expect(tableOf(page, 'Results after round 1')).toBeVisible()
+  await expect(resultsOf(page)).toBeVisible()
   await page.keyboard.down('Enter')
 
   await expect(startHintOf(page)).toBeHidden()
-  await expect(tableOf(page, 'Results after round 1')).toBeVisible()
+  await expect(resultsOf(page)).toBeVisible()
 })
 
 test('a competition ends with the final results of two rounds', async ({
@@ -65,7 +60,7 @@ test('a competition ends with the final results of two rounds', async ({
 
   await finishRound(page)
 
-  const ownRow = rowsOf(page, 'Final results').filter({
+  const ownRow = rowsOf(resultsOf(page)).filter({
     hasText: 'Kamil Wierch',
   })
   await expect(ownRow.getByText(/^\d+\.\d m$/)).toHaveCount(2)
@@ -77,7 +72,7 @@ test('the same judges mark both rounds', async ({ page }) => {
   await skipToOwnJump(page)
   const judges = await jumpAndReadJudges(page)
   await skipToRoundResults(page)
-  await expect(tableOf(page, 'Results after round 1')).toBeVisible()
+  await expect(resultsOf(page)).toBeVisible()
   await page.keyboard.press('Enter')
   await skipToOwnJump(page)
 
@@ -95,20 +90,14 @@ test('a new competition starts from the final results', async ({ page }) => {
   await skipToOwnJump(page)
 
   await expect(startHintOf(page)).toBeVisible()
-  await expect(
-    page.getByRole('region', {
-      name: /^(Round 1: the best so far|You open the competition)$/,
-    }),
-  ).toBeVisible()
+  await expect(roundTableOf(page)).toBeVisible()
 })
 
 test('a competition waits while the player trains', async ({ page }) => {
   await startCompetition(page)
   await goToSecondRound(page)
   await skipToOwnJump(page)
-  const leaders = page.getByRole('region', {
-    name: /^(Round 2: the best so far|Results after round 1)$/,
-  })
+  const leaders = page.getByRole('region', { name: /^Round [12]$/ })
   const shownLeaders = await leaders.innerText()
 
   await chooseMode(page, 'Training')
@@ -123,13 +112,26 @@ test('a competition goes on when the player does not confirm its end', async ({
 }) => {
   await startCompetition(page)
   await skipToOwnJump(page)
-  const dialog = page.getByRole('dialog', { name: 'End this competition?' })
+  const dialog = page.getByRole('dialog', { name: 'End competition?' })
   await page.getByRole('button', { name: 'End competition' }).click()
 
   await dialog.getByRole('button', { name: 'Keep jumping' }).click()
 
   await expect(dialog).toBeHidden()
   await leaveTheBar(page)
+})
+
+test('the button that opened the question has the focus after the answer', async ({
+  page,
+}) => {
+  await startCompetition(page)
+  await skipToOwnJump(page)
+  const opener = page.getByRole('button', { name: 'End competition' })
+  await opener.press('Enter')
+
+  await page.getByRole('button', { name: 'Keep jumping' }).press('Enter')
+
+  await expect(opener).toBeFocused()
 })
 
 test('an ended competition leads to a free jump and the next one is new', async ({
@@ -141,11 +143,9 @@ test('an ended competition leads to a free jump and the next one is new', async 
 
   await page.getByRole('button', { name: 'End competition' }).click()
   await page.getByRole('button', { name: 'End it' }).click()
-  await expect(tableOf(page, 'Leaderboard')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Leaderboard' })).toBeVisible()
   await openCompetition(page)
   await skipToOwnJump(page)
 
-  await expect(
-    tableOf(page, /^(Round 1: the best so far|You open the competition)$/),
-  ).toBeVisible()
+  await expect(roundTableOf(page)).toBeVisible()
 })

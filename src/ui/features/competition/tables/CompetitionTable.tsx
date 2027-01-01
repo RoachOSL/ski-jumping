@@ -1,11 +1,11 @@
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Standing } from '@/competition/competition.ts'
 import { Button } from '@/ui/shared/components/Button.tsx'
 import { Panel } from '@/ui/shared/components/Panel.tsx'
-import { NextButton } from '../NextButton.tsx'
+import { PanelTitle } from '@/ui/shared/components/PanelTitle.tsx'
+import { NextButton } from '@/ui/shared/components/NextButton.tsx'
 import { StandingsTable } from './StandingsTable.tsx'
-
-const TITLE_ID = 'standings-title'
 
 type CompetitionTableProps = {
   standings: Standing[]
@@ -27,35 +27,31 @@ export function CompetitionTable({
   onMenu,
 }: CompetitionTableProps) {
   const { t } = useTranslation()
+  const titleId = useId()
 
   return (
     <Panel
-      className="absolute top-1/2 left-1/2 w-max min-w-230 -translate-1/2"
-      aria-labelledby={TITLE_ID}
+      className="absolute top-22 left-1/2 w-250 -translate-x-1/2"
+      aria-labelledby={titleId}
     >
-      <h2
-        id={TITLE_ID}
-        className="m-0 px-6 py-4 text-[1.375rem]/tight font-bold"
-      >
-        {title}
-      </h2>
+      <PanelTitle id={titleId}>{title}</PanelTitle>
       <StandingsTable
         standings={standings}
         roundCount={roundCount}
         highlightedId={highlightedId}
       />
-      <div className="flex justify-end gap-4 border-t border-border px-6 py-4">
+      <div className="flex border-t border-border">
         {onMenu && (
           <Button
             variant="secondary"
-            className="px-6 py-3 text-xl"
+            className="h-14 flex-1 rounded-none border-0 border-r border-border text-2xl"
             onClick={onMenu}
           >
             {t('backToMenu')}
           </Button>
         )}
         <NextButton
-          className="flex items-center gap-4 px-6 py-3 text-xl"
+          className="flex h-14 flex-1 items-center justify-center gap-4 rounded-none border-0 text-2xl"
           onClick={onNext}
         >
           {nextLabel}

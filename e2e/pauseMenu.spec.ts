@@ -4,6 +4,7 @@ import {
   chooseMode,
   leaveTheBar,
   openTraining,
+  pauseOf,
   skipToOwnJump,
   startCompetition,
   startHintOf,
@@ -13,7 +14,20 @@ async function pauseTheJump(page: Page) {
   await leaveTheBar(page)
   await page.waitForFunction(() => document.pointerLockElement !== null)
   await page.evaluate(() => document.exitPointerLock())
-  await expect(page.getByRole('button', { name: 'Paused' })).toBeVisible()
+  await expect(pauseOf(page)).toBeVisible()
+}
+
+async function waitForNextFrame(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve))
+      }),
+  )
+}
+
+function isMouseCaptured(page: Page) {
+  return page.evaluate(() => document.pointerLockElement !== null)
 }
 
 function modeButton(page: Page, name: 'Free jump' | 'Training') {
@@ -26,11 +40,11 @@ for (const mode of ['Free jump', 'Training'] as const) {
     await chooseMode(page, mode)
     await pauseTheJump(page)
 
-    await page.getByRole('button', { name: 'Restart the jump' }).click()
+    await page.getByRole('button', { name: 'Start again' }).click()
 
     await expect(startHintOf(page)).toBeVisible()
     await expect(modeButton(page, mode)).toHaveAttribute('aria-pressed', 'true')
-    await expect(page.getByRole('button', { name: 'Paused' })).toBeHidden()
+    await expect(pauseOf(page)).toBeHidden()
   })
 }
 
@@ -47,6 +61,36 @@ test('the pause leads from training back to the menu', async ({ page }) => {
   )
 })
 
+test('Escape keeps a paused jump paused', async ({ page }) => {
+  await page.goto('/')
+  await pauseTheJump(page)
+
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  await waitForNextFrame(page)
+
+  await expect(pauseOf(page)).toBeVisible()
+  expect(await isMouseCaptured(page)).toBe(false)
+})
+
+test('Escape in the question about the end leads back to the pause', async ({
+  page,
+}) => {
+  await startCompetition(page)
+  await skipToOwnJump(page)
+  await pauseTheJump(page)
+  const question = page.getByRole('dialog', { name: 'End competition?' })
+  await page.getByRole('button', { name: 'End competition' }).click()
+  await expect(
+    question.getByRole('button', { name: 'Keep jumping' }),
+  ).toBeFocused()
+
+  await page.keyboard.press('Escape')
+
+  await expect(question).toBeHidden()
+  await expect(pauseOf(page)).toBeVisible()
+})
+
 test('a paused jump of a competition cannot be started again', async ({
   page,
 }) => {
@@ -55,9 +99,7 @@ test('a paused jump of a competition cannot be started again', async ({
 
   await pauseTheJump(page)
 
-  await expect(
-    page.getByRole('button', { name: 'Restart the jump' }),
-  ).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Start again' })).toBeHidden()
 })
 
 test('a competition can be left from the pause after a question', async ({
@@ -68,7 +110,7 @@ test('a competition can be left from the pause after a question', async ({
   await pauseTheJump(page)
 
   await page.getByRole('button', { name: 'End competition' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'End it' }).click()
+  await page.getByRole('button', { name: 'End it' }).click()
 
   await expect(startHintOf(page)).toBeVisible()
   await expect(modeButton(page, 'Free jump')).toHaveAttribute(

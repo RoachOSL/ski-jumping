@@ -15,7 +15,7 @@ export function useWatching(
   }, [gameRef, watchSpeed])
 
   function watchJump(recorded: RecordedRivalJump, mode: JumpMode) {
-    prepareScreen({ windId: recorded.setup.wind.id, mode })
+    prepareScreen({ mode })
     gameRef.current?.watchJump(recorded)
   }
 

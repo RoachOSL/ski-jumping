@@ -3,7 +3,17 @@ import { useTranslation } from 'react-i18next'
 import type { PresentStanding } from '@/competition/competition.ts'
 import { cn } from '@/ui/shared/utils/cn.ts'
 import { createOneDecimalFormat } from '@/ui/shared/utils/oneDecimalFormat.ts'
+import { AlignedNumber } from '../AlignedNumber.tsx'
 import { Country } from '../Country.tsx'
+import { FittingName } from '../FittingName.tsx'
+import { PlaceMedal } from '../PlaceMedal.tsx'
+import { useOwnRowInSight } from './useOwnRowInSight.ts'
+
+const HEAD_CELL =
+  'sticky top-0 z-1 h-10 border-b border-border bg-background p-0 text-left text-base font-semibold text-muted-foreground'
+
+const BODY_CELL =
+  'h-11 border-t border-border p-0 text-left [tr:first-child>&]:border-t-0'
 
 type StandingsTableProps = {
   standings: PresentStanding[]
@@ -16,25 +26,45 @@ export function StandingsTable({
   roundCount,
   highlightedId,
 }: StandingsTableProps) {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
   const format = createOneDecimalFormat(i18n.language)
   const rounds = Array.from({ length: roundCount }, (_, index) => index + 1)
+  const scrollRef = useOwnRowInSight(
+    standings.findIndex(({ athlete }) => athlete.id === highlightedId),
+  )
 
   return (
-    <table className="w-full border-collapse text-xl whitespace-nowrap tabular-nums">
-      <TableHead rounds={rounds} />
-      <tbody>
-        {standings.map((standing) => (
-          <StandingRow
-            key={standing.athlete.id}
-            standing={standing}
-            isHighlighted={standing.athlete.id === highlightedId}
-            rounds={rounds}
-            format={format}
-          />
-        ))}
-      </tbody>
-    </table>
+    <div
+      ref={scrollRef}
+      tabIndex={0}
+      role="group"
+      aria-label={t('standings.title')}
+      className="standings-scroll max-h-131 overflow-y-auto"
+    >
+      <table className="w-full table-fixed border-separate border-spacing-0 text-xl font-medium whitespace-nowrap tabular-nums">
+        <colgroup>
+          <col className="w-24" />
+          <col />
+          <col className="w-27.5" />
+          {rounds.map((round) => (
+            <col key={round} className="w-27" />
+          ))}
+          <col className="w-27.5" />
+        </colgroup>
+        <TableHead rounds={rounds} />
+        <tbody>
+          {standings.map((standing) => (
+            <StandingRow
+              key={standing.athlete.id}
+              standing={standing}
+              isHighlighted={standing.athlete.id === highlightedId}
+              rounds={rounds}
+              format={format}
+            />
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
 
@@ -42,22 +72,22 @@ function TableHead({ rounds }: { rounds: readonly number[] }) {
   const { t } = useTranslation()
   return (
     <thead>
-      <tr className="h-11">
-        <th scope="col" className="pr-3 pl-6 text-left">
+      <tr>
+        <th scope="col" className={cn(HEAD_CELL, 'pl-5')}>
           {t('standings.place')}
         </th>
-        <th scope="col" className="px-3 text-left">
+        <th scope="col" className={HEAD_CELL}>
           {t('standings.athlete')}
         </th>
-        <th scope="col" className="px-3 text-left">
+        <th scope="col" className={HEAD_CELL}>
           {t('standings.country')}
         </th>
         {rounds.map((round) => (
-          <th key={round} scope="col" className="px-3 text-right">
+          <th key={round} scope="col" className={HEAD_CELL}>
             {t('standings.jump', { round })}
           </th>
         ))}
-        <th scope="col" className="pl-3 pr-6 text-right">
+        <th scope="col" className={HEAD_CELL}>
           {t('standings.points')}
         </th>
       </tr>
@@ -83,30 +113,43 @@ function StandingRow({
   return (
     <tr
       aria-current={isHighlighted ? 'true' : undefined}
-      className={cn(
-        'h-11 border-t border-border',
-        isHighlighted && 'bg-highlight font-bold',
-      )}
+      className={cn(isHighlighted && 'bg-highlight')}
     >
-      <td className="pr-3 pl-6">{standing.place ?? NO_VALUE}</td>
-      <td className="px-3">{standing.athlete.name}</td>
-      <td className="px-3">
+      <td className={cn(BODY_CELL, 'pl-5')}>
+        {standing.place === null ? (
+          NO_VALUE
+        ) : (
+          <PlaceMedal place={standing.place} />
+        )}
+      </td>
+      <td className={cn(BODY_CELL, 'pr-3')}>
+        <FittingName name={standing.athlete.name} />
+      </td>
+      <td className={BODY_CELL}>
         <Country code={standing.athlete.country} />
       </td>
       {rounds.map((round) => {
         const metres = standing.distances[round - 1]
         return (
-          <td key={round} className="px-3 text-right">
-            {metres === undefined
-              ? null
-              : t('result.length', { metres: format.format(metres) })}
+          <td key={round} className={BODY_CELL}>
+            {metres === undefined ? (
+              NO_VALUE
+            ) : (
+              <AlignedNumber width="metres">
+                {t('result.length', { metres: format.format(metres) })}
+              </AlignedNumber>
+            )}
           </td>
         )
       })}
-      <td className="pl-3 pr-6 text-right font-bold">
-        {standing.distances.length === 0
-          ? NO_VALUE
-          : format.format(standing.points)}
+      <td className={BODY_CELL}>
+        {standing.distances.length === 0 ? (
+          NO_VALUE
+        ) : (
+          <AlignedNumber width="points">
+            {format.format(standing.points)}
+          </AlignedNumber>
+        )}
       </td>
     </tr>
   )

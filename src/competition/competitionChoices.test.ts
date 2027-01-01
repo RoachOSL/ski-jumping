@@ -14,6 +14,7 @@ import {
   competitionChoicesSchema,
   DEFAULT_CHOICES,
   readChoices,
+  rivalCountsFor,
 } from './competitionChoices.ts'
 
 const JUMPER = aJumper()
@@ -108,6 +109,30 @@ describe('reading the choices', () => {
   })
 })
 
+describe('the number of rivals', () => {
+  test.each([
+    { people: 1, mostRivals: 19 },
+    { people: 2, mostRivals: 18 },
+    { people: 4, mostRivals: 16 },
+  ])(
+    '$people in front of the computer can have up to $mostRivals rivals',
+    ({ people, mostRivals }) => {
+      const counts = rivalCountsFor(people)
+
+      expect([counts[0], counts.at(-1)]).toEqual([0, mostRivals])
+    },
+  )
+
+  test('a saved competition that is too large loses rivals, not people', () => {
+    const jumpers = Array.from({ length: 4 }, () => JUMPER)
+
+    const choices = readChoices({ ...FIELDS, jumpers, rivalCount: 19 })
+
+    expect(choices.jumpers).toHaveLength(4)
+    expect(choices.rivalCount).toBe(16)
+  })
+})
+
 describe('checking the choices', () => {
   test.each([
     {
@@ -134,6 +159,14 @@ describe('checking the choices', () => {
       choices: { ...CHOICES, jumpers: [{ ...JUMPER, country: 'XYZ' }] },
     },
     { what: '-1 rivals', choices: { ...CHOICES, rivalCount: -1 } },
+    {
+      what: '21 ski jumpers',
+      choices: {
+        jumpers: [JUMPER, OTHER_JUMPER],
+        rivalCount: 19,
+        roundCount: 2,
+      },
+    },
     { what: '5 rounds', choices: { ...CHOICES, roundCount: 5 } },
   ])('refuses $what', ({ choices }) => {
     expect(competitionChoicesSchema.safeParse(choices).success).toBe(false)

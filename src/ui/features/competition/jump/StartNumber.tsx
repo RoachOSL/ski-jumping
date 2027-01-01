@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-export function NumberPlate({ number }: { number: number }) {
+export function StartNumber({ number }: { number: number }) {
   const { t } = useTranslation()
 
   return (

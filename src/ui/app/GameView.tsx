@@ -2,6 +2,7 @@ import { useRef, useState, type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isRiding, type RidingPhase } from '@/simulation/jump/jump.ts'
 import type { GaugeHandle } from '@/ui/features/hud/gaugeHandle.ts'
+import { OwnJumperDialog } from '@/ui/features/competition/setup/OwnJumperDialog.tsx'
 import { StartCompetition } from '@/ui/features/competition/setup/StartCompetition.tsx'
 import { Hud } from '@/ui/features/hud/Hud.tsx'
 import type { JumpAids } from '@/ui/features/settings/JumpSettings.tsx'
@@ -141,6 +142,16 @@ function Overlays({
   const isBetweenOwnJumps =
     modes.watchedRival !== null || phase === 'gate' || explanation !== null
 
+  if (modes.isNaming) {
+    return (
+      <OwnJumperDialog
+        jumper={modes.ownJumper}
+        isCovered={isCovered}
+        onSave={modes.keepOwnJumper}
+        onClose={modes.stopNaming}
+      />
+    )
+  }
   if (modes.isChoosing) {
     return (
       <StartCompetition
@@ -199,7 +210,10 @@ function GraphicsLostNotice() {
       title={t('graphicsLost.title')}
       description={t('graphicsLost.description')}
     >
-      <Button type="button" onClick={() => window.location.reload()}>
+      <Button
+        className="h-14 text-2xl"
+        onClick={() => window.location.reload()}
+      >
         {t('graphicsLost.reload')}
       </Button>
     </Notice>

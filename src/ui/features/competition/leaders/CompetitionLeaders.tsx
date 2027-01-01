@@ -1,13 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import {
-  findNextJump,
+  athleteInFocus,
+  presentRound,
   rankAthletes,
   type Competition,
 } from '@/competition/competition.ts'
-import { Country } from '../Country.tsx'
-import { LeadersPanel } from './LeadersPanel.tsx'
-
-const SHOWN_PLACES = 5
+import { Leaderboard, SHOWN_PLACES } from './Leaderboard.tsx'
 
 export function CompetitionLeaders({
   competition,
@@ -15,33 +13,21 @@ export function CompetitionLeaders({
   competition: Competition
 }) {
   const { t } = useTranslation()
-  const standings = rankAthletes(competition)
-  const shownRound = competition.jumps.at(-1)?.round
-  const nextRound = findNextJump(competition)?.round
-  const isRoundRunning = shownRound === nextRound
+  const round = presentRound(competition)
+  const focus = athleteInFocus(competition, false)
 
   return (
-    <LeadersPanel
-      title={
-        shownRound === undefined
-          ? t('leaders.playerOpens')
-          : t(isRoundRunning ? 'leaders.round' : 'standings.afterRound', {
-              round: shownRound,
-            })
-      }
-      rows={standings
+    <Leaderboard
+      title={t('leaders.round', { round })}
+      rows={rankAthletes(competition)
         .slice(0, SHOWN_PLACES)
         .map(({ athlete, place, distances, points }) => ({
           id: athlete.id,
-          description: (
-            <span className="grid grid-cols-[1fr_4.875rem] items-center">
-              <span className="py-1 leading-tight">{athlete.name}</span>
-              <Country code={athlete.country} />
-            </span>
-          ),
           place,
+          athlete,
           distance: distances.at(-1) ?? 0,
           points,
+          isHighlighted: athlete.id === focus?.id,
         }))}
     />
   )

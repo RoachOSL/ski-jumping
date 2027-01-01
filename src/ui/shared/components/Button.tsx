@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react'
 import { cn } from '../utils/cn.ts'
 
 type ButtonProps = ComponentProps<'button'> & {
-  variant?: 'primary' | 'secondary' | 'joined' | 'overlay'
+  variant?: 'primary' | 'secondary' | 'icon' | 'corner' | 'joined'
 }
 
 const FRAMED = 'outlined px-5 py-2.5 font-bold'
@@ -16,12 +16,15 @@ const VARIANTS = {
     'bg-primary text-primary-foreground hover:bg-primary-hover',
   ),
   secondary: cn(FRAMED, LIGHT),
+  icon: cn('outlined grid size-12 place-items-center', LIGHT),
+  corner: cn(
+    'outlined absolute right-6 bottom-6 h-10 px-3.5 text-lg/tight font-bold',
+    LIGHT,
+  ),
   joined: cn(
     'group/tooltip relative font-bold not-first:border-l not-first:border-outline first:rounded-l-[2px] last:rounded-r-[2px]',
     LIGHT,
   ),
-  overlay:
-    'absolute inset-0 w-full bg-overlay px-4.5 py-2.5 text-3xl font-bold text-primary-foreground',
 }
 
 export function Button({

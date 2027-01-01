@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { expect } from './gameTest.ts'
 
 export const START_HINT = 'Click to leave the bar'
@@ -9,6 +9,14 @@ export async function chooseMode(
   name: 'Free jump' | 'Competition' | 'Training',
 ) {
   await page.getByRole('button', { name, exact: true }).click()
+}
+
+export function pauseOf(page: Page) {
+  return page.getByRole('dialog', { name: 'Paused' })
+}
+
+export function resumeButtonOf(page: Page) {
+  return pauseOf(page).getByRole('button', { name: 'Keep jumping' })
 }
 
 export function startWindowOf(page: Page) {
@@ -38,6 +46,26 @@ export function takeOffHintOf(page: Page) {
   return page.getByText('Click on the red line')
 }
 
+export function roundTableOf(page: Page) {
+  return page.getByRole('region', { name: 'Round 1', exact: true })
+}
+
+export function tableOnKeyOf(page: Page) {
+  return roundTableOf(page).filter({
+    has: page.getByRole('columnheader', { name: 'Jump 1' }),
+  })
+}
+
+export function resultsOf(page: Page) {
+  return page
+    .getByRole('region', { name: /^(Round \d|Results)$/ })
+    .filter({ has: page.getByRole('columnheader', { name: 'Jump 1' }) })
+}
+
+export function rowsOf(table: Locator) {
+  return table.locator('tbody').getByRole('row')
+}
+
 export async function skipToOwnJump(page: Page) {
   const skip = page.getByRole('button', { name: 'Skip to my jump' })
   const hint = startHintOf(page)
@@ -50,9 +78,7 @@ export async function skipToOwnJump(page: Page) {
 
 export async function skipToRoundResults(page: Page) {
   const skip = page.getByRole('button', { name: 'Skip to the results' })
-  const results = page.getByRole('region', {
-    name: /^(Results after round 1|Final results)$/,
-  })
+  const results = resultsOf(page)
   await page.keyboard.press('Enter')
   await expect(skip.or(results)).toBeVisible()
   if (await skip.isVisible()) {

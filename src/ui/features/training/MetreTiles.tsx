@@ -11,6 +11,8 @@ import {
 } from './metreTiles.ts'
 import { createOneDecimalFormat } from '@/ui/shared/utils/oneDecimalFormat.ts'
 
+const MINUS = '−'
+
 type MetreTilesProps = { explanation: JumpExplanation }
 
 export function MetreTiles({ explanation }: MetreTilesProps) {
@@ -22,14 +24,17 @@ export function MetreTiles({ explanation }: MetreTilesProps) {
   })
 
   return (
-    <section className="px-8 pt-5 pb-7.5" aria-labelledby="metres-title">
+    <section
+      className="border-t border-outline px-7.5 pt-4.5 pb-7.5"
+      aria-labelledby="metres-title"
+    >
       <h3
         id="metres-title"
-        className="m-0 mb-4 text-[1.375rem]/tight font-bold"
+        className="m-0 mb-3.5 text-[1.375rem]/tight font-bold"
       >
         {t('result.metres')}
       </h3>
-      <ul className="m-0 grid list-none grid-cols-6 gap-1.5 p-0">
+      <ul className="outlined m-0 grid list-none grid-cols-6 overflow-clip p-0">
         {METRE_PARTS.map((part) => (
           <MetreTile
             key={part}
@@ -64,22 +69,30 @@ function MetreTile({
   t,
 }: MetreTileProps) {
   const share = barShare(explanation.metres, part)
-  const barClass = isWorst ? 'bg-primary' : 'bg-foreground'
   return (
     <li
-      className="flex min-h-63 flex-col bg-background/40 p-3.5 text-lg/tight data-worst:bg-highlight"
-      data-worst={isWorst ? '' : undefined}
+      className={cn(
+        'flex h-59 flex-col p-3.5 text-xl/[1.2] not-first:border-l not-first:border-outline',
+        isWorst ? 'bg-highlight' : 'bg-background',
+      )}
     >
       <strong>{t(`result.part.${part}`)}</strong>
-      {word && <span className="text-muted-foreground">{word}</span>}
-      <span className="mt-auto text-[2.125rem]/none font-extrabold italic tabular-nums whitespace-nowrap">
+      {word && (
+        <span className="font-semibold text-muted-foreground">{word}</span>
+      )}
+      <span className="mt-auto text-[2.25rem]/none font-extrabold italic tabular-nums whitespace-nowrap">
         {t('result.length', {
-          metres: changeFormat.format(explanation.metres[part]),
+          metres: changeFormat
+            .format(explanation.metres[part])
+            .replace('-', MINUS),
         })}
       </span>
-      <span aria-hidden="true" className="mt-6 h-2 bg-gauge-track">
+      <span
+        aria-hidden="true"
+        className="mt-4 h-2.5 rounded-control bg-gauge-track"
+      >
         <span
-          className={cn('block h-full', barClass)}
+          className="block h-full rounded-control bg-foreground"
           style={{ width: `${share * 100}%` }}
         />
       </span>
