@@ -77,14 +77,12 @@ function fillWithWidestNumbers(toLead: string) {
   }
 }
 
-function hideTextsForMeasuring() {
-  for (const text of document.querySelectorAll<HTMLElement>('.invisible')) {
-    text.style.display = 'none'
-  }
-}
-
 function findCutTexts() {
-  return [...document.querySelectorAll<HTMLElement>('section *')]
+  const textsForMeasuring = [
+    ...document.querySelectorAll<HTMLElement>('.invisible'),
+  ]
+  textsForMeasuring.forEach((text) => (text.style.display = 'none'))
+  const cutTexts = [...document.querySelectorAll<HTMLElement>('section *')]
     .filter((element) => element.closest('.sr-only, svg') === null)
     .filter(
       (element) =>
@@ -97,12 +95,13 @@ function findCutTexts() {
       ),
     )
     .map((element) => element.innerText)
+  textsForMeasuring.forEach((text) => (text.style.display = ''))
+  return cutTexts
 }
 
 async function expectNoCutText(page: Page, toLead: string) {
   await page.evaluate(() => document.fonts.ready)
   await page.evaluate(fillWithWidestNumbers, toLead)
-  await page.evaluate(hideTextsForMeasuring)
   expect(await page.evaluate(findCutTexts)).toEqual([])
 }
 
