@@ -35,16 +35,12 @@ export function OwnJumperDialog({
     resolver: zodResolver(ownJumperSchema),
     defaultValues: jumper,
   })
-  const errorId = useId()
+  const numberErrorId = useId()
+  const nameErrorId = useId()
   const numberInvalid = Boolean(errors.number)
   const firstNameInvalid = Boolean(errors.firstName)
   const lastNameInvalid = Boolean(errors.lastName)
   const nameInvalid = firstNameInvalid || lastNameInvalid
-  const errorText = numberInvalid
-    ? t('ownJumper.numberNeeded')
-    : nameInvalid
-      ? t('startCompetition.nameNeeded')
-      : null
 
   return (
     <GameDialog
@@ -62,25 +58,26 @@ export function OwnJumperDialog({
           <NumberField
             registration={register('number', { valueAsNumber: true })}
             invalid={numberInvalid}
-            describedBy={errorId}
+            describedBy={numberErrorId}
           />
           <NameField
             name="firstName"
             registration={register('firstName')}
             invalid={firstNameInvalid}
-            describedBy={errorId}
+            describedBy={nameErrorId}
           />
           <NameField
             name="lastName"
             registration={register('lastName')}
             invalid={lastNameInvalid}
-            describedBy={errorId}
+            describedBy={nameErrorId}
           />
           <CountryField registration={register('country')} />
         </div>
-        <div className="mt-2.5 h-6">
-          {errorText && <FormError id={errorId}>{errorText}</FormError>}
-        </div>
+        <OwnJumperErrors
+          numberErrorId={numberInvalid ? numberErrorId : null}
+          nameErrorId={nameInvalid ? nameErrorId : null}
+        />
         <div className="mt-5 flex justify-end">
           <Button type="submit" className="h-12 w-47.5">
             {t('ownJumper.confirm')}
@@ -88,5 +85,27 @@ export function OwnJumperDialog({
         </div>
       </form>
     </GameDialog>
+  )
+}
+
+type OwnJumperErrorsProps = {
+  numberErrorId: string | null
+  nameErrorId: string | null
+}
+
+function OwnJumperErrors({ numberErrorId, nameErrorId }: OwnJumperErrorsProps) {
+  const { t } = useTranslation()
+
+  return (
+    <div className="mt-2.5 flex h-6 gap-6">
+      {numberErrorId && (
+        <FormError id={numberErrorId}>{t('ownJumper.numberNeeded')}</FormError>
+      )}
+      {nameErrorId && (
+        <FormError id={nameErrorId}>
+          {t('startCompetition.nameNeeded')}
+        </FormError>
+      )}
+    </div>
   )
 }

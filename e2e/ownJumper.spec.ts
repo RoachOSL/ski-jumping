@@ -72,6 +72,25 @@ for (const { field, text, message } of [
   })
 }
 
+test('a wrong number and a missing name each have their own message', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await changeButtonOf(page).click()
+  const window = ownJumperWindowOf(page)
+  await window.getByLabel('No.').fill('0')
+  await window.getByLabel('Last name').fill('')
+
+  await window.getByRole('button', { name: 'Start' }).click()
+
+  await expect(window.getByLabel('No.')).toHaveAccessibleDescription(
+    'Enter a number from 1 to 99',
+  )
+  await expect(window.getByLabel('Last name')).toHaveAccessibleDescription(
+    'Enter a name',
+  )
+})
+
 test('the new competition suggests the changed ski jumper', async ({
   page,
 }) => {
