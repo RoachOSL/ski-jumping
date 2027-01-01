@@ -1,5 +1,11 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './gameTest.ts'
+import {
+  chooseMode,
+  jumpToResult,
+  resultOf,
+  startWindowOf,
+} from './jumpSteps.ts'
 
 const LANGUAGES = [
   { locale: 'en-US', toLead: 'To lead', result: 'Result' },
@@ -15,15 +21,21 @@ const LONGEST_NAMES = [
   WIDEST_NAME,
 ]
 
-async function openGameAs(page: Page, name: (typeof LONGEST_NAMES)[number]) {
+const WIDEST_LAST_NAME = { firstName: 'Jo', lastName: 'N'.repeat(16) }
+
+async function openGameAs(
+  page: Page,
+  name: (typeof LONGEST_NAMES)[number],
+  personCount = 1,
+) {
   await page.addInitScript(
     (save) => {
       localStorage.setItem('saved-game', save)
     },
     JSON.stringify({
       version: 1,
-      jumpers: [{ ...name, country: 'NOR' }],
-      competition: { rivalCount: 1, roundCount: 1 },
+      jumpers: Array(personCount).fill({ ...name, country: 'NOR' }),
+      competition: { rivalCount: personCount > 1 ? 0 : 1, roundCount: 1 },
     }),
   )
   await page.goto('/')
@@ -91,4 +103,43 @@ for (const { locale, toLead, result } of LANGUAGES) {
       await expectNoCutText(page, toLead)
     })
   })
+}
+
+test('two people with the same long name keep their numbers on the result', async ({
+  page,
+}) => {
+  await openGameAs(page, WIDEST_LAST_NAME, 2)
+  await chooseMode(page, 'Competition')
+  await startWindowOf(page).getByRole('button', { name: 'Start' }).click()
+  await jumpToResult(page)
+  await expectNoCutText(page, 'To lead')
+  await page.keyboard.press('Enter')
+  await jumpToResult(page)
+
+  await expectNoCutText(page, 'To lead')
+})
+
+test('the number after the widest name is whole on the result', async ({
+  page,
+}) => {
+  await openGameAs(page, { firstName: 'Jo', lastName: 'W'.repeat(16) }, 2)
+  await chooseMode(page, 'Competition')
+  await startWindowOf(page).getByRole('button', { name: 'Start' }).click()
+  await jumpToResult(page)
+  const number = resultOf(page).getByText('(2)', { exact: true })
+  const isSecondNamesakeStillToJump = !(await number.isVisible())
+  if (isSecondNamesakeStillToJump) {
+    await page.keyboard.press('Enter')
+    await jumpToResult(page)
+  }
+
+  await expect(number).toBeVisible()
+  const nameBox = await number.locator('..').boundingBox()
+  const numberBox = await number.boundingBox()
+  expect(rightEdgeOf(numberBox)).toBeLessThanOrEqual(rightEdgeOf(nameBox))
+  await expect(number).toBeInViewport({ ratio: 1 })
+})
+
+function rightEdgeOf(box: { x: number; width: number } | null): number {
+  return box ? box.x + box.width : Number.NaN
 }
