@@ -57,7 +57,7 @@ function JudgeMark({ country, mark, position }: JudgeMarkProps) {
       <span className="flex pl-4 text-[1.375rem] font-bold">
         <Country code={country} />
       </span>
-      <span className="text-center italic tabular-nums">
+      <span className="text-center tabular-nums">
         <span className={cn(!mark.isCounted && 'line-through')}>
           {format.format(mark.mark)}
         </span>

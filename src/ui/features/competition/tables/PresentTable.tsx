@@ -25,7 +25,9 @@ export function PresentTable({
       className="absolute top-22 left-1/2 z-10 w-250 -translate-x-1/2"
       aria-labelledby={titleId}
     >
-      <PanelTitle id={titleId}>{t('leaders.round', { round })}</PanelTitle>
+      <PanelTitle id={titleId} isAboveTable>
+        {t('leaders.round', { round })}
+      </PanelTitle>
       <StandingsTable
         standings={rankEverybody(competition)}
         roundCount={competition.roundCount}

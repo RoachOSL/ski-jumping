@@ -8,7 +8,9 @@ import {
   FREE_BALANCE_SHARE,
 } from './balanceGauge.ts'
 import type { GaugeHandle } from './gaugeHandle.ts'
+import { LitTarget } from './LitTarget.tsx'
 
+const TRACK_WIDTH = 16
 const OUTLINE_PATH = arcPath(1.056)
 const BACK_PATH = arcPath(1.05)
 const TRACK_PATH = arcPath(1)
@@ -54,14 +56,15 @@ export function BalanceGauge({ ref }: { ref: Ref<GaugeHandle> }) {
       />
       <path
         className="fill-none stroke-gauge-track"
-        strokeWidth="16"
+        strokeWidth={TRACK_WIDTH}
         d={TRACK_PATH}
       />
       <path
-        className="fill-none stroke-gauge-target group-data-active:stroke-gauge-target-active"
-        strokeWidth="16"
+        className="fill-none stroke-gauge-target"
+        strokeWidth={TRACK_WIDTH}
         d={FREE_PATH}
       />
+      <LitTarget path={FREE_PATH} width={TRACK_WIDTH} />
       {FREE_ENDS.map((balance) => (
         <rect
           key={balance}

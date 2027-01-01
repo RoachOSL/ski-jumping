@@ -19,8 +19,8 @@ const TICK_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315]
 const MAJOR_TICK_STEP = 90
 const MAJOR_TICK = { d: 'M0 -37V-31', strokeWidth: 3 }
 const MINOR_TICK = { d: 'M0 -37V-34', strokeWidth: 1.6 }
-const NEEDLE_BASE_LENGTH = 19
-const NEEDLE_LENGTH_GROWTH = 12
+const NEEDLE_BASE_LENGTH = 24
+const NEEDLE_LENGTH_GROWTH = 7
 
 function tickShape(angle: number) {
   return angle % MAJOR_TICK_STEP === 0 ? MAJOR_TICK : MINOR_TICK
@@ -102,7 +102,10 @@ export function WindGauge({ ref }: { ref: Ref<GaugeHandle> }) {
         className="flex h-9 w-28.5 items-center justify-center"
       >
         <p className="m-0 tabular-nums whitespace-nowrap">
-          <span ref={speedRef} className="text-[1.5625rem]/none font-bold" />{' '}
+          <span
+            ref={speedRef}
+            className="text-[1.5625rem]/none font-extrabold italic"
+          />{' '}
           <span className="text-lg/none font-semibold text-muted-foreground">
             {t('hud.windUnit')}
           </span>

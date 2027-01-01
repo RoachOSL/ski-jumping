@@ -24,6 +24,7 @@ export function JumperBar({
 
   return (
     <Panel
+      surface="title"
       className="pointer-events-none absolute bottom-6 left-1/2 grid h-19 w-200 -translate-x-1/2 grid-cols-[4.75rem_1fr_7rem_8.75rem_5rem]"
       aria-labelledby={TITLE_ID}
     >
@@ -49,6 +50,7 @@ export function JumperBar({
           place === null ? undefined : t('jumperBar.placeSoFar', { place })
         }
         size="normal"
+        surface="place"
       />
     </Panel>
   )
