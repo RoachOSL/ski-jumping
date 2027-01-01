@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { WIND_DAYS, type WindDay } from '../../content/wind.ts'
-import { createRandom, type Random } from '../random.ts'
+import { createRandom, type Random } from '../../shared/random.ts'
 import { windSpeed } from './wind.ts'
 import { drawWindOfDay } from './windDay.ts'
 

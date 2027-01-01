@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import type { JumpExplanation } from '@/simulation/jump/explainJump.ts'
+import { cn } from '@/ui/shared/utils/cn.ts'
 import { describeFlightPart, describeTakeOff } from './describeJump.ts'
 import {
   barShare,
@@ -8,7 +9,7 @@ import {
   METRE_PARTS,
   type MetrePart,
 } from './metreTiles.ts'
-import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
+import { createOneDecimalFormat } from '@/ui/shared/utils/oneDecimalFormat.ts'
 
 type MetreTilesProps = { explanation: JumpExplanation }
 
@@ -78,7 +79,7 @@ function MetreTile({
       </span>
       <span aria-hidden="true" className="mt-6 h-2 bg-gauge-track">
         <span
-          className={`block h-full ${barClass}`}
+          className={cn('block h-full', barClass)}
           style={{ width: `${share * 100}%` }}
         />
       </span>

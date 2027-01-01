@@ -1,5 +1,5 @@
 import { TUNING } from '@/content/tuning.ts'
-import { DEGREE, clamp } from '@/simulation/exactMath.ts'
+import { DEGREE, clamp } from '@/shared/exactMath.ts'
 
 const ARC_HALF_ANGLE = 0.4
 const ARC_HALF_ANGLE_DEGREES = ARC_HALF_ANGLE / DEGREE

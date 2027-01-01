@@ -2,7 +2,7 @@ import { beforeAll, expect, test } from 'vitest'
 import { PLAYER } from '../content/competition.ts'
 import { WIND_DAYS } from '../content/wind.ts'
 import { TEST_PLAYERS } from '../simulation/jump/testPlayers.ts'
-import { playSeason, SEASON_TIMEOUT } from '../test/playSeason.ts'
+import { playSeason, SEASON_TIMEOUT } from '../test/utils/playSeason.ts'
 import { playCompetitionOnDay } from './competitionBalance.ts'
 
 const FAVOURITE = 'Jonas Falkner'

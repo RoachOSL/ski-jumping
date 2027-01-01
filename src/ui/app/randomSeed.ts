@@ -1,4 +1,4 @@
-import { drawSeed } from '@/simulation/random.ts'
+import { drawSeed } from '@/shared/random.ts'
 
 export function randomSeed(): number {
   return drawSeed(Math.random)

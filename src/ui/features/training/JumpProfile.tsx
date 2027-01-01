@@ -5,7 +5,7 @@ import { createHill } from '@/simulation/jump/hill.ts'
 import { scoredDistance } from '@/simulation/jump/jump.ts'
 import { HeightTable } from './HeightTable.tsx'
 import { createProfile, PROFILE, type Profile } from './jumpProfile.ts'
-import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
+import { createOneDecimalFormat } from '@/ui/shared/utils/oneDecimalFormat.ts'
 
 type JumpProfileProps = {
   path: PathPoint[]

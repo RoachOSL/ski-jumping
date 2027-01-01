@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { clamp } from '@/simulation/exactMath.ts'
+import { clamp } from '@/shared/exactMath.ts'
 
 const WIDTH = 360
 const HEIGHT = 74

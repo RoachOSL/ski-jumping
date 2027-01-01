@@ -1,14 +1,11 @@
 import { expect, test } from 'vitest'
-import { LARGE_HILL } from '../../content/hill.ts'
 import { JUDGING } from '../../content/scoring.ts'
-import { TUNING } from '../../content/tuning.ts'
 import { CALM } from '../../content/wind.ts'
-import { STEADY_LIGHT_WIND } from '../../test/winds.ts'
-import { DEGREE } from '../exactMath.ts'
+import { aJumpSetup, flightErrorsOf } from '../../test/mothers/jumpMother.ts'
+import { STEADY_LIGHT_WIND } from '../../test/mothers/windMother.ts'
+import { DEGREE } from '../../shared/exactMath.ts'
 import { explainJump } from '../jump/explainJump.ts'
-import type { FlightErrors } from '../jump/flightErrors.ts'
-import { createHill } from '../jump/hill.ts'
-import type { JumpSetup, LandingStyle } from '../jump/jump.ts'
+import type { LandingStyle } from '../jump/jump.ts'
 import { giveMarks, type JudgedJump } from './judging.ts'
 import { playJump } from '../jump/computerPlayer.ts'
 import { TEST_PLAYERS } from '../jump/testPlayers.ts'
@@ -18,18 +15,7 @@ const NO_JUDGE_DIFFERENCE = { ...JUDGING, largestJudgeDifference: 0 }
 const SEEDS = Array.from({ length: 50 }, (_, index) => index + 1)
 const PLAYER_SEEDS = SEEDS.slice(0, 20)
 
-const hill = createHill(LARGE_HILL)
-const setup: JumpSetup = {
-  hill,
-  tuning: TUNING,
-  wind: STEADY_LIGHT_WIND,
-  seed: 1,
-}
-
-function flightErrors(size: number): FlightErrors {
-  const error = { mean: 0, size }
-  return { whole: error, start: error, middle: error, end: error }
-}
+const setup = aJumpSetup({ wind: STEADY_LIGHT_WIND })
 
 function makeJump({
   positionDegrees,
@@ -44,8 +30,10 @@ function makeJump({
     seed: 1,
     result: { landingStyle },
     position:
-      positionDegrees === null ? null : flightErrors(positionDegrees * DEGREE),
-    balance: balance === null ? null : flightErrors(balance),
+      positionDegrees === null
+        ? null
+        : flightErrorsOf(positionDegrees * DEGREE),
+    balance: balance === null ? null : flightErrorsOf(balance),
   }
 }
 

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { WIND_DAYS } from '../../content/wind.ts'
-import { DEGREE } from '../exactMath.ts'
-import { createRandom } from '../random.ts'
+import { DEGREE } from '../../shared/exactMath.ts'
+import { createRandom } from '../../shared/random.ts'
 import { createWindField, type WindVector } from './wind.ts'
 import { drawWindOfDay } from './windDay.ts'
 

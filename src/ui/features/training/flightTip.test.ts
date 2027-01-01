@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { DEGREE } from '@/simulation/exactMath.ts'
+import { DEGREE } from '@/shared/exactMath.ts'
 import type {
   FlightError,
   FlightErrors,

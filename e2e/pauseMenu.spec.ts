@@ -3,9 +3,10 @@ import { expect, test } from './gameTest.ts'
 import {
   chooseMode,
   leaveTheBar,
-  openCompetition,
   openTraining,
   skipToOwnJump,
+  startCompetition,
+  startHintOf,
 } from './jumpSteps.ts'
 
 async function pauseTheJump(page: Page) {
@@ -27,7 +28,7 @@ for (const mode of ['Free jump', 'Training'] as const) {
 
     await page.getByRole('button', { name: 'Restart the jump' }).click()
 
-    await expect(page.getByText('Click to leave the bar')).toBeVisible()
+    await expect(startHintOf(page)).toBeVisible()
     await expect(modeButton(page, mode)).toHaveAttribute('aria-pressed', 'true')
     await expect(page.getByRole('button', { name: 'Paused' })).toBeHidden()
   })
@@ -39,7 +40,7 @@ test('the pause leads from training back to the menu', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Back to the menu' }).click()
 
-  await expect(page.getByText('Click to leave the bar')).toBeVisible()
+  await expect(startHintOf(page)).toBeVisible()
   await expect(modeButton(page, 'Free jump')).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -49,8 +50,7 @@ test('the pause leads from training back to the menu', async ({ page }) => {
 test('a paused jump of a competition cannot be started again', async ({
   page,
 }) => {
-  await page.goto('/')
-  await openCompetition(page)
+  await startCompetition(page)
   await skipToOwnJump(page)
 
   await pauseTheJump(page)
@@ -63,15 +63,14 @@ test('a paused jump of a competition cannot be started again', async ({
 test('a competition can be left from the pause after a question', async ({
   page,
 }) => {
-  await page.goto('/')
-  await openCompetition(page)
+  await startCompetition(page)
   await skipToOwnJump(page)
   await pauseTheJump(page)
 
   await page.getByRole('button', { name: 'End competition' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'End it' }).click()
 
-  await expect(page.getByText('Click to leave the bar')).toBeVisible()
+  await expect(startHintOf(page)).toBeVisible()
   await expect(modeButton(page, 'Free jump')).toHaveAttribute(
     'aria-pressed',
     'true',

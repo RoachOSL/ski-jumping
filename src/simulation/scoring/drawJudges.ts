@@ -1,4 +1,4 @@
-import type { Random } from '../random.ts'
+import type { Random } from '../../shared/random.ts'
 
 export function drawJudges<Country>(
   countries: readonly Country[],

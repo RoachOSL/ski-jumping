@@ -1,20 +1,13 @@
 import { expect, test } from 'vitest'
-import { LARGE_HILL } from '../../content/hill.ts'
-import { TUNING } from '../../content/tuning.ts'
 import { CALM } from '../../content/wind.ts'
-import { GUSTY_WIND } from '../../test/winds.ts'
+import { aJumpSetup } from '../../test/mothers/jumpMother.ts'
+import { GUSTY_WIND } from '../../test/mothers/windMother.ts'
 import { explainJump } from './explainJump.ts'
-import { createHill } from './hill.ts'
-import { NO_COMMAND, STEP, type JumpSetup } from './jump.ts'
+import { NO_COMMAND, STEP } from './jump.ts'
 import { createRecordedJump } from './recordedJump.ts'
 import { replayJump } from './testPlayers.ts'
 
-const setup: JumpSetup = {
-  hill: createHill(LARGE_HILL),
-  tuning: TUNING,
-  wind: GUSTY_WIND,
-  seed: 5,
-}
+const setup = aJumpSetup({ wind: GUSTY_WIND, seed: 5 })
 
 function jumpAfterWaiting(seconds: number) {
   const jump = createRecordedJump(setup)

@@ -2,7 +2,7 @@ import {
   STRONGEST_RIVAL_SKILL,
   WEAKEST_RIVAL_SKILL,
 } from '../content/competition.ts'
-import { mix } from '../simulation/exactMath.ts'
+import { mix } from '../shared/exactMath.ts'
 import type { PlayerSkill } from '../simulation/jump/computerPlayer.ts'
 
 export function skillOfLevel(level: number): PlayerSkill {

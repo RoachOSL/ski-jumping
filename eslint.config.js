@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import globals from 'globals'
-import { readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import tseslint from 'typescript-eslint'
 
@@ -50,6 +50,8 @@ const HARDCODED_TEXTS = [
 const LONGEST_FUNCTION = 45
 const LONGEST_COMPONENT = 70
 const LONGEST_TEST = 35
+const LONGEST_BROWSER_CODE_IN_TEST = 5
+const MOST_REPEATS_OF_SEARCHED_TEXT = 2
 const CLEAR_NUMBERS = [0, 0.5, 1, 2, 3, 100, 1000]
 
 function isNamedStep(node) {
@@ -88,6 +90,80 @@ const shortTests = {
             messageId: 'tooLong',
             data: { lines, limit },
           })
+        }
+      },
+    }
+  },
+}
+
+function isInsideTest(node) {
+  for (let outer = node.parent; outer; outer = outer.parent) {
+    if (
+      outer.type === 'CallExpression' &&
+      (outer.callee.name === 'test' ||
+        outer.callee.callee?.object?.name === 'test')
+    ) {
+      return true
+    }
+  }
+  return false
+}
+
+const namedBrowserCode = {
+  meta: {
+    type: 'suggestion',
+    schema: [{ type: 'integer' }],
+    messages: {
+      unnamed:
+        'This browser code has {{lines}} lines, and {{limit}} are allowed inside a test. Move it into a function named after what it does.',
+    },
+  },
+  create(context) {
+    const [limit] = context.options
+    return {
+      'CallExpression[callee.property.name=/^(evaluate|evaluateAll|evaluateHandle|waitForFunction|addInitScript)$/] > :function.arguments'(
+        code,
+      ) {
+        const lines = countFilledLines(context.sourceCode, code)
+        if (lines > limit && isInsideTest(code)) {
+          context.report({
+            node: code,
+            messageId: 'unnamed',
+            data: { lines, limit },
+          })
+        }
+      },
+    }
+  },
+}
+
+const sharedSearchedTexts = {
+  meta: {
+    type: 'suggestion',
+    schema: [{ type: 'integer' }],
+    messages: {
+      repeated:
+        'This file searches for "{{text}}" {{count}} times. Give it one named function, such as startHintOf(page).',
+    },
+  },
+  create(context) {
+    const [limit] = context.options
+    const searches = new Map()
+    return {
+      'CallExpression[callee.property.name="getByText"] > Literal.arguments:first-child'(
+        text,
+      ) {
+        searches.set(text.value, [...(searches.get(text.value) ?? []), text])
+      },
+      'Program:exit'() {
+        for (const [text, places] of searches) {
+          if (places.length > limit) {
+            context.report({
+              node: places[limit],
+              messageId: 'repeated',
+              data: { text, count: places.length },
+            })
+          }
         }
       },
     }
@@ -178,7 +254,7 @@ const sharedHelpers = {
     type: 'suggestion',
     schema: [],
     messages: {
-      copied: 'Use {{helper}} from exactMath.ts instead of writing it again.',
+      copied: 'Use {{helper}} instead of writing it again.',
     },
   },
   create(context) {
@@ -255,7 +331,7 @@ const sharedHelpers = {
   },
 }
 
-const MOST_FILES_IN_FOLDER = 20
+const MOST_FILES_IN_FOLDER = 15
 
 const folderSize = {
   meta: {
@@ -280,6 +356,160 @@ const folderSize = {
             messageId: 'tooMany',
             data: { count: codeFiles.length, limit },
           })
+        }
+      },
+    }
+  },
+}
+
+const SHARED_UI_FOLDERS = {
+  components: /^[A-Z]\w*(\.test)?\.tsx$/,
+  hooks: /^use[A-Z]\w*(\.test)?\.tsx?$/,
+  utils: /^(?!use[A-Z])\w+(\.test)?\.ts$/,
+}
+
+const sharedUiFolders = {
+  meta: {
+    type: 'suggestion',
+    schema: [],
+    messages: {
+      wrongFolder:
+        'Put components (.tsx) in shared/components, hooks (use….ts) in shared/hooks and plain functions (.ts) in shared/utils.',
+    },
+  },
+  create(context) {
+    return {
+      Program(node) {
+        const folder = path.basename(path.dirname(context.filename))
+        const fileName = path.basename(context.filename)
+        if (!SHARED_UI_FOLDERS[folder]?.test(fileName)) {
+          context.report({ node, messageId: 'wrongFolder' })
+        }
+      },
+    }
+  },
+}
+
+const MOTHERS_FOLDER = path.join(import.meta.dirname, 'src/test/mothers')
+
+function findMothers() {
+  return readdirSync(MOTHERS_FOLDER).flatMap((file) => {
+    const code = readFileSync(path.join(MOTHERS_FOLDER, file), 'utf8')
+    return [
+      ...code.matchAll(/^export function (\w+)[\s\S]*?\): (\w+) \{$/gm),
+    ].map(([, mother, type]) => ({ mother, type, file }))
+  })
+}
+
+const exampleObjects = {
+  meta: {
+    type: 'suggestion',
+    schema: [],
+    messages: {
+      builtByHand:
+        'Take the {{type}} from {{mother}}() in src/test/mothers/{{file}} and give it only what this test is about.',
+    },
+  },
+  create(context) {
+    const mothers = findMothers()
+    return {
+      'VariableDeclarator > ObjectExpression.init'(object) {
+        const annotation = object.parent.id.typeAnnotation?.typeAnnotation
+        const found = mothers.find(
+          ({ type }) => type === annotation?.typeName?.name,
+        )
+        const isBuiltOnAnother = object.properties.some(
+          ({ type }) => type === 'SpreadElement',
+        )
+        if (found && !isBuiltOnAnother) {
+          context.report({
+            node: object,
+            messageId: 'builtByHand',
+            data: found,
+          })
+        }
+      },
+    }
+  },
+}
+
+const testFolders = {
+  meta: {
+    type: 'suggestion',
+    schema: [],
+    messages: {
+      wrongFolder:
+        'Put example objects in src/test/mothers (…Mother.ts) and other helpers of the tests in src/test/utils.',
+    },
+  },
+  create(context) {
+    return {
+      Program(node) {
+        const folder = path.basename(path.dirname(context.filename))
+        const isMother = context.filename.endsWith('Mother.ts')
+        if (folder !== (isMother ? 'mothers' : 'utils')) {
+          context.report({ node, messageId: 'wrongFolder' })
+        }
+      },
+    }
+  },
+}
+
+const noTestCode = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: { testCode: 'Only tests may import from src/test.' },
+  },
+  create(context) {
+    return {
+      'ImportDeclaration[source.value=/^(@|[.][.]?)\\u002F(.*\\u002F)?test\\u002F/]'(
+        node,
+      ) {
+        context.report({ node, messageId: 'testCode' })
+      },
+    }
+  },
+}
+
+const SHORTEST_COPY = 4
+
+const filesOfFunctions = new Map()
+
+const copiedFunctions = {
+  meta: {
+    type: 'suggestion',
+    schema: [{ type: 'integer' }],
+    messages: {
+      copied:
+        'The same function is in {{otherFile}}. Keep one in the lowest folder that covers both files; for tests that is src/test/utils or e2e/jumpSteps.ts.',
+    },
+  },
+  create(context) {
+    const [shortest] = context.options
+    return {
+      'Program > FunctionDeclaration, Program > ExportNamedDeclaration > FunctionDeclaration'(
+        node,
+      ) {
+        if (countFilledLines(context.sourceCode, node) < shortest) {
+          return
+        }
+        const code = context.sourceCode
+          .getTokens(node)
+          .filter(
+            (token) => token !== context.sourceCode.getFirstToken(node.id),
+          )
+          .map(({ value }) => value)
+          .join(' ')
+        const otherFile = filesOfFunctions.get(code)
+        if (otherFile && otherFile !== context.filename) {
+          context.report({
+            node,
+            messageId: 'copied',
+            data: { otherFile: path.relative(import.meta.dirname, otherFile) },
+          })
+        } else {
+          filesOfFunctions.set(code, context.filename)
         }
       },
     }
@@ -335,17 +565,47 @@ export default defineConfig([
         rules: {
           'short-functions': shortFunctions,
           'short-tests': shortTests,
+          'named-browser-code': namedBrowserCode,
+          'shared-searched-texts': sharedSearchedTexts,
           'named-numbers': namedNumbers,
           'shared-helpers': sharedHelpers,
           'folder-size': folderSize,
+          'shared-ui-folders': sharedUiFolders,
+          'example-objects': exampleObjects,
+          'test-folders': testFolders,
+          'no-test-code': noTestCode,
+          'copied-functions': copiedFunctions,
         },
       },
     },
-    rules: { 'local/folder-size': ['error', MOST_FILES_IN_FOLDER] },
+    rules: {
+      'local/folder-size': ['error', MOST_FILES_IN_FOLDER],
+      'local/copied-functions': ['error', SHORTEST_COPY],
+    },
+  },
+  {
+    files: ['src/**/*.test.ts'],
+    rules: { 'local/example-objects': 'error' },
+  },
+  {
+    files: ['src/test/**/*.ts'],
+    rules: { 'local/test-folders': 'error' },
+  },
+  {
+    files: ['{src,scripts}/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.ts', 'src/test/**'],
+    rules: { 'local/no-test-code': 'error' },
+  },
+  {
+    files: ['src/ui/shared/**/*.{ts,tsx}'],
+    rules: { 'local/shared-ui-folders': 'error' },
   },
   {
     files: ['**/*.{ts,tsx}'],
-    ignores: ['src/simulation/exactMath.ts'],
+    ignores: [
+      'src/shared/exactMath.ts',
+      'src/simulation/jump/speedIntoSlope.ts',
+    ],
     rules: { 'local/shared-helpers': 'error' },
   },
   {
@@ -358,12 +618,28 @@ export default defineConfig([
     rules: { 'local/short-tests': ['error', LONGEST_TEST] },
   },
   {
+    files: ['e2e/**/*.ts'],
+    rules: {
+      'local/named-browser-code': ['error', LONGEST_BROWSER_CODE_IN_TEST],
+      'local/shared-searched-texts': ['error', MOST_REPEATS_OF_SEARCHED_TEXT],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'MemberExpression[optional=true][object.type="CallExpression"][object.callee.property.name="querySelector"]',
+          message:
+            'A missing element would be skipped in silence. Use page.locator(…).evaluate(…), which fails when it is missing.',
+        },
+      ],
+    },
+  },
+  {
     files: ['src/ui/**/*.tsx'],
     rules: { 'local/short-functions': ['error', LONGEST_COMPONENT] },
   },
   {
     files: ['src/**/*.ts'],
-    ignores: ['**/*.test.ts', 'src/simulation/random.ts'],
+    ignores: ['**/*.test.ts', 'src/shared/random.ts'],
     rules: { 'local/named-numbers': 'error' },
   },
   {
@@ -375,12 +651,17 @@ export default defineConfig([
           selector,
           message: 'Put the text in src/ui/i18n and show it with t().',
         })),
+        {
+          selector:
+            'JSXAttribute[name.name="className"] :matches(JSXExpressionContainer > TemplateLiteral, BinaryExpression[operator="+"], ConditionalExpression > Literal[value=""])',
+          message: 'Join the classes with cn() from src/ui/shared/utils/cn.ts.',
+        },
       ],
     },
   },
   {
-    files: ['src/{simulation,competition}/**/*.ts'],
-    ignores: ['src/{simulation,competition}/**/*.test.ts'],
+    files: ['src/{shared,simulation,competition}/**/*.ts'],
+    ignores: ['src/{shared,simulation,competition}/**/*.test.ts'],
     rules: {
       'no-restricted-globals': [
         'error',
@@ -412,6 +693,16 @@ export default defineConfig([
       ],
     },
   },
+  forbidImports('shared', [
+    {
+      regex: '^(\\.\\./|@/)',
+      message: 'Shared code knows no other part of the game.',
+    },
+    {
+      group: ['three', 'three/**', 'react', 'react-dom', 'react/**'],
+      message: 'Shared code is plain TypeScript.',
+    },
+  ]),
   {
     ...forbidImports('simulation', [
       forbidFolders(
@@ -442,7 +733,7 @@ export default defineConfig([
   ]),
   forbidImports('content', [
     forbidFolders(
-      ['simulation', 'competition', 'render', 'input', 'audio', 'ui'],
+      ['shared', 'simulation', 'competition', 'render', 'input', 'audio', 'ui'],
       'Content is data and depends on nothing.',
     ),
   ]),

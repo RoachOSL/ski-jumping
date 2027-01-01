@@ -1,5 +1,11 @@
 import type { HillDefinition } from '../../content/hill.ts'
-import { cosine, DEGREE, sine, tangent, vectorLength } from '../exactMath.ts'
+import {
+  cosine,
+  DEGREE,
+  sine,
+  tangent,
+  vectorLength,
+} from '../../shared/exactMath.ts'
 import { createTrack, type Point, type Track } from './track.ts'
 
 const FINE_SPACING = 0.02

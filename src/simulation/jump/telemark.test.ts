@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'vitest'
 import { LARGE_HILL } from '../../content/hill.ts'
 import { TUNING } from '../../content/tuning.ts'
-import { steadyHeadwind } from '../../test/winds.ts'
+import { aJumpSetup } from '../../test/mothers/jumpMother.ts'
+import { steadyHeadwind } from '../../test/mothers/windMother.ts'
 import { createHill } from './hill.ts'
-import type { JumpResult, JumpSetup } from './jump.ts'
+import type { JumpResult } from './jump.ts'
 import { judgeTelemark } from './telemark.ts'
 import { playJump } from './computerPlayer.ts'
 import { replayJump, TEST_PLAYERS } from './testPlayers.ts'
@@ -29,12 +30,10 @@ function land({
   triesTelemark = true,
   landingLead = TEST_PLAYERS.perfect.landingLead,
 }: LandingAttempt): JumpResult | null {
-  const setup: JumpSetup = {
-    hill,
+  const setup = aJumpSetup({
     tuning: { ...TUNING, calmFlightDriftShare: 0 },
     wind: steadyHeadwind(headwind),
-    seed: 1,
-  }
+  })
   const { commands } = playJump(setup, {
     ...TEST_PLAYERS.perfect,
     avoidsHardTelemark: !triesTelemark,

@@ -10,7 +10,7 @@ import {
   Object3D,
   type Vector3,
 } from 'three'
-import { mix } from '../simulation/exactMath.ts'
+import { mix } from '../shared/exactMath.ts'
 import { windSpeed, type WindVector } from '../simulation/wind/wind.ts'
 import { windsockLift } from './windsock.ts'
 

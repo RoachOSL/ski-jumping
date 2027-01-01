@@ -1,4 +1,4 @@
-import { DEGREE } from '@/simulation/exactMath.ts'
+import { DEGREE } from '@/shared/exactMath.ts'
 import type { FlightError } from '@/simulation/jump/flightErrors.ts'
 
 export const FLIGHT_PARTS = ['position', 'balance'] as const

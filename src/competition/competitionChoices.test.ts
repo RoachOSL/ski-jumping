@@ -4,28 +4,21 @@ import {
   athletesOf,
   DEFAULT_JUMPER,
   RIVALS,
-  type Jumper,
 } from '../content/competition.ts'
+import {
+  aJumper,
+  anotherJumper,
+  someChoices,
+} from '../test/mothers/jumperMother.ts'
 import {
   competitionChoicesSchema,
   DEFAULT_CHOICES,
   readChoices,
-  type CompetitionChoices,
 } from './competitionChoices.ts'
 
-const JUMPER: Jumper = { firstName: 'Anna', lastName: 'Nowak', country: 'NOR' }
-
-const OTHER_JUMPER: Jumper = {
-  firstName: 'Jan',
-  lastName: 'Kowalski',
-  country: 'POL',
-}
-
-const CHOICES: CompetitionChoices = {
-  jumpers: [JUMPER],
-  rivalCount: 1,
-  roundCount: 3,
-}
+const JUMPER = aJumper()
+const OTHER_JUMPER = anotherJumper()
+const CHOICES = someChoices()
 
 const FIELDS = {
   jumpers: [JUMPER],

@@ -4,8 +4,8 @@ import {
   type ComponentProps,
   type KeyboardEvent,
 } from 'react'
-import { Button } from '@/ui/shared/Button.tsx'
-import { NEXT_KEY } from '@/ui/shared/useGameKey.ts'
+import { Button } from '@/ui/shared/components/Button.tsx'
+import { NEXT_KEY } from '@/ui/shared/hooks/useGameKey.ts'
 
 type NextButtonProps = Pick<
   ComponentProps<'button'>,

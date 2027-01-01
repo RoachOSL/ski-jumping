@@ -1,6 +1,6 @@
 import { COMPETITION_DAY_CHANCES } from '../content/competitionWind.ts'
 import { CALM, WIND_DAYS, type WindSetting } from '../content/wind.ts'
-import type { Random } from '../simulation/random.ts'
+import type { Random } from '../shared/random.ts'
 import { drawWindOfDay } from '../simulation/wind/windDay.ts'
 
 export function drawCompetitionWind(random: Random): WindSetting {

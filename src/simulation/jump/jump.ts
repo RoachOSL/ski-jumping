@@ -7,12 +7,12 @@ import {
   DEGREE,
   mix,
   sine,
-  speedIntoSlope,
   vectorLength,
-} from '../exactMath.ts'
+} from '../../shared/exactMath.ts'
+import { speedIntoSlope } from './speedIntoSlope.ts'
 import type { Hill } from './hill.ts'
 import { createInrunTug } from './inrunTug.ts'
-import { createOscillation, createRandom } from '../random.ts'
+import { createOscillation, createRandom } from '../../shared/random.ts'
 import { CLEAN_TELEMARK, judgeTelemark } from './telemark.ts'
 import type { TrackSample } from './track.ts'
 import { createWindField, type WindVector } from '../wind/wind.ts'

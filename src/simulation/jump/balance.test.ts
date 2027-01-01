@@ -1,15 +1,13 @@
 import { describe, expect, test } from 'vitest'
-import { LARGE_HILL } from '../../content/hill.ts'
-import { TUNING } from '../../content/tuning.ts'
-import { CALM, WIND_DAYS } from '../../content/wind.ts'
-import { steadyHeadwind, STRONG_WIND } from '../../test/winds.ts'
+import { WIND_DAYS } from '../../content/wind.ts'
+import { aJumpSetup } from '../../test/mothers/jumpMother.ts'
+import { steadyHeadwind, STRONG_WIND } from '../../test/mothers/windMother.ts'
 import {
   findLengthProblems,
   measureLengths,
   playJumpsOfDay,
   playManyJumps,
 } from './balance.ts'
-import { createHill } from './hill.ts'
 import { TEST_PLAYERS } from './testPlayers.ts'
 
 const HELD_PULLS = [0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7]
@@ -17,7 +15,7 @@ const JUMPS_PER_PULL = 25
 const JUMPS_PER_DAY = 60
 const SMALLEST_GAIN_FROM_CORRECTIONS = 6
 
-const setup = { hill: createHill(LARGE_HILL), tuning: TUNING, wind: CALM }
+const setup = aJumpSetup()
 
 test.each(['average', 'very-good', 'perfect'] as const)(
   'the %s player jumps the planned lengths',

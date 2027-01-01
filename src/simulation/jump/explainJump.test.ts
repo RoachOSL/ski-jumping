@@ -1,17 +1,15 @@
 import { expect, test } from 'vitest'
-import { LARGE_HILL } from '../../content/hill.ts'
 import { TUNING } from '../../content/tuning.ts'
 import { CALM, type WindSetting } from '../../content/wind.ts'
-import { GUSTY_WIND, steadyHeadwind } from '../../test/winds.ts'
+import { aJumpSetup } from '../../test/mothers/jumpMother.ts'
+import { GUSTY_WIND, steadyHeadwind } from '../../test/mothers/windMother.ts'
 import { explainJump } from './explainJump.ts'
-import { createHill } from './hill.ts'
-import { createJump, STEP, type Command, type JumpSetup } from './jump.ts'
+import { createJump, STEP, type Command } from './jump.ts'
 import { playJump } from './computerPlayer.ts'
 import { TEST_PLAYERS } from './testPlayers.ts'
 
 const LATE_CLICK_STEPS = 12
-const hill = createHill(LARGE_HILL)
-const setup: JumpSetup = { hill, tuning: TUNING, wind: CALM, seed: 3 }
+const setup = aJumpSetup({ seed: 3 })
 
 function explain(skill: keyof typeof TEST_PLAYERS, wind: WindSetting = CALM) {
   const windySetup = { ...setup, wind }

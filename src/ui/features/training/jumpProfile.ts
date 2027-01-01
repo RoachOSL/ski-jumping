@@ -1,5 +1,5 @@
 import type { PathPoint } from '@/simulation/jump/explainJump.ts'
-import { mix } from '@/simulation/exactMath.ts'
+import { mix } from '@/shared/exactMath.ts'
 import type { Hill } from '@/simulation/jump/hill.ts'
 
 export const PROFILE = {

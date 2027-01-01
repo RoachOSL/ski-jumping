@@ -4,7 +4,7 @@ import {
   type CountryCode,
 } from '../content/competition.ts'
 import type { WindSetting } from '../content/wind.ts'
-import type { Random } from '../simulation/random.ts'
+import type { Random } from '../shared/random.ts'
 import { drawJudges } from '../simulation/scoring/drawJudges.ts'
 import { drawCompetitionWind } from './competitionWind.ts'
 

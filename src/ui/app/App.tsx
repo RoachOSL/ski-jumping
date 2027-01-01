@@ -1,9 +1,9 @@
 import { useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/ui/shared/Button.tsx'
+import { Button } from '@/ui/shared/components/Button.tsx'
 import { GameView } from './GameView.tsx'
 import { chooseLanguage } from '@/ui/i18n/i18n.ts'
-import { Notice } from './Notice.tsx'
+import { Notice } from './screens/Notice.tsx'
 
 const largeScreen = window.matchMedia(
   '(min-width: 1280px) and (min-height: 720px)',

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { COUNTRIES, JUDGE_COUNT } from '../../content/competition.ts'
-import { createRandom } from '../random.ts'
+import { createRandom } from '../../shared/random.ts'
 import { drawJudges } from './drawJudges.ts'
 
 const SEEDS = Array.from({ length: 200 }, (_, index) => index + 1)
