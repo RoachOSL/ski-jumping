@@ -6,6 +6,7 @@ import {
   openCompetition,
   pauseOf,
   resultOf,
+  rightEdgeOf,
   roundTableOf,
   rowsOf,
   skipToOwnJump,
@@ -14,6 +15,8 @@ import {
   startHintOf,
   startWindowOf,
   tableOnKeyOf,
+  waitUntilClicksCount,
+  watchJumpToResult,
 } from './jumpSteps.ts'
 
 const ONE_RIVAL_BEFORE_PLAYER = 0.625
@@ -23,6 +26,9 @@ const BESIDE_THE_TABLE = { x: 100, y: 400 }
 const PROMISE_TURNS_BEFORE_NEXT_FRAME = 100
 const ONE_ROW_IN_SIGHT = '.standings-scroll { max-height: 6rem !important }'
 const SHORTEST_OWN_JUMP_MILLISECONDS = 6000
+const WIDEST_GAP_BESIDE_RESULT = 12
+const SHORTEST_WAIT_ON_THE_BAR_MILLISECONDS = 2000
+const LONGEST_WAIT_ON_THE_BAR_MILLISECONDS = 3000
 const LONG_ENOUGH_TO_LEAVE_THE_BAR_MILLISECONDS = 1500
 
 async function startCompetitionWithDraw(page: Page, draw: number) {
@@ -30,13 +36,18 @@ async function startCompetitionWithDraw(page: Page, draw: number) {
   await startCompetition(page)
 }
 
+function nameOnTheBarOf(page: Page) {
+  return page.getByRole('heading', { level: 2 }).last()
+}
+
 async function skipJump(page: Page) {
   await page.getByRole('button', { name: 'Skip this jump' }).click()
 }
 
-async function skipJumpToResult(page: Page) {
-  await skipJump(page)
-  await expect(resultOf(page)).toBeVisible()
+async function expectToStayOnTheBar(page: Page) {
+  await expect(startHintOf(page)).toBeVisible({ timeout: 15_000 })
+  await page.waitForTimeout(LONG_ENOUGH_TO_LEAVE_THE_BAR_MILLISECONDS)
+  await expect(startHintOf(page)).toBeVisible()
 }
 
 async function clickAsSoonAsOwnTurnComes(page: Page) {
@@ -64,8 +75,31 @@ async function startAndLoseFocusBeforeFirstFrame(page: Page) {
     }, PROMISE_TURNS_BEFORE_NEXT_FRAME)
 }
 
-async function chooseHighestSpeed(page: Page) {
-  await page.getByRole('button', { name: '×4' }).click()
+async function measureWaitOnTheBar() {
+  const start = performance.now()
+  while (!document.body.innerText.includes('km/h')) {
+    await new Promise(requestAnimationFrame)
+  }
+  return performance.now() - start
+}
+
+function measureNextAgainstResult(button: Element) {
+  const rows = [...(button.previousElementSibling?.children ?? [])]
+    .slice(-2)
+    .map((row) => row.getBoundingClientRect())
+  const { top, bottom } = button.getBoundingClientRect()
+  return {
+    atTop: top - (rows[0]?.top ?? NaN),
+    atBottom: bottom - (rows[1]?.bottom ?? NaN),
+  }
+}
+
+async function readTableAtOwnTurn(page: Page) {
+  await expect(startHintOf(page)).toBeVisible({ timeout: 60_000 })
+  await page.keyboard.down('Tab')
+  const text = await tableOnKeyOf(page).innerText()
+  await page.keyboard.up('Tab')
+  return text
 }
 
 test('a skipped jump has the same result as a watched one', async ({
@@ -73,14 +107,13 @@ test('a skipped jump has the same result as a watched one', async ({
 }) => {
   await startCompetitionWithDraw(page, ONE_RIVAL_BEFORE_PLAYER)
   await skipJump(page)
-  const skippedResult = await resultOf(page).innerText()
+  const tableAfterSkipping = await readTableAtOwnTurn(page)
 
   await page.reload()
   await openCompetition(page)
-  await chooseHighestSpeed(page)
-  await expect(resultOf(page)).toBeVisible({ timeout: 60_000 })
+  await watchJumpToResult(page)
 
-  expect(await resultOf(page).innerText()).toBe(skippedResult)
+  expect(await readTableAtOwnTurn(page)).toBe(tableAfterSkipping)
 })
 
 test('the balance gauge is hidden during the jump of a rival', async ({
@@ -93,13 +126,45 @@ test('the balance gauge is hidden during the jump of a rival', async ({
   await expect(page.getByRole('img', { name: 'Balance' })).toBeHidden()
 })
 
+test('a rival sits on the bar for two to three seconds', async ({ page }) => {
+  await startCompetitionWithDraw(page, ONE_RIVAL_BEFORE_PLAYER)
+
+  const wait = await page.evaluate(measureWaitOnTheBar)
+
+  expect(wait).toBeGreaterThan(SHORTEST_WAIT_ON_THE_BAR_MILLISECONDS)
+  expect(wait).toBeLessThan(LONGEST_WAIT_ON_THE_BAR_MILLISECONDS)
+})
+
+test('the best five stay on the screen during the jump of a rival', async ({
+  page,
+}) => {
+  await startCompetitionWithDraw(page, ONE_RIVAL_BEFORE_PLAYER)
+  const bestFive = roundTableOf(page)
+  await expect(bestFive).toBeVisible()
+
+  await expect(page.getByText('km/h')).toBeVisible({ timeout: 30_000 })
+
+  await expect(bestFive).toBeVisible()
+})
+
+test('"Next" is as high as the result beside it', async ({ page }) => {
+  await startCompetitionWithDraw(page, ONE_RIVAL_BEFORE_PLAYER)
+  await watchJumpToResult(page)
+  const next = page.getByRole('button', { name: 'Next' })
+
+  const difference = await next.evaluate(measureNextAgainstResult)
+
+  expect(difference.atTop).toBeCloseTo(0, 1)
+  expect(difference.atBottom).toBeCloseTo(0, 1)
+})
+
 test('the next rival jumps after the result of the previous one', async ({
   page,
 }) => {
   await startCompetitionWithDraw(page, TWO_RIVALS_BEFORE_PLAYER)
-  const rival = page.getByRole('heading', { level: 2 }).first()
+  const rival = nameOnTheBarOf(page)
   const firstRival = await rival.innerText()
-  await skipJumpToResult(page)
+  await watchJumpToResult(page)
 
   await page.keyboard.press('Enter')
 
@@ -109,34 +174,93 @@ test('the next rival jumps after the result of the previous one', async ({
   await expect(rival).not.toHaveText(firstRival)
 })
 
-test('no button takes the place of "Skip this jump" after a click on it', async ({
+test('"Skip this jump" leads straight to the next rival', async ({ page }) => {
+  await startCompetitionWithDraw(page, TWO_RIVALS_BEFORE_PLAYER)
+  const rival = nameOnTheBarOf(page)
+  const firstRival = await rival.innerText()
+
+  await skipJump(page)
+  const isResultShown = await resultOf(page).isVisible()
+
+  expect(isResultShown).toBe(false)
+  await expect(rival).not.toHaveText(firstRival)
+})
+
+test('a double click on "Skip this jump" does not start the own jump', async ({
   page,
 }) => {
-  await startCompetitionWithDraw(page, TWO_RIVALS_BEFORE_PLAYER)
-  const skip = page.getByRole('button', { name: 'Skip this jump' })
-  const centre = await skip.evaluate((button) => {
-    const { x, y, width, height } = button.getBoundingClientRect()
-    return { x: x + width / 2, y: y + height / 2 }
+  await startCompetitionWithDraw(page, ONE_RIVAL_BEFORE_PLAYER)
+  await waitUntilClicksCount(page)
+
+  await page.getByRole('button', { name: 'Skip this jump' }).dblclick()
+
+  await expectToStayOnTheBar(page)
+})
+
+test('a double click on "Skip to my jump" does not start the own jump', async ({
+  page,
+}) => {
+  await startCompetitionWithDraw(page, ONE_RIVAL_BEFORE_PLAYER)
+  await waitUntilClicksCount(page)
+
+  await page.getByRole('button', { name: 'Skip to my jump' }).dblclick()
+
+  await expectToStayOnTheBar(page)
+})
+
+test('a double click on "Next" does not start the own jump', async ({
+  page,
+}) => {
+  await startCompetitionWithDraw(page, ONE_RIVAL_BEFORE_PLAYER)
+  await watchJumpToResult(page)
+
+  await page.getByRole('button', { name: 'Next' }).dblclick()
+
+  await expectToStayOnTheBar(page)
+})
+
+for (const viewport of [
+  { width: 1280, height: 720 },
+  { width: 1900, height: 900 },
+]) {
+  test(`"Next" stands right beside the result at ${viewport.width} × ${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    await startCompetitionWithDraw(page, ONE_RIVAL_BEFORE_PLAYER)
+    await watchJumpToResult(page)
+    const endOfBar = await page
+      .getByRole('button', { name: 'Skip to my jump' })
+      .boundingBox()
+    const next = await page.getByRole('button', { name: 'Next' }).boundingBox()
+
+    const gap = (next?.x ?? NaN) - rightEdgeOf(endOfBar)
+    expect(gap).toBeGreaterThan(0)
+    expect(gap).toBeLessThan(WIDEST_GAP_BESIDE_RESULT)
   })
+}
 
-  await page.mouse.click(centre.x, centre.y)
-  await expect(resultOf(page)).toBeVisible()
+test('"Next" does not lie where the next rival has the skipping buttons', async ({
+  page,
+}) => {
+  await startCompetitionWithDraw(page, ONE_RIVAL_BEFORE_PLAYER)
+  const skipRivals = await page
+    .getByRole('button', { name: 'Skip to my jump' })
+    .boundingBox()
+  await watchJumpToResult(page)
 
-  const buttonInItsPlace = await page.evaluate(
-    ({ x, y }) =>
-      document.elementFromPoint(x, y)?.closest('button')?.textContent ?? null,
-    centre,
-  )
-  expect(buttonInItsPlace).toBeNull()
+  const next = await page.getByRole('button', { name: 'Next' }).boundingBox()
+
+  expect(next?.x).toBeGreaterThanOrEqual(rightEdgeOf(skipRivals))
 })
 
 test('the next rival starts without a key when the window has focus', async ({
   page,
 }) => {
   await startCompetitionWithDraw(page, TWO_RIVALS_BEFORE_PLAYER)
-  const rival = page.getByRole('heading', { level: 2 }).first()
+  const rival = nameOnTheBarOf(page)
   const firstRival = await rival.innerText()
-  await skipJumpToResult(page)
+  await watchJumpToResult(page)
 
   await page.evaluate(() => window.dispatchEvent(new Event('blur')))
   await page.waitForTimeout(LONGER_THAN_RESULT_VIEW_MILLISECONDS)
@@ -151,7 +275,7 @@ test('the own turn comes by itself after the jump of a rival', async ({
   page,
 }) => {
   await startCompetitionWithDraw(page, ONE_RIVAL_BEFORE_PLAYER)
-  await skipJumpToResult(page)
+  await watchJumpToResult(page)
 
   await expect(startHintOf(page)).toBeVisible({
     timeout: 15_000,
@@ -160,13 +284,10 @@ test('the own turn comes by itself after the jump of a rival', async ({
 
 test('a late click on "Next" does not start the own jump', async ({ page }) => {
   await startCompetitionWithDraw(page, ONE_RIVAL_BEFORE_PLAYER)
-  await skipJump(page)
+  await watchJumpToResult(page)
   await clickAsSoonAsOwnTurnComes(page)
 
-  await expect(startHintOf(page)).toBeVisible({ timeout: 15_000 })
-  await page.waitForTimeout(LONG_ENOUGH_TO_LEAVE_THE_BAR_MILLISECONDS)
-
-  await expect(startHintOf(page)).toBeVisible()
+  await expectToStayOnTheBar(page)
 })
 
 test('the skipped rivals are in the table', async ({ page }) => {
@@ -179,7 +300,7 @@ test('the skipped rivals are in the table', async ({ page }) => {
 
 test('the speed of watching does not change the own jump', async ({ page }) => {
   await startCompetitionWithDraw(page, ONE_RIVAL_BEFORE_PLAYER)
-  await chooseHighestSpeed(page)
+  await page.getByRole('button', { name: '×4' }).click()
   await skipToOwnJump(page)
 
   const start = Date.now()
@@ -204,7 +325,7 @@ test('the second rival sees how far they have to jump to lead', async ({
   page,
 }) => {
   await startCompetitionWithDraw(page, TWO_RIVALS_BEFORE_PLAYER)
-  await skipJumpToResult(page)
+  await watchJumpToResult(page)
   await page.keyboard.press('Enter')
 
   const jumperBar = page.getByRole('region').filter({ hasText: 'To lead' })
@@ -250,7 +371,7 @@ test('the table on Tab counts the jump whose result is on the screen', async ({
   page,
 }) => {
   await startCompetitionWithDraw(page, TWO_RIVALS_BEFORE_PLAYER)
-  await skipJumpToResult(page)
+  await watchJumpToResult(page)
 
   await page.keyboard.down('Tab')
 
@@ -304,7 +425,7 @@ test('the hint for the table leaves the marks of the judges free', async ({
   page,
 }) => {
   await startCompetitionWithDraw(page, TWO_RIVALS_BEFORE_PLAYER)
-  await skipJumpToResult(page)
+  await watchJumpToResult(page)
 
   const hint = await page.getByText('Hold for the table').boundingBox()
   const marks = await page
