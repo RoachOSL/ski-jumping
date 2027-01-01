@@ -33,13 +33,11 @@ export const en = {
     training: 'Training',
   },
   leaders: {
-    round: 'Round {{round}}: the best so far',
-    playerOpens: 'You open the competition',
-    points: '{{points}} pts',
+    round: 'Round {{round}}',
+    length: 'Length',
   },
   standings: {
-    afterRound: 'Results after round {{round}}',
-    final: 'Final results',
+    title: 'Results',
     newCompetition: 'New competition',
     place: 'Place',
     athlete: 'Name',
@@ -48,7 +46,6 @@ export const en = {
     points: 'Points',
   },
   presentTable: {
-    title: 'Round {{round}}: the present table',
     hint: 'Hold for the table',
   },
   startCompetition: {

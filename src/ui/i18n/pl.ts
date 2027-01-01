@@ -35,13 +35,11 @@ export const pl: typeof en = {
     training: 'Trening',
   },
   leaders: {
-    round: 'Seria {{round}}: najlepsi do tej pory',
-    playerOpens: 'Otwierasz konkurs',
-    points: '{{points}} pkt',
+    round: '{{round}}. seria',
+    length: 'Długość',
   },
   standings: {
-    afterRound: 'Wyniki po serii {{round}}',
-    final: 'Wyniki końcowe',
+    title: 'Wyniki',
     newCompetition: 'Nowy konkurs',
     place: 'Miejsce',
     athlete: 'Zawodnik',
@@ -50,7 +48,6 @@ export const pl: typeof en = {
     points: 'Punkty',
   },
   presentTable: {
-    title: 'Seria {{round}}: aktualna tabela',
     hint: 'Przytrzymaj, by zobaczyć tabelę',
   },
   startCompetition: {

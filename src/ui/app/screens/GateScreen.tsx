@@ -13,7 +13,7 @@ import { JumpModeSwitch } from '../modes/JumpModeSwitch.tsx'
 import { JumpTuningPanel } from '@/ui/features/settings/JumpTuningPanel.tsx'
 import { EndCompetition } from '@/ui/features/competition/EndCompetition.tsx'
 import { CompetitionLeaders } from '@/ui/features/competition/leaders/CompetitionLeaders.tsx'
-import { BestFreeJumps } from '@/ui/features/competition/leaders/BestFreeJumps.tsx'
+import { BestOwnJumps } from '@/ui/features/competition/leaders/BestOwnJumps.tsx'
 import { JumperBar } from '@/ui/features/competition/jump/JumperBar.tsx'
 import {
   findLengthToLead,
@@ -71,7 +71,13 @@ export function GateScreen({
           />
         </>
       )}
-      {mode === 'free-jump' && <BestFreeJumps jumps={jumps.list} />}
+      {mode === 'free-jump' && (
+        <BestOwnJumps
+          jumps={jumps.list}
+          lastPlace={jumps.lastPlace}
+          athlete={modes.player}
+        />
+      )}
       {mode !== 'competition' && (
         <JumperBar
           athlete={modes.player}

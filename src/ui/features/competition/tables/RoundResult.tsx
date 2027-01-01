@@ -16,16 +16,13 @@ type RoundResultProps = {
 export function RoundResult({ competition, onNext, onMenu }: RoundResultProps) {
   const { t } = useTranslation()
   const isFinal = findNextJump(competition) === null
-  const round = competition.jumps.at(-1)?.round
 
   return (
     <CompetitionTable
       standings={rankAthletes(competition)}
       roundCount={competition.roundCount}
       highlightedId={athleteInFocus(competition, true)?.id ?? null}
-      title={
-        isFinal ? t('standings.final') : t('standings.afterRound', { round })
-      }
+      title={t('standings.title')}
       nextLabel={
         isFinal ? t('standings.newCompetition') : t('competitionResult.next')
       }

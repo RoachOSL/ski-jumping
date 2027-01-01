@@ -54,6 +54,9 @@
   --color-action: #17639a;
   --color-action-hover: #d7ebf6;
   --color-action-hover-foreground: #114c78;
+  --color-medal-gold: #f0c02c;
+  --color-medal-silver: #c3ccd2;
+  --color-medal-bronze: #d08a4e;
   --color-selected: #4e97c5;
   --color-selected-foreground: #08263d;
   --color-overlay: rgb(17 17 17 / 55%);

@@ -12,7 +12,7 @@ test('shows the Polish title before the first jump', async () => {
     createElement(PresentTable, { competition, hasJustJumped: false }),
   )
 
-  expect(html).toContain('Seria 1: aktualna tabela')
+  expect(html).toContain('1. seria')
 })
 
 test('shows an en dash as the place of a waiting athlete', async () => {
