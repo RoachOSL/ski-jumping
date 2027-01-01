@@ -57,7 +57,9 @@ export function tableOnKeyOf(page: Page) {
 }
 
 export function resultsOf(page: Page) {
-  return page.getByRole('region', { name: 'Results', exact: true })
+  return page
+    .getByRole('region', { name: /^(Round \d|Results)$/ })
+    .filter({ has: page.getByRole('columnheader', { name: 'Jump 1' }) })
 }
 
 export function rowsOf(table: Locator) {

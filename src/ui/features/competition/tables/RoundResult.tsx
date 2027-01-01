@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import {
   athleteInFocus,
   findNextJump,
+  presentRound,
   rankAthletes,
   type Competition,
 } from '@/competition/competition.ts'
@@ -22,7 +23,11 @@ export function RoundResult({ competition, onNext, onMenu }: RoundResultProps) {
       standings={rankAthletes(competition)}
       roundCount={competition.roundCount}
       highlightedId={athleteInFocus(competition, true)?.id ?? null}
-      title={t('standings.title')}
+      title={
+        isFinal
+          ? t('standings.title')
+          : t('leaders.round', { round: presentRound(competition) })
+      }
       nextLabel={
         isFinal ? t('standings.newCompetition') : t('competitionResult.next')
       }
