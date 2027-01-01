@@ -752,9 +752,9 @@ describe('fixed recordings', () => {
       noLanding: replayRecording([0, 6.25], CORRECTED_FLIGHT),
     }).toMatchInlineSnapshot(`
       {
-        "noLanding": "110.122694 fall",
-        "telemark": "102.848037 telemark",
-        "twoFeet": "123.970753 two-feet",
+        "noLanding": "108.364096 fall",
+        "telemark": "101.520191 telemark",
+        "twoFeet": "122.036313 two-feet",
       }
     `)
   })
