@@ -1,8 +1,10 @@
 import { expect, test } from 'vitest'
-import { contrastBetween } from '../test/contrast.ts'
+import {
+  contrastBetween,
+  SMALLEST_READABLE_CONTRAST,
+} from '../test/utils/contrast.ts'
 import { EDGE_COLOUR, SLOPE_LINE_LOOKS } from './slopeLines.ts'
 
-const SMALLEST_READABLE_CONTRAST = 3
 const { longest, toBeat } = SLOPE_LINE_LOOKS
 
 test.each([

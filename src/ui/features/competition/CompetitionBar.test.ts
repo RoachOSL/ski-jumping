@@ -4,7 +4,7 @@ import type { JumpResult } from '@/simulation/jump/jump.ts'
 import type { JumpScore } from '@/competition/scoreJump.ts'
 import { PLAYER, RIVALS } from '@/content/competition.ts'
 import { CompetitionBar } from './CompetitionBar.tsx'
-import { renderInLanguage } from '@/test/renderInLanguage.ts'
+import { renderInLanguage } from '@/test/utils/renderInLanguage.ts'
 
 const RESULT: Pick<JumpResult, 'distance' | 'landingStyle'> = {
   distance: 128.5,

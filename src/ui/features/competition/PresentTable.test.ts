@@ -1,14 +1,10 @@
 import { createElement } from 'react'
 import { expect, test } from 'vitest'
-import { createCompetition } from '@/competition/competition.ts'
-import { COMPETITION_SETUP } from '@/content/competition.ts'
-import { renderInLanguage } from '@/test/renderInLanguage.ts'
+import { aCompetition } from '@/test/mothers/competitionMother.ts'
+import { renderInLanguage } from '@/test/utils/renderInLanguage.ts'
 import { PresentTable } from './PresentTable.tsx'
 
-const competition = createCompetition(1, {
-  ...COMPETITION_SETUP,
-  rivalCount: 1,
-})
+const competition = aCompetition({ rivalCount: 1 })
 
 test('shows the Polish title before the first jump', async () => {
   const html = await renderInLanguage(

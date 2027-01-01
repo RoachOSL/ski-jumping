@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test'
 import { expect } from './gameTest.ts'
 
 export const START_HINT = 'Click to leave the bar'
+export const BESIDE_THE_BUTTON = { x: 400, y: 200 }
 
 export async function chooseMode(
   page: Page,
@@ -17,6 +18,11 @@ export function startWindowOf(page: Page) {
 export async function openCompetition(page: Page) {
   await chooseMode(page, 'Competition')
   await startWindowOf(page).getByRole('button', { name: 'Start' }).click()
+}
+
+export async function startCompetition(page: Page) {
+  await page.goto('/')
+  await openCompetition(page)
 }
 
 export async function openTraining(page: Page) {
@@ -64,6 +70,17 @@ export async function leaveTheBar(page: Page) {
 
 export function resultOf(page: Page) {
   return page.getByRole('region', { name: 'Result' })
+}
+
+export async function jumpToResult(page: Page) {
+  await leaveTheBar(page)
+  await expect(resultOf(page)).toBeVisible({ timeout: 60_000 })
+}
+
+export async function finishRound(page: Page) {
+  await skipToOwnJump(page)
+  await jumpToResult(page)
+  await skipToRoundResults(page)
 }
 
 export async function jumpAndReadJudges(page: Page) {

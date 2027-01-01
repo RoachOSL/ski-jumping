@@ -1,4 +1,4 @@
-import { CALM, type WindSetting } from '../content/wind.ts'
+import { CALM, type WindSetting } from '../../content/wind.ts'
 
 export const GUSTY_WIND: WindSetting = {
   id: 'changing',

@@ -2,7 +2,7 @@ import { createElement } from 'react'
 import { expect, test } from 'vitest'
 import type { CountryCode } from '@/content/competition.ts'
 import type { JudgedMark } from '@/simulation/scoring/scoring.ts'
-import { renderInLanguage } from '@/test/renderInLanguage.ts'
+import { renderInLanguage } from '@/test/utils/renderInLanguage.ts'
 import { JudgesMarks } from './JudgesMarks.tsx'
 
 const MARKS: JudgedMark[] = [

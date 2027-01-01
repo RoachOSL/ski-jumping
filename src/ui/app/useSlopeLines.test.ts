@@ -1,10 +1,7 @@
 import { expect, test } from 'vitest'
-import {
-  addJump,
-  createCompetition,
-  type Competition,
-} from '@/competition/competition.ts'
-import { COMPETITION_SETUP } from '@/content/competition.ts'
+import { addJump, type Competition } from '@/competition/competition.ts'
+import { aCompetition } from '@/test/mothers/competitionMother.ts'
+import { aPlayedJump } from '@/test/mothers/jumpMother.ts'
 import { findLengthToLead } from '@/ui/features/competition/leaders.ts'
 import type { BestJumps } from '@/ui/shared/utils/bestJumps.ts'
 import type { SlopeLines } from '@/render/slopeLines.ts'
@@ -62,14 +59,7 @@ test.each(CASES)('$name', ({ mode, jumps, competition, expected }) => {
 })
 
 test('a competition shows only the length to lead', () => {
-  const competition = addJump(createCompetition(1, COMPETITION_SETUP), {
-    seed: 1,
-    windStart: 0,
-    result: { distance: 120, landingStyle: 'telemark' },
-    position: null,
-    balance: null,
-    flightWind: [{ distance: 120, headwind: 0 }],
-  })
+  const competition = addJump(aCompetition(), aPlayedJump(120))
   const lines = chooseSlopeLines(
     'competition',
     { longest: 130, last: 125 },

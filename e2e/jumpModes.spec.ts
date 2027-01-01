@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './gameTest.ts'
 import {
+  BESIDE_THE_BUTTON,
   chooseMode,
   jumpAndReadJudges,
   leaveTheBar,
@@ -24,7 +25,6 @@ function watchFlightHelp() {
   return watch
 }
 
-const BESIDE_THE_BUTTON = { x: 400, y: 200 }
 const STRONG_MEDIUM_WIND = 0.15
 const WEAK_MEDIUM_WIND = 0.55
 const STRONG_FREE_JUMP_WIND = 0.2

@@ -5,7 +5,7 @@ import {
   LONG_SEASON_COMPETITIONS,
   playSeason,
   SEASON_TIMEOUT,
-} from '../test/playSeason.ts'
+} from '../test/utils/playSeason.ts'
 
 test(
   'a very good player can win but does not always win',

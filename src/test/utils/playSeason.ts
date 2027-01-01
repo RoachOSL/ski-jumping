@@ -1,8 +1,8 @@
 import {
   playCompetition,
   summarizePlaces,
-} from '../competition/competitionBalance.ts'
-import type { PlayerSkill } from '../simulation/jump/computerPlayer.ts'
+} from '../../competition/competitionBalance.ts'
+import type { PlayerSkill } from '../../simulation/jump/computerPlayer.ts'
 
 const COMPETITIONS = 40
 export const LONG_SEASON_COMPETITIONS = 80

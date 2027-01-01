@@ -1,13 +1,14 @@
 import { createElement } from 'react'
 import { expect, test } from 'vitest'
-import { contrastBetween } from '@/test/contrast.ts'
-import { renderInLanguage } from '@/test/renderInLanguage.ts'
+import {
+  contrastBetween,
+  SMALLEST_READABLE_CONTRAST,
+} from '@/test/utils/contrast.ts'
+import { renderInLanguage } from '@/test/utils/renderInLanguage.ts'
 import styles from '@/ui/styles.css?raw'
 import { balanceAngle, FREE_BALANCE_SHARE } from './balanceGauge.ts'
 import { BalanceGauge } from './BalanceGauge.tsx'
 import { PositionGauge } from './PositionGauge.tsx'
-
-const SMALLEST_READABLE_CONTRAST = 3
 
 function colorOf(name: string): number {
   const value = new RegExp(`--color-${name}: ([^;]+);`).exec(styles)?.[1]

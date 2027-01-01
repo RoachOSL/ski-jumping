@@ -3,6 +3,8 @@ import { Color } from 'three'
 const BRIGHTNESS_SHARE = { red: 0.2126, green: 0.7152, blue: 0.0722 }
 const SCREEN_GLARE = 0.05
 
+export const SMALLEST_READABLE_CONTRAST = 3
+
 export function contrastBetween(color: number, otherColor: number): number {
   const brightness = brightnessOf(color)
   const otherBrightness = brightnessOf(otherColor)

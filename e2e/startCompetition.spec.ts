@@ -1,18 +1,16 @@
 import type { Page } from '@playwright/test'
 import { expect, fixEveryDraw, test } from './gameTest.ts'
 import {
+  BESIDE_THE_BUTTON,
   chooseMode,
-  leaveTheBar,
-  resultOf,
-  skipToOwnJump,
-  skipToRoundResults,
+  finishRound,
+  jumpToResult,
   startWindowOf,
 } from './jumpSteps.ts'
 
 const PROMISE_TURNS_BEFORE_NEXT_TASK = 100
 
 const RIVALS_BEFORE_PEOPLE = 0.35
-const BESIDE_THE_BUTTON = { x: 400, y: 200 }
 
 async function openStartWindow(page: Page) {
   await page.goto('/')
@@ -50,16 +48,23 @@ async function startDuel(page: Page) {
 
 async function finishDuel(page: Page) {
   await startDuel(page)
-  await skipToOwnJump(page)
-  await leaveTheBar(page)
-  await expect(resultOf(page)).toBeVisible({ timeout: 60_000 })
-  await skipToRoundResults(page)
+  await finishRound(page)
+}
+
+function addPersonButtonOf(page: Page) {
+  return startWindowOf(page).getByRole('button', { name: 'Add a person' })
+}
+
+async function openWindowAndAddPeople(page: Page, count: number) {
+  await openStartWindow(page)
+  for (let added = 0; added < count; added += 1) {
+    await addPersonButtonOf(page).click()
+  }
+  return startWindowOf(page)
 }
 
 async function startTwoPeople(page: Page, rivalCount = '1') {
-  const window = startWindowOf(page)
-  await openStartWindow(page)
-  await window.getByRole('button', { name: 'Add a person' }).click()
+  const window = await openWindowAndAddPeople(page, 1)
   const second = window.getByRole('group', { name: 'Jumper 2' })
   await second.getByLabel('First name').fill('Ola')
   await second.getByLabel('Last name').fill('Lis')
@@ -217,8 +222,7 @@ test('the gate says whose turn it is', async ({ page }) => {
   const ola = page.getByRole('region', { name: 'Ola Lis' })
   await expect(kamil).toBeVisible()
 
-  await leaveTheBar(page)
-  await expect(resultOf(page)).toBeVisible({ timeout: 60_000 })
+  await jumpToResult(page)
   await page.keyboard.press('Enter')
 
   await expect(ola).toBeVisible()
@@ -231,8 +235,7 @@ test('the table marks only the person whose result is on the screen', async ({
   await fixEveryDraw(page, 0.35)
   await startTwoPeople(page, '0')
   await expect(page.getByRole('region', { name: 'Kamil Wierch' })).toBeVisible()
-  await leaveTheBar(page)
-  await expect(resultOf(page)).toBeVisible({ timeout: 60_000 })
+  await jumpToResult(page)
 
   await page.keyboard.down('Tab')
 
@@ -245,22 +248,17 @@ test('the table marks only the person whose result is on the screen', async ({
 })
 
 test('at most four people can be added', async ({ page }) => {
-  const window = startWindowOf(page)
-  await openStartWindow(page)
-  const add = window.getByRole('button', { name: 'Add a person' })
-  await add.click()
-  await add.click()
-  await add.click()
+  const window = await openWindowAndAddPeople(page, 3)
 
   await expect(window.getByRole('group')).toHaveCount(4)
-  await expect(add).toBeHidden()
+  await expect(addPersonButtonOf(page)).toBeHidden()
 })
 
 test('a new person starts in the field of the first name', async ({ page }) => {
   const window = startWindowOf(page)
   await openStartWindow(page)
 
-  await window.getByRole('button', { name: 'Add a person' }).click()
+  await addPersonButtonOf(page).click()
 
   await expect(
     window.getByRole('group', { name: 'Jumper 2' }).getByLabel('First name'),
@@ -268,11 +266,7 @@ test('a new person starts in the field of the first name', async ({ page }) => {
 })
 
 test('removing a person keeps the others', async ({ page }) => {
-  const window = startWindowOf(page)
-  await openStartWindow(page)
-  const add = window.getByRole('button', { name: 'Add a person' })
-  await add.click()
-  await add.click()
+  const window = await openWindowAndAddPeople(page, 2)
   await window
     .getByRole('group', { name: 'Jumper 2' })
     .getByLabel('First name')
@@ -293,25 +287,17 @@ test('removing a person keeps the others', async ({ page }) => {
 test('after removing a person the focus goes to the button for adding', async ({
   page,
 }) => {
-  const window = startWindowOf(page)
-  await openStartWindow(page)
-  const add = window.getByRole('button', { name: 'Add a person' })
-  await add.click()
+  const window = await openWindowAndAddPeople(page, 1)
 
   await window.getByRole('button', { name: 'Remove jumper 2' }).click()
 
-  await expect(add).toBeFocused()
+  await expect(addPersonButtonOf(page)).toBeFocused()
 })
 
 test('a double click on the cross removes only one person', async ({
   page,
 }) => {
-  const window = startWindowOf(page)
-  await openStartWindow(page)
-  const add = window.getByRole('button', { name: 'Add a person' })
-  await add.click()
-  await add.click()
-  await add.click()
+  const window = await openWindowAndAddPeople(page, 3)
 
   await window.getByRole('button', { name: 'Remove jumper 2' }).dblclick()
 
@@ -348,9 +334,7 @@ test('the people are remembered after a reload', async ({ page }) => {
 test('a person without a name does not start the competition', async ({
   page,
 }) => {
-  const window = startWindowOf(page)
-  await openStartWindow(page)
-  await window.getByRole('button', { name: 'Add a person' }).click()
+  const window = await openWindowAndAddPeople(page, 1)
 
   await window.getByRole('button', { name: 'Start' }).click()
 

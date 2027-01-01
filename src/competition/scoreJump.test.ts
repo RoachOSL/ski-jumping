@@ -1,23 +1,18 @@
 import { expect, test } from 'vitest'
-import type { FlightErrors } from '../simulation/jump/flightErrors.ts'
 import type { LandingStyle } from '../simulation/jump/jump.ts'
 import { sumCountedMarks } from '../simulation/scoring/scoring.ts'
+import { flightErrorsOf } from '../test/mothers/jumpMother.ts'
 import { scoreJump } from './scoreJump.ts'
 
 const CLEAN_POSITION = 0.01
 const CLEAN_BALANCE = 0.05
 
-function flightErrors(size: number): FlightErrors {
-  const error = { mean: 0, size }
-  return { whole: error, start: error, middle: error, end: error }
-}
-
 function cleanJump(distance: number, landingStyle: LandingStyle, headwind = 0) {
   return {
     seed: 1,
     result: { distance, landingStyle },
-    position: flightErrors(CLEAN_POSITION),
-    balance: flightErrors(CLEAN_BALANCE),
+    position: flightErrorsOf(CLEAN_POSITION),
+    balance: flightErrorsOf(CLEAN_BALANCE),
     flightWind: [{ distance, headwind }],
   }
 }

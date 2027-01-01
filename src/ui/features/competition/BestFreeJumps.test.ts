@@ -1,6 +1,6 @@
 import { createElement } from 'react'
 import { expect, test } from 'vitest'
-import { renderInLanguage } from '@/test/renderInLanguage.ts'
+import { renderInLanguage } from '@/test/utils/renderInLanguage.ts'
 import type { BestJump } from '@/ui/shared/utils/bestJumps.ts'
 import { BestFreeJumps } from './BestFreeJumps.tsx'
 

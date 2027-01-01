@@ -1,34 +1,22 @@
 import { createElement } from 'react'
 import { expect, test } from 'vitest'
-import {
-  createCompetition,
-  isRival,
-  type Competition,
-} from '@/competition/competition.ts'
-import {
-  athleteOf,
-  COMPETITION_SETUP,
-  DEFAULT_JUMPER,
-  PLAYER,
-} from '@/content/competition.ts'
+import { isRival, type Competition } from '@/competition/competition.ts'
+import { athleteOf, DEFAULT_JUMPER, PLAYER } from '@/content/competition.ts'
 import { CALM } from '@/content/wind.ts'
-import { renderInLanguage } from '@/test/renderInLanguage.ts'
+import {
+  aCompetition,
+  aCompetitionJump,
+} from '@/test/mothers/competitionMother.ts'
+import { renderInLanguage } from '@/test/utils/renderInLanguage.ts'
 import { WatchControls } from './WatchControls.tsx'
 
 const FIRST_ROUND_POINTS = [120, 110, 100]
 
 function secondInLastRound(): Competition {
-  const competition = createCompetition(1, {
-    ...COMPETITION_SETUP,
-    rivalCount: 2,
-  })
-  const firstRound = competition.firstRoundOrder.map((athlete, index) => ({
-    athlete,
-    round: 1,
-    distance: 120,
-    points: FIRST_ROUND_POINTS[index] ?? 0,
-    windStart: 0,
-  }))
+  const competition = aCompetition({ rivalCount: 2 })
+  const firstRound = competition.firstRoundOrder.map((athlete, index) =>
+    aCompetitionJump({ athlete, points: FIRST_ROUND_POINTS[index] ?? 0 }),
+  )
   const lastRound = firstRound
     .slice(-1)
     .map((jump) => ({ ...jump, round: 2, points: 120 }))
@@ -89,7 +77,7 @@ test.each([
     label: 'Skip to a player’s jump',
   },
 ])('with $people the button says "$label"', async ({ players, label }) => {
-  const competition = createCompetition(1, { ...COMPETITION_SETUP, players })
+  const competition = aCompetition({ players })
 
   expect(await renderPanel('en', competition)).toContain(label)
 })

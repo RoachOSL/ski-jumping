@@ -1,22 +1,19 @@
 import { expect, test } from 'vitest'
-import {
-  createCompetition,
-  type Competition,
-} from '@/competition/competition.ts'
-import { COMPETITION_SETUP } from '@/content/competition.ts'
+import type { Competition } from '@/competition/competition.ts'
+import { PLAYER } from '@/content/competition.ts'
 import { CALM } from '@/content/wind.ts'
+import {
+  aCompetition,
+  aCompetitionJump,
+} from '@/test/mothers/competitionMother.ts'
 import { findLengthToLead } from './leaders.ts'
 
 function competitionLedWith(points: number, headwind: number): Competition {
-  const competition = createCompetition(1, COMPETITION_SETUP)
-  const jumps = competition.firstRoundOrder.slice(0, 1).map((athlete) => ({
-    athlete,
-    round: 1,
-    distance: 120,
-    points,
-    windStart: 0,
-  }))
-  return { ...competition, wind: { ...CALM, headwind }, jumps }
+  const [athlete = PLAYER] = aCompetition().firstRoundOrder
+  return aCompetition({
+    wind: { ...CALM, headwind },
+    jumps: [aCompetitionJump({ athlete, points })],
+  })
 }
 
 test.each([

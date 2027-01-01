@@ -3,9 +3,9 @@ import { expect, test } from './gameTest.ts'
 import {
   chooseMode,
   leaveTheBar,
-  openCompetition,
   openTraining,
   skipToOwnJump,
+  startCompetition,
   startHintOf,
 } from './jumpSteps.ts'
 
@@ -50,8 +50,7 @@ test('the pause leads from training back to the menu', async ({ page }) => {
 test('a paused jump of a competition cannot be started again', async ({
   page,
 }) => {
-  await page.goto('/')
-  await openCompetition(page)
+  await startCompetition(page)
   await skipToOwnJump(page)
 
   await pauseTheJump(page)
@@ -64,8 +63,7 @@ test('a paused jump of a competition cannot be started again', async ({
 test('a competition can be left from the pause after a question', async ({
   page,
 }) => {
-  await page.goto('/')
-  await openCompetition(page)
+  await startCompetition(page)
   await skipToOwnJump(page)
   await pauseTheJump(page)
 

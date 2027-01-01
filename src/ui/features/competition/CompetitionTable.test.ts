@@ -1,23 +1,19 @@
 import { createElement } from 'react'
 import { expect, test } from 'vitest'
-import { PLAYER, type Rival } from '@/content/competition.ts'
+import { PLAYER } from '@/content/competition.ts'
 import type { Standing } from '@/competition/competition.ts'
+import { aRival } from '@/test/mothers/jumperMother.ts'
+import { aStanding } from '@/test/mothers/standingMother.ts'
 import { CompetitionTable } from './CompetitionTable.tsx'
-import { renderInLanguage } from '@/test/renderInLanguage.ts'
+import { renderInLanguage } from '@/test/utils/renderInLanguage.ts'
 
-const RIVAL: Rival = {
-  id: 'rival-falkner',
-  name: 'Jonas Falkner',
-  country: 'AUT',
-  level: 0.5,
-}
+const RIVAL = aRival({ name: 'Jonas Falkner' })
 
-const PLAYER_STANDING: Standing = {
-  athlete: PLAYER,
+const PLAYER_STANDING = aStanding({
   place: 1,
   distances: [128.5, 131],
   points: 270.4,
-}
+})
 
 function competitionTable(
   standings: Standing[],
@@ -78,12 +74,11 @@ test.each([1, 2, 4])('has a column for each of %i rounds', async (rounds) => {
 })
 
 test('leaves a round without a jump empty', async () => {
-  const standing: Standing = {
-    athlete: PLAYER,
+  const standing = aStanding({
     place: 1,
     distances: [128.5],
     points: 135.2,
-  }
+  })
 
   const html = await renderInLanguage('en', competitionTable([standing]))
   const [row] = bodyRows(html)
@@ -99,18 +94,17 @@ test('leaves a round without a jump empty', async () => {
 test.each([RIVAL, PLAYER])(
   'marks only the row of $name',
   async ({ id, name }) => {
-    const rival: Standing = {
+    const rival = aStanding({
       athlete: RIVAL,
       place: 1,
       distances: [131, 129.5],
       points: 275.1,
-    }
-    const player: Standing = {
-      athlete: PLAYER,
+    })
+    const player = aStanding({
       place: 2,
       distances: [128.5, 131],
       points: 270.4,
-    }
+    })
 
     const html = await renderInLanguage(
       'en',
@@ -128,18 +122,17 @@ test.each([RIVAL, PLAYER])(
 )
 
 test('shows a shared place on both rows', async () => {
-  const first: Standing = {
+  const first = aStanding({
     athlete: RIVAL,
     place: 2,
     distances: [128.5, 130],
     points: 265,
-  }
-  const second: Standing = {
-    athlete: PLAYER,
+  })
+  const second = aStanding({
     place: 2,
     distances: [129, 129],
     points: 265,
-  }
+  })
 
   const html = await renderInLanguage('en', competitionTable([first, second]))
   const places = bodyRows(html).map((row) =>

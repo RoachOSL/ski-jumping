@@ -2,7 +2,8 @@ import { describe, expect, test } from 'vitest'
 import { LARGE_HILL } from '../../content/hill.ts'
 import { TUNING } from '../../content/tuning.ts'
 import { CALM } from '../../content/wind.ts'
-import { GUSTY_WIND, steadyHeadwind } from '../../test/winds.ts'
+import { aJumpSetup } from '../../test/mothers/jumpMother.ts'
+import { GUSTY_WIND, steadyHeadwind } from '../../test/mothers/windMother.ts'
 import { DEGREE, KILOMETRES_PER_HOUR } from '../../shared/exactMath.ts'
 import { createHill } from './hill.ts'
 import {
@@ -28,12 +29,38 @@ const ALL_PERFECT: Perfection = {
   landing: true,
 }
 
-function setupOf(changes: Partial<JumpSetup> = {}): JumpSetup {
-  return { hill, tuning: TUNING, wind: CALM, seed: 1, ...changes }
+function leaveTheBar(setup: JumpSetup) {
+  const jump = createJump(setup)
+  jump.advance({ ...NO_COMMAND, press: true })
+  return jump
+}
+
+function rideToEdge(setup: JumpSetup) {
+  const jump = leaveTheBar(setup)
+  while (jump.state.phase === 'inrun') {
+    jump.advance(NO_COMMAND)
+  }
+  return jump
+}
+
+function missTakeOffAndLand(flightPull: number, landingPull: number) {
+  const jump = leaveTheBar(aJumpSetup({ perfect: { inrun: true } }))
+  while (!jump.state.result) {
+    const { phase, time, edgeTime, height } = jump.state
+    const sinceEdge = phase === 'flight' ? time - edgeTime : 0
+    const isLanding = sinceEdge > 1 && height < 5
+    const pull = isLanding ? landingPull : flightPull
+    jump.advance({
+      press: isLanding,
+      pull: sinceEdge > 0.2 ? pull : 0,
+      side: 0,
+    })
+  }
+  return jump.state
 }
 
 function rideToKnownEdge() {
-  const jump = createJump(setupOf({ perfect: { inrun: true } }))
+  const jump = createJump(aJumpSetup({ perfect: { inrun: true } }))
   const { edgeTime } = playJump(jump.setup, TEST_PLAYERS.perfect).jump.state
   jump.advance({ ...NO_COMMAND, press: true })
   jump.advance(NO_COMMAND)
@@ -44,8 +71,7 @@ function runToResult(
   setup: JumpSetup,
   commandAt: (time: number) => Command = () => NO_COMMAND,
 ): JumpResult {
-  const jump = createJump(setup)
-  jump.advance({ ...NO_COMMAND, press: true })
+  const jump = leaveTheBar(setup)
   while (!jump.state.result) {
     jump.advance(commandAt(jump.state.time))
   }
@@ -55,7 +81,7 @@ function runToResult(
 describe('jump', () => {
   test('keeps the energy without friction and air', () => {
     const jump = createJump(
-      setupOf({
+      aJumpSetup({
         tuning: { ...TUNING, inrunFriction: 0, airDensity: 0 },
       }),
     )
@@ -69,7 +95,7 @@ describe('jump', () => {
   })
 
   test('reaches a real inrun speed', () => {
-    const { state } = playJump(setupOf(), TEST_PLAYERS.perfect).jump
+    const { state } = playJump(aJumpSetup(), TEST_PLAYERS.perfect).jump
 
     expect(state.edgeSpeed * KILOMETRES_PER_HOUR).toBeGreaterThan(90)
     expect(state.edgeSpeed * KILOMETRES_PER_HOUR).toBeLessThan(97)
@@ -77,10 +103,10 @@ describe('jump', () => {
 
   test('is exact enough with the chosen step', () => {
     const distance = runToResult(
-      setupOf({ perfect: ALL_PERFECT }),
+      aJumpSetup({ perfect: ALL_PERFECT }),
     ).exactDistance
     const finer = runToResult(
-      setupOf({ perfect: ALL_PERFECT, step: STEP / 10 }),
+      aJumpSetup({ perfect: ALL_PERFECT, step: STEP / 10 }),
     ).exactDistance
 
     expect(Math.abs(distance - finer)).toBeLessThan(0.1)
@@ -90,7 +116,7 @@ describe('jump', () => {
     const [tailwind, calm, headwind] = [-2, 0, 2].map(
       (speed) =>
         runToResult(
-          setupOf({ perfect: ALL_PERFECT, wind: steadyHeadwind(speed) }),
+          aJumpSetup({ perfect: ALL_PERFECT, wind: steadyHeadwind(speed) }),
         ).exactDistance,
     )
 
@@ -99,7 +125,7 @@ describe('jump', () => {
   })
 
   test('replays to exactly the same state', () => {
-    const setup = setupOf({ wind: GUSTY_WIND, seed: 12 })
+    const setup = aJumpSetup({ wind: GUSTY_WIND, seed: 12 })
     const { jump, commands } = playJump(setup, TEST_PLAYERS.average)
 
     expect(replayJump(setup, commands).state).toEqual(jump.state)
@@ -108,7 +134,7 @@ describe('jump', () => {
   test('a steady crosswind pushes the balance in its direction', () => {
     function balanceAfterTakeOff(crosswind: number, side: number) {
       const { state, advance } = createJump(
-        setupOf({
+        aJumpSetup({
           wind: { ...CALM, id: 'side', crosswind },
           tuning: { ...TUNING, calmFlightDriftShare: 0 },
           perfect: { inrun: true, takeOff: true },
@@ -127,7 +153,7 @@ describe('jump', () => {
   })
 
   test('without a landing press ends with a fall', () => {
-    expect(runToResult(setupOf()).landingStyle).toBe('fall')
+    expect(runToResult(aJumpSetup()).landingStyle).toBe('fall')
   })
 
   test.each([
@@ -138,7 +164,7 @@ describe('jump', () => {
       landingStyle: 'touch',
     },
   ])('the telemark of the perfect player $name', ({ wind, landingStyle }) => {
-    const { state } = playJump(setupOf({ wind }), {
+    const { state } = playJump(aJumpSetup({ wind }), {
       ...TEST_PLAYERS.perfect,
       avoidsHardTelemark: false,
     }).jump
@@ -148,7 +174,7 @@ describe('jump', () => {
 
   test('the perfect player lands on two feet when a telemark would be too hard', () => {
     const { state } = playJump(
-      setupOf({ wind: steadyHeadwind(2.5) }),
+      aJumpSetup({ wind: steadyHeadwind(2.5) }),
       TEST_PLAYERS.perfect,
     ).jump
 
@@ -175,7 +201,7 @@ describe('jump', () => {
       landingFault: 'late-landing',
     },
   ])('a landing started $name ends as $landingStyle', (landing) => {
-    const { state } = playJump(setupOf(), {
+    const { state } = playJump(aJumpSetup(), {
       ...TEST_PLAYERS.perfect,
       landingLead: landing.readyShare * TUNING.landingTime,
       landingSpread: 0,
@@ -189,7 +215,7 @@ describe('jump', () => {
 
   test('the ground can be too hard even for two feet', () => {
     const { state } = playJump(
-      setupOf({
+      aJumpSetup({
         wind: steadyHeadwind(2.5),
         tuning: { ...TUNING, hardestTwoFootImpactSpeed: 8.9 },
       }),
@@ -203,12 +229,12 @@ describe('jump', () => {
   })
 
   test('rewards a push close to the edge', () => {
-    const edgeTime = playJump(setupOf(), TEST_PLAYERS.perfect).jump.state
+    const edgeTime = playJump(aJumpSetup(), TEST_PLAYERS.perfect).jump.state
       .edgeTime
     const [early, slightlyEarly, exact, late] = [-0.2, -0.05, 0, 0.2].map(
       (error) =>
         runToResult(
-          setupOf({
+          aJumpSetup({
             perfect: {
               inrun: true,
               position: true,
@@ -230,8 +256,8 @@ describe('jump', () => {
 
   describe('skis not kept straight on the inrun', () => {
     const rideWith = (side: number) => {
-      const jump = createJump(
-        setupOf({
+      const jump = leaveTheBar(
+        aJumpSetup({
           tuning: {
             ...TUNING,
             inrunDriftShare: 0,
@@ -246,7 +272,6 @@ describe('jump', () => {
           },
         }),
       )
-      jump.advance({ ...NO_COMMAND, press: true })
       while (!jump.state.result) {
         jump.advance({ ...NO_COMMAND, side })
       }
@@ -280,13 +305,12 @@ describe('jump', () => {
 
   test('the inrun tugs only in some jumps, at a random moment and gently', () => {
     const rides = Array.from({ length: 200 }, (_, index) => {
-      const jump = createJump(
-        setupOf({
+      const jump = leaveTheBar(
+        aJumpSetup({
           seed: index + 1,
           tuning: { ...TUNING, inrunDriftShare: 0, inrunSlipSharePerSecond: 0 },
         }),
       )
-      jump.advance({ ...NO_COMMAND, press: true })
       let strongest = 0
       let moment = 0
       while (jump.state.phase === 'inrun') {
@@ -316,7 +340,7 @@ describe('jump', () => {
     const meanEdgeSpeed = (correctsInrun: boolean) => {
       const speeds = Array.from({ length: 60 }, (_, seed) => {
         const skill = { ...TEST_PLAYERS.average, correctsInrun }
-        return playJump(setupOf({ seed }), skill).jump.state.edgeSpeed
+        return playJump(aJumpSetup({ seed }), skill).jump.state.edgeSpeed
       })
       const sum = speeds.reduce((total, speed) => total + speed, 0)
       return (sum / speeds.length) * KILOMETRES_PER_HOUR
@@ -327,10 +351,9 @@ describe('jump', () => {
 
   test('nothing tugs right after the start from the bar', () => {
     const balanceAfterStart = (seed: number, inrunTugChance: number) => {
-      const jump = createJump(
-        setupOf({ seed, tuning: { ...TUNING, inrunTugChance } }),
+      const jump = leaveTheBar(
+        aJumpSetup({ seed, tuning: { ...TUNING, inrunTugChance } }),
       )
-      jump.advance({ ...NO_COMMAND, press: true })
       while (jump.state.time < 1.4) {
         jump.advance(NO_COMMAND)
       }
@@ -343,13 +366,9 @@ describe('jump', () => {
   })
 
   test('the jumper follows the mouse at once after the take-off', () => {
-    const jump = createJump(
-      setupOf({ perfect: { inrun: true, takeOff: true } }),
+    const jump = rideToEdge(
+      aJumpSetup({ perfect: { inrun: true, takeOff: true } }),
     )
-    jump.advance({ ...NO_COMMAND, press: true })
-    while (jump.state.phase === 'inrun') {
-      jump.advance(NO_COMMAND)
-    }
     const { uprightLean, leanRange } = leanLimits(TUNING)
     const clickAndPull = { press: true, pull: 1, side: 0 }
     jump.advance({ ...clickAndPull, pull: 0 })
@@ -401,16 +420,12 @@ describe('jump', () => {
       pull: number,
       fullLeanPenaltyTime = TUNING.fullLeanPenaltyTime,
     ) => {
-      const jump = createJump(
-        setupOf({
+      const jump = rideToEdge(
+        aJumpSetup({
           tuning: { ...TUNING, fullLeanPenaltyTime },
           perfect: { inrun: true, takeOff: true },
         }),
       )
-      jump.advance({ ...NO_COMMAND, press: true })
-      while (jump.state.phase === 'inrun') {
-        jump.advance(NO_COMMAND)
-      }
       jump.advance({ ...NO_COMMAND, press: true })
       while (jump.state.time < jump.state.edgeTime + duration) {
         jump.advance({ ...NO_COMMAND, pull })
@@ -430,10 +445,9 @@ describe('jump', () => {
   test('a lean too flat costs clearly less than one equally too upright', () => {
     const flyWithLeanError = (errorDegrees: number) => {
       const { uprightLean, leanRange } = leanLimits(TUNING)
-      const jump = createJump(
-        setupOf({ perfect: { inrun: true, takeOff: true, landing: true } }),
+      const jump = leaveTheBar(
+        aJumpSetup({ perfect: { inrun: true, takeOff: true, landing: true } }),
       )
-      jump.advance({ ...NO_COMMAND, press: true })
       while (!jump.state.result) {
         const { phase, bestLean, time, edgeTime } = jump.state
         const isSteering = phase === 'flight' && time - edgeTime > 0.2
@@ -453,8 +467,7 @@ describe('jump', () => {
 
   test('a late push fades and then does not happen at all', () => {
     const pushAfterEdge = (delay: number) => {
-      const jump = createJump(setupOf({ perfect: { inrun: true } }))
-      jump.advance({ ...NO_COMMAND, press: true })
+      const jump = leaveTheBar(aJumpSetup({ perfect: { inrun: true } }))
       while (!jump.state.result) {
         const { phase, time, edgeTime } = jump.state
         const sinceEdge = time + STEP - edgeTime
@@ -479,8 +492,7 @@ describe('jump', () => {
   })
 
   test('does not take a second click at the edge for a landing', () => {
-    const jump = createJump(setupOf())
-    jump.advance({ ...NO_COMMAND, press: true })
+    const jump = leaveTheBar(aJumpSetup())
     while (jump.state.phase !== 'flight') {
       jump.advance(NO_COMMAND)
     }
@@ -493,12 +505,11 @@ describe('jump', () => {
   })
 
   describe('decides what a click near the edge means', () => {
-    const setup = setupOf({ perfect: { inrun: true } })
+    const setup = aJumpSetup({ perfect: { inrun: true } })
     const { edgeTime } = playJump(setup, TEST_PLAYERS.perfect).jump.state
 
     function clickAt(...offsets: number[]) {
-      const jump = createJump(setup)
-      jump.advance({ ...NO_COMMAND, press: true })
+      const jump = leaveTheBar(setup)
       while (!jump.state.result) {
         const sinceEdge = jump.state.time - edgeTime
         const press = offsets.some(
@@ -511,8 +522,7 @@ describe('jump', () => {
 
     test('a good take-off is soon clearly higher than a spoiled one', () => {
       const heightAfterHalfSecond = (offset: number) => {
-        const jump = createJump(setup)
-        jump.advance({ ...NO_COMMAND, press: true })
+        const jump = leaveTheBar(setup)
         while (jump.state.time < edgeTime + 0.5) {
           const sinceEdge = jump.state.time - edgeTime
           const press = Math.abs(sinceEdge - offset) < 0.02
@@ -541,7 +551,7 @@ describe('jump', () => {
           balance: true,
           landing: true,
         }
-        return runToResult(setupOf({ perfect }), (time) => ({
+        return runToResult(aJumpSetup({ perfect }), (time) => ({
           ...NO_COMMAND,
           press: Math.abs(time - edgeTime - offset) < 0.012,
         })).exactDistance
@@ -586,23 +596,8 @@ describe('jump', () => {
   })
 
   test('can be steered and landed after a missed take-off', () => {
-    const missTakeOffAndPull = (pull: number) => {
-      const jump = createJump(setupOf({ perfect: { inrun: true } }))
-      jump.advance({ ...NO_COMMAND, press: true })
-      while (!jump.state.result) {
-        const { phase, time, edgeTime, height } = jump.state
-        const sinceEdge = phase === 'flight' ? time - edgeTime : 0
-        const isLanding = sinceEdge > 1 && height < 5
-        jump.advance({
-          press: isLanding,
-          pull: sinceEdge > 0.2 && !isLanding ? pull : 0,
-          side: 0,
-        })
-      }
-      return jump.state
-    }
-    const upright = missTakeOffAndPull(0)
-    const steered = missTakeOffAndPull(0.5)
+    const upright = missTakeOffAndLand(0, 0)
+    const steered = missTakeOffAndLand(0.5, 0)
 
     expect(steered.takeOffSpeed).toBe(0)
     expect(steered.lean).toBeLessThan(upright.lean - 0.2)
@@ -619,21 +614,12 @@ describe('jump', () => {
     'a quick forward movement of $forwardMovement makes a telemark: $isTelemark',
     ({ forwardMovement, isTelemark }) => {
       const flightPull = 0.4
-      const jump = createJump(setupOf({ perfect: { inrun: true } }))
-      jump.advance({ ...NO_COMMAND, press: true })
-      while (!jump.state.result) {
-        const { phase, time, edgeTime, height } = jump.state
-        const sinceEdge = phase === 'flight' ? time - edgeTime : 0
-        const isLanding = sinceEdge > 1 && height < 5
-        const pull = isLanding ? flightPull - forwardMovement : flightPull
-        jump.advance({
-          press: isLanding,
-          pull: sinceEdge > 0.2 ? pull : 0,
-          side: 0,
-        })
-      }
+      const landed = missTakeOffAndLand(
+        flightPull,
+        flightPull - forwardMovement,
+      )
 
-      expect(jump.state.isTelemark).toBe(isTelemark)
+      expect(landed.isTelemark).toBe(isTelemark)
     },
   )
 
@@ -646,10 +632,9 @@ describe('jump', () => {
   ])(
     'the best lean after $seconds s in $wind is $bestLean degrees',
     ({ headwind, seconds, bestLean }) => {
-      const jump = createJump(
-        setupOf({ wind: steadyHeadwind(headwind), perfect: ALL_PERFECT }),
+      const jump = leaveTheBar(
+        aJumpSetup({ wind: steadyHeadwind(headwind), perfect: ALL_PERFECT }),
       )
-      jump.advance({ ...NO_COMMAND, press: true })
       const isTooEarly = () =>
         jump.state.phase !== 'flight' ||
         jump.state.time - jump.state.edgeTime < seconds
@@ -663,8 +648,7 @@ describe('jump', () => {
   )
 
   test('a full pull goes only a little flatter than the best lean', () => {
-    const jump = createJump(setupOf({ wind: steadyHeadwind(2) }))
-    jump.advance({ ...NO_COMMAND, press: true })
+    const jump = leaveTheBar(aJumpSetup({ wind: steadyHeadwind(2) }))
     let sinceEdge = 0
     for (
       let time = 0;
@@ -686,7 +670,7 @@ describe('jump', () => {
     const extremes = [-1e6, 0, 1e6]
     for (const pull of extremes) {
       for (const side of extremes) {
-        const jump = createJump(setupOf({ wind: GUSTY_WIND }))
+        const jump = createJump(aJumpSetup({ wind: GUSTY_WIND }))
         for (let index = 0; index < 40 / STEP; index++) {
           const isFlipped = Math.floor(index / 50) % 2 === 0
           jump.advance({
@@ -725,7 +709,7 @@ describe('fixed recordings', () => {
   const ONE_MOVEMENT: Movement[] = [[6.4, 0.5, 0]]
 
   function replayRecording(clicks: number[], movements: Movement[]) {
-    const jump = createJump(setupOf({ wind: GUSTY_WIND, seed: 7 }))
+    const jump = createJump(aJumpSetup({ wind: GUSTY_WIND, seed: 7 }))
     for (let step = 0; !jump.state.result; step++) {
       const time = step * STEP
       const [, pull, side] = movements.findLast(([start]) => start <= time) ?? [
