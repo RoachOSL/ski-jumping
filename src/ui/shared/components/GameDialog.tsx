@@ -1,6 +1,6 @@
 import {
-  useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   type ReactNode,
   type SyntheticEvent,
@@ -11,7 +11,7 @@ import { WindowTitle } from './WindowTitle.tsx'
 type GameDialogProps = {
   title: string
   isCovered: boolean
-  onClose: () => void
+  onClose: (() => void) | null
   className?: string
   describedBy?: string
   children: ReactNode
@@ -28,19 +28,32 @@ export function GameDialog({
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
-  useEffect(() => {
-    if (isCovered) {
-      dialogRef.current?.close()
-    } else {
-      dialogRef.current?.showModal()
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current
+    if (isCovered || !dialog) {
+      return
     }
+    dialog.showModal()
+    return () => dialog.close()
   }, [isCovered])
 
-  function cancelUnlessCovered(event: SyntheticEvent) {
+  function keepOpenWithoutClosing(event: SyntheticEvent) {
     const isOwnEvent = event.target === event.currentTarget
-    const isShownAgain = dialogRef.current?.open === true
-    if (isOwnEvent && !isCovered && !isShownAgain) {
+    if (isOwnEvent && !onClose) {
+      event.preventDefault()
+    }
+  }
+
+  function closeUnlessCovered(event: SyntheticEvent) {
+    const dialog = dialogRef.current
+    const isOwnEvent = event.target === event.currentTarget
+    if (!dialog || !isOwnEvent || isCovered || dialog.open) {
+      return
+    }
+    if (onClose) {
       onClose()
+    } else {
+      dialog.showModal()
     }
   }
 
@@ -49,7 +62,8 @@ export function GameDialog({
       ref={dialogRef}
       aria-labelledby={titleId}
       aria-describedby={describedBy}
-      onClose={cancelUnlessCovered}
+      onCancel={keepOpenWithoutClosing}
+      onClose={closeUnlessCovered}
       className={cn(
         'outlined m-auto overflow-clip bg-background p-0 text-foreground backdrop:bg-overlay',
         className,

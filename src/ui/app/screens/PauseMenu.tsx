@@ -27,7 +27,7 @@ export function PauseMenu({
     <GameDialog
       title={t('pause.title')}
       isCovered={isCovered}
-      onClose={onResume}
+      onClose={null}
       className="w-100"
     >
       <div className="grid gap-3">

@@ -17,6 +17,19 @@ async function pauseTheJump(page: Page) {
   await expect(pauseOf(page)).toBeVisible()
 }
 
+async function waitForNextFrame(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve))
+      }),
+  )
+}
+
+function isMouseCaptured(page: Page) {
+  return page.evaluate(() => document.pointerLockElement !== null)
+}
+
 function modeButton(page: Page, name: 'Free jump' | 'Training') {
   return page.getByRole('button', { name, exact: true })
 }
@@ -46,6 +59,18 @@ test('the pause leads from training back to the menu', async ({ page }) => {
     'aria-pressed',
     'true',
   )
+})
+
+test('Escape keeps a paused jump paused', async ({ page }) => {
+  await page.goto('/')
+  await pauseTheJump(page)
+
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  await waitForNextFrame(page)
+
+  await expect(pauseOf(page)).toBeVisible()
+  expect(await isMouseCaptured(page)).toBe(false)
 })
 
 test('Escape in the question about the end leads back to the pause', async ({

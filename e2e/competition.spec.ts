@@ -121,6 +121,19 @@ test('a competition goes on when the player does not confirm its end', async ({
   await leaveTheBar(page)
 })
 
+test('the button that opened the question has the focus after the answer', async ({
+  page,
+}) => {
+  await startCompetition(page)
+  await skipToOwnJump(page)
+  const opener = page.getByRole('button', { name: 'End competition' })
+  await opener.press('Enter')
+
+  await page.getByRole('button', { name: 'Keep jumping' }).press('Enter')
+
+  await expect(opener).toBeFocused()
+})
+
 test('an ended competition leads to a free jump and the next one is new', async ({
   page,
 }) => {
