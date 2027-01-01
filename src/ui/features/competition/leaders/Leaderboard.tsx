@@ -46,7 +46,7 @@ export function Leaderboard({ title, rows }: LeaderboardProps) {
           <col />
           <col className="w-23" />
           <col className="w-26" />
-          <col className="w-26" />
+          <col className="w-20" />
         </colgroup>
         <LeaderboardHead />
         <tbody>
