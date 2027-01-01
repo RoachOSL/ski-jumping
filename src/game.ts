@@ -17,6 +17,7 @@ import { createHill } from './simulation/jump/hill.ts'
 import { mix } from './shared/exactMath.ts'
 import {
   isRiding,
+  STEP,
   type Command,
   type JumpState,
   type Phase,
@@ -27,6 +28,8 @@ import {
   type RecordedJump,
 } from './simulation/jump/recordedJump.ts'
 import { createStepClock } from './simulation/jump/stepClock.ts'
+
+const RIVAL_WAIT_ON_THE_BAR = 2.5
 
 export type GameEvents = {
   onPhase: (phase: Phase) => void
@@ -77,17 +80,20 @@ export function createGame(
   let countsForRecord = true
   let readWatchedCommand: (() => Command) | null = null
   let watchSpeed = 1
+  let waitOnTheBar = 0
   const before = createFrame()
   const drawn = createFrame()
 
   function startJump(start: JumpStart) {
     readWatchedCommand = null
+    waitOnTheBar = 0
     countsForRecord = true
     begin(createRecordedJump({ hill, tuning: TUNING, ...start }))
   }
 
   function watchJump({ setup, commands }: RecordedRivalJump) {
     readWatchedCommand = createCommandReader(commands)
+    waitOnTheBar = RIVAL_WAIT_ON_THE_BAR
     countsForRecord = false
     begin(createRecordedJump(setup))
   }
@@ -115,6 +121,10 @@ export function createGame(
 
   function advanceJump(stepEnd: number) {
     if (!jump) {
+      return
+    }
+    if (waitOnTheBar > 0) {
+      waitOnTheBar -= STEP
       return
     }
     const command = readWatchedCommand?.() ?? mouse.readCommand(stepEnd)

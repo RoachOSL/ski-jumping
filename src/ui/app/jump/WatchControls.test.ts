@@ -34,12 +34,12 @@ function renderPanel(language: 'en' | 'pl', competition: Competition) {
       watching: {
         watchSpeed: 1,
         setWatchSpeed: () => {},
-        skipWatchedJump: () => {},
       },
       modes: {
         competition,
         watchedRival: competition.firstRoundOrder.find(isRival) ?? null,
         isPlayerStillToJump: true,
+        skipRival: () => {},
         skipRivals: () => {},
       },
       isJumping: true,

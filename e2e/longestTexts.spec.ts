@@ -1,11 +1,15 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './gameTest.ts'
+import { expect, fixEveryDraw, test } from './gameTest.ts'
 import {
+  PEOPLE_BEFORE_RIVALS,
   chooseMode,
   jumpToResult,
   resultOf,
+  rightEdgeOf,
+  skipToOwnJump,
   startWindowOf,
   tableOnKeyOf,
+  waitUntilClicksCount,
 } from './jumpSteps.ts'
 
 const LANGUAGES = [
@@ -49,6 +53,7 @@ async function openGameAs(
   name: (typeof LONGEST_NAMES)[number],
   { countries, roundCount } = { countries: ['NOR'], roundCount: 1 },
 ) {
+  await fixEveryDraw(page, PEOPLE_BEFORE_RIVALS)
   await page.addInitScript(
     (save) => {
       localStorage.setItem('saved-game', save)
@@ -57,7 +62,7 @@ async function openGameAs(
       version: 2,
       ownJumper: { ...name, country: 'NOR', number: 88 },
       jumpers: countries.map((country) => ({ ...name, country })),
-      competition: { rivalCount: countries.length > 1 ? 0 : 1, roundCount },
+      competition: { rivalCount: 1, roundCount },
     }),
   )
   await page.goto('/')
@@ -156,6 +161,7 @@ for (const language of LANGUAGES) {
         .getByRole('dialog')
         .getByRole('button', { name: start })
         .click()
+      await waitUntilClicksCount(page)
       await page.locator('canvas').click()
       await expect(page.getByRole('region', { name: result })).toBeVisible({
         timeout: 60_000,
@@ -198,9 +204,11 @@ test('two people with the same long name keep their numbers on the result', asyn
   await openGameAs(page, WIDEST_LAST_NAME, TWO_NAMESAKES)
   await chooseMode(page, 'Competition')
   await startWindowOf(page).getByRole('button', { name: 'Start' }).click()
+  await skipToOwnJump(page)
   await jumpToResult(page)
   await expectNoCutText(page, 'To lead')
   await page.keyboard.press('Enter')
+  await skipToOwnJump(page)
   await jumpToResult(page)
 
   await expectNoCutText(page, 'To lead')
@@ -212,6 +220,7 @@ test('the large table of four rounds shows the longest names', async ({
   await openGameAs(page, WIDEST_LAST_NAME, { ...TWO_NAMESAKES, roundCount: 4 })
   await chooseMode(page, 'Competition')
   await startWindowOf(page).getByRole('button', { name: 'Start' }).click()
+  await skipToOwnJump(page)
   await jumpToResult(page)
   await page.keyboard.down('Tab')
   await expect(tableOnKeyOf(page)).toBeVisible()
@@ -229,11 +238,13 @@ test('the number after the widest name is whole on the result', async ({
   )
   await chooseMode(page, 'Competition')
   await startWindowOf(page).getByRole('button', { name: 'Start' }).click()
+  await skipToOwnJump(page)
   await jumpToResult(page)
   const number = resultOf(page).getByText('(2)', { exact: true })
   const isSecondNamesakeStillToJump = !(await number.isVisible())
   if (isSecondNamesakeStillToJump) {
     await page.keyboard.press('Enter')
+    await skipToOwnJump(page)
     await jumpToResult(page)
   }
 
@@ -243,7 +254,3 @@ test('the number after the widest name is whole on the result', async ({
   expect(rightEdgeOf(numberBox)).toBeLessThanOrEqual(rightEdgeOf(nameBox))
   await expect(number).toBeInViewport({ ratio: 1 })
 })
-
-function rightEdgeOf(box: { x: number; width: number } | null): number {
-  return box ? box.x + box.width : Number.NaN
-}

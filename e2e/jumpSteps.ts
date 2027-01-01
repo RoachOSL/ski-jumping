@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test'
 import { expect } from './gameTest.ts'
 
 export const START_HINT = 'Click to leave the bar'
+export const PEOPLE_BEFORE_RIVALS = 0.35
 export const BESIDE_THE_BUTTON = { x: 400, y: 200 }
 
 export async function chooseMode(
@@ -66,6 +67,21 @@ export function rowsOf(table: Locator) {
   return table.locator('tbody').getByRole('row')
 }
 
+export async function waitUntilClicksCount(page: Page) {
+  await expect.poll(() => page.evaluate(doesPressReachPage)).toBe(true)
+}
+
+function doesPressReachPage() {
+  let isReached = false
+  const markReached = () => {
+    isReached = true
+  }
+  document.body.addEventListener('pointerdown', markReached)
+  document.body.dispatchEvent(new PointerEvent('pointerdown'))
+  document.body.removeEventListener('pointerdown', markReached)
+  return isReached
+}
+
 export async function skipToOwnJump(page: Page) {
   const skip = page.getByRole('button', { name: 'Skip to my jump' })
   const hint = startHintOf(page)
@@ -74,6 +90,7 @@ export async function skipToOwnJump(page: Page) {
     await skip.click()
   }
   await expect(hint).toBeVisible()
+  await waitUntilClicksCount(page)
 }
 
 export async function skipToRoundResults(page: Page) {
@@ -98,6 +115,11 @@ export function resultOf(page: Page) {
   return page.getByRole('region', { name: 'Result' })
 }
 
+export async function watchJumpToResult(page: Page) {
+  await page.getByRole('button', { name: '×4' }).click()
+  await expect(resultOf(page)).toBeVisible({ timeout: 60_000 })
+}
+
 export async function jumpToResult(page: Page) {
   await leaveTheBar(page)
   await expect(resultOf(page)).toBeVisible({ timeout: 60_000 })
@@ -118,4 +140,8 @@ export async function jumpAndReadJudges(page: Page) {
   return flags.evaluateAll((images) =>
     images.map((image) => image.getAttribute('aria-label')),
   )
+}
+
+export function rightEdgeOf(box: { x: number; width: number } | null): number {
+  return box ? box.x + box.width : Number.NaN
 }

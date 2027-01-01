@@ -94,7 +94,7 @@ describe('reading the choices', () => {
     },
     { what: 'an empty list of jumpers', fields: { jumpers: [] } },
     { what: 'a list that is no list', fields: { jumpers: 7 } },
-    { what: 'a rival count below zero', fields: { rivalCount: -1 } },
+    { what: 'no rivals', fields: { rivalCount: 0 } },
     { what: 'too many rivals', fields: { rivalCount: RIVALS.length + 1 } },
     { what: 'a count written as a text', fields: { rivalCount: '1' } },
     { what: 'a count that is a list', fields: { roundCount: [3] } },
@@ -102,10 +102,6 @@ describe('reading the choices', () => {
     { what: 'too many rounds', fields: { roundCount: 99 } },
   ])('replaces $what with the default', ({ fields }) => {
     expect(readChoices(fields)).toEqual(DEFAULT_CHOICES)
-  })
-
-  test('no rivals is allowed', () => {
-    expect(readChoices({ rivalCount: 0 }).rivalCount).toBe(0)
   })
 })
 
@@ -115,11 +111,11 @@ describe('the number of rivals', () => {
     { people: 2, mostRivals: 18 },
     { people: 4, mostRivals: 16 },
   ])(
-    '$people in front of the computer can have up to $mostRivals rivals',
+    '$people in front of the computer can have 1 to $mostRivals rivals',
     ({ people, mostRivals }) => {
       const counts = rivalCountsFor(people)
 
-      expect([counts[0], counts.at(-1)]).toEqual([0, mostRivals])
+      expect([counts[0], counts.at(-1)]).toEqual([1, mostRivals])
     },
   )
 
@@ -158,7 +154,7 @@ describe('checking the choices', () => {
       what: 'the country XYZ',
       choices: { ...CHOICES, jumpers: [{ ...JUMPER, country: 'XYZ' }] },
     },
-    { what: '-1 rivals', choices: { ...CHOICES, rivalCount: -1 } },
+    { what: 'no rivals', choices: { ...CHOICES, rivalCount: 0 } },
     {
       what: '21 ski jumpers',
       choices: {

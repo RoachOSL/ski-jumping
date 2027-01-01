@@ -153,13 +153,23 @@ export function playRivals(
   let current = competition
   let next = findNextJump(current)
   while (next?.round === round && isRival(next.athlete)) {
-    current = addJump(
-      current,
-      playComputerJump(next.start, skillOfLevel(next.athlete.level), tuning),
-    )
+    current = playNextRival(current, tuning)
     next = findNextJump(current)
   }
   return current
+}
+
+export function playNextRival(
+  competition: Competition,
+  tuning: Tuning,
+): Competition {
+  const next = findNextJump(competition)
+  return next && isRival(next.athlete)
+    ? addJump(
+        competition,
+        playComputerJump(next.start, skillOfLevel(next.athlete.level), tuning),
+      )
+    : competition
 }
 
 export function isRival(athlete: Athlete): athlete is Rival {

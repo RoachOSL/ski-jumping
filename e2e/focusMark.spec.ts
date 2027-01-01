@@ -36,13 +36,11 @@ test('Tab held for the table gives no focus mark to the next button', async ({
 }) => {
   await fixEveryDraw(page, ONE_RIVAL_BEFORE_PLAYER)
   await startCompetition(page)
+  await page.getByRole('button', { name: '×4' }).click()
   await page.keyboard.down('Tab')
   await page.keyboard.down('Tab')
 
-  await page
-    .getByRole('button', { name: 'Skip this jump' })
-    .dispatchEvent('click')
-  await expect(resultOf(page)).toBeVisible()
+  await expect(resultOf(page)).toBeVisible({ timeout: 60_000 })
 
   const next = page.getByRole('button', { name: 'Next' })
   await expect(next).toBeFocused()

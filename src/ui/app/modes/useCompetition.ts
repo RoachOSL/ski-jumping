@@ -6,6 +6,7 @@ import {
   isPlayerStillToJump,
   isRival,
   isRoundFinished,
+  playNextRival,
   playRivals,
   recordRivalJump,
   type Competition,
@@ -16,6 +17,7 @@ import {
 } from '@/competition/competition.ts'
 import type { Athlete } from '@/content/competition.ts'
 import { readJumpParameters } from '@/ui/features/settings/jumpTuning.ts'
+import { ignoreLateClicks } from '@/ui/shared/utils/ignoreLateClicks.ts'
 import { randomSeed } from '../randomSeed.ts'
 
 export type CompetitionGame = {
@@ -32,6 +34,7 @@ export function useCompetition(game: CompetitionGame) {
     next && !isRoundOver && isRival(next.athlete) ? next.athlete : null
 
   function startNextJump(running: Competition) {
+    ignoreLateClicks()
     setCompetition(running)
     setIsRoundOver(false)
     const { tuning } = readJumpParameters()
@@ -67,12 +70,24 @@ export function useCompetition(game: CompetitionGame) {
     }
   }
 
+  function skipRival() {
+    if (competition) {
+      goOnWithoutWatching(
+        playNextRival(competition, readJumpParameters().tuning),
+      )
+    }
+  }
+
   function skipRivals() {
     if (competition && next) {
-      game.skipWatchedJump()
       const { tuning } = readJumpParameters()
-      goOnAfter(playRivals(competition, next.round, tuning))
+      goOnWithoutWatching(playRivals(competition, next.round, tuning))
     }
+  }
+
+  function goOnWithoutWatching(jumped: Competition) {
+    game.skipWatchedJump()
+    goOnAfter(jumped)
   }
 
   return {
@@ -86,6 +101,7 @@ export function useCompetition(game: CompetitionGame) {
       startNextJump(createCompetition(randomSeed(), setup)),
     resumeCompetition,
     goOn,
+    skipRival,
     skipRivals,
     endCompetition: () => setCompetition(null),
   }
