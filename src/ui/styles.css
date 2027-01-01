@@ -127,7 +127,7 @@
     border: 3px solid transparent;
     border-left-width: 4px;
     border-radius: 7px;
-    background: var(--color-selected) padding-box;
+    background: var(--color-primary) padding-box;
   }
 }
 

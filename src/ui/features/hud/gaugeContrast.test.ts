@@ -5,21 +5,12 @@ import {
   SMALLEST_READABLE_CONTRAST,
 } from '@/test/utils/contrast.ts'
 import { renderInLanguage } from '@/test/utils/renderInLanguage.ts'
-import styles from '@/ui/styles.css?raw'
+import { colorOf } from '@/test/utils/styleColors.ts'
 import { balanceAngle, FREE_BALANCE_SHARE } from './balanceGauge.ts'
 import { BalanceGauge } from './BalanceGauge.tsx'
 import { PositionGauge } from './PositionGauge.tsx'
 import { SpeedRing } from './SpeedRing.tsx'
 import { TARGET_END_PATHS } from './speedRing.ts'
-
-function colorOf(name: string): number {
-  const value = new RegExp(`--color-${name}: ([^;]+);`).exec(styles)?.[1]
-  if (!value) {
-    throw new Error(`No color ${name}`)
-  }
-  const reference = /^var\(--color-(.+)\)$/.exec(value)?.[1]
-  return reference ? colorOf(reference) : parseInt(value.replace('#', ''), 16)
-}
 
 test.each(['gauge-track', 'gauge-target', 'gauge-target-active'])(
   'the lines of the field stand out from %s without colour',
