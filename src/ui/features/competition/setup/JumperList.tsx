@@ -29,9 +29,15 @@ type JumperListProps = {
   control: Control<CompetitionChoices>
   register: UseFormRegister<CompetitionChoices>
   errors: FieldErrors<CompetitionChoices>
+  onAdd: (jumperCount: number) => void
 }
 
-export function JumperList({ control, register, errors }: JumperListProps) {
+export function JumperList({
+  control,
+  register,
+  errors,
+  onAdd,
+}: JumperListProps) {
   const { t } = useTranslation()
   const { fields, append, remove } = useFieldArray({
     control,
@@ -48,6 +54,7 @@ export function JumperList({ control, register, errors }: JumperListProps) {
   }, [fields])
 
   function add() {
+    onAdd(fields.length + 1)
     append(NEW_JUMPER, { shouldFocus: true })
   }
 

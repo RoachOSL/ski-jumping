@@ -38,7 +38,7 @@ const SAVE_WITH_JUMPER = {
   version: 2,
   ownJumper: { ...DEFAULT_JUMPER, number: 1 },
   jumpers: [DEFAULT_JUMPER],
-  competition: { rivalCount: 10, roundCount: 2 },
+  competition: { rivalCount: 19, roundCount: 2 },
 }
 
 function saveUnlessSaved(save: string) {

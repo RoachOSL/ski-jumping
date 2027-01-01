@@ -16,7 +16,7 @@ import {
   tableOnKeyOf,
 } from './jumpSteps.ts'
 
-const ONE_RIVAL_BEFORE_PLAYER = 0.85
+const ONE_RIVAL_BEFORE_PLAYER = 0.625
 const TWO_RIVALS_BEFORE_PLAYER = 0.35
 const LONGER_THAN_RESULT_VIEW_MILLISECONDS = 6000
 const BESIDE_THE_TABLE = { x: 100, y: 400 }
@@ -216,7 +216,7 @@ test('holding Tab shows the table and releasing hides it', async ({ page }) => {
   await page.keyboard.down('Tab')
   const table = tableOnKeyOf(page)
   await expect(table).toBeVisible()
-  await expect(table.locator('tbody tr')).toHaveCount(11)
+  await expect(table.locator('tbody tr')).toHaveCount(20)
   await page.keyboard.up('Tab')
   await expect(table).toBeHidden()
 })

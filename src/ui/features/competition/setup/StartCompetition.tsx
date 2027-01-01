@@ -1,9 +1,15 @@
-import { useForm, type UseFormRegister } from 'react-hook-form'
+import {
+  useForm,
+  useWatch,
+  type Control,
+  type UseFormRegister,
+} from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
 import {
   competitionChoicesSchema,
-  RIVAL_COUNTS,
+  mostRivalsFor,
+  rivalCountsFor,
   ROUND_COUNTS,
   type CompetitionChoices,
 } from '@/competition/competitionChoices.ts'
@@ -30,12 +36,21 @@ export function StartCompetition({
   const {
     control,
     register,
+    getValues,
+    setValue,
     handleSubmit,
     formState: { errors },
   } = useForm<CompetitionChoices>({
     resolver: zodResolver(competitionChoicesSchema),
     defaultValues: choices,
   })
+
+  function makeRoomFor(jumperCount: number) {
+    const mostRivals = mostRivalsFor(jumperCount)
+    if (getValues('rivalCount') > mostRivals) {
+      setValue('rivalCount', mostRivals)
+    }
+  }
 
   return (
     <GameDialog
@@ -50,8 +65,13 @@ export function StartCompetition({
         onKeyDown={ignoreHeldEnter}
         className="grid gap-6"
       >
-        <CountFields register={register} />
-        <JumperList control={control} register={register} errors={errors} />
+        <CountFields control={control} register={register} />
+        <JumperList
+          control={control}
+          register={register}
+          errors={errors}
+          onAdd={makeRoomFor}
+        />
         <div className="mt-1 flex justify-end gap-3">
           <Button
             variant="secondary"
@@ -69,16 +89,20 @@ export function StartCompetition({
   )
 }
 
-type CountFieldsProps = { register: UseFormRegister<CompetitionChoices> }
+type CountFieldsProps = {
+  control: Control<CompetitionChoices>
+  register: UseFormRegister<CompetitionChoices>
+}
 
-function CountFields({ register }: CountFieldsProps) {
+function CountFields({ control, register }: CountFieldsProps) {
+  const jumpers = useWatch({ control, name: 'jumpers' })
   return (
     <div className={FORM_COLUMNS}>
       <SelectField
         name="rivalCount"
         registration={register('rivalCount', { valueAsNumber: true })}
       >
-        <CountOptions counts={RIVAL_COUNTS} />
+        <CountOptions counts={rivalCountsFor(jumpers.length)} />
       </SelectField>
       <SelectField
         name="roundCount"

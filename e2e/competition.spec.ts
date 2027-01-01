@@ -17,9 +17,9 @@ import {
   startWindowOf,
 } from './jumpSteps.ts'
 
-const EVERYBODY = 11
+const EVERYBODY = 20
 const WHOLE_COMPETITION = 180_000
-const PLAYER_JUMPS_LAST = 0.9
+const PLAYER_JUMPS_LAST = 0.7
 
 async function goToSecondRound(page: Page) {
   await finishRound(page)

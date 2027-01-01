@@ -13,7 +13,7 @@ import {
 
 const PROMISE_TURNS_BEFORE_NEXT_TASK = 100
 
-const RIVALS_BEFORE_PEOPLE = 0.35
+const RIVALS_BEFORE_PEOPLE = 0.9
 
 async function openStartWindow(page: Page) {
   await page.goto('/')
@@ -243,6 +243,16 @@ test('the table marks only the person whose result is on the screen', async ({
   await expect(marked).toHaveCount(1)
   await expect(marked).toContainText('Kamil Wierch')
   await page.keyboard.up('Tab')
+})
+
+test('adding people takes rivals away so that at most 20 ski jumpers start', async ({
+  page,
+}) => {
+  const window = await openWindowAndAddPeople(page, 3)
+  const rivals = window.getByLabel('Rivals')
+
+  await expect(rivals).toHaveValue('16')
+  await expect(rivals.getByRole('option').last()).toHaveText('16')
 })
 
 test('at most four people can be added', async ({ page }) => {

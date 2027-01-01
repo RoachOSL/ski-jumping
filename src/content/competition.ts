@@ -62,6 +62,8 @@ function hasSameNameAndCountry(athlete: Athlete, other: Athlete): boolean {
 
 export const JUDGE_COUNT = 5
 
+export const LARGEST_COMPETITION = 20
+
 export const WEAKEST_RIVAL_SKILL = {
   reactionDelay: 0.25,
   takeOffSpread: 0.095,
@@ -86,12 +88,31 @@ export const RIVALS: Rival[] = [
   { id: 'rival-falkner', name: 'Jonas Falkner', country: 'AUT', level: 0.9 },
   { id: 'rival-solheim', name: 'Eirik Solheim', country: 'NOR', level: 0.82 },
   { id: 'rival-zupancar', name: 'Rok Zupančar', country: 'SLO', level: 0.8 },
+  { id: 'rival-aurach', name: 'Clemens Aurach', country: 'AUT', level: 0.77 },
   { id: 'rival-brandner', name: 'Lukas Brandner', country: 'GER', level: 0.74 },
+  { id: 'rival-haukdal', name: 'Sindre Haukdal', country: 'NOR', level: 0.71 },
   { id: 'rival-koskela', name: 'Matti Koskela', country: 'FIN', level: 0.68 },
+  { id: 'rival-takamori', name: 'Ren Takamori', country: 'JPN', level: 0.64 },
   { id: 'rival-gron', name: 'Paweł Groń', country: 'POL', level: 0.6 },
+  { id: 'rival-podlogar', name: 'Anže Podlogar', country: 'SLO', level: 0.55 },
   { id: 'rival-minase', name: 'Haruto Minase', country: 'JPN', level: 0.5 },
+  { id: 'rival-ahrendt', name: 'Felix Ahrendt', country: 'GER', level: 0.45 },
+  { id: 'rival-zawrat', name: 'Szymon Zawrat', country: 'POL', level: 0.4 },
   { id: 'rival-amsler', name: 'Reto Amsler', country: 'SUI', level: 0.35 },
+  {
+    id: 'rival-rautavirta',
+    name: 'Joonas Rautavirta',
+    country: 'FIN',
+    level: 0.28,
+  },
+  { id: 'rival-havelin', name: 'Ondřej Havelín', country: 'CZE', level: 0.21 },
   { id: 'rival-skalar', name: 'Vojtěch Skálar', country: 'CZE', level: 0.15 },
+  {
+    id: 'rival-oberwaldner',
+    name: 'Nils Oberwaldner',
+    country: 'SUI',
+    level: 0.08,
+  },
   { id: 'rival-morandel', name: 'Davide Morandel', country: 'ITA', level: 0 },
 ]
 

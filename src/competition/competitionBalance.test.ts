@@ -1,5 +1,5 @@
 import { beforeAll, expect, test } from 'vitest'
-import { PLAYER } from '../content/competition.ts'
+import { PLAYER, RIVALS } from '../content/competition.ts'
 import { WIND_DAYS } from '../content/wind.ts'
 import { TEST_PLAYERS } from '../simulation/jump/testPlayers.ts'
 import { playSeason, SEASON_TIMEOUT } from '../test/utils/playSeason.ts'
@@ -22,7 +22,7 @@ test('the favourite wins often but not always', () => {
 })
 
 test('an average player is not always the last one', () => {
-  expect(placesOf(PLAYER.name).averagePlace).toBeLessThan(10)
+  expect(placesOf(PLAYER.name).averagePlace).toBeLessThan(RIVALS.length)
 })
 
 test.each(WIND_DAYS)('a competition on the day "$id" has its wind', (day) => {
