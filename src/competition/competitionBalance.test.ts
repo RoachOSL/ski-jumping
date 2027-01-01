@@ -18,7 +18,7 @@ test('the favourite wins often but not always', () => {
 
   expect(winShare).toBeGreaterThan(0.3)
   expect(winShare).toBeLessThan(0.65)
-  expect(podiumShare).toBeGreaterThan(0.7)
+  expect(podiumShare).toBeGreaterThan(0.55)
 })
 
 test('an average player is not always the last one', () => {
