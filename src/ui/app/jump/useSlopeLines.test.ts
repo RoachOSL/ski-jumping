@@ -2,10 +2,10 @@ import { expect, test } from 'vitest'
 import { addJump, type Competition } from '@/competition/competition.ts'
 import { aCompetition } from '@/test/mothers/competitionMother.ts'
 import { aPlayedJump } from '@/test/mothers/jumpMother.ts'
-import { findLengthToLead } from '@/ui/features/competition/leaders.ts'
+import { findLengthToLead } from '@/ui/features/competition/leaders/leaders.ts'
 import type { BestJumps } from '@/ui/shared/utils/bestJumps.ts'
 import type { SlopeLines } from '@/render/slopeLines.ts'
-import type { JumpMode } from './JumpModeSwitch.tsx'
+import type { JumpMode } from '../modes/jumpMode.ts'
 import { chooseSlopeLines } from './useSlopeLines.ts'
 
 type Case = {

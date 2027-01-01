@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { PresentStanding } from '@/competition/competition.ts'
 import { cn } from '@/ui/shared/utils/cn.ts'
 import { createOneDecimalFormat } from '@/ui/shared/utils/oneDecimalFormat.ts'
-import { Country } from './Country.tsx'
+import { Country } from '../Country.tsx'
 
 const NO_PLACE = '–'
 

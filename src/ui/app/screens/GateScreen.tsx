@@ -8,19 +8,20 @@ import {
   JumpSettings,
   type JumpAids,
 } from '@/ui/features/settings/JumpSettings.tsx'
-import { JumpModeSwitch, type JumpMode } from './JumpModeSwitch.tsx'
+import type { JumpMode } from '../modes/jumpMode.ts'
+import { JumpModeSwitch } from '../modes/JumpModeSwitch.tsx'
 import { JumpTuningPanel } from '@/ui/features/settings/JumpTuningPanel.tsx'
 import { EndCompetition } from '@/ui/features/competition/EndCompetition.tsx'
-import { CompetitionLeaders } from '@/ui/features/competition/CompetitionLeaders.tsx'
-import { BestFreeJumps } from '@/ui/features/competition/BestFreeJumps.tsx'
-import { NextJumper } from '@/ui/features/competition/NextJumper.tsx'
-import { findLengthToLead } from '@/ui/features/competition/leaders.ts'
+import { CompetitionLeaders } from '@/ui/features/competition/leaders/CompetitionLeaders.tsx'
+import { BestFreeJumps } from '@/ui/features/competition/leaders/BestFreeJumps.tsx'
+import { NextJumper } from '@/ui/features/competition/jump/NextJumper.tsx'
+import { findLengthToLead } from '@/ui/features/competition/leaders/leaders.ts'
 import {
   findNextJump,
   placeBeforeJump,
   type Competition,
 } from '@/competition/competition.ts'
-import type { useJumpModes } from './useJumpModes.ts'
+import type { useJumpModes } from '../modes/useJumpModes.ts'
 
 type GateScreenProps = {
   mode: JumpMode

@@ -16,7 +16,7 @@ import {
 } from '@/competition/competition.ts'
 import type { Athlete } from '@/content/competition.ts'
 import { readJumpParameters } from '@/ui/features/settings/jumpTuning.ts'
-import { randomSeed } from './randomSeed.ts'
+import { randomSeed } from '../randomSeed.ts'
 
 export type CompetitionGame = {
   startJump: (start: JumpStart, player: Athlete) => void

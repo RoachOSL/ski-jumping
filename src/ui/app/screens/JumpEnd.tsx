@@ -1,11 +1,11 @@
 import { addJump, placeOfLastJump } from '@/competition/competition.ts'
 import { scoreJump } from '@/competition/scoreJump.ts'
 import type { JumpExplanation } from '@/simulation/jump/explainJump.ts'
-import { CompetitionResult } from '@/ui/features/competition/CompetitionResult.tsx'
-import { RoundResult } from '@/ui/features/competition/RoundResult.tsx'
+import { CompetitionResult } from '@/ui/features/competition/jump/CompetitionResult.tsx'
+import { RoundResult } from '@/ui/features/competition/tables/RoundResult.tsx'
 import { ResultPanel } from '@/ui/features/training/ResultPanel.tsx'
-import type { JumpMode } from './JumpModeSwitch.tsx'
-import type { useJumpModes } from './useJumpModes.ts'
+import type { JumpMode } from '../modes/jumpMode.ts'
+import type { useJumpModes } from '../modes/useJumpModes.ts'
 
 type JumpEndProps = {
   mode: JumpMode

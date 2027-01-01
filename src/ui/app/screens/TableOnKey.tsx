@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { addJump, type PlayedJump } from '@/competition/competition.ts'
-import { PresentTable } from '@/ui/features/competition/PresentTable.tsx'
+import { PresentTable } from '@/ui/features/competition/tables/PresentTable.tsx'
 import { Panel } from '@/ui/shared/components/Panel.tsx'
 import { TABLE_KEY, useHeldKey } from '@/ui/shared/hooks/useHeldKey.ts'
-import type { useJumpModes } from './useJumpModes.ts'
+import type { useJumpModes } from '../modes/useJumpModes.ts'
 
 type TableOnKeyProps = {
   modes: Pick<ReturnType<typeof useJumpModes>, 'competition' | 'isRoundOver'>

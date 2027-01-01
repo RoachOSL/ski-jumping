@@ -4,7 +4,7 @@ import type { JumpScore } from '@/competition/scoreJump.ts'
 import type { JumpResult } from '@/simulation/jump/jump.ts'
 import { CompetitionBar } from './CompetitionBar.tsx'
 import { JudgesMarks } from './JudgesMarks.tsx'
-import { NextButton } from './NextButton.tsx'
+import { NextButton } from '../NextButton.tsx'
 
 type CompetitionResultProps = {
   athlete: Athlete

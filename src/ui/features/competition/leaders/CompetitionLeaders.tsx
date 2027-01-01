@@ -4,7 +4,7 @@ import {
   rankAthletes,
   type Competition,
 } from '@/competition/competition.ts'
-import { Country } from './Country.tsx'
+import { Country } from '../Country.tsx'
 import { findLengthToLead } from './leaders.ts'
 import { LeadersPanel } from './LeadersPanel.tsx'
 

@@ -19,8 +19,8 @@ import {
   drawTrainingWind,
   type TrainingWind,
 } from '@/ui/features/settings/trainingWind.ts'
-import type { JumpMode } from './JumpModeSwitch.tsx'
-import { randomSeed } from './randomSeed.ts'
+import type { JumpMode } from './jumpMode.ts'
+import { randomSeed } from '../randomSeed.ts'
 import { loadChoices, saveChoices } from './savedGame.ts'
 import { useCompetition } from './useCompetition.ts'
 

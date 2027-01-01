@@ -3,7 +3,7 @@ import type { Athlete } from '@/content/competition.ts'
 import type { JumpResult } from '@/simulation/jump/jump.ts'
 import type { JumpScore } from '@/competition/scoreJump.ts'
 import { cn } from '@/ui/shared/utils/cn.ts'
-import { Country } from './Country.tsx'
+import { Country } from '../Country.tsx'
 import { createOneDecimalFormat } from '@/ui/shared/utils/oneDecimalFormat.ts'
 
 const LONGEST_LARGE_NAME = 14

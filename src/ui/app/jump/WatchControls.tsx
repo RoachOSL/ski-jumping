@@ -3,9 +3,9 @@ import {
   placeBeforeJump,
   type Competition,
 } from '@/competition/competition.ts'
-import { findLengthToLead } from '@/ui/features/competition/leaders.ts'
-import { WatchPanel } from '@/ui/features/competition/WatchPanel.tsx'
-import type { useJumpModes } from './useJumpModes.ts'
+import { findLengthToLead } from '@/ui/features/competition/leaders/leaders.ts'
+import { WatchPanel } from '@/ui/features/competition/jump/WatchPanel.tsx'
+import type { useJumpModes } from '../modes/useJumpModes.ts'
 import type { useWatching } from './useWatching.ts'
 
 type WatchControlsProps = {

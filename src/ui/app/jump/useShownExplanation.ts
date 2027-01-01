@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { JumpExplanation } from '@/simulation/jump/explainJump.ts'
-import type { JumpMode } from './JumpModeSwitch.tsx'
+import type { JumpMode } from '../modes/jumpMode.ts'
 
 const LANDING_VIEW_MILLISECONDS = 1000
 

@@ -1,7 +1,7 @@
 import { useEffect, useState, type RefObject } from 'react'
 import type { RecordedRivalJump } from '@/competition/competition.ts'
 import type { Game } from '@/game.ts'
-import type { JumpMode } from './JumpModeSwitch.tsx'
+import type { JumpMode } from '../modes/jumpMode.ts'
 import type { CurrentJump } from './useBestJumps.ts'
 
 export function useWatching(

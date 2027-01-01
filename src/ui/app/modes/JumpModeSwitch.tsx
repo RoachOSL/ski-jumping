@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { OptionSwitch } from '@/ui/shared/components/OptionSwitch.tsx'
-
-export type JumpMode = 'free-jump' | 'competition' | 'training'
+import type { JumpMode } from './jumpMode.ts'
 
 const MODES: JumpMode[] = ['free-jump', 'competition', 'training']
 

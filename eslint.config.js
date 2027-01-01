@@ -331,7 +331,7 @@ const sharedHelpers = {
   },
 }
 
-const MOST_FILES_IN_FOLDER = 20
+const MOST_FILES_IN_FOLDER = 15
 
 const folderSize = {
   meta: {

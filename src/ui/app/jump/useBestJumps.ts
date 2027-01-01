@@ -10,7 +10,7 @@ import {
   type FinishedJump,
   type RankedBy,
 } from '@/ui/shared/utils/bestJumps.ts'
-import type { JumpMode } from './JumpModeSwitch.tsx'
+import type { JumpMode } from '../modes/jumpMode.ts'
 
 export type CurrentJump = {
   windId: WindSetting['id']
