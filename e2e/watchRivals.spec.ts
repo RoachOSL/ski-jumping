@@ -42,6 +42,18 @@ async function clickAsSoonAsOwnTurnComes(page: Page) {
   }, START_HINT)
 }
 
+async function startAndLoseFocusBeforeFirstFrame(page: Page) {
+  await startWindowOf(page)
+    .getByRole('button', { name: 'Start' })
+    .evaluate(async (button: HTMLElement, promiseTurns) => {
+      button.click()
+      for (let turn = 0; turn < promiseTurns; turn += 1) {
+        await Promise.resolve()
+      }
+      window.dispatchEvent(new Event('blur'))
+    }, PROMISE_TURNS_BEFORE_NEXT_FRAME)
+}
+
 async function chooseHighestSpeed(page: Page) {
   await page.getByRole('button', { name: '×4' }).click()
 }
@@ -181,15 +193,7 @@ test('a jump of a rival waits when the window loses focus right at its start', a
   await page.goto('/')
 
   await chooseMode(page, 'Competition')
-  await startWindowOf(page)
-    .getByRole('button', { name: 'Start' })
-    .evaluate(async (button: HTMLElement, promiseTurns) => {
-      button.click()
-      for (let turn = 0; turn < promiseTurns; turn += 1) {
-        await Promise.resolve()
-      }
-      window.dispatchEvent(new Event('blur'))
-    }, PROMISE_TURNS_BEFORE_NEXT_FRAME)
+  await startAndLoseFocusBeforeFirstFrame(page)
 
   await expect(page.getByRole('button', { name: 'Paused' })).toBeVisible()
 })

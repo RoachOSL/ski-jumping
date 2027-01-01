@@ -50,6 +50,8 @@ const HARDCODED_TEXTS = [
 const LONGEST_FUNCTION = 45
 const LONGEST_COMPONENT = 70
 const LONGEST_TEST = 35
+const LONGEST_BROWSER_CODE_IN_TEST = 5
+const MOST_REPEATS_OF_SEARCHED_TEXT = 2
 const CLEAR_NUMBERS = [0, 0.5, 1, 2, 3, 100, 1000]
 
 function isNamedStep(node) {
@@ -88,6 +90,80 @@ const shortTests = {
             messageId: 'tooLong',
             data: { lines, limit },
           })
+        }
+      },
+    }
+  },
+}
+
+function isInsideTest(node) {
+  for (let outer = node.parent; outer; outer = outer.parent) {
+    if (
+      outer.type === 'CallExpression' &&
+      (outer.callee.name === 'test' ||
+        outer.callee.callee?.object?.name === 'test')
+    ) {
+      return true
+    }
+  }
+  return false
+}
+
+const namedBrowserCode = {
+  meta: {
+    type: 'suggestion',
+    schema: [{ type: 'integer' }],
+    messages: {
+      unnamed:
+        'This browser code has {{lines}} lines, and {{limit}} are allowed inside a test. Move it into a function named after what it does.',
+    },
+  },
+  create(context) {
+    const [limit] = context.options
+    return {
+      'CallExpression[callee.property.name=/^(evaluate|evaluateAll|evaluateHandle|waitForFunction|addInitScript)$/] > :function.arguments'(
+        code,
+      ) {
+        const lines = countFilledLines(context.sourceCode, code)
+        if (lines > limit && isInsideTest(code)) {
+          context.report({
+            node: code,
+            messageId: 'unnamed',
+            data: { lines, limit },
+          })
+        }
+      },
+    }
+  },
+}
+
+const sharedSearchedTexts = {
+  meta: {
+    type: 'suggestion',
+    schema: [{ type: 'integer' }],
+    messages: {
+      repeated:
+        'This file searches for "{{text}}" {{count}} times. Give it one named function, such as startHintOf(page).',
+    },
+  },
+  create(context) {
+    const [limit] = context.options
+    const searches = new Map()
+    return {
+      'CallExpression[callee.property.name="getByText"] > Literal.arguments:first-child'(
+        text,
+      ) {
+        searches.set(text.value, [...(searches.get(text.value) ?? []), text])
+      },
+      'Program:exit'() {
+        for (const [text, places] of searches) {
+          if (places.length > limit) {
+            context.report({
+              node: places[limit],
+              messageId: 'repeated',
+              data: { text, count: places.length },
+            })
+          }
         }
       },
     }
@@ -335,6 +411,8 @@ export default defineConfig([
         rules: {
           'short-functions': shortFunctions,
           'short-tests': shortTests,
+          'named-browser-code': namedBrowserCode,
+          'shared-searched-texts': sharedSearchedTexts,
           'named-numbers': namedNumbers,
           'shared-helpers': sharedHelpers,
           'folder-size': folderSize,
@@ -358,6 +436,22 @@ export default defineConfig([
     rules: { 'local/short-tests': ['error', LONGEST_TEST] },
   },
   {
+    files: ['e2e/**/*.ts'],
+    rules: {
+      'local/named-browser-code': ['error', LONGEST_BROWSER_CODE_IN_TEST],
+      'local/shared-searched-texts': ['error', MOST_REPEATS_OF_SEARCHED_TEXT],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'MemberExpression[optional=true][object.type="CallExpression"][object.callee.property.name="querySelector"]',
+          message:
+            'A missing element would be skipped in silence. Use page.locator(…).evaluate(…), which fails when it is missing.',
+        },
+      ],
+    },
+  },
+  {
     files: ['src/ui/**/*.tsx'],
     rules: { 'local/short-functions': ['error', LONGEST_COMPONENT] },
   },
@@ -375,6 +469,11 @@ export default defineConfig([
           selector,
           message: 'Put the text in src/ui/i18n and show it with t().',
         })),
+        {
+          selector:
+            'JSXAttribute[name.name="className"] :matches(JSXExpressionContainer > TemplateLiteral, BinaryExpression[operator="+"], ConditionalExpression > Literal[value=""])',
+          message: 'Join the classes with cn() from src/ui/shared/cn.ts.',
+        },
       ],
     },
   },

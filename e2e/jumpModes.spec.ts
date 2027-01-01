@@ -6,7 +6,13 @@ import {
   leaveTheBar,
   openTraining,
   resultOf,
+  startHintOf,
+  takeOffHintOf,
 } from './jumpSteps.ts'
+
+function startAgainHintOf(page: Page) {
+  return page.getByText('Start again')
+}
 
 function watchFlightHelp() {
   const watch = { wasShown: false }
@@ -131,7 +137,7 @@ test('a free jump gives no training help', async ({ page }) => {
   const flightHelp = await page.evaluateHandle(watchFlightHelp)
 
   await leaveTheBar(page)
-  await expect(page.getByText('Click on the red line')).toHaveCount(0)
+  await expect(takeOffHintOf(page)).toHaveCount(0)
   await expect(resultOf(page)).toBeVisible({
     timeout: 60_000,
   })
@@ -251,7 +257,7 @@ test('a restarted training jump draws a new wind', async ({ page }) => {
 
   await page.keyboard.press('r')
 
-  await expect(page.getByText('Click to leave the bar')).toBeVisible()
+  await expect(startHintOf(page)).toBeVisible()
   await clearWindSpeed(page)
   await expect(windSpeedOf(page)).toHaveText(WEAK_SPEED)
 })
@@ -267,7 +273,7 @@ test('a restarted free jump draws a new wind', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Restart the jump' }).click()
 
-  await expect(page.getByText('Click to leave the bar')).toBeVisible()
+  await expect(startHintOf(page)).toBeVisible()
   await clearWindSpeed(page)
   await expect(windSpeedOf(page)).toHaveText(WEAK_SPEED)
 })
@@ -286,20 +292,20 @@ for (const mode of ['Free jump', 'Training'] as const) {
     await page.keyboard.press('Enter')
 
     await expect(result).toBeHidden()
-    await expect(page.getByText('Click to leave the bar')).toBeVisible()
+    await expect(startHintOf(page)).toBeVisible()
   })
 }
 
 test('the key R starts a training jump again', async ({ page }) => {
   await openTraining(page)
   await leaveTheBar(page)
-  await expect(page.getByText('Start again')).toBeVisible()
+  await expect(startAgainHintOf(page)).toBeVisible()
   await page.waitForFunction(() => document.pointerLockElement !== null)
 
   await page.keyboard.press('r')
 
-  await expect(page.getByText('Click to leave the bar')).toBeVisible()
-  await expect(page.getByText('Start again')).toBeHidden()
+  await expect(startHintOf(page)).toBeVisible()
+  await expect(startAgainHintOf(page)).toBeHidden()
   await page.waitForFunction(() => document.pointerLockElement === null)
 })
 
@@ -307,7 +313,7 @@ test('the key R does nothing in a free jump', async ({ page }) => {
   const speed = page.getByRole('definition').first()
   await page.goto('/')
   await leaveTheBar(page)
-  await expect(page.getByText('Start again')).toHaveCount(0)
+  await expect(startAgainHintOf(page)).toHaveCount(0)
 
   await page.keyboard.press('r')
 

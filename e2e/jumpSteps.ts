@@ -28,6 +28,10 @@ export function startHintOf(page: Page) {
   return page.getByText(START_HINT)
 }
 
+export function takeOffHintOf(page: Page) {
+  return page.getByText('Click on the red line')
+}
+
 export async function skipToOwnJump(page: Page) {
   const skip = page.getByRole('button', { name: 'Skip to my jump' })
   const hint = startHintOf(page)

@@ -8,6 +8,7 @@ import {
   resultOf,
   skipToOwnJump,
   skipToRoundResults,
+  startHintOf,
   startWindowOf,
 } from './jumpSteps.ts'
 
@@ -56,7 +57,7 @@ test('holding Enter does not skip the results', async ({ page }) => {
   await expect(tableOf(page, 'Results after round 1')).toBeVisible()
   await page.keyboard.down('Enter')
 
-  await expect(page.getByText('Click to leave the bar')).toBeHidden()
+  await expect(startHintOf(page)).toBeHidden()
   await expect(tableOf(page, 'Results after round 1')).toBeVisible()
 })
 
@@ -102,7 +103,7 @@ test('a new competition starts from the final results', async ({ page }) => {
   await startWindowOf(page).getByRole('button', { name: 'Start' }).click()
   await skipToOwnJump(page)
 
-  await expect(page.getByText('Click to leave the bar')).toBeVisible()
+  await expect(startHintOf(page)).toBeVisible()
   await expect(
     page.getByRole('region', {
       name: /^(Round 1: the best so far|You open the competition)$/,

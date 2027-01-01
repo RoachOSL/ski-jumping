@@ -1,6 +1,11 @@
 import type { Page } from '@playwright/test'
 import { drawTheSameWindEveryTime, expect, test } from './gameTest.ts'
-import { chooseMode, openTraining } from './jumpSteps.ts'
+import {
+  chooseMode,
+  openTraining,
+  startHintOf,
+  takeOffHintOf,
+} from './jumpSteps.ts'
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = []
@@ -11,6 +16,38 @@ function collectErrors(page: Page): string[] {
     }
   })
   return errors
+}
+
+async function refuseNextPointerLock(page: Page) {
+  await page.evaluate(() => {
+    const allowLock = Element.prototype.requestPointerLock
+    Element.prototype.requestPointerLock = function () {
+      Element.prototype.requestPointerLock = allowLock
+      return Promise.reject(new DOMException('Too soon', 'SecurityError'))
+    }
+    document.exitPointerLock()
+  })
+}
+
+async function blockStorage(page: Page) {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get: () => {
+        throw new DOMException('Blocked', 'SecurityError')
+      },
+    })
+  })
+}
+
+async function loseGraphics(page: Page) {
+  await page.locator('canvas').evaluate((canvas: HTMLCanvasElement) => {
+    const graphics = canvas.getContext('webgl2')
+    const switchOff = graphics?.getExtension('WEBGL_lose_context')
+    if (!switchOff) {
+      throw new Error('The browser cannot switch the graphics off')
+    }
+    switchOff.loseContext()
+  })
 }
 
 const SHORTEST_VIEW_OF_LANDING = 800
@@ -52,10 +89,10 @@ test('a jump ends with a result and the next one starts from the bar', async ({
 }) => {
   const errors = collectErrors(page)
   await openTraining(page)
-  await page.getByText('Click to leave the bar').waitFor()
+  await startHintOf(page).waitFor()
 
   await page.locator('canvas').click()
-  await expect(page.getByText('Click on the red line')).toBeVisible()
+  await expect(takeOffHintOf(page)).toBeVisible()
 
   const result = page.getByRole('region', { name: 'Result' })
   await expect(result).toBeVisible({ timeout: 60_000 })
@@ -66,7 +103,7 @@ test('a jump ends with a result and the next one starts from the bar', async ({
 
   await result.getByRole('button', { name: 'Jump again' }).click()
   await expect(result).toBeHidden()
-  await expect(page.getByText('Click to leave the bar')).toBeVisible()
+  await expect(startHintOf(page)).toBeVisible()
   await expect(page.getByText('calm', { exact: true })).toBeVisible()
   expect(errors).toEqual([])
 })
@@ -85,10 +122,10 @@ test('only the first training jump explains the shaking and the opening of the s
     timeout: 60_000,
   })
   await page.keyboard.press('Enter')
-  await page.getByText('Click to leave the bar').waitFor()
+  await startHintOf(page).waitFor()
   await page.locator('canvas').click()
 
-  await expect(page.getByText('Click on the red line')).toBeVisible()
+  await expect(takeOffHintOf(page)).toBeVisible()
   await expect(shakeHint).toBeHidden()
   await expect(page.getByText(/Before the ground push/)).toBeVisible({
     timeout: 30_000,
@@ -136,7 +173,7 @@ test('the jump waits after the mouse is released with Escape', async ({
   const speed = page.getByRole('definition').first()
   await openTraining(page)
   await page.locator('canvas').click()
-  await expect(page.getByText('Click on the red line')).toBeVisible()
+  await expect(takeOffHintOf(page)).toBeVisible()
   await page.waitForFunction(() => document.pointerLockElement !== null)
   await expect(speed).not.toHaveText('0 km/h')
 
@@ -158,14 +195,7 @@ test('the jump stays paused when the browser refuses the mouse', async ({
   await page.goto('/')
   await page.locator('canvas').click()
   await expect(speed).not.toHaveText('0 km/h')
-  await page.evaluate(() => {
-    const allowLock = Element.prototype.requestPointerLock
-    Element.prototype.requestPointerLock = function () {
-      Element.prototype.requestPointerLock = allowLock
-      return Promise.reject(new DOMException('Too soon', 'SecurityError'))
-    }
-    document.exitPointerLock()
-  })
+  await refuseNextPointerLock(page)
 
   await paused.click()
   await page.waitForTimeout(300)
@@ -190,7 +220,7 @@ test('wind settings update the gauge while the jumper waits on the bar', async (
   ).toBeVisible()
   await wind.selectOption('side')
   await expect(page.getByText('from the left', { exact: true })).toBeVisible()
-  await expect(page.getByText('Click to leave the bar')).toBeVisible()
+  await expect(startHintOf(page)).toBeVisible()
 })
 
 test('a changing wind keeps updating the gauge before the jumper starts', async ({
@@ -205,7 +235,7 @@ test('a changing wind keeps updating the gauge before the jumper starts', async 
   await expect(speed).not.toHaveText('0.0 m/s')
   const firstReading = await speed.innerText()
   await expect(speed).not.toHaveText(firstReading)
-  await expect(page.getByText('Click to leave the bar')).toBeVisible()
+  await expect(startHintOf(page)).toBeVisible()
 })
 
 test('the game keeps its state while the window is too small', async ({
@@ -228,13 +258,7 @@ test('the game keeps its state while the window is too small', async ({
 })
 
 test('the game opens when the browser blocks the storage', async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(window, 'localStorage', {
-      get: () => {
-        throw new DOMException('Blocked', 'SecurityError')
-      },
-    })
-  })
+  await blockStorage(page)
   await page.goto('/')
   await page.getByRole('button', { name: 'przełącz na polski' }).click()
 
@@ -243,15 +267,9 @@ test('the game opens when the browser blocks the storage', async ({ page }) => {
 
 test('lost graphics show a message with a way out', async ({ page }) => {
   await page.goto('/')
-  await page.getByText('Click to leave the bar').waitFor()
+  await startHintOf(page).waitFor()
 
-  await page.evaluate(() =>
-    document
-      .querySelector('canvas')
-      ?.getContext('webgl2')
-      ?.getExtension('WEBGL_lose_context')
-      ?.loseContext(),
-  )
+  await loseGraphics(page)
 
   await expect(page.getByText('The graphics stopped working')).toBeVisible()
   await expect(

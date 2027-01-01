@@ -19,6 +19,24 @@ async function openStartWindow(page: Page) {
   await chooseMode(page, 'Competition')
 }
 
+function makeWindowSmallForMoment(page: Page) {
+  return page.evaluate(async (promiseTurns) => {
+    const screen = window.matchMedia('')
+    const changeTo = async (matches: boolean) => {
+      Object.assign(screen, { matches })
+      screen.dispatchEvent(new Event('change'))
+      for (let turn = 0; turn < promiseTurns; turn += 1) {
+        await Promise.resolve()
+      }
+      return document.querySelector('dialog[open]') === null
+    }
+    const isHidden = await changeTo(false)
+    await changeTo(true)
+    await new Promise((resolve) => setTimeout(resolve))
+    return isHidden
+  }, PROMISE_TURNS_BEFORE_NEXT_TASK)
+}
+
 async function startDuel(page: Page) {
   const window = startWindowOf(page)
   await openStartWindow(page)
@@ -102,21 +120,7 @@ test('a window that is small only for a moment keeps the typed choices', async (
   await openStartWindow(page)
   await startWindow.getByLabel('First name').fill('Ewa')
 
-  const wasHidden = await page.evaluate(async (promiseTurns) => {
-    const screen = window.matchMedia('')
-    const changeTo = async (matches: boolean) => {
-      Object.assign(screen, { matches })
-      screen.dispatchEvent(new Event('change'))
-      for (let turn = 0; turn < promiseTurns; turn += 1) {
-        await Promise.resolve()
-      }
-      return document.querySelector('dialog[open]') === null
-    }
-    const isHidden = await changeTo(false)
-    await changeTo(true)
-    await new Promise((resolve) => setTimeout(resolve))
-    return isHidden
-  }, PROMISE_TURNS_BEFORE_NEXT_TASK)
+  const wasHidden = await makeWindowSmallForMoment(page)
 
   expect(wasHidden).toBe(true)
   await expect(startWindow.getByLabel('First name')).toHaveValue('Ewa')
