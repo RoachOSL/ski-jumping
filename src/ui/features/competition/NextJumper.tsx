@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import type { Athlete } from '@/content/competition.ts'
-import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
 import { Panel } from '@/ui/shared/Panel.tsx'
+import { PlaceCell } from './CompetitionBar.tsx'
 import { Country } from './Country.tsx'
+import { TargetLength } from './LeadersPanel.tsx'
 
 const TITLE_ID = 'next-jumper-title'
 
@@ -13,49 +14,52 @@ export type JumpTarget = {
 
 type NextJumperProps = { athlete: Athlete } & JumpTarget
 
-export function NextJumper({ athlete, ...target }: NextJumperProps) {
+export function NextJumper(props: NextJumperProps) {
   return (
     <Panel
-      className="pointer-events-none absolute bottom-28 left-1/2 grid w-120 -translate-x-1/2 gap-3 px-5 py-3.5"
+      className="pointer-events-none absolute bottom-28 left-1/2 w-130 -translate-x-1/2"
       aria-labelledby={TITLE_ID}
     >
-      <h2 id={TITLE_ID} className={JUMPER_TITLE}>
-        <JumperName athlete={athlete} />
-      </h2>
-      <JumpTargetLine {...target} />
+      <JumperCard {...props} titleId={TITLE_ID} />
     </Panel>
   )
 }
 
-export const JUMPER_TITLE =
-  'm-0 flex items-center justify-between gap-4 text-[1.375rem]/tight font-bold'
+export function JumperCard({
+  athlete,
+  place,
+  lengthToLead,
+  titleId,
+}: NextJumperProps & { titleId: string }) {
+  const { t } = useTranslation()
 
-export function JumperName({ athlete }: { athlete: Athlete }) {
   return (
     <>
-      {athlete.name}
-      <Country code={athlete.country} />
-    </>
-  )
-}
-
-export function JumpTargetLine({ place, lengthToLead }: JumpTarget) {
-  const { t, i18n } = useTranslation()
-  const format = createOneDecimalFormat(i18n.language)
-
-  if (place === null && lengthToLead === null) {
-    return null
-  }
-  return (
-    <p className="m-0 flex justify-between gap-4 text-lg">
-      {place !== null && <span>{t('watch.placeSoFar', { place })}</span>}
+      <div className="flex h-18">
+        {place !== null && (
+          <div className="grid w-19 shrink-0">
+            <PlaceCell
+              place={place}
+              description={t('watch.placeSoFar', { place })}
+              size="normal"
+            />
+          </div>
+        )}
+        <h2
+          id={titleId}
+          className="m-0 flex min-w-0 flex-1 items-center bg-result-name px-6 text-[1.625rem]/tight font-extrabold"
+        >
+          <span className="line-clamp-2 min-w-0 wrap-anywhere">
+            {athlete.name}
+          </span>
+        </h2>
+        <div className="flex w-30 shrink-0 items-center justify-center bg-result-country text-[1.375rem] font-bold">
+          <Country code={athlete.country} />
+        </div>
+      </div>
       {lengthToLead !== null && (
-        <span>
-          {t('watch.toLead', {
-            length: t('result.length', { metres: format.format(lengthToLead) }),
-          })}
-        </span>
+        <TargetLength label={t('leaders.toLead')} length={lengthToLead} />
       )}
-    </p>
+    </>
   )
 }

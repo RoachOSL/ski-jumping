@@ -124,7 +124,7 @@ test('a landed jump explains the flight in English and Polish', async ({
     .innerText()
   await polishResult.getByRole('button', { name: 'Jeszcze raz' }).click()
   const bestJump = page
-    .getByRole('region', { name: 'Twoje najlepsze skoki' })
+    .getByRole('region', { name: 'Ranking' })
     .getByRole('listitem')
   await expect(bestJump).toHaveCount(1)
   await expect(bestJump).toContainText(distance)

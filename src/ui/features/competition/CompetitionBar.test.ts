@@ -85,6 +85,21 @@ test.each(RIVALS.slice(0, 1))('names the rival $name', async (rival) => {
   expect(bar).toContain(rival.name)
 })
 
+test('the number of the place has a visible label', async () => {
+  const bar = await renderInLanguage(
+    'en',
+    createElement(CompetitionBar, {
+      athlete: PLAYER,
+      result: RESULT,
+      score: SCORE,
+      place: 1,
+      isRecord: false,
+    }),
+  )
+
+  expect(bar).toMatch(/<span aria-hidden="true"[^>]*>Place<\/span>/)
+})
+
 test('a jump without rivals shows no place', async () => {
   const bar = await renderInLanguage(
     'en',

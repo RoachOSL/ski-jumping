@@ -54,8 +54,8 @@ async function startNextJump(page: Page) {
   await expect(resultOf(page)).toBeHidden()
 }
 
-function bestFreeJumpsOf(page: Page) {
-  return page.getByRole('region', { name: 'Your best free jumps' })
+function leaderboardOf(page: Page) {
+  return page.getByRole('region', { name: 'Leaderboard' })
 }
 
 test('the game starts with a free jump without the training panels', async ({
@@ -64,13 +64,13 @@ test('the game starts with a free jump without the training panels', async ({
   const wind = page.getByRole('combobox', { name: 'Wind' })
   await page.goto('/')
 
-  await expect(bestFreeJumpsOf(page)).toBeVisible()
+  await expect(leaderboardOf(page)).toBeVisible()
   await expect(wind).toBeHidden()
 
   await chooseMode(page, 'Training')
 
   await expect(wind).toBeVisible()
-  await expect(bestFreeJumpsOf(page)).toBeHidden()
+  await expect(leaderboardOf(page)).toHaveCount(1)
 })
 
 test('the first free jump has a drawn wind', async ({ page }) => {
@@ -196,7 +196,7 @@ test('a landed free jump is on the list of the best free jumps', async ({
 }) => {
   await landFreeJump(page)
 
-  await expect(bestFreeJumpsOf(page).getByRole('listitem')).toHaveCount(1)
+  await expect(leaderboardOf(page).getByRole('listitem')).toHaveCount(1)
 })
 
 test('a landed free jump is not on the training list', async ({ page }) => {
@@ -204,9 +204,7 @@ test('a landed free jump is not on the training list', async ({ page }) => {
 
   await chooseMode(page, 'Training')
 
-  await expect(
-    page.getByRole('region', { name: 'Your best jumps' }).getByRole('listitem'),
-  ).toHaveCount(0)
+  await expect(leaderboardOf(page).getByRole('listitem')).toHaveCount(0)
 })
 
 test('the next free jump keeps the drawn wind', async ({ page }) => {
@@ -217,7 +215,7 @@ test('the next free jump keeps the drawn wind', async ({ page }) => {
   await leaveTheBar(page)
   await page.getByRole('button', { name: 'Next' }).click({ timeout: 60_000 })
 
-  await expect(bestFreeJumpsOf(page)).toBeVisible()
+  await expect(leaderboardOf(page)).toBeVisible()
   await expect(windSpeedOf(page)).toHaveText(STRONG_SPEED)
 })
 

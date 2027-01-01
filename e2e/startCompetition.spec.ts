@@ -11,6 +11,7 @@ import {
 
 const PROMISE_TURNS_BEFORE_NEXT_TASK = 100
 
+const RIVALS_BEFORE_PEOPLE = 0.35
 const BESIDE_THE_BUTTON = { x: 400, y: 200 }
 
 async function openStartWindow(page: Page) {
@@ -140,9 +141,7 @@ test('the final results lead back to the menu', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Back to the menu' }).click()
 
-  await expect(
-    page.getByRole('region', { name: 'Your best free jumps' }),
-  ).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Leaderboard' })).toBeVisible()
 })
 
 test('the choices are remembered after a reload', async ({ page }) => {
@@ -163,9 +162,7 @@ test('closing the window stays in the free jump', async ({ page }) => {
   await page.keyboard.press('Escape')
 
   await expect(startWindowOf(page)).toBeHidden()
-  await expect(
-    page.getByRole('region', { name: 'Your best free jumps' }),
-  ).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Leaderboard' })).toBeVisible()
 })
 
 test('a blank name does not start the competition', async ({ page }) => {
@@ -315,6 +312,20 @@ test('a double click on the cross removes only one person', async ({
   await window.getByRole('button', { name: 'Remove jumper 2' }).dblclick()
 
   await expect(window.getByRole('group')).toHaveCount(3)
+})
+
+test('the buttons fit into the panel of the watched jump', async ({ page }) => {
+  await fixEveryDraw(page, RIVALS_BEFORE_PEOPLE)
+  await startTwoPeople(page, '10')
+  const skip = page.getByRole('button', { name: 'Skip this jump' })
+  const panel = page.locator('section').filter({ has: skip })
+
+  const skipBox = await skip.boundingBox()
+  const panelBox = await panel.boundingBox()
+
+  expect((skipBox?.x ?? Infinity) + (skipBox?.width ?? 0)).toBeLessThanOrEqual(
+    (panelBox?.x ?? 0) + (panelBox?.width ?? 0),
+  )
 })
 
 test('the people are remembered after a reload', async ({ page }) => {

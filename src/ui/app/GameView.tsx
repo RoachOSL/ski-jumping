@@ -107,7 +107,7 @@ function useGoingOn(
 ) {
   const canGoOn = shownExplanation !== null && !isCovered && !modes.isChoosing
   useGameKey(NEXT_KEY, canGoOn, goOn)
-  useAutomaticNext(canGoOn && modes.goesOnByItself, goOn)
+  useAutomaticNext(canGoOn && modes.watchedRival !== null, goOn)
 
   function goOn() {
     modes.goOn(shownExplanation)

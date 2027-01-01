@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { BestJump } from '@/ui/shared/bestJumps.ts'
+import { BEST_JUMP_COUNT, type BestJump } from '@/ui/shared/bestJumps.ts'
 import { goodLengthToLead } from './leaders.ts'
 import { LeadersPanel } from './LeadersPanel.tsx'
 
@@ -14,8 +14,8 @@ export function BestFreeJumps({ jumps, averageHeadwind }: BestFreeJumpsProps) {
 
   return (
     <LeadersPanel
-      title={t('bestFreeJumps.title')}
-      emptyText={t('bestJumps.empty')}
+      title={t('bestJumps.title')}
+      places={{ count: BEST_JUMP_COUNT, emptyText: t('bestJumps.empty') }}
       rows={jumps.map(({ wind, ...jump }, index) => ({
         ...jump,
         place: index + 1,

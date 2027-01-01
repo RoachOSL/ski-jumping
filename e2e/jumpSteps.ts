@@ -1,6 +1,8 @@
 import type { Page } from '@playwright/test'
 import { expect } from './gameTest.ts'
 
+export const START_HINT = 'Click to leave the bar'
+
 export async function chooseMode(
   page: Page,
   name: 'Free jump' | 'Competition' | 'Training',
@@ -22,9 +24,13 @@ export async function openTraining(page: Page) {
   await chooseMode(page, 'Training')
 }
 
+export function startHintOf(page: Page) {
+  return page.getByText(START_HINT)
+}
+
 export async function skipToOwnJump(page: Page) {
   const skip = page.getByRole('button', { name: 'Skip to my jump' })
-  const hint = page.getByText('Click to leave the bar')
+  const hint = startHintOf(page)
   await expect(skip.or(hint)).toBeVisible()
   if (await skip.isVisible()) {
     await skip.click()

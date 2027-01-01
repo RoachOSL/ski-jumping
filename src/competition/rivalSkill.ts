@@ -14,6 +14,7 @@ export function skillOfLevel(level: number): PlayerSkill {
     landingLead: between('landingLead'),
     landingSpread: between('landingSpread'),
     aimSpread: between('aimSpread'),
+    overleanSpread: between('overleanSpread'),
     balanceChangeWhileLanding: between('balanceChangeWhileLanding'),
     heldPull: null,
     correctsInrun: true,

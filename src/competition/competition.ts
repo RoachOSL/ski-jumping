@@ -194,19 +194,6 @@ export function recordRivalJump(
     : null
 }
 
-export function isRivalFollowedByRival(competition: Competition): boolean {
-  const { jumps, firstRoundOrder } = competition
-  const round = findNextJump(competition)?.round
-  if (round === undefined) {
-    return false
-  }
-  const position = jumps.length % firstRoundOrder.length
-  const [current, following] = startOrder(competition, round).slice(position)
-  return [current, following].every(
-    (athlete) => athlete !== undefined && isRival(athlete),
-  )
-}
-
 export function isRoundFinished({
   jumps,
   firstRoundOrder,

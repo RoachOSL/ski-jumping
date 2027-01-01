@@ -66,7 +66,13 @@ function JumperRow({
 
   return (
     <div className={`grid h-25 backdrop-blur-[7px] ${columns}`}>
-      {place !== null && <PlaceCell place={place} />}
+      {place !== null && (
+        <PlaceCell
+          place={place}
+          description={t('competitionResult.place', { place })}
+          size="large"
+        />
+      )}
       <div
         className={`flex min-w-0 items-center bg-result-name px-7.5 font-extrabold ${nameSize}`}
       >
@@ -91,12 +97,33 @@ function JumperRow({
   )
 }
 
-function PlaceCell({ place }: { place: number }) {
+const PLACE_SIZES = {
+  normal: { label: 'text-sm/tight', place: 'text-[2rem]/none' },
+  large: { label: 'text-lg/tight', place: 'text-[3.25rem]/none' },
+}
+
+type PlaceCellProps = {
+  place: number
+  description: string
+  size: keyof typeof PLACE_SIZES
+}
+
+export function PlaceCell({ place, description, size }: PlaceCellProps) {
   const { t } = useTranslation()
+  const sizes = PLACE_SIZES[size]
+
   return (
-    <div className="flex items-center justify-center bg-primary text-[4rem]/none font-extrabold italic tabular-nums text-primary-foreground">
-      <span className="sr-only">{t('competitionResult.place', { place })}</span>
-      <span aria-hidden="true">{place}</span>
+    <div className="flex flex-col items-center justify-center gap-1 bg-primary text-primary-foreground">
+      <span className="sr-only">{description}</span>
+      <span aria-hidden="true" className={`font-bold ${sizes.label}`}>
+        {t('standings.place')}
+      </span>
+      <span
+        aria-hidden="true"
+        className={`font-extrabold italic tabular-nums ${sizes.place}`}
+      >
+        {place}
+      </span>
     </div>
   )
 }

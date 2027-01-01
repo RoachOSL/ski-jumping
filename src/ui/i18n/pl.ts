@@ -25,11 +25,10 @@ export const pl: typeof en = {
   },
   restartHint: 'Zacznij od nowa',
   bestJumps: {
-    title: 'Twoje najlepsze skoki',
+    title: 'Ranking',
     empty: 'Tu pojawią się Twoje skoki.',
   },
   bestFreeJumps: {
-    title: 'Twoje najlepsze skoki solo',
     toImprove: 'Aby się poprawić, skocz około',
   },
   mode: {
@@ -87,7 +86,6 @@ export const pl: typeof en = {
     skipToAnyPlayer: 'Przejdź do skoku gracza',
     skipToResults: 'Przejdź do wyników',
     placeSoFar: 'Teraz {{place}}. miejsce',
-    toLead: 'Do prowadzenia około {{length}}',
   },
   country: {
     AUT: 'Austria',
