@@ -10,6 +10,7 @@ import { AlignedNumber } from '../AlignedNumber.tsx'
 import { Country } from '../Country.tsx'
 import { FittingName } from '../FittingName.tsx'
 import { PlaceMedal } from '../PlaceMedal.tsx'
+import { COLUMN_LINE } from '../tableLines.ts'
 
 export const SHOWN_PLACES = 5
 
@@ -39,7 +40,9 @@ export function Leaderboard({ title, rows }: LeaderboardProps) {
 
   return (
     <Panel className="absolute top-6 left-6 w-131" aria-labelledby={titleId}>
-      <PanelTitle id={titleId}>{title}</PanelTitle>
+      <PanelTitle id={titleId} isAboveTable>
+        {title}
+      </PanelTitle>
       <table className="w-full table-fixed border-collapse text-xl font-medium tabular-nums">
         <colgroup>
           <col className="w-19" />
@@ -67,20 +70,20 @@ function LeaderboardHead() {
 
   return (
     <thead>
-      <tr className="h-10 border-b border-border text-base font-semibold text-muted-foreground">
+      <tr className="h-10 border-b border-outline text-base font-semibold text-muted-foreground">
         <th scope="col" className="p-0 pl-5 text-left">
           {t('standings.place')}
         </th>
-        <th scope="col" className="p-0 text-left">
+        <th scope="col" className={cn('p-0 text-left', COLUMN_LINE)}>
           {t('standings.athlete')}
         </th>
-        <th scope="col" className="p-0 text-left">
+        <th scope="col" className={cn('p-0 text-left', COLUMN_LINE)}>
           {t('standings.country')}
         </th>
-        <th scope="col" className="p-0 text-left">
+        <th scope="col" className={cn('p-0 text-left', COLUMN_LINE)}>
           {t('leaders.length')}
         </th>
-        <th scope="col" className="p-0 text-left">
+        <th scope="col" className={cn('p-0 text-left', COLUMN_LINE)}>
           {t('standings.points')}
         </th>
       </tr>
@@ -108,18 +111,18 @@ function TakenRow({ row, format }: TakenRowProps) {
       <td className="p-0 pl-5 text-left">
         <PlaceMedal place={place} />
       </td>
-      <td className="p-0 pr-3 text-left">
+      <td className={cn('p-0 pr-3 text-left', COLUMN_LINE)}>
         <FittingName name={athlete.name} />
       </td>
-      <td className="p-0 text-left">
+      <td className={cn('p-0 text-left', COLUMN_LINE)}>
         <Country code={athlete.country} />
       </td>
-      <td className="p-0 text-left">
+      <td className={cn('p-0 text-left', COLUMN_LINE)}>
         <AlignedNumber width="metres">
           {t('result.length', { metres: format.format(row.distance) })}
         </AlignedNumber>
       </td>
-      <td className="p-0 text-left">
+      <td className={cn('p-0 text-left', COLUMN_LINE)}>
         <AlignedNumber width="points">
           {format.format(row.points)}
         </AlignedNumber>
@@ -137,10 +140,10 @@ function EmptyRow({ place }: { place: number }) {
       <td className="p-0 pl-5 text-left">
         <span>{place}</span>
       </td>
-      <td className="p-0 pr-3 text-left">{NO_VALUE}</td>
-      <td className="p-0 text-left">{NO_VALUE}</td>
-      <td className="p-0 text-left">{NO_VALUE}</td>
-      <td className="p-0 text-left">{NO_VALUE}</td>
+      <td className={cn('p-0 pr-3 text-left', COLUMN_LINE)}>{NO_VALUE}</td>
+      <td className={cn('p-0 text-left', COLUMN_LINE)}>{NO_VALUE}</td>
+      <td className={cn('p-0 text-left', COLUMN_LINE)}>{NO_VALUE}</td>
+      <td className={cn('p-0 text-left', COLUMN_LINE)}>{NO_VALUE}</td>
     </tr>
   )
 }

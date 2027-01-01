@@ -46,6 +46,7 @@
   --color-border: rgb(13 47 69 / 25%);
   --color-title: #9fd0ea;
   --color-value: #eaf1f5;
+  --color-place: #c9e0ed;
   --color-field: #fdfeff;
   --color-error: #b3131a;
   --color-highlight: #b5dbee;
@@ -68,15 +69,17 @@
   --color-post-k-point: #c8102e;
   --color-post-hill-size: #c8102e;
   --color-edge: #c8102e;
-  --color-wind-mild: #0a8a4a;
-  --color-wind-strong: #d0201a;
+  --color-wind-mild: #14a35c;
+  --color-wind-strong: #e3342d;
   --color-gauge-face: #fdfeff;
   --color-gauge-rim: #9fd0ea;
   --color-gauge-mark: #111111;
   --color-gauge-track: #d3e5ef;
   --color-gauge-speed: #1f76b0;
   --color-gauge-target: #b4e3c6;
-  --color-gauge-target-active: #12a150;
+  --color-gauge-target-active: #1fdd5c;
+  --color-gauge-glow: #5cff8c;
+  --color-gauge-glow-core: #d2ffe0;
   --radius-control: 3px;
   --animate-reveal-mark: reveal-mark 0.3s both;
 
@@ -116,11 +119,15 @@
   }
 
   &::-webkit-scrollbar-track {
-    background: var(--color-gauge-track);
+    border-left: 1px solid var(--color-border);
+    background: var(--color-value);
   }
 
   &::-webkit-scrollbar-thumb {
-    background: var(--color-action);
+    border: 3px solid transparent;
+    border-left-width: 4px;
+    border-radius: 7px;
+    background: var(--color-selected) padding-box;
   }
 }
 

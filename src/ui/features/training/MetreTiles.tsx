@@ -80,7 +80,7 @@ function MetreTile({
       {word && (
         <span className="font-semibold text-muted-foreground">{word}</span>
       )}
-      <span className="mt-auto text-[2.25rem]/none font-extrabold italic tabular-nums whitespace-nowrap">
+      <span className="mt-auto text-[2.25rem]/none font-extrabold tabular-nums whitespace-nowrap">
         {t('result.length', {
           metres: changeFormat
             .format(explanation.metres[part])

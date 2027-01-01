@@ -34,17 +34,19 @@ export function CompetitionTable({
       className="absolute top-22 left-1/2 w-250 -translate-x-1/2"
       aria-labelledby={titleId}
     >
-      <PanelTitle id={titleId}>{title}</PanelTitle>
+      <PanelTitle id={titleId} isAboveTable>
+        {title}
+      </PanelTitle>
       <StandingsTable
         standings={standings}
         roundCount={roundCount}
         highlightedId={highlightedId}
       />
-      <div className="flex border-t border-border">
+      <div className="flex border-t border-outline">
         {onMenu && (
           <Button
             variant="secondary"
-            className="h-14 flex-1 rounded-none border-0 border-r border-border text-2xl"
+            className="h-14 flex-1 rounded-none border-0 border-r border-outline text-2xl"
             onClick={onMenu}
           >
             {t('backToMenu')}

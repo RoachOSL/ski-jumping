@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { KILOMETRES_PER_HOUR } from '@/shared/exactMath.ts'
 import { GaugeDial } from './GaugeDial.tsx'
 import type { GaugeHandle } from './gaugeHandle.ts'
+import { LitTarget } from './LitTarget.tsx'
 import {
   RING_WIDTH,
   SEGMENT_COUNT,
@@ -16,11 +17,31 @@ import { writeText } from './writeText.ts'
 
 const SEGMENTS = [...Array(SEGMENT_COUNT).keys()]
 
+function ColoredSegment({ segment }: { segment: number }) {
+  const path = segmentPath(segment)
+  return isBestSegment(segment) ? (
+    <>
+      <path
+        className="fill-none stroke-gauge-target"
+        strokeWidth={RING_WIDTH}
+        d={path}
+      />
+      <LitTarget path={path} width={RING_WIDTH} />
+    </>
+  ) : (
+    <path
+      className="fill-none stroke-transparent group-data-active:stroke-gauge-speed"
+      strokeWidth={RING_WIDTH}
+      d={path}
+    />
+  )
+}
+
 export function SpeedRing({ ref }: { ref: Ref<GaugeHandle> }) {
   const { t } = useTranslation()
   const numberRef = useRef<HTMLSpanElement>(null)
   const coloredGroupRef = useRef<SVGGElement>(null)
-  const segmentRefs = useRef<(SVGPathElement | null)[]>([])
+  const segmentRefs = useRef<(SVGGElement | null)[]>([])
 
   useImperativeHandle(ref, () => ({
     update(state) {
@@ -31,7 +52,10 @@ export function SpeedRing({ ref }: { ref: Ref<GaugeHandle> }) {
       )
       const lit = litSegments(speed)
       for (let segment = 0; segment < SEGMENT_COUNT; segment++) {
-        segmentRefs.current[segment]?.toggleAttribute('data-lit', segment < lit)
+        segmentRefs.current[segment]?.toggleAttribute(
+          'data-active',
+          segment < lit,
+        )
       }
       coloredGroupRef.current?.toggleAttribute(
         'data-after-edge',
@@ -58,19 +82,15 @@ export function SpeedRing({ ref }: { ref: Ref<GaugeHandle> }) {
             className="transition-opacity duration-400 motion-reduce:transition-none data-after-edge:opacity-0"
           >
             {SEGMENTS.map((segment) => (
-              <path
+              <g
                 key={segment}
                 ref={(element) => {
                   segmentRefs.current[segment] = element
                 }}
-                className={
-                  isBestSegment(segment)
-                    ? 'fill-none stroke-gauge-target data-lit:stroke-gauge-target-active'
-                    : 'fill-none stroke-transparent data-lit:stroke-gauge-speed'
-                }
-                strokeWidth={RING_WIDTH}
-                d={segmentPath(segment)}
-              />
+                className="group"
+              >
+                <ColoredSegment segment={segment} />
+              </g>
             ))}
             {TARGET_END_PATHS.map((path) => (
               <path

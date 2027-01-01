@@ -6,8 +6,8 @@ export type WindKind =
 
 const WEAKEST_NAMED_WIND = 0.2
 const STRONG_WIND_SPEED = 2
-const NEEDLE_HALF_WIDTH = 5
-const STRONG_NEEDLE_HALF_WIDTH = 10
+const NEEDLE_HALF_WIDTH = 4
+const STRONG_NEEDLE_HALF_WIDTH = 8
 
 export function windKind(headwind: number, crosswind: number): WindKind {
   if (windSpeed(headwind, crosswind) < WEAKEST_NAMED_WIND) {

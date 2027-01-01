@@ -63,10 +63,11 @@ function JumperRow({
   return (
     <Panel
       as="div"
+      surface="title"
       className="grid h-25 grid-cols-[6.25rem_1fr_9rem_15.625rem_6.875rem]"
     >
       <JumperCells number={number} athlete={athlete} size="large" />
-      <div className="flex items-center justify-center border-l border-border bg-value text-[4rem]/none font-extrabold italic tabular-nums whitespace-nowrap">
+      <div className="flex items-center justify-center border-l border-border bg-value text-[4rem]/none font-extrabold tabular-nums whitespace-nowrap">
         <span>
           <Trans
             t={t}
@@ -83,6 +84,7 @@ function JumperRow({
           place === null ? undefined : t('competitionResult.place', { place })
         }
         size="large"
+        surface="place"
       />
     </Panel>
   )
@@ -135,7 +137,7 @@ function PointsCell({ label, value, isTotal = false }: PointsCellProps) {
         className={cn(
           'm-0 tabular-nums',
           isTotal
-            ? 'text-[2.625rem]/none font-extrabold italic'
+            ? 'text-[2.625rem]/none font-extrabold'
             : 'text-[1.625rem]/none font-bold',
         )}
       >
