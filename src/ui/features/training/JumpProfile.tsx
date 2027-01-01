@@ -23,15 +23,17 @@ const POST_WIDTH = 60
 const POST_HALF_WIDTH = POST_WIDTH / 2
 const POST_HEIGHT = 32
 const POST_LINE_DROP = 30
-const POST_FONT_SIZE = 20
-const POST_CAPTION_FONT_SIZE = 16
+const POST_CORNER_RADIUS = 3
+const POST_FONT_SIZE = 21
+const POST_CAPTION_FONT_SIZE = 18
 const POST_NUMBER_BASELINE = 22
-const POST_CAPTION_BASELINE = 16
+const POST_CAPTION_BASELINE = 20
+const SNOW_STROKE_WIDTH = 2
 const BEST_END_RADIUS = 7
-const OWN_END_RADIUS = 8
+const OWN_END_RADIUS = 9
 const BEST_STROKE_WIDTH = 3
-const OWN_STROKE_WIDTH = 5
-const OWN_END_STROKE_WIDTH = 3
+const OWN_STROKE_WIDTH = 6
+const OWN_END_STROKE_WIDTH = 2
 
 const POST_CLASSES = {
   plain: 'stroke-post fill-post',
@@ -41,17 +43,11 @@ const POST_CLASSES = {
 
 type PostKind = keyof typeof POST_CLASSES
 
-const POST_STROKE_WIDTHS = { plain: 2, kPoint: 5, hillSize: 5 }
-const POST_LINE_DASHES = {
-  plain: undefined,
-  kPoint: undefined,
-  hillSize: '6 6',
-}
+const POST_STROKE_WIDTHS = { plain: 2, kPoint: 4, hillSize: 4 }
 
 const LEGEND_LINES = {
-  yours:
-    'mr-3.5 inline-block w-11.5 border-0 border-t-4 border-graph-yours align-middle',
-  best: 'mr-3.5 inline-block w-11.5 border-0 border-t-4 border-dashed border-graph-best align-middle',
+  yours: 'w-full border-0 border-t-[0.3125rem] border-solid border-graph-yours',
+  best: 'w-full border-0 border-t-[0.25rem] border-dashed border-graph-best',
 }
 
 export function JumpProfile({ path, bestPath, distance }: JumpProfileProps) {
@@ -73,13 +69,17 @@ export function JumpProfile({ path, bestPath, distance }: JumpProfileProps) {
         aria-label={t('graph.title')}
       >
         <rect
-          className="fill-border"
+          className="fill-title"
           x={TABLE_X}
           y={PROFILE.edgeY}
           width={TABLE_WIDTH}
           height={TABLE_HEIGHT}
         />
-        <polygon className="fill-snow" points={profile.snowOutline} />
+        <polygon
+          className="fill-snow stroke-foreground"
+          strokeWidth={SNOW_STROKE_WIDTH}
+          points={profile.snowOutline}
+        />
         <Posts
           positionOf={profile.positionOf}
           kPointLabel={t('graph.kPoint')}
@@ -87,7 +87,7 @@ export function JumpProfile({ path, bestPath, distance }: JumpProfileProps) {
         />
         <FlightPaths profile={profile} path={path} bestPath={bestPath} />
       </svg>
-      <figcaption className="absolute top-9 right-44 grid gap-2.5 text-xl">
+      <figcaption className="absolute top-7 right-27.5 grid grid-cols-[2.875rem_auto_auto] items-center gap-x-3.5 gap-y-2 text-xl font-semibold">
         <LegendRow lineClassName={LEGEND_LINES.yours} label={t('graph.yours')}>
           {lengthText(distance)}
         </LegendRow>
@@ -153,7 +153,6 @@ function Post({ distance, kind, positionOf, caption }: PostProps) {
       <line
         className={postClass}
         strokeWidth={POST_STROKE_WIDTHS[kind]}
-        strokeDasharray={POST_LINE_DASHES[kind]}
         x1={slope.x}
         x2={slope.x}
         y1={slope.y}
@@ -165,6 +164,7 @@ function Post({ distance, kind, positionOf, caption }: PostProps) {
         y={boxTop}
         width={POST_WIDTH}
         height={POST_HEIGHT}
+        rx={POST_CORNER_RADIUS}
       />
       <text
         className="fill-primary-foreground font-bold"
@@ -177,7 +177,7 @@ function Post({ distance, kind, positionOf, caption }: PostProps) {
       </text>
       {caption && (
         <text
-          className="fill-foreground"
+          className="fill-muted-foreground font-semibold"
           x={slope.x}
           y={boxTop + POST_HEIGHT + POST_CAPTION_BASELINE}
           fontSize={POST_CAPTION_FONT_SIZE}
@@ -246,10 +246,11 @@ type LegendRowProps = {
 
 function LegendRow({ lineClassName, label, children }: LegendRowProps) {
   return (
-    <p className="m-0">
+    <>
       <span aria-hidden="true" className={lineClassName} />
-      {label} <strong>{children}</strong>
-    </p>
+      <span>{label}</span>
+      <strong className="text-right tabular-nums">{children}</strong>
+    </>
   )
 }
 

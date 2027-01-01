@@ -51,11 +51,12 @@ const explanation: JumpExplanation = {
 function renderPanel(
   language: 'en' | 'pl',
   shown: JumpExplanation = explanation,
+  showsClickMark = false,
 ) {
   const panel = createElement(ResultPanel, {
     explanation: shown,
     isRecord: false,
-    showsClickMark: false,
+    showsClickMark,
     onAgain: () => {},
   })
   return renderInLanguage(language, panel)
@@ -67,7 +68,7 @@ test.each([
     texts: [
       '>too upright<',
       '>too far to the left<',
-      '-7.5 m',
+      '−7.5 m',
       'At the end of the flight you leaned too far to the left.',
     ],
   },
@@ -76,7 +77,7 @@ test.each([
     texts: [
       '>za prosto<',
       '>za bardzo w lewo<',
-      '-7,5 m',
+      '−7,5 m',
       'Pod koniec lotu przechył w lewo był za duży.',
     ],
   },
@@ -161,6 +162,23 @@ test.each([
 
     expect(panel).toContain(shown)
     expect(panel).not.toContain(hidden)
+  },
+)
+
+test.each([
+  { click: { x: 2, error: 0.1, isCounted: true }, shown: true },
+  { click: null, shown: false },
+])(
+  'draws the click only when there was one: $shown',
+  async ({ click, shown }) => {
+    const panel = await renderPanel(
+      'en',
+      { ...explanation, takeOffClick: click },
+      true,
+    )
+
+    expect(panel).toContain('>edge<')
+    expect(panel.includes('>you<')).toBe(shown)
   },
 )
 
