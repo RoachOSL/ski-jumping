@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/ui/shared/cn.ts'
-import type { BestJump } from '@/ui/shared/bestJumps.ts'
+import { cn } from '@/ui/shared/utils/cn.ts'
+import type { BestJump } from '@/ui/shared/utils/bestJumps.ts'
 import { BestJumpsPanel } from '@/ui/features/training/BestJumpsPanel.tsx'
 import { CameraPanel } from '@/ui/features/settings/CameraPanel.tsx'
-import { PRIMARY_LOOK } from '@/ui/shared/Button.tsx'
+import { PRIMARY_LOOK } from '@/ui/shared/components/Button.tsx'
 import {
   JumpSettings,
   type JumpAids,

@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import type { CountryCode } from '@/content/competition.ts'
 import type { JudgedMark } from '@/simulation/scoring/scoring.ts'
-import { cn } from '@/ui/shared/cn.ts'
+import { cn } from '@/ui/shared/utils/cn.ts'
 import { Country } from './Country.tsx'
-import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
+import { createOneDecimalFormat } from '@/ui/shared/utils/oneDecimalFormat.ts'
 
 const REVEAL_BASE_SECONDS = 0.3
 const REVEAL_STEP_SECONDS = 0.25

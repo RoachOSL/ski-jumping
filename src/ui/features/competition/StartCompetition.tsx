@@ -8,7 +8,7 @@ import {
   ROUND_COUNTS,
   type CompetitionChoices,
 } from '@/competition/competitionChoices.ts'
-import { Button } from '@/ui/shared/Button.tsx'
+import { Button } from '@/ui/shared/components/Button.tsx'
 import { SelectField } from './FormFields.tsx'
 import { JumperList } from './JumperList.tsx'
 

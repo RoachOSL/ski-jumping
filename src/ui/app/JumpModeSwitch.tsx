@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { OptionSwitch } from '@/ui/shared/OptionSwitch.tsx'
+import { OptionSwitch } from '@/ui/shared/components/OptionSwitch.tsx'
 
 export type JumpMode = 'free-jump' | 'competition' | 'training'
 

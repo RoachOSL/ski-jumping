@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { Panel } from '@/ui/shared/Panel.tsx'
-import { RESTART_KEY } from '@/ui/shared/useGameKey.ts'
+import { Panel } from '@/ui/shared/components/Panel.tsx'
+import { RESTART_KEY } from '@/ui/shared/hooks/useGameKey.ts'
 
 export function RestartHint() {
   const { t } = useTranslation()

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { JumpParameters } from '@/game.ts'
-import { Button } from '@/ui/shared/Button.tsx'
+import { Button } from '@/ui/shared/components/Button.tsx'
 import {
   CONTROL_SLIDERS,
   DEFAULT_JUMP_PARAMETERS,
@@ -10,7 +10,7 @@ import {
   readJumpParameters,
   setJumpParameters,
 } from './jumpTuning.ts'
-import { Panel } from '@/ui/shared/Panel.tsx'
+import { Panel } from '@/ui/shared/components/Panel.tsx'
 import { SettingsSlider } from './SettingsSlider.tsx'
 
 const MILLISECONDS_PER_SECOND = 1000

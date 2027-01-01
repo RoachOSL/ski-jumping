@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { CountryCode } from '@/content/competition.ts'
-import { cn } from '@/ui/shared/cn.ts'
+import { cn } from '@/ui/shared/utils/cn.ts'
 import { Flag } from './Flag.tsx'
 
 const FLAG_SIZES = {

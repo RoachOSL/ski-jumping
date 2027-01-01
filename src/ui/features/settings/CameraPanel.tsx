@@ -8,8 +8,8 @@ import {
   type CameraViewName,
 } from '@/content/camera.ts'
 
-import { Button } from '@/ui/shared/Button.tsx'
-import { Panel } from '@/ui/shared/Panel.tsx'
+import { Button } from '@/ui/shared/components/Button.tsx'
+import { Panel } from '@/ui/shared/components/Panel.tsx'
 import { SettingsSlider } from './SettingsSlider.tsx'
 type Range = { min: number; max: number; step: number }
 

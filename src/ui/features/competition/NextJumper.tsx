@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { Athlete } from '@/content/competition.ts'
-import { Panel } from '@/ui/shared/Panel.tsx'
+import { Panel } from '@/ui/shared/components/Panel.tsx'
 import { PlaceCell } from './CompetitionBar.tsx'
 import { Country } from './Country.tsx'
 import { TargetLength } from './LeadersPanel.tsx'

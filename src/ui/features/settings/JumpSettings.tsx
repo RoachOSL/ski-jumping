@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Panel } from '@/ui/shared/Panel.tsx'
+import { Panel } from '@/ui/shared/components/Panel.tsx'
 import {
   COMPETITION_WIND,
   TRAINING_WINDS,

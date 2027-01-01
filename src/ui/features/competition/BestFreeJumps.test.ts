@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { expect, test } from 'vitest'
 import { renderInLanguage } from '@/test/renderInLanguage.ts'
-import type { BestJump } from '@/ui/shared/bestJumps.ts'
+import type { BestJump } from '@/ui/shared/utils/bestJumps.ts'
 import { BestFreeJumps } from './BestFreeJumps.tsx'
 
 const JUMPS: BestJump[] = [

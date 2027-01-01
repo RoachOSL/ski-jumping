@@ -7,7 +7,7 @@ import {
   leanFieldTop,
   leanShare,
 } from './leanGauge.ts'
-import { Panel } from '@/ui/shared/Panel.tsx'
+import { Panel } from '@/ui/shared/components/Panel.tsx'
 import { writeText } from './writeText.ts'
 
 export function PositionGauge({ ref }: { ref: Ref<GaugeHandle> }) {

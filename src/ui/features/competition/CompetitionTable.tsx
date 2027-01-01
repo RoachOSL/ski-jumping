@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { Standing } from '@/competition/competition.ts'
-import { Button } from '@/ui/shared/Button.tsx'
-import { Panel } from '@/ui/shared/Panel.tsx'
+import { Button } from '@/ui/shared/components/Button.tsx'
+import { Panel } from '@/ui/shared/components/Panel.tsx'
 import { NextButton } from './NextButton.tsx'
 import { StandingsTable } from './StandingsTable.tsx'
 

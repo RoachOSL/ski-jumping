@@ -9,7 +9,7 @@ import {
   type BestJumps,
   type FinishedJump,
   type RankedBy,
-} from '@/ui/shared/bestJumps.ts'
+} from '@/ui/shared/utils/bestJumps.ts'
 import type { JumpMode } from './JumpModeSwitch.tsx'
 
 export type CurrentJump = {

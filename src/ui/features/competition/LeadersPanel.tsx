@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
-import { RankedPanel } from '@/ui/shared/RankedPanel.tsx'
+import { createOneDecimalFormat } from '@/ui/shared/utils/oneDecimalFormat.ts'
+import { RankedPanel } from '@/ui/shared/components/RankedPanel.tsx'
 
 type LeaderRow = {
   id: string | number

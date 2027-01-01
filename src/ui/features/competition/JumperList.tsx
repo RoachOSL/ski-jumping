@@ -11,8 +11,8 @@ import {
   type CompetitionChoices,
 } from '@/competition/competitionChoices.ts'
 import { COUNTRIES, DEFAULT_JUMPER } from '@/content/competition.ts'
-import { cn } from '@/ui/shared/cn.ts'
-import { Button } from '@/ui/shared/Button.tsx'
+import { cn } from '@/ui/shared/utils/cn.ts'
+import { Button } from '@/ui/shared/components/Button.tsx'
 import { NameField, SelectField } from './FormFields.tsx'
 
 const NEW_JUMPER = {

@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react'
-import { cn } from './cn.ts'
+import { cn } from '../utils/cn.ts'
 import { Panel } from './Panel.tsx'
 import { RankedRow } from './RankedRow.tsx'
 

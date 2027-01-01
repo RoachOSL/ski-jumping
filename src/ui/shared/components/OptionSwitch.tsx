@@ -1,4 +1,4 @@
-import { cn } from './cn.ts'
+import { cn } from '../utils/cn.ts'
 import { HOVER_GLOW } from './Button.tsx'
 
 type OptionSwitchProps<Option extends string | number> = {

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { EndCompetition } from '@/ui/features/competition/EndCompetition.tsx'
-import { Button } from '@/ui/shared/Button.tsx'
+import { Button } from '@/ui/shared/components/Button.tsx'
 import type { JumpMode } from './JumpModeSwitch.tsx'
 
 type PauseMenuProps = {

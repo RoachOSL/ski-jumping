@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import type { Athlete } from '@/content/competition.ts'
-import { cn } from '@/ui/shared/cn.ts'
-import { Button } from '@/ui/shared/Button.tsx'
-import { OptionSwitch } from '@/ui/shared/OptionSwitch.tsx'
-import { Panel } from '@/ui/shared/Panel.tsx'
+import { cn } from '@/ui/shared/utils/cn.ts'
+import { Button } from '@/ui/shared/components/Button.tsx'
+import { OptionSwitch } from '@/ui/shared/components/OptionSwitch.tsx'
+import { Panel } from '@/ui/shared/components/Panel.tsx'
 import { JumperCard, type JumpTarget } from './NextJumper.tsx'
 
 const TITLE_ID = 'watch-title'

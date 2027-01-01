@@ -5,9 +5,13 @@ import type { GaugeHandle } from '@/ui/features/hud/gaugeHandle.ts'
 import { StartCompetition } from '@/ui/features/competition/StartCompetition.tsx'
 import { Hud } from '@/ui/features/hud/Hud.tsx'
 import type { JumpAids } from '@/ui/features/settings/JumpSettings.tsx'
-import { Button } from '@/ui/shared/Button.tsx'
-import { Panel } from '@/ui/shared/Panel.tsx'
-import { NEXT_KEY, RESTART_KEY, useGameKey } from '@/ui/shared/useGameKey.ts'
+import { Button } from '@/ui/shared/components/Button.tsx'
+import { Panel } from '@/ui/shared/components/Panel.tsx'
+import {
+  NEXT_KEY,
+  RESTART_KEY,
+  useGameKey,
+} from '@/ui/shared/hooks/useGameKey.ts'
 import { GateScreen } from './GateScreen.tsx'
 import { JumpEnd } from './JumpEnd.tsx'
 import type { JumpMode } from './JumpModeSwitch.tsx'

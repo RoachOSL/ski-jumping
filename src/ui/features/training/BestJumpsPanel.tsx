@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import { BEST_JUMP_COUNT, type BestJump } from '@/ui/shared/bestJumps.ts'
-import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
-import { RankedPanel } from '@/ui/shared/RankedPanel.tsx'
+import { BEST_JUMP_COUNT, type BestJump } from '@/ui/shared/utils/bestJumps.ts'
+import { createOneDecimalFormat } from '@/ui/shared/utils/oneDecimalFormat.ts'
+import { RankedPanel } from '@/ui/shared/components/RankedPanel.tsx'
 
 type BestJumpsPanelProps = { jumps: BestJump[] }
 

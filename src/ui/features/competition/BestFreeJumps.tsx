@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { BEST_JUMP_COUNT, type BestJump } from '@/ui/shared/bestJumps.ts'
+import { BEST_JUMP_COUNT, type BestJump } from '@/ui/shared/utils/bestJumps.ts'
 import { goodLengthToLead } from './leaders.ts'
 import { LeadersPanel } from './LeadersPanel.tsx'
 

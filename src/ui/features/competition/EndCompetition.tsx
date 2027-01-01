@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/ui/shared/Button.tsx'
+import { Button } from '@/ui/shared/components/Button.tsx'
 
 const TITLE_ID = 'end-competition-title'
 const DESCRIPTION_ID = 'end-competition-description'

@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { addJump, type PlayedJump } from '@/competition/competition.ts'
 import { PresentTable } from '@/ui/features/competition/PresentTable.tsx'
-import { Panel } from '@/ui/shared/Panel.tsx'
-import { TABLE_KEY, useHeldKey } from '@/ui/shared/useHeldKey.ts'
+import { Panel } from '@/ui/shared/components/Panel.tsx'
+import { TABLE_KEY, useHeldKey } from '@/ui/shared/hooks/useHeldKey.ts'
 import type { useJumpModes } from './useJumpModes.ts'
 
 type TableOnKeyProps = {

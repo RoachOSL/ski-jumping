@@ -5,7 +5,7 @@ import {
   rankEverybody,
   type Competition,
 } from '@/competition/competition.ts'
-import { Panel } from '@/ui/shared/Panel.tsx'
+import { Panel } from '@/ui/shared/components/Panel.tsx'
 import { StandingsTable } from './StandingsTable.tsx'
 
 const TITLE_ID = 'present-table-title'

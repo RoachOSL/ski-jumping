@@ -362,6 +362,34 @@ const folderSize = {
   },
 }
 
+const SHARED_UI_FOLDERS = {
+  components: /^[A-Z]\w*(\.test)?\.tsx$/,
+  hooks: /^use[A-Z]\w*(\.test)?\.tsx?$/,
+  utils: /^(?!use[A-Z])\w+(\.test)?\.ts$/,
+}
+
+const sharedUiFolders = {
+  meta: {
+    type: 'suggestion',
+    schema: [],
+    messages: {
+      wrongFolder:
+        'Put components (.tsx) in shared/components, hooks (use….ts) in shared/hooks and plain functions (.ts) in shared/utils.',
+    },
+  },
+  create(context) {
+    return {
+      Program(node) {
+        const folder = path.basename(path.dirname(context.filename))
+        const fileName = path.basename(context.filename)
+        if (!SHARED_UI_FOLDERS[folder]?.test(fileName)) {
+          context.report({ node, messageId: 'wrongFolder' })
+        }
+      },
+    }
+  },
+}
+
 function forbidImports(folder, patterns) {
   return {
     files: [`src/${folder}/**/*.{ts,tsx}`],
@@ -416,10 +444,15 @@ export default defineConfig([
           'named-numbers': namedNumbers,
           'shared-helpers': sharedHelpers,
           'folder-size': folderSize,
+          'shared-ui-folders': sharedUiFolders,
         },
       },
     },
     rules: { 'local/folder-size': ['error', MOST_FILES_IN_FOLDER] },
+  },
+  {
+    files: ['src/ui/shared/**/*.{ts,tsx}'],
+    rules: { 'local/shared-ui-folders': 'error' },
   },
   {
     files: ['**/*.{ts,tsx}'],
@@ -472,7 +505,7 @@ export default defineConfig([
         {
           selector:
             'JSXAttribute[name.name="className"] :matches(JSXExpressionContainer > TemplateLiteral, BinaryExpression[operator="+"], ConditionalExpression > Literal[value=""])',
-          message: 'Join the classes with cn() from src/ui/shared/cn.ts.',
+          message: 'Join the classes with cn() from src/ui/shared/utils/cn.ts.',
         },
       ],
     },
