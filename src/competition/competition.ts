@@ -14,7 +14,7 @@ import {
 import { measureJump } from '../simulation/jump/explainJump.ts'
 import { createHill } from '../simulation/jump/hill.ts'
 import type { Command, JumpSetup } from '../simulation/jump/jump.ts'
-import { createRandom, drawSeed, type Random } from '../simulation/random.ts'
+import { createRandom, drawSeed, type Random } from '../shared/random.ts'
 import { placeAmong, sumPoints } from '../simulation/scoring/scoring.ts'
 import { drawCompetition } from './drawCompetition.ts'
 import { skillOfLevel } from './rivalSkill.ts'

@@ -34,14 +34,6 @@ export function vectorLength(x: number, y: number): number {
   return Math.sqrt(x * x + y * y)
 }
 
-export function speedIntoSlope(
-  velocityX: number,
-  velocityY: number,
-  slope: number,
-): number {
-  return (velocityX * slope - velocityY) / vectorLength(1, slope)
-}
-
 export function mix(from: number, to: number, share: number): number {
   return from + (to - from) * share
 }

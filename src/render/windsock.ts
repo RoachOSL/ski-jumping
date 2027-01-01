@@ -1,4 +1,4 @@
-import { mix, shareBetween } from '../simulation/exactMath.ts'
+import { mix, shareBetween } from '../shared/exactMath.ts'
 import { STRONGEST_WIND } from '../simulation/wind/wind.ts'
 
 const NOTICEABLE_SPEED = 0.5

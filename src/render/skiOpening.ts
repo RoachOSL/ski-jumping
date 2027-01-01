@@ -1,5 +1,5 @@
 import { TUNING } from '../content/tuning.ts'
-import { DEGREE, shareBetween } from '../simulation/exactMath.ts'
+import { DEGREE, shareBetween } from '../shared/exactMath.ts'
 
 const UPRIGHT_LEAN = TUNING.uprightLeanDegrees * DEGREE
 const OPEN_SKIS_LEAN = TUNING.uprightBestLeanDegrees * DEGREE

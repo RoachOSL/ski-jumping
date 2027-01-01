@@ -3,7 +3,7 @@ import { LARGE_HILL } from '../../content/hill.ts'
 import { TUNING } from '../../content/tuning.ts'
 import { CALM } from '../../content/wind.ts'
 import { GUSTY_WIND, steadyHeadwind } from '../../test/winds.ts'
-import { DEGREE, KILOMETRES_PER_HOUR } from '../exactMath.ts'
+import { DEGREE, KILOMETRES_PER_HOUR } from '../../shared/exactMath.ts'
 import { createHill } from './hill.ts'
 import {
   createJump,

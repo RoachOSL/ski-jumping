@@ -14,7 +14,7 @@ import {
 } from './simulation/jump/explainJump.ts'
 import type { JumpStart, RecordedRivalJump } from './competition/competition.ts'
 import { createHill } from './simulation/jump/hill.ts'
-import { mix } from './simulation/exactMath.ts'
+import { mix } from './shared/exactMath.ts'
 import {
   isRiding,
   type Command,

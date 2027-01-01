@@ -2,7 +2,7 @@ import { COMPETITION_SETUP } from '../content/competition.ts'
 import { TUNING } from '../content/tuning.ts'
 import type { WindDay } from '../content/wind.ts'
 import type { PlayerSkill } from '../simulation/jump/computerPlayer.ts'
-import { createRandom } from '../simulation/random.ts'
+import { createRandom } from '../shared/random.ts'
 import { drawWindOfDay } from '../simulation/wind/windDay.ts'
 import {
   addJump,

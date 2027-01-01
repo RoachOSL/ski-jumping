@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { TUNING } from '@/content/tuning.ts'
-import { DEGREE } from '@/simulation/exactMath.ts'
+import { DEGREE } from '@/shared/exactMath.ts'
 import {
   leanCorrection,
   leanFieldBottom,

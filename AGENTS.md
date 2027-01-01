@@ -28,7 +28,8 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 
 ## Layout
 
-- `src/simulation` calculates the jump without Three.js, React or the browser. It has the folders `jump`, `wind` and `scoring` (the judges and the points); `exactMath.ts` and `random.ts`, which all of them use, lie next to them. In `jump`, `jump.ts` is the jump itself, `explainJump.ts` replays the recorded commands with one part made perfect at a time, `computerPlayer.ts` plays a jump without a person, `testPlayers.ts` holds the skills of the players used in tests, and `balance.ts` holds the lengths those players must reach, for the tests and `npm run simulate` alike.
+- `src/shared` holds plain TypeScript that every part of the game uses: `exactMath.ts` and `random.ts`. It imports nothing else of the game, and ESLint reports it. Code lies in the lowest folder that covers everybody who uses it, so what only the menus share is in `src/ui/shared`.
+- `src/simulation` calculates the jump without Three.js, React or the browser. It has the folders `jump`, `wind` and `scoring` (the judges and the points). In `jump`, `jump.ts` is the jump itself, `explainJump.ts` replays the recorded commands with one part made perfect at a time, `computerPlayer.ts` plays a jump without a person, `testPlayers.ts` holds the skills of the players used in tests, and `balance.ts` holds the lengths those players must reach, for the tests and `npm run simulate` alike.
 - `src/competition` runs a competition: who jumps when, the jumps of the rivals, the wind and the judges that all share, and the ranking. It joins `content` with `simulation` and shows nothing. `competitionBalance.ts` plays whole competitions to measure who wins, for the tests and `npm run simulate`.
 - `src/content` holds the data: the hill, the wind, every number of the simulation (`tuning.ts`), the camera and the controls.
 - `src/render`, `src/input` and `src/ui` are the scene, the mouse and the menus. `src/game.ts` joins them and owns the loop. ESLint reports an import that breaks these borders. `src/test` holds the helpers that only tests use.
@@ -36,10 +37,10 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 - `src/ui/shared` is divided by what a file is: `components`, `hooks` (`use….ts`) and `utils` (plain functions, one file for each, named after what it does). ESLint reports a file in the wrong one.
 - ESLint reports a folder with more than 20 code files, tests not counted. Divide it by feature instead of raising the limit.
 - ESLint reports a function longer than 45 lines, or 70 in `src/ui`. Named inner functions and blank lines do not count, so a `create…` function with many small steps passes. Split the function instead of raising the limit.
-- ESLint reports an unnamed number in a calculation (`x * 0.35`). Obvious numbers (`CLEAR_NUMBERS` in `eslint.config.js`), plain arguments such as the sizes of a box, the menus and the bit mixing in `random.ts` need no name.
+- ESLint reports an unnamed number in a calculation (`x * 0.35`). Obvious numbers (`CLEAR_NUMBERS` in `eslint.config.js`), plain arguments such as the sizes of a box, the menus and the bit mixing in `src/shared/random.ts` need no name.
 - Classes of an element are joined with `cn()` from `src/ui/shared/utils/cn.ts`, never in a template literal; ESLint reports it. It only joins the texts and does not settle two classes that set the same property.
 - In the browser tests ESLint reports browser code longer than 5 lines inside a test, a text searched for more than twice in one file, and `querySelector(…)?.`. Steps that several test files use are in `e2e/jumpSteps.ts`.
-- Shared formulas are in `src/simulation/exactMath.ts` (`clamp`, `mix`, `shareBetween`, `vectorLength`, `speedIntoSlope`, `DEGREE`), and ESLint reports a second copy of them. When a new formula appears twice, move it there and teach the rule `shared-helpers` to recognize it.
+- Shared formulas are in `src/shared/exactMath.ts` (`clamp`, `mix`, `shareBetween`, `vectorLength`, `DEGREE`) and `src/simulation/jump/speedIntoSlope.ts`, and ESLint reports a second copy of them. When a new formula appears twice, move it there and teach the rule `shared-helpers` to recognize it.
 - In `simulation` x points forward, y points up and the edge of the take-off is (0, 0). In the scene forward is −z.
 
 ## Commands

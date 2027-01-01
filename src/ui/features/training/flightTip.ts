@@ -1,5 +1,5 @@
 import { TUNING } from '@/content/tuning.ts'
-import { DEGREE } from '@/simulation/exactMath.ts'
+import { DEGREE } from '@/shared/exactMath.ts'
 import type { JumpExplanation } from '@/simulation/jump/explainJump.ts'
 import {
   FLIGHT_MOMENTS,

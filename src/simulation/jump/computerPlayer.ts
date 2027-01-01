@@ -1,4 +1,5 @@
-import { clamp, speedIntoSlope } from '../exactMath.ts'
+import { clamp } from '../../shared/exactMath.ts'
+import { speedIntoSlope } from './speedIntoSlope.ts'
 import {
   bestLeanWithoutWind,
   createJump,
@@ -10,7 +11,7 @@ import {
   type JumpSetup,
   type JumpState,
 } from './jump.ts'
-import { createRandom } from '../random.ts'
+import { createRandom } from '../../shared/random.ts'
 import { hardestTelemarkImpact } from './telemark.ts'
 
 export type PlayerSkill = {

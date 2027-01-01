@@ -1,4 +1,4 @@
-import { DEGREE } from '@/simulation/exactMath.ts'
+import { DEGREE } from '@/shared/exactMath.ts'
 import { STRONGEST_WIND, windSpeed } from '@/simulation/wind/wind.ts'
 
 export type WindKind =

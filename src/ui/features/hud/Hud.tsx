@@ -1,6 +1,6 @@
 import { useImperativeHandle, useRef, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { KILOMETRES_PER_HOUR } from '@/simulation/exactMath.ts'
+import { KILOMETRES_PER_HOUR } from '@/shared/exactMath.ts'
 import { isRiding, type Phase } from '@/simulation/jump/jump.ts'
 import { BalanceGauge } from './BalanceGauge.tsx'
 import type { GaugeHandle } from './gaugeHandle.ts'

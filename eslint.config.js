@@ -254,7 +254,7 @@ const sharedHelpers = {
     type: 'suggestion',
     schema: [],
     messages: {
-      copied: 'Use {{helper}} from exactMath.ts instead of writing it again.',
+      copied: 'Use {{helper}} instead of writing it again.',
     },
   },
   create(context) {
@@ -456,7 +456,10 @@ export default defineConfig([
   },
   {
     files: ['**/*.{ts,tsx}'],
-    ignores: ['src/simulation/exactMath.ts'],
+    ignores: [
+      'src/shared/exactMath.ts',
+      'src/simulation/jump/speedIntoSlope.ts',
+    ],
     rules: { 'local/shared-helpers': 'error' },
   },
   {
@@ -490,7 +493,7 @@ export default defineConfig([
   },
   {
     files: ['src/**/*.ts'],
-    ignores: ['**/*.test.ts', 'src/simulation/random.ts'],
+    ignores: ['**/*.test.ts', 'src/shared/random.ts'],
     rules: { 'local/named-numbers': 'error' },
   },
   {
@@ -511,8 +514,8 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/{simulation,competition}/**/*.ts'],
-    ignores: ['src/{simulation,competition}/**/*.test.ts'],
+    files: ['src/{shared,simulation,competition}/**/*.ts'],
+    ignores: ['src/{shared,simulation,competition}/**/*.test.ts'],
     rules: {
       'no-restricted-globals': [
         'error',
@@ -544,6 +547,16 @@ export default defineConfig([
       ],
     },
   },
+  forbidImports('shared', [
+    {
+      regex: '^(\\.\\./|@/)',
+      message: 'Shared code knows no other part of the game.',
+    },
+    {
+      group: ['three', 'three/**', 'react', 'react-dom', 'react/**'],
+      message: 'Shared code is plain TypeScript.',
+    },
+  ]),
   {
     ...forbidImports('simulation', [
       forbidFolders(
@@ -574,7 +587,7 @@ export default defineConfig([
   ]),
   forbidImports('content', [
     forbidFolders(
-      ['simulation', 'competition', 'render', 'input', 'audio', 'ui'],
+      ['shared', 'simulation', 'competition', 'render', 'input', 'audio', 'ui'],
       'Content is data and depends on nothing.',
     ),
   ]),

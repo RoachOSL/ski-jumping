@@ -1,6 +1,6 @@
 import type { Tuning } from '../../content/tuning.ts'
-import { mix } from '../exactMath.ts'
-import type { Oscillation, Random } from '../random.ts'
+import { mix } from '../../shared/exactMath.ts'
+import type { Oscillation, Random } from '../../shared/random.ts'
 
 export function createInrunTug(random: Random, tuning: Tuning): Oscillation {
   const happens = random() < tuning.inrunTugChance

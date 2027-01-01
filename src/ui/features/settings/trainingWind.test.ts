@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { CALM } from '@/content/wind.ts'
-import { createRandom } from '@/simulation/random.ts'
+import { createRandom } from '@/shared/random.ts'
 import {
   COMPETITION_WIND,
   drawTrainingWind,

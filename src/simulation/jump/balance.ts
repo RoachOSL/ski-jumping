@@ -1,6 +1,6 @@
 import type { WindDay } from '../../content/wind.ts'
 import type { JumpSetup, JumpState } from './jump.ts'
-import { createRandom } from '../random.ts'
+import { createRandom } from '../../shared/random.ts'
 import { playJump, type PlayerSkill } from './computerPlayer.ts'
 import type { TestPlayerId } from './testPlayers.ts'
 import { drawWindOfDay } from '../wind/windDay.ts'

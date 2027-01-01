@@ -11,9 +11,9 @@ import {
   type BufferGeometry,
   type Material,
 } from 'three'
-import { mix } from '../simulation/exactMath.ts'
+import { mix } from '../shared/exactMath.ts'
 import type { Hill } from '../simulation/jump/hill.ts'
-import { createRandom } from '../simulation/random.ts'
+import { createRandom } from '../shared/random.ts'
 import type { WindVector } from '../simulation/wind/wind.ts'
 import { createLandingMarks } from './landingMarks.ts'
 import { landingHalfWidth } from './landingWidth.ts'

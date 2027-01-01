@@ -1,5 +1,5 @@
 import type { Tuning } from '../../content/tuning.ts'
-import { mix, shareBetween } from '../exactMath.ts'
+import { mix, shareBetween } from '../../shared/exactMath.ts'
 import type { LandingVerdict } from './jump.ts'
 
 export const CLEAN_TELEMARK: LandingVerdict = {

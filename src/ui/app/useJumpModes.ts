@@ -13,7 +13,7 @@ import {
   type DrawnCompetition,
 } from '@/competition/drawCompetition.ts'
 import type { JumpExplanation } from '@/simulation/jump/explainJump.ts'
-import { createRandom } from '@/simulation/random.ts'
+import { createRandom } from '@/shared/random.ts'
 import {
   COMPETITION_WIND,
   drawTrainingWind,

@@ -4,7 +4,7 @@ import {
   type CameraSettings,
   type CameraView,
 } from '../content/camera.ts'
-import { mix, shareBetween } from '../simulation/exactMath.ts'
+import { mix, shareBetween } from '../shared/exactMath.ts'
 import type { JumperFrame } from './jumperView.ts'
 
 const LOWEST_ABOVE_GROUND = 0.9
