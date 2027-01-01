@@ -17,7 +17,7 @@ import type { Command, JumpSetup } from '../simulation/jump/jump.ts'
 import { createRandom, drawSeed, type Random } from '../shared/random.ts'
 import { placeAmong, sumPoints } from '../simulation/scoring/scoring.ts'
 import { drawCompetition } from './drawCompetition.ts'
-import { skillOfLevel } from './rivalSkill.ts'
+import { drawRivalSkill } from './rivalSkill.ts'
 import { scoreJump, type ScoredJump } from './scoreJump.ts'
 
 const SECONDS_BETWEEN_STARTS = 3
@@ -155,7 +155,11 @@ export function playRivals(
   while (next?.round === round && isRival(next.athlete)) {
     current = addJump(
       current,
-      playComputerJump(next.start, skillOfLevel(next.athlete.level), tuning),
+      playComputerJump(
+        next.start,
+        drawRivalSkill(next.athlete.chances, next.start.seed),
+        tuning,
+      ),
     )
     next = findNextJump(current)
   }
@@ -163,7 +167,7 @@ export function playRivals(
 }
 
 export function isRival(athlete: Athlete): athlete is Rival {
-  return 'level' in athlete
+  return 'chances' in athlete
 }
 
 export function playComputerJump(
@@ -190,7 +194,11 @@ export function recordRivalJump(
 ): RecordedRivalJump | null {
   const next = findNextJump(competition)
   return next && isRival(next.athlete)
-    ? recordComputerJump(next.start, skillOfLevel(next.athlete.level), tuning)
+    ? recordComputerJump(
+        next.start,
+        drawRivalSkill(next.athlete.chances, next.start.seed),
+        tuning,
+      )
     : null
 }
 

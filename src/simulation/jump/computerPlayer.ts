@@ -16,11 +16,13 @@ import { hardestTelemarkImpact } from './telemark.ts'
 
 export type PlayerSkill = {
   reactionDelay: number
+  balanceReactionDelay: number
+  takeOffDelay: number
   takeOffSpread: number
   landingLead: number
   landingSpread: number
   aimSpread: number
-  overleanSpread: number
+  overlean: number
   heldPull: number | null
   correctsInrun: boolean
   avoidsHardTelemark: boolean
@@ -32,7 +34,6 @@ const PRESS_DURATION = 0.08
 const TELEMARK_PULL_CHANGE = 0.44
 const AIM_CHANGE_INTERVAL = 0.5
 const PLAYER_SEED_OFFSET = 7919
-const OVERLEAN_SEED_OFFSET = 15485863
 const BALANCE_CORRECTION_SPEED = 3
 const OPENING_TIME = 0.6
 const PULL_CHANGE_SPEED_WHILE_OPENING = 7.3
@@ -59,16 +60,9 @@ export function playJump(setup: JumpSetup, skill: PlayerSkill): JumpRecording {
 function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
   const { hill, tuning } = setup
   const random = createRandom(setup.seed + PLAYER_SEED_OFFSET)
-  const spread = (range: number, draw = random) => (draw() + draw() - 1) * range
-  const overlean = Math.abs(
-    spread(
-      skill.overleanSpread,
-      createRandom(setup.seed + OVERLEAN_SEED_OFFSET),
-    ),
-  )
-  const takeOffError = spread(skill.takeOffSpread * 2)
+  const spread = (range: number) => (random() + random() - 1) * range
+  const takeOffError = skill.takeOffDelay + spread(skill.takeOffSpread * 2)
   const landingLead = skill.landingLead + spread(skill.landingSpread)
-  const delaySteps = Math.round(skill.reactionDelay / STEP)
   const seenLeans: number[] = []
   const seenBalances: number[] = []
   const { uprightLean, leanRange } = leanLimits(tuning)
@@ -82,8 +76,16 @@ function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
   let isLanding = false
 
   function nextCommand(state: JumpState): Command {
-    const seenBestLean = delayed(seenLeans, aimedLean(state))
-    const seenBalance = delayed(seenBalances, state.balance)
+    const seenBestLean = delayed(
+      seenLeans,
+      aimedLean(state),
+      skill.reactionDelay,
+    )
+    const seenBalance = delayed(
+      seenBalances,
+      state.balance,
+      skill.balanceReactionDelay,
+    )
     if (state.phase === 'gate') {
       return { press: true, pull, side }
     }
@@ -112,7 +114,7 @@ function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
 
   function steerInFlight(state: JumpState, seenBestLean: number) {
     if (state.time >= nextAimChange) {
-      aimError = overlean + spread(skill.aimSpread)
+      aimError = skill.overlean + spread(skill.aimSpread)
       nextAimChange = state.time + AIM_CHANGE_INTERVAL
     }
     if (isLanding) {
@@ -137,7 +139,8 @@ function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
     }
   }
 
-  function delayed(history: number[], value: number): number {
+  function delayed(history: number[], value: number, delay: number): number {
+    const delaySteps = Math.round(delay / STEP)
     history.push(value)
     return history[Math.max(0, history.length - 1 - delaySteps)] ?? value
   }
