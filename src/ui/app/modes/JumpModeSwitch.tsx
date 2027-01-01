@@ -19,7 +19,7 @@ export function JumpModeSwitch({ mode, onChange }: JumpModeSwitchProps) {
       value={mode}
       textOf={(option) => t(`mode.${option}`)}
       onChange={onChange}
-      className="absolute top-6 right-21 flex h-12 bg-panel backdrop-blur-[9px]"
+      className="absolute top-6 right-22.75 h-12 w-85.5 text-lg"
     />
   )
 }

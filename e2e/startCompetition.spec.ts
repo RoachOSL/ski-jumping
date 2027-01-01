@@ -304,17 +304,24 @@ test('a double click on the cross removes only one person', async ({
   await expect(window.getByRole('group')).toHaveCount(3)
 })
 
-test('the buttons fit into the panel of the watched jump', async ({ page }) => {
+test('the buttons of a watched jump stand above the bar and within its width', async ({
+  page,
+}) => {
   await fixEveryDraw(page, RIVALS_BEFORE_PEOPLE)
   await startTwoPeople(page, '10')
   const skip = page.getByRole('button', { name: 'Skip this jump' })
-  const panel = page.locator('section').filter({ has: skip })
+  const bar = page.getByRole('region').filter({ hasText: 'To lead' })
+  await expect(skip).toBeVisible()
+  await expect(bar).toBeVisible()
 
   const skipBox = await skip.boundingBox()
-  const panelBox = await panel.boundingBox()
+  const barBox = await bar.boundingBox()
 
   expect((skipBox?.x ?? Infinity) + (skipBox?.width ?? 0)).toBeLessThanOrEqual(
-    (panelBox?.x ?? 0) + (panelBox?.width ?? 0),
+    (barBox?.x ?? 0) + (barBox?.width ?? 0),
+  )
+  expect((skipBox?.y ?? Infinity) + (skipBox?.height ?? 0)).toBeLessThanOrEqual(
+    barBox?.y ?? 0,
   )
 })
 

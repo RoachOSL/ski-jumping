@@ -26,9 +26,6 @@ export const en = {
     title: 'Leaderboard',
     empty: 'Your jumps will appear here.',
   },
-  bestFreeJumps: {
-    toImprove: 'To do better you need about',
-  },
   mode: {
     title: 'Kind of jump',
     'free-jump': 'Free jump',
@@ -38,7 +35,6 @@ export const en = {
   leaders: {
     round: 'Round {{round}}: the best so far',
     playerOpens: 'You open the competition',
-    toLead: 'To lead you need about',
     points: '{{points}} pts',
   },
   standings: {
@@ -83,6 +79,12 @@ export const en = {
     skipToPlayer: 'Skip to my jump',
     skipToAnyPlayer: 'Skip to a player’s jump',
     skipToResults: 'Skip to the results',
+    normalSpeed: 'Normal speed',
+    timesFaster: '{{speed}} times faster',
+  },
+  jumperBar: {
+    number: 'Number {{number}}',
+    toLead: 'To lead',
     placeSoFar: 'Now in place {{place}}',
   },
   country: {

@@ -2,40 +2,39 @@ import { Trans, useTranslation } from 'react-i18next'
 import type { Athlete } from '@/content/competition.ts'
 import type { JumpResult } from '@/simulation/jump/jump.ts'
 import type { JumpScore } from '@/competition/scoreJump.ts'
+import { Panel } from '@/ui/shared/components/Panel.tsx'
 import { cn } from '@/ui/shared/utils/cn.ts'
-import { Country } from '../Country.tsx'
 import { createOneDecimalFormat } from '@/ui/shared/utils/oneDecimalFormat.ts'
+import { JumperCells, ValueCell } from './BarCells.tsx'
 
-const LONGEST_LARGE_NAME = 14
-
-type CompetitionBarProps = {
+export type CompetitionBarProps = {
   athlete: Athlete
+  number: number
   result: Pick<JumpResult, 'distance' | 'landingStyle'>
   score: JumpScore
   place: number | null
   isRecord: boolean
+  isWatched: boolean
 }
 
 export function CompetitionBar({
-  athlete,
-  result,
   score,
-  place,
   isRecord,
+  isWatched,
+  ...jump
 }: CompetitionBarProps) {
   const { t } = useTranslation()
-  const hasFall = result.landingStyle === 'fall'
-  const hasTags = hasFall || isRecord
+  const hasFall = jump.result.landingStyle === 'fall'
 
   return (
-    <div className="absolute right-108 bottom-6 left-67 grid gap-1">
-      {hasTags && (
-        <div className="flex gap-1">
+    <div className="absolute bottom-6 left-67 grid w-225 gap-1">
+      {(hasFall || isRecord) && (
+        <div className={cn('flex gap-2', isWatched && 'ml-41')}>
           {hasFall && <Tag text={t('result.landing.fall')} />}
           {isRecord && <Tag text={t('result.record')} />}
         </div>
       )}
-      <JumperRow athlete={athlete} result={result} place={place} />
+      <JumperRow {...jump} />
       <PointsRow score={score} />
     </div>
   )
@@ -43,92 +42,49 @@ export function CompetitionBar({
 
 function Tag({ text }: { text: string }) {
   return (
-    <p className="m-0 bg-primary px-4 py-1.5 text-[1.1875rem] font-bold text-primary-foreground">
+    <Panel
+      as="div"
+      className="flex h-10 items-center px-4 text-xl font-bold whitespace-nowrap"
+    >
       {text}
-    </p>
+    </Panel>
   )
 }
 
 function JumperRow({
   athlete,
+  number,
   result,
   place,
-}: Pick<CompetitionBarProps, 'athlete' | 'result' | 'place'>) {
+}: Pick<CompetitionBarProps, 'athlete' | 'number' | 'result' | 'place'>) {
   const { t, i18n } = useTranslation()
   const format = createOneDecimalFormat(i18n.language)
-  const nameSize =
-    athlete.name.length > LONGEST_LARGE_NAME
-      ? 'text-[1.625rem]/tight'
-      : 'text-[2.625rem]/tight'
-  const columns =
-    place === null
-      ? 'grid-cols-[1fr_9rem_16.5rem]'
-      : 'grid-cols-[6.25rem_1fr_9rem_16.5rem]'
 
   return (
-    <div className={cn('grid h-25 backdrop-blur-[7px]', columns)}>
-      {place !== null && (
-        <PlaceCell
-          place={place}
-          description={t('competitionResult.place', { place })}
-          size="large"
-        />
-      )}
-      <div
-        className={cn(
-          'flex min-w-0 items-center bg-result-name px-7.5 font-extrabold',
-          nameSize,
-        )}
-      >
-        <span className="line-clamp-2 min-w-0 wrap-anywhere">
-          {athlete.name}
-        </span>
-      </div>
-      <div className="flex items-center justify-center bg-result-country text-[1.625rem] font-bold">
-        <Country code={athlete.country} size="large" />
-      </div>
-      <div className="flex items-center justify-center bg-result-length text-[4rem]/none font-extrabold italic tabular-nums whitespace-nowrap">
+    <Panel
+      as="div"
+      className="grid h-25 grid-cols-[6.25rem_1fr_9rem_15.625rem_6.875rem]"
+    >
+      <JumperCells number={number} athlete={athlete} size="large" />
+      <div className="flex items-center justify-center border-l border-border bg-value text-[4rem]/none font-extrabold italic tabular-nums whitespace-nowrap">
         <span>
           <Trans
             t={t}
             i18nKey="competitionResult.length"
             values={{ metres: format.format(result.distance) }}
-            components={{ unit: <span className="text-[2rem]" /> }}
+            components={{ unit: <span className="text-[1.625rem]" /> }}
           />
         </span>
       </div>
-    </div>
-  )
-}
-
-const PLACE_SIZES = {
-  normal: { label: 'text-sm/tight', place: 'text-[2rem]/none' },
-  large: { label: 'text-lg/tight', place: 'text-[3.25rem]/none' },
-}
-
-type PlaceCellProps = {
-  place: number
-  description: string
-  size: keyof typeof PLACE_SIZES
-}
-
-export function PlaceCell({ place, description, size }: PlaceCellProps) {
-  const { t } = useTranslation()
-  const sizes = PLACE_SIZES[size]
-
-  return (
-    <div className="flex flex-col items-center justify-center gap-1 bg-primary text-primary-foreground">
-      <span className="sr-only">{description}</span>
-      <span aria-hidden="true" className={cn('font-bold', sizes.label)}>
-        {t('standings.place')}
-      </span>
-      <span
-        aria-hidden="true"
-        className={cn('font-extrabold italic tabular-nums', sizes.place)}
-      >
-        {place}
-      </span>
-    </div>
+      <ValueCell
+        label={t('standings.place')}
+        value={place}
+        spokenText={
+          place === null ? undefined : t('competitionResult.place', { place })
+        }
+        size="large"
+      />
+    </Panel>
   )
 }
 
@@ -140,61 +96,51 @@ function PointsRow({ score }: { score: JumpScore }) {
   })
 
   return (
-    <dl className="m-0 grid h-19 grid-cols-4 bg-result-points backdrop-blur-[7px]">
-      <PointsCell
-        label={t('competitionResult.distance')}
-        value={format.format(score.distancePoints)}
-      />
-      <PointsCell
-        label={t('competitionResult.marks')}
-        value={format.format(score.judgesPoints)}
-        hasBorder
-      />
-      <PointsCell
-        label={t('competitionResult.wind')}
-        value={signedFormat.format(score.windPoints)}
-        hasBorder
-      />
-      <PointsCell
-        label={t('competitionResult.points')}
-        value={format.format(score.total)}
-        hasBorder
-        isTotal
-      />
-    </dl>
+    <Panel as="div">
+      <dl className="m-0 grid h-19 grid-cols-[12.5rem_10.625rem_10.625rem_1fr] divide-x divide-border">
+        <PointsCell
+          label={t('competitionResult.distance')}
+          value={format.format(score.distancePoints)}
+        />
+        <PointsCell
+          label={t('competitionResult.marks')}
+          value={format.format(score.judgesPoints)}
+        />
+        <PointsCell
+          label={t('competitionResult.wind')}
+          value={signedFormat.format(score.windPoints)}
+        />
+        <PointsCell
+          label={t('competitionResult.points')}
+          value={format.format(score.total)}
+          isTotal
+        />
+      </dl>
+    </Panel>
   )
 }
 
-type PointsCellProps = {
-  label: string
-  value: string
-  hasBorder?: boolean
-  isTotal?: boolean
-}
+type PointsCellProps = { label: string; value: string; isTotal?: boolean }
 
-function PointsCell({
-  label,
-  value,
-  hasBorder = false,
-  isTotal = false,
-}: PointsCellProps) {
-  const border = hasBorder ? 'border-l border-foreground/25' : ''
-  const background = isTotal ? 'bg-result-total' : ''
-  const labelColor = isTotal ? 'text-foreground' : 'text-muted-foreground'
-  const valueSize = isTotal
-    ? 'text-[2.625rem]/none font-extrabold italic'
-    : 'text-2xl font-bold'
-
+function PointsCell({ label, value, isTotal = false }: PointsCellProps) {
   return (
     <div
       className={cn(
-        'flex items-center justify-between gap-2.5 px-6.5',
-        border,
-        background,
+        'flex items-center justify-between gap-3',
+        isTotal ? 'bg-value px-7.5' : 'px-4',
       )}
     >
-      <dt className={cn('text-lg', labelColor)}>{label}</dt>
-      <dd className={cn('m-0 tabular-nums', valueSize)}>{value}</dd>
+      <dt className="text-lg font-semibold text-muted-foreground">{label}</dt>
+      <dd
+        className={cn(
+          'm-0 tabular-nums',
+          isTotal
+            ? 'text-[2.625rem]/none font-extrabold italic'
+            : 'text-[1.625rem]/none font-bold',
+        )}
+      >
+        {value}
+      </dd>
     </div>
   )
 }

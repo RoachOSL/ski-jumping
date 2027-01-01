@@ -12,9 +12,10 @@ export type HillDefinition = {
   landingAreaRadius: number
   transitionRadius: number
   outrunLength: number
+  bestEdgeSpeed: number
 }
 
-// Lengths, heights and radii are in metres.
+// Lengths, heights and radii are in metres, the speed is in metres per second.
 export const LARGE_HILL: HillDefinition = {
   id: 'wolf-ridge',
   name: 'Wolf Ridge',
@@ -29,4 +30,5 @@ export const LARGE_HILL: HillDefinition = {
   landingAreaRadius: 330,
   transitionRadius: 110,
   outrunLength: 120,
+  bestEdgeSpeed: 25.97,
 }

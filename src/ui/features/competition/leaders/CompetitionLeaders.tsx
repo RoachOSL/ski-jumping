@@ -5,7 +5,6 @@ import {
   type Competition,
 } from '@/competition/competition.ts'
 import { Country } from '../Country.tsx'
-import { findLengthToLead } from './leaders.ts'
 import { LeadersPanel } from './LeadersPanel.tsx'
 
 const SHOWN_PLACES = 5
@@ -20,7 +19,6 @@ export function CompetitionLeaders({
   const shownRound = competition.jumps.at(-1)?.round
   const nextRound = findNextJump(competition)?.round
   const isRoundRunning = shownRound === nextRound
-  const lengthToLead = findLengthToLead(competition)
 
   return (
     <LeadersPanel
@@ -45,14 +43,6 @@ export function CompetitionLeaders({
           distance: distances.at(-1) ?? 0,
           points,
         }))}
-      target={
-        lengthToLead === null
-          ? null
-          : {
-              label: t('leaders.toLead'),
-              length: lengthToLead,
-            }
-      }
     />
   )
 }

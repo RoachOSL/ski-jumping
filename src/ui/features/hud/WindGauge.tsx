@@ -1,6 +1,8 @@
 import { useImperativeHandle, useRef, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { windSpeed } from '@/simulation/wind/wind.ts'
+import { Panel } from '@/ui/shared/components/Panel.tsx'
+import { GaugeDial } from './GaugeDial.tsx'
 import type { GaugeHandle } from './gaugeHandle.ts'
 import { createOneDecimalFormat } from '@/ui/shared/utils/oneDecimalFormat.ts'
 import {
@@ -15,12 +17,12 @@ import { writeText } from './writeText.ts'
 
 const TICK_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315]
 const MAJOR_TICK_STEP = 90
-const MAJOR_TICK = 'M0 -40V-34'
-const MINOR_TICK = 'M0 -40V-37'
-const NEEDLE_BASE_LENGTH = 17
-const NEEDLE_LENGTH_GROWTH = 18
+const MAJOR_TICK = { d: 'M0 -37V-31', strokeWidth: 3 }
+const MINOR_TICK = { d: 'M0 -37V-34', strokeWidth: 1.6 }
+const NEEDLE_BASE_LENGTH = 19
+const NEEDLE_LENGTH_GROWTH = 12
 
-function tickPath(angle: number): string {
+function tickShape(angle: number) {
   return angle % MAJOR_TICK_STEP === 0 ? MAJOR_TICK : MINOR_TICK
 }
 
@@ -71,19 +73,18 @@ export function WindGauge({ ref }: { ref: Ref<GaugeHandle> }) {
   }))
 
   return (
-    <div className="absolute bottom-6 left-6 grid w-37 justify-items-center">
-      <svg className="size-37" viewBox="-46 -46 92 92" aria-hidden="true">
+    <div className="absolute bottom-6 left-6 grid justify-items-center gap-1">
+      <GaugeDial className="size-37">
         <circle
-          className="fill-gauge-face stroke-border"
-          r="43"
-          strokeWidth="5"
+          className="fill-none stroke-gauge-rim"
+          r="41.75"
+          strokeWidth="5.1"
         />
         {TICK_ANGLES.map((angle) => (
           <path
             key={angle}
-            className="stroke-gauge-tick"
-            strokeWidth="2"
-            d={tickPath(angle)}
+            className="stroke-gauge-mark"
+            {...tickShape(angle)}
             transform={`rotate(${angle})`}
           />
         ))}
@@ -92,13 +93,21 @@ export function WindGauge({ ref }: { ref: Ref<GaugeHandle> }) {
           className="fill-wind-mild data-strong:fill-wind-strong"
         />
         <circle className="fill-gauge-mark" r="4" />
-      </svg>
+      </GaugeDial>
       <span className="sr-only">{t('hud.wind')}</span>
       <strong ref={kindRef} className="sr-only" />
-      <p className="relative m-0 -mt-5 rounded-full bg-linear-to-r from-snow to-background px-4.5 pt-2 pb-2.25 leading-none tabular-nums whitespace-nowrap">
-        <span ref={speedRef} className="text-[1.75rem]/none font-extrabold" />{' '}
-        <span className="text-lg/none">{t('hud.windUnit')}</span>
-      </p>
+      <Panel
+        as="div"
+        surface="value"
+        className="flex h-9 w-28.5 items-center justify-center"
+      >
+        <p className="m-0 tabular-nums whitespace-nowrap">
+          <span ref={speedRef} className="text-[1.5625rem]/none font-bold" />{' '}
+          <span className="text-lg/none font-semibold text-muted-foreground">
+            {t('hud.windUnit')}
+          </span>
+        </p>
+      </Panel>
     </div>
   )
 }

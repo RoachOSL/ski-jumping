@@ -201,6 +201,15 @@ export function isRoundFinished({
   return jumps.length > 0 && jumps.length % firstRoundOrder.length === 0
 }
 
+export function startNumberOf(
+  { firstRoundOrder }: Competition,
+  athlete: Athlete,
+): number {
+  return (
+    firstRoundOrder.findIndex((starter) => isSameAthlete(starter, athlete)) + 1
+  )
+}
+
 export function isPlayerStillToJump(competition: Competition): boolean {
   const round = findNextJump(competition)?.round
   return (

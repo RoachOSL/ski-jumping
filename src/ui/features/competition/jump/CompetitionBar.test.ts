@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import type { JumpResult } from '@/simulation/jump/jump.ts'
 import type { JumpScore } from '@/competition/scoreJump.ts'
 import { PLAYER, RIVALS } from '@/content/competition.ts'
-import { CompetitionBar } from './CompetitionBar.tsx'
+import { CompetitionBar, type CompetitionBarProps } from './CompetitionBar.tsx'
 import { renderInLanguage } from '@/test/utils/renderInLanguage.ts'
 
 const RESULT: Pick<JumpResult, 'distance' | 'landingStyle'> = {
@@ -17,6 +17,16 @@ const SCORE: JumpScore = {
   distancePoints: 75.3,
   windPoints: 0,
   total: 129.8,
+}
+
+const BAR: CompetitionBarProps = {
+  athlete: PLAYER,
+  number: 7,
+  result: RESULT,
+  score: SCORE,
+  place: 1,
+  isRecord: false,
+  isWatched: false,
 }
 
 test.each([
@@ -33,13 +43,7 @@ test.each([
   async ({ language, texts }) => {
     const bar = await renderInLanguage(
       language,
-      createElement(CompetitionBar, {
-        athlete: PLAYER,
-        result: RESULT,
-        score: SCORE,
-        place: 1,
-        isRecord: false,
-      }),
+      createElement(CompetitionBar, { ...BAR }),
     )
 
     const visibleText = bar.replace(/<[^>]+>/g, '')
@@ -58,11 +62,8 @@ test.each([
     const bar = await renderInLanguage(
       language,
       createElement(CompetitionBar, {
-        athlete: PLAYER,
-        result: RESULT,
+        ...BAR,
         score: { ...SCORE, windPoints },
-        place: 1,
-        isRecord: false,
       }),
     )
 
@@ -73,13 +74,7 @@ test.each([
 test.each(RIVALS.slice(0, 1))('names the rival $name', async (rival) => {
   const bar = await renderInLanguage(
     'en',
-    createElement(CompetitionBar, {
-      athlete: rival,
-      result: RESULT,
-      score: SCORE,
-      place: 1,
-      isRecord: false,
-    }),
+    createElement(CompetitionBar, { ...BAR, athlete: rival }),
   )
 
   expect(bar).toContain(rival.name)
@@ -88,31 +83,19 @@ test.each(RIVALS.slice(0, 1))('names the rival $name', async (rival) => {
 test('the number of the place has a visible label', async () => {
   const bar = await renderInLanguage(
     'en',
-    createElement(CompetitionBar, {
-      athlete: PLAYER,
-      result: RESULT,
-      score: SCORE,
-      place: 1,
-      isRecord: false,
-    }),
+    createElement(CompetitionBar, { ...BAR }),
   )
 
   expect(bar).toMatch(/<span aria-hidden="true"[^>]*>Place<\/span>/)
 })
 
-test('a jump without rivals shows no place', async () => {
+test('a jump that has no place shows a dash', async () => {
   const bar = await renderInLanguage(
     'en',
-    createElement(CompetitionBar, {
-      athlete: PLAYER,
-      result: RESULT,
-      score: SCORE,
-      place: null,
-      isRecord: false,
-    }),
+    createElement(CompetitionBar, { ...BAR, place: null }),
   )
 
-  expect(bar).not.toContain('Place')
+  expect(bar).toMatch(/Place<\/span><span[^>]*>–<\/span>/)
 })
 
 const TAGS = ['Fall', 'New longest jump']
@@ -142,10 +125,8 @@ test.each([
     const bar = await renderInLanguage(
       'en',
       createElement(CompetitionBar, {
-        athlete: PLAYER,
+        ...BAR,
         result: { ...RESULT, landingStyle },
-        score: SCORE,
-        place: 1,
         isRecord,
       }),
     )

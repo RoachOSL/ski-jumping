@@ -199,17 +199,15 @@ test('a jump of a rival waits when the window loses focus right at its start', a
   await expect(page.getByRole('button', { name: 'Paused' })).toBeVisible()
 })
 
-test('the second rival sees about how far they have to jump to lead', async ({
+test('the second rival sees how far they have to jump to lead', async ({
   page,
 }) => {
   await startCompetitionWithDraw(page, TWO_RIVALS_BEFORE_PLAYER)
   await skipJumpToResult(page)
   await page.keyboard.press('Enter')
 
-  const watchPanel = page
-    .getByRole('region')
-    .filter({ has: page.getByRole('button', { name: 'Skip this jump' }) })
-  await expect(watchPanel).toContainText('To lead you need about')
+  const jumperBar = page.getByRole('region').filter({ hasText: 'To lead' })
+  await expect(jumperBar).toContainText(/To lead\s*\d+\.\d m/)
 })
 
 test('holding Tab shows the table and releasing hides it', async ({ page }) => {

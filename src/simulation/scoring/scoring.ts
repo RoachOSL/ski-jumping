@@ -1,7 +1,7 @@
 import type { ScoringRules } from '../../content/scoring.ts'
 
 const TENTHS_PER_UNIT = 10
-const HALF_METRE = 0.5
+export const HALF_METRE = 0.5
 
 export type JudgedMark = { mark: number; isCounted: boolean }
 export type JumpPoints = {

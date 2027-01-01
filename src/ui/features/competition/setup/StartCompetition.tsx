@@ -67,7 +67,7 @@ export function StartCompetition({
       <form
         noValidate
         onSubmit={(event) => void handleSubmit(onStart)(event)}
-        onKeyDown={ignoreHeldKey}
+        onKeyDown={ignoreHeldEnter}
         className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5"
       >
         <JumperList control={control} register={register} errors={errors} />
@@ -116,7 +116,7 @@ function CountOptions({ counts }: { counts: readonly number[] }) {
   ))
 }
 
-function ignoreHeldKey(event: KeyboardEvent) {
+function ignoreHeldEnter(event: KeyboardEvent) {
   if (event.repeat && event.key === 'Enter') {
     event.preventDefault()
   }

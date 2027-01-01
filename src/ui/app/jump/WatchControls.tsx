@@ -1,6 +1,7 @@
 import {
   isRival,
   placeBeforeJump,
+  startNumberOf,
   type Competition,
 } from '@/competition/competition.ts'
 import { findLengthToLead } from '@/ui/features/competition/leaders/leaders.ts'
@@ -31,6 +32,7 @@ export function WatchControls({
   return (
     <WatchPanel
       athlete={modes.watchedRival}
+      number={startNumberOf(modes.competition, modes.watchedRival)}
       speed={watching.watchSpeed}
       isJumping={isJumping}
       skipsTo={

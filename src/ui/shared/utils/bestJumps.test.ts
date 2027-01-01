@@ -27,6 +27,7 @@ test('the first safe jump is on the list with its wind and is a record', () => {
     list: [{ id: 1, distance: 90, points: 51.5, wind: 'light' }],
     longest: 90,
     last: 90,
+    lastPlace: 1,
     isRecord: true,
     nextId: 2,
   })
@@ -123,7 +124,7 @@ test.each([
     'distance',
   )
 
-  expect(next).toEqual({ ...first, isRecord: false, last })
+  expect(next).toEqual({ ...first, isRecord: false, last, lastPlace: null })
 })
 
 test('a shorter jump is the last one, but not the longest', () => {
@@ -148,4 +149,25 @@ test.each([
     104, 103, 102.5, 102, 101,
   ])
   expect(next.isRecord).toBe(false)
+})
+
+test.each([
+  { name: 'the best jump', distance: 130, place: 1 },
+  { name: 'a middle jump', distance: 115, place: 2 },
+  { name: 'a jump too short for the list', distance: 90, place: null },
+])('$name has the place $place', ({ distance, place }) => {
+  const jumps = addDistances(NO_JUMPS, [120, 110, 105, 100, 95, distance])
+
+  expect(jumps.lastPlace).toBe(place)
+})
+
+test('a fall after a good jump has no place', () => {
+  const jumps = addJump(
+    addDistances(NO_JUMPS, [120]),
+    { ...LANDED, distance: 125, landingStyle: 'fall' },
+    true,
+    'distance',
+  )
+
+  expect(jumps.lastPlace).toBeNull()
 })

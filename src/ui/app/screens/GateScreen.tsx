@@ -1,24 +1,29 @@
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/ui/shared/utils/cn.ts'
-import type { BestJump } from '@/ui/shared/utils/bestJumps.ts'
+import type { BestJumps } from '@/ui/shared/utils/bestJumps.ts'
 import { BestJumpsPanel } from '@/ui/features/training/BestJumpsPanel.tsx'
 import { CameraPanel } from '@/ui/features/settings/CameraPanel.tsx'
-import { PRIMARY_LOOK } from '@/ui/shared/components/Button.tsx'
+import { HintPanel } from '@/ui/shared/components/HintPanel.tsx'
+import { MouseClick } from '@/ui/shared/components/MouseClick.tsx'
 import {
   JumpSettings,
   type JumpAids,
 } from '@/ui/features/settings/JumpSettings.tsx'
-import type { JumpMode } from '../modes/jumpMode.ts'
+import { NUMBER_OUTSIDE_COMPETITION, type JumpMode } from '../modes/jumpMode.ts'
 import { JumpModeSwitch } from '../modes/JumpModeSwitch.tsx'
 import { JumpTuningPanel } from '@/ui/features/settings/JumpTuningPanel.tsx'
 import { EndCompetition } from '@/ui/features/competition/EndCompetition.tsx'
 import { CompetitionLeaders } from '@/ui/features/competition/leaders/CompetitionLeaders.tsx'
 import { BestFreeJumps } from '@/ui/features/competition/leaders/BestFreeJumps.tsx'
-import { NextJumper } from '@/ui/features/competition/jump/NextJumper.tsx'
-import { findLengthToLead } from '@/ui/features/competition/leaders/leaders.ts'
+import { JumperBar } from '@/ui/features/competition/jump/JumperBar.tsx'
+import {
+  findLengthToLead,
+  findLengthToBeLongest,
+  findLengthToTopTheList,
+} from '@/ui/features/competition/leaders/leaders.ts'
 import {
   findNextJump,
   placeBeforeJump,
+  startNumberOf,
   type Competition,
 } from '@/competition/competition.ts'
 import type { useJumpModes } from '../modes/useJumpModes.ts'
@@ -26,11 +31,12 @@ import type { useJumpModes } from '../modes/useJumpModes.ts'
 type GateScreenProps = {
   mode: JumpMode
   isCovered: boolean
-  jumps: BestJump[]
+  jumps: BestJumps
   modes: Pick<
     ReturnType<typeof useJumpModes>,
     | 'trainingWind'
     | 'freeJump'
+    | 'player'
     | 'competition'
     | 'changeMode'
     | 'leaveCompetition'
@@ -56,7 +62,7 @@ export function GateScreen({
       <JumpModeSwitch mode={mode} onChange={modes.changeMode} />
       {isTraining && (
         <>
-          <BestJumpsPanel jumps={jumps} />
+          <BestJumpsPanel jumps={jumps.list} />
           <JumpSettings
             windId={modes.trainingWind.id}
             aids={aids}
@@ -65,10 +71,17 @@ export function GateScreen({
           />
         </>
       )}
-      {mode === 'free-jump' && (
-        <BestFreeJumps
-          jumps={jumps}
-          averageHeadwind={modes.freeJump.wind.headwind}
+      {mode === 'free-jump' && <BestFreeJumps jumps={jumps.list} />}
+      {mode !== 'competition' && (
+        <JumperBar
+          athlete={modes.player}
+          number={NUMBER_OUTSIDE_COMPETITION}
+          place={jumps.lastPlace}
+          lengthToLead={
+            isTraining
+              ? findLengthToBeLongest(jumps.longest)
+              : findLengthToTopTheList(jumps.list, modes.freeJump.wind.headwind)
+          }
         />
       )}
       {mode === 'competition' && modes.competition && (
@@ -81,14 +94,12 @@ export function GateScreen({
           />
         </>
       )}
-      <p
-        className={cn(
-          'pointer-events-none absolute bottom-6 left-1/2 m-0 grid h-19 -translate-x-1/2 place-items-center text-2xl whitespace-nowrap',
-          PRIMARY_LOOK,
-        )}
+      <HintPanel
+        symbol={<MouseClick />}
+        className="bottom-29 left-1/2 -translate-x-1/2 text-[1.375rem]"
       >
         {t('hint.gate')}
-      </p>
+      </HintPanel>
       {import.meta.env.DEV && isTraining && (
         <aside className="absolute top-6 left-1/2 grid max-h-[calc(100dvh-10rem)] w-96 -translate-x-1/2 content-start gap-2 overflow-auto">
           <CameraPanel />
@@ -103,8 +114,9 @@ function OwnTurn({ competition }: { competition: Competition }) {
   const next = findNextJump(competition)
   return (
     next && (
-      <NextJumper
+      <JumperBar
         athlete={next.athlete}
+        number={startNumberOf(competition, next.athlete)}
         place={placeBeforeJump(competition)}
         lengthToLead={findLengthToLead(competition)}
       />

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/ui/shared/components/Button.tsx'
 import { GameView } from './GameView.tsx'
 import { chooseLanguage } from '@/ui/i18n/i18n.ts'
+import { useTabFocusMark } from '@/ui/shared/hooks/useTabFocusMark.ts'
 import { Notice } from './screens/Notice.tsx'
 
 const largeScreen = window.matchMedia(
@@ -16,6 +17,7 @@ function subscribeToScreen(onChange: () => void) {
 
 export function App() {
   const { t, i18n } = useTranslation()
+  useTabFocusMark()
   const isLargeScreen = useSyncExternalStore(
     subscribeToScreen,
     () => largeScreen.matches,
@@ -36,8 +38,8 @@ export function App() {
         />
       )}
       <Button
-        type="button"
-        className="absolute top-6 right-6 h-12 min-w-14"
+        variant="secondary"
+        className="absolute top-6 right-6 h-12 w-14.75 text-lg"
         aria-label={t('switchLanguage')}
         onClick={() =>
           void chooseLanguage(i18n.language === 'pl' ? 'en' : 'pl')

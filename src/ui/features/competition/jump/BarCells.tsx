@@ -1,0 +1,93 @@
+import type { ReactNode } from 'react'
+import type { Athlete } from '@/content/competition.ts'
+import { cn } from '@/ui/shared/utils/cn.ts'
+import { NO_VALUE } from '@/ui/shared/utils/noValue.ts'
+import { Country } from '../Country.tsx'
+import { NumberPlate } from './NumberPlate.tsx'
+
+const SIZES = {
+  normal: {
+    name: 'text-[1.625rem]/[1.1]',
+    country: 'text-[1.375rem]',
+    label: 'text-base/tight',
+    value: 'text-[1.75rem]/none',
+  },
+  large: {
+    name: 'text-3xl/[1.1]',
+    country: 'text-[1.625rem]',
+    label: 'text-lg/tight',
+    value: 'text-[2.625rem]/none',
+  },
+}
+
+type CellSize = keyof typeof SIZES
+
+type JumperCellsProps = {
+  number: number
+  athlete: Athlete
+  size: CellSize
+  titleId?: string
+}
+
+export function JumperCells({
+  number,
+  athlete,
+  size,
+  titleId,
+}: JumperCellsProps) {
+  const NameElement = titleId ? 'h2' : 'p'
+
+  return (
+    <>
+      <NumberPlate number={number} />
+      <NameElement
+        id={titleId}
+        className={cn(
+          'm-0 flex min-w-0 items-center bg-title px-5 font-extrabold',
+          SIZES[size].name,
+        )}
+      >
+        <span className="line-clamp-2 min-w-0 wrap-anywhere">
+          {athlete.name}
+        </span>
+      </NameElement>
+      <div
+        className={cn(
+          'flex items-center justify-center bg-title font-bold',
+          SIZES[size].country,
+        )}
+      >
+        <Country code={athlete.country} size={size} />
+      </div>
+    </>
+  )
+}
+
+type ValueCellProps = {
+  label: string
+  value: ReactNode
+  spokenText?: string
+  size: CellSize
+}
+
+export function ValueCell({ label, value, spokenText, size }: ValueCellProps) {
+  const isHidden = spokenText === undefined ? undefined : true
+
+  return (
+    <div className="flex flex-col items-center justify-center gap-1 border-l border-border bg-value whitespace-nowrap">
+      {spokenText && <span className="sr-only">{spokenText}</span>}
+      <span
+        aria-hidden={isHidden}
+        className={cn('font-semibold text-muted-foreground', SIZES[size].label)}
+      >
+        {label}
+      </span>
+      <span
+        aria-hidden={isHidden}
+        className={cn('font-extrabold italic tabular-nums', SIZES[size].value)}
+      >
+        {value ?? NO_VALUE}
+      </span>
+    </div>
+  )
+}

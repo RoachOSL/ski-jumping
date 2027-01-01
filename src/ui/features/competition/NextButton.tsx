@@ -1,11 +1,8 @@
-import {
-  useEffect,
-  useRef,
-  type ComponentProps,
-  type KeyboardEvent,
-} from 'react'
+import { useEffect, useRef, type ComponentProps } from 'react'
 import { Button } from '@/ui/shared/components/Button.tsx'
+import { KeyCap } from '@/ui/shared/components/KeyCap.tsx'
 import { NEXT_KEY } from '@/ui/shared/hooks/useGameKey.ts'
+import { ignoreHeldKey } from '@/ui/shared/utils/ignoreHeldKey.ts'
 
 type NextButtonProps = Pick<
   ComponentProps<'button'>,
@@ -22,18 +19,7 @@ export function NextButton({ children, ...props }: NextButtonProps) {
   return (
     <Button {...props} ref={buttonRef} onKeyDown={ignoreHeldKey}>
       {children}
-      <kbd
-        aria-hidden="true"
-        className="border-2 px-3 py-0.5 text-base/tight font-semibold [font-family:inherit]"
-      >
-        {NEXT_KEY}
-      </kbd>
+      <KeyCap aria-hidden="true">{NEXT_KEY}</KeyCap>
     </Button>
   )
-}
-
-function ignoreHeldKey(event: KeyboardEvent) {
-  if (event.repeat) {
-    event.preventDefault()
-  }
 }

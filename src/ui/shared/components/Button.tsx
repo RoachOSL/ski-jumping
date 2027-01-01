@@ -2,22 +2,26 @@ import type { ComponentProps } from 'react'
 import { cn } from '../utils/cn.ts'
 
 type ButtonProps = ComponentProps<'button'> & {
-  variant?: 'primary' | 'secondary' | 'overlay'
+  variant?: 'primary' | 'secondary' | 'joined' | 'overlay'
 }
 
-export const HOVER_GLOW =
-  'transition duration-150 motion-reduce:transition-none hover:glow active:brightness-90'
+const FRAMED = 'outlined px-5 py-2.5 font-bold'
 
-const FRAMED =
-  'border-0 px-5 py-2.5 font-extrabold outline-2 outline-solid -outline-offset-6 focus-visible:ring-4 focus-visible:ring-ring'
-
-export const PRIMARY_LOOK = `${FRAMED} bg-primary text-primary-foreground outline-primary-foreground`
+const LIGHT =
+  'bg-background text-action not-aria-pressed:hover:bg-action-hover not-aria-pressed:hover:text-action-hover-foreground aria-pressed:bg-selected aria-pressed:font-extrabold aria-pressed:text-selected-foreground forced-colors:aria-pressed:underline'
 
 const VARIANTS = {
-  primary: `${PRIMARY_LOOK} ${HOVER_GLOW}`,
-  secondary: `${FRAMED} bg-background text-primary outline-primary ${HOVER_GLOW}`,
+  primary: cn(
+    FRAMED,
+    'bg-primary text-primary-foreground hover:bg-primary-hover',
+  ),
+  secondary: cn(FRAMED, LIGHT),
+  joined: cn(
+    'group/tooltip relative font-bold not-first:border-l not-first:border-outline first:rounded-l-[2px] last:rounded-r-[2px]',
+    LIGHT,
+  ),
   overlay:
-    'absolute inset-0 w-full border-0 bg-overlay px-4.5 py-2.5 text-3xl font-bold text-primary-foreground focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring',
+    'absolute inset-0 w-full bg-overlay px-4.5 py-2.5 text-3xl font-bold text-primary-foreground',
 }
 
 export function Button({
@@ -31,7 +35,7 @@ export function Button({
       {...props}
       type={type}
       className={cn(
-        'cursor-pointer [font-family:inherit]',
+        'cursor-pointer transition-colors duration-150 motion-reduce:transition-none',
         VARIANTS[variant],
         className,
       )}

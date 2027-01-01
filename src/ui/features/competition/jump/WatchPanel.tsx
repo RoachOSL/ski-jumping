@@ -1,13 +1,14 @@
 import { useTranslation } from 'react-i18next'
-import type { Athlete } from '@/content/competition.ts'
 import { cn } from '@/ui/shared/utils/cn.ts'
 import { Button } from '@/ui/shared/components/Button.tsx'
+import { ButtonGroup } from '@/ui/shared/components/ButtonGroup.tsx'
 import { OptionSwitch } from '@/ui/shared/components/OptionSwitch.tsx'
-import { Panel } from '@/ui/shared/components/Panel.tsx'
-import { JumperCard, type JumpTarget } from './NextJumper.tsx'
+import { SkipArrows } from '@/ui/shared/components/SkipArrows.tsx'
+import { Tooltip } from '@/ui/shared/components/Tooltip.tsx'
+import { JumperBar, type JumperBarProps } from './JumperBar.tsx'
 
-const TITLE_ID = 'watch-title'
-const WATCH_SPEEDS = [1, 2, 4]
+const NORMAL_SPEED = 1
+const WATCH_SPEEDS = [NORMAL_SPEED, 2, 4]
 
 const SKIP_TEXTS = {
   'only-player': 'watch.skipToPlayer',
@@ -16,66 +17,79 @@ const SKIP_TEXTS = {
 } as const
 
 type WatchPanelProps = {
-  athlete: Athlete
   speed: number
   isJumping: boolean
   skipsTo: keyof typeof SKIP_TEXTS
   onSpeedChange: (speed: number) => void
   onSkipJump: () => void
   onSkipRivals: () => void
-} & JumpTarget
+} & JumperBarProps
 
 export function WatchPanel({
-  athlete,
   speed,
   isJumping,
   skipsTo,
   onSpeedChange,
   onSkipJump,
   onSkipRivals,
-  ...target
+  ...jumper
 }: WatchPanelProps) {
   const { t } = useTranslation()
 
   return (
-    <Panel
-      className={cn(
-        'absolute left-1/2 w-168 -translate-x-1/2',
-        isJumping ? 'bottom-6' : 'bottom-56',
-      )}
-      aria-labelledby={TITLE_ID}
-    >
-      {isJumping ? (
-        <JumperCard athlete={athlete} {...target} titleId={TITLE_ID} />
-      ) : (
-        <h2 id={TITLE_ID} className="sr-only">
-          {athlete.name}
-        </h2>
-      )}
-      <div className="flex gap-3 p-3">
+    <>
+      {isJumping && <JumperBar {...jumper} />}
+      <div
+        className={cn(
+          'pointer-events-none absolute flex h-10 justify-between *:pointer-events-auto',
+          isJumping
+            ? 'bottom-26 left-1/2 w-200 -translate-x-1/2'
+            : 'bottom-52 left-67 w-225',
+        )}
+      >
         <OptionSwitch
           label={t('watch.speed')}
           options={WATCH_SPEEDS}
           value={speed}
           textOf={(option) => t('watch.times', { speed: option })}
+          tooltipOf={(option) =>
+            option === NORMAL_SPEED
+              ? t('watch.normalSpeed')
+              : t('watch.timesFaster', { speed: option })
+          }
           onChange={onSpeedChange}
-          className="grid h-11 w-48 shrink-0 grid-cols-3 bg-background/40"
+          className="w-39"
         />
-        <Button
-          className="h-11 flex-auto whitespace-nowrap"
-          onClick={onSkipRivals}
-        >
-          {t(SKIP_TEXTS[skipsTo])}
-        </Button>
-        {isJumping && (
-          <Button
-            className="h-11 flex-auto whitespace-nowrap"
-            onClick={onSkipJump}
-          >
-            {t('watch.skipJump')}
-          </Button>
-        )}
+        <ButtonGroup className={isJumping ? 'w-30' : 'w-15'}>
+          {isJumping && (
+            <SkipButton
+              text={t('watch.skipJump')}
+              arrowCount={1}
+              onClick={onSkipJump}
+            />
+          )}
+          <SkipButton
+            text={t(SKIP_TEXTS[skipsTo])}
+            arrowCount={2}
+            onClick={onSkipRivals}
+          />
+        </ButtonGroup>
       </div>
-    </Panel>
+    </>
+  )
+}
+
+type SkipButtonProps = {
+  text: string
+  arrowCount: 1 | 2
+  onClick: () => void
+}
+
+function SkipButton({ text, arrowCount, onClick }: SkipButtonProps) {
+  return (
+    <Button variant="joined" aria-label={text} onClick={onClick}>
+      <SkipArrows count={arrowCount} />
+      <Tooltip text={text} />
+    </Button>
   )
 }

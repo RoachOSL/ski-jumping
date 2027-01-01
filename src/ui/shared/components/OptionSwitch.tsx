@@ -1,11 +1,13 @@
-import { cn } from '../utils/cn.ts'
-import { HOVER_GLOW } from './Button.tsx'
+import { Button } from './Button.tsx'
+import { ButtonGroup } from './ButtonGroup.tsx'
+import { Tooltip } from './Tooltip.tsx'
 
 type OptionSwitchProps<Option extends string | number> = {
   label: string
   options: readonly Option[]
   value: Option
   textOf: (option: Option) => string
+  tooltipOf?: (option: Option) => string
   onChange: (option: Option) => void
   className: string
 }
@@ -15,29 +17,28 @@ export function OptionSwitch<Option extends string | number>({
   options,
   value,
   textOf,
+  tooltipOf,
   onChange,
   className,
 }: OptionSwitchProps<Option>) {
   return (
-    <div role="group" aria-label={label} className={className}>
+    <ButtonGroup label={label} className={className}>
       {options.map((option) => (
-        <button
+        <Button
           key={option}
-          type="button"
+          variant="joined"
           aria-pressed={option === value}
+          aria-description={tooltipOf?.(option)}
           onClick={() => {
             if (option !== value) {
               onChange(option)
             }
           }}
-          className={cn(
-            'cursor-pointer border-0 bg-transparent px-5 text-lg font-bold text-foreground hover:bg-background/60 aria-pressed:bg-primary aria-pressed:text-primary-foreground forced-colors:aria-pressed:underline focus-visible:outline-3 focus-visible:outline-ring',
-            HOVER_GLOW,
-          )}
         >
           {textOf(option)}
-        </button>
+          {tooltipOf && <Tooltip text={tooltipOf(option)} />}
+        </Button>
       ))}
-    </div>
+    </ButtonGroup>
   )
 }
