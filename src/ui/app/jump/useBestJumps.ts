@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react'
 import { scoreJump } from '@/competition/scoreJump.ts'
 import type { Athlete } from '@/content/competition.ts'
-import type { WindSetting } from '@/content/wind.ts'
 import type { JumpExplanation } from '@/simulation/jump/explainJump.ts'
 import {
   addJump,
@@ -12,7 +11,6 @@ import {
 import type { JumpMode } from '../modes/jumpMode.ts'
 
 export type CurrentJump = {
-  windId: WindSetting['id']
   mode: JumpMode
   player?: Athlete
 }
@@ -22,9 +20,9 @@ export type JumpLists = {
   byKey: Record<string, BestJumps>
 }
 
-export function useBestJumps(mode: JumpMode, firstWindId: WindSetting['id']) {
+export function useBestJumps(mode: JumpMode) {
   const [lists, setLists] = useState<JumpLists>({
-    current: { windId: firstWindId, mode },
+    current: { mode },
     byKey: {},
   })
 
@@ -52,15 +50,11 @@ export function currentListOf({ current, byKey }: JumpLists): BestJumps {
 
 export function addToCurrentList(
   lists: JumpLists,
-  jump: Omit<FinishedJump, 'wind'>,
+  jump: FinishedJump,
   counts: boolean,
 ): JumpLists {
   const { current, byKey } = lists
-  const next = addJump(
-    currentListOf(lists),
-    { ...jump, wind: current.windId },
-    counts,
-  )
+  const next = addJump(currentListOf(lists), jump, counts)
   return { current, byKey: { ...byKey, [listKeyOf(current)]: next } }
 }
 

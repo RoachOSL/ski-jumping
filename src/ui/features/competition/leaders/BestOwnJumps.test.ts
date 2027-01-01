@@ -7,8 +7,8 @@ import type { BestJump } from '@/ui/shared/utils/bestJumps.ts'
 import { BestOwnJumps } from './BestOwnJumps.tsx'
 
 const JUMPS: BestJump[] = [
-  { id: 1, distance: 128, points: 129.4, wind: 'light' },
-  { id: 2, distance: 129.5, points: 121, wind: 'tailwind' },
+  { id: 1, distance: 128, points: 129.4 },
+  { id: 2, distance: 129.5, points: 121 },
 ]
 
 test('before the first jump the list says that it is empty', async () => {

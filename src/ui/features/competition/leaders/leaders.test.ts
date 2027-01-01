@@ -38,7 +38,7 @@ test.each([
 ])(
   'with $name the top of the own list needs $length m',
   ({ points, averageHeadwind, length }) => {
-    const best = { id: 1, distance: 118, points, wind: 'light' } as const
+    const best = { id: 1, distance: 118, points }
 
     expect(findLengthToTopTheList([best], averageHeadwind)).toBe(length)
   },

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { addJump, NO_JUMPS, type BestJumps } from './bestJumps.ts'
 
-const LANDED = { landingStyle: 'telemark', points: 100, wind: 'none' } as const
+const LANDED = { landingStyle: 'telemark', points: 100 } as const
 
 function addDistances(jumps: BestJumps, distances: number[]): BestJumps {
   return distances.reduce(
@@ -15,15 +15,15 @@ function idsOf({ list }: BestJumps): number[] {
   return list.map(({ id }) => id)
 }
 
-test('the first safe jump is on the list with its wind and is a record', () => {
+test('the first safe jump is on the list and is a record', () => {
   const next = addJump(
     NO_JUMPS,
-    { distance: 90, points: 51.5, landingStyle: 'touch', wind: 'light' },
+    { distance: 90, points: 51.5, landingStyle: 'touch' },
     true,
   )
 
   expect(next).toEqual({
-    list: [{ id: 1, distance: 90, points: 51.5, wind: 'light' }],
+    list: [{ id: 1, distance: 90, points: 51.5 }],
     longest: 90,
     last: 90,
     lastPlace: 1,

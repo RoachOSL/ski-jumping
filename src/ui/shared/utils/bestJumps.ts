@@ -1,11 +1,9 @@
-import type { WindSetting } from '@/content/wind.ts'
 import type { JumpResult } from '@/simulation/jump/jump.ts'
 
 export type BestJump = {
   id: number
   distance: number
   points: number
-  wind: WindSetting['id']
 }
 
 export type BestJumps = {
