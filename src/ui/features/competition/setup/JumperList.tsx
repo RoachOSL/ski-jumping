@@ -11,9 +11,8 @@ import {
   type CompetitionChoices,
 } from '@/competition/competitionChoices.ts'
 import { COUNTRIES, DEFAULT_JUMPER } from '@/content/competition.ts'
-import { cn } from '@/ui/shared/utils/cn.ts'
 import { Button } from '@/ui/shared/components/Button.tsx'
-import { NameField, SelectField } from './FormFields.tsx'
+import { FORM_COLUMNS, NameField, SelectField } from './FormFields.tsx'
 
 const NEW_JUMPER = {
   firstName: '',
@@ -56,7 +55,7 @@ export function JumperList({ control, register, errors }: JumperListProps) {
   const canRemove = fields.length >= 2
 
   return (
-    <div className="col-span-2 grid gap-5">
+    <div className="grid gap-3">
       {fields.map((field, index) => (
         <JumperRow
           key={field.id}
@@ -70,11 +69,11 @@ export function JumperList({ control, register, errors }: JumperListProps) {
         />
       ))}
       {canAdd && (
-        <div ref={addRef}>
+        <div ref={addRef} className={FORM_COLUMNS}>
           <Button
             type="button"
             variant="secondary"
-            className="h-12 w-full"
+            className="col-span-3 h-12"
             onClick={(event) => isFirstClick(event) && add()}
           >
             {t('startCompetition.addJumper')}
@@ -109,15 +108,12 @@ function JumperRow({
   const hideLabel = index > 0
   const nameErrorId = `jumper-${id}-name-error`
   const showsNameNeeded = firstNameInvalid || lastNameInvalid
-  const columns = canRemove
-    ? 'grid-cols-[repeat(3,minmax(0,1fr))_auto]'
-    : 'grid-cols-3'
   return (
     <fieldset className="m-0 min-w-0 border-0 p-0">
       <legend className="sr-only">
         {t('startCompetition.jumper', { number })}
       </legend>
-      <div className={cn('grid items-end gap-x-4', columns)}>
+      <div className={FORM_COLUMNS}>
         <NameField
           name="firstName"
           registration={register(`jumpers.${index}.firstName`)}
@@ -146,12 +142,11 @@ function JumperRow({
         {canRemove && (
           <Button
             type="button"
-            variant="secondary"
-            className="h-12"
+            variant="icon"
             aria-label={t('startCompetition.removeJumper', { number })}
             onClick={(event) => isFirstClick(event) && onRemove(index)}
           >
-            ×
+            <Cross />
           </Button>
         )}
       </div>
@@ -163,9 +158,25 @@ function JumperRow({
 function NameNeededMessage({ id }: { id: string }) {
   const { t } = useTranslation()
   return (
-    <p id={id} role="alert" className="m-0 mt-2 text-base font-semibold">
+    <p
+      id={id}
+      role="alert"
+      className="m-0 mt-2.5 text-xl/6 font-bold text-error"
+    >
       {t('startCompetition.nameNeeded')}
     </p>
+  )
+}
+
+function Cross() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      className="size-4 fill-none stroke-current stroke-3"
+    >
+      <path d="M2 2l16 16M18 2L2 18" />
+    </svg>
   )
 }
 

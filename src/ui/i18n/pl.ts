@@ -55,8 +55,8 @@ export const pl: typeof en = {
     firstName: 'Imię',
     lastName: 'Nazwisko',
     country: 'Kraj',
-    rivalCount: 'Liczba rywali',
-    roundCount: 'Liczba serii',
+    rivalCount: 'Rywale',
+    roundCount: 'Serie',
     nameNeeded: 'Wpisz imię i nazwisko',
     cancel: 'Anuluj',
     confirm: 'Zacznij',
@@ -66,7 +66,7 @@ export const pl: typeof en = {
   },
   endCompetition: {
     open: 'Zakończ konkurs',
-    title: 'Zakończyć ten konkurs?',
+    title: 'Zakończyć konkurs?',
     description: 'Jego skoki i wyniki przepadną.',
     cancel: 'Skacz dalej',
     confirm: 'Zakończ',
@@ -109,8 +109,9 @@ export const pl: typeof en = {
   backToMenu: 'Powrót do menu',
   windDay: 'Wiatr dnia',
   pause: {
-    resume: 'Pauza – kliknij, aby grać dalej',
-    restart: 'Zrestartuj skok',
+    title: 'Pauza',
+    resume: 'Skacz dalej',
+    restart: 'Zacznij od nowa',
   },
   hud: {
     speed: 'Prędkość',
@@ -197,7 +198,7 @@ export const pl: typeof en = {
         right: 'dużo za bardzo w prawo',
       },
     },
-    metres: 'Gdzie uciekły metry?',
+    metres: 'Stracone metry',
     part: {
       inrun: 'Rozbieg',
       takeOff: 'Wybicie',
@@ -257,7 +258,7 @@ export const pl: typeof en = {
   graph: {
     title: 'Skok z boku',
     yours: 'Twój skok',
-    best: 'Bardzo dobry skok przy tym wietrze',
+    best: 'Bardzo dobry skok',
     kPoint: 'punkt K',
     hillSize: 'rozmiar skoczni',
     heights: 'Wysokość nad zeskokiem',

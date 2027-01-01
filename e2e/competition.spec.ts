@@ -112,7 +112,7 @@ test('a competition goes on when the player does not confirm its end', async ({
 }) => {
   await startCompetition(page)
   await skipToOwnJump(page)
-  const dialog = page.getByRole('dialog', { name: 'End this competition?' })
+  const dialog = page.getByRole('dialog', { name: 'End competition?' })
   await page.getByRole('button', { name: 'End competition' }).click()
 
   await dialog.getByRole('button', { name: 'Keep jumping' }).click()

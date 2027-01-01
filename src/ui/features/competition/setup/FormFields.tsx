@@ -5,10 +5,11 @@ import {
   LONGEST_NAME,
   type ChoiceField,
 } from '@/competition/competitionChoices.ts'
+import { Select } from '@/ui/shared/components/Select.tsx'
 import { cn } from '@/ui/shared/utils/cn.ts'
 
-const FIELD =
-  'h-12 w-full border border-muted-foreground bg-field px-3 text-lg text-foreground [font-family:inherit]'
+export const FORM_COLUMNS =
+  'grid grid-cols-[repeat(3,minmax(0,1fr))_3rem] items-end gap-x-3'
 
 type NameFieldProps = {
   name: ChoiceField
@@ -36,7 +37,7 @@ export function NameField({
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? describedBy : undefined}
         onFocus={(event) => event.currentTarget.select()}
-        className={FIELD}
+        className="form-field"
       />
     </Field>
   )
@@ -58,9 +59,7 @@ export function SelectField({
   const { t } = useTranslation()
   return (
     <Field label={t(`startCompetition.${name}`)} hideLabel={hideLabel}>
-      <select {...registration} className={FIELD}>
-        {children}
-      </select>
+      <Select {...registration}>{children}</Select>
     </Field>
   )
 }
@@ -69,7 +68,7 @@ type FieldProps = { label: string; hideLabel?: boolean; children: ReactNode }
 
 function Field({ label, hideLabel = false, children }: FieldProps) {
   return (
-    <label className="grid gap-1.5 text-lg font-semibold">
+    <label className="grid gap-1.5 text-lg/tight font-semibold text-muted-foreground">
       <span className={cn(hideLabel && 'sr-only')}>{label}</span>
       {children}
     </label>

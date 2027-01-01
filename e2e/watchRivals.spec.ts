@@ -4,6 +4,7 @@ import {
   chooseMode,
   jumpToResult,
   openCompetition,
+  pauseOf,
   resultOf,
   roundTableOf,
   rowsOf,
@@ -195,7 +196,7 @@ test('a jump of a rival waits when the window loses focus right at its start', a
   await chooseMode(page, 'Competition')
   await startAndLoseFocusBeforeFirstFrame(page)
 
-  await expect(page.getByRole('button', { name: 'Paused' })).toBeVisible()
+  await expect(pauseOf(page)).toBeVisible()
 })
 
 test('the second rival sees how far they have to jump to lead', async ({
@@ -289,10 +290,12 @@ test('Tab moves between the buttons of the question about the end', async ({
   await skipToOwnJump(page)
   await page.getByRole('button', { name: 'End competition' }).click()
   const buttons = page.getByRole('dialog').getByRole('button')
+  await expect(buttons.last()).toBeFocused()
+
+  await page.keyboard.press('Shift+Tab')
   await expect(buttons.first()).toBeFocused()
 
   await page.keyboard.press('Tab')
-
   await expect(buttons.last()).toBeFocused()
 })
 

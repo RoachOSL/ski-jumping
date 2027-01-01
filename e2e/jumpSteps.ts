@@ -11,6 +11,14 @@ export async function chooseMode(
   await page.getByRole('button', { name, exact: true }).click()
 }
 
+export function pauseOf(page: Page) {
+  return page.getByRole('dialog', { name: 'Paused' })
+}
+
+export function resumeButtonOf(page: Page) {
+  return pauseOf(page).getByRole('button', { name: 'Keep jumping' })
+}
+
 export function startWindowOf(page: Page) {
   return page.getByRole('dialog', { name: 'New competition' })
 }

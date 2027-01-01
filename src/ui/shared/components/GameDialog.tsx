@@ -1,5 +1,12 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import {
+  useEffect,
+  useId,
+  useRef,
+  type ReactNode,
+  type SyntheticEvent,
+} from 'react'
 import { cn } from '@/ui/shared/utils/cn.ts'
+import { WindowTitle } from './WindowTitle.tsx'
 
 type GameDialogProps = {
   title: string
@@ -29,9 +36,10 @@ export function GameDialog({
     }
   }, [isCovered])
 
-  function cancelUnlessCovered() {
+  function cancelUnlessCovered(event: SyntheticEvent) {
+    const isOwnEvent = event.target === event.currentTarget
     const isShownAgain = dialogRef.current?.open === true
-    if (!isCovered && !isShownAgain) {
+    if (isOwnEvent && !isCovered && !isShownAgain) {
       onClose()
     }
   }
@@ -47,13 +55,8 @@ export function GameDialog({
         className,
       )}
     >
-      <h2
-        id={titleId}
-        className="m-0 flex h-17 items-center border-b border-border bg-title px-7 text-[1.75rem]/tight font-extrabold"
-      >
-        {title}
-      </h2>
-      <div className="px-7 pt-6 pb-7">{children}</div>
+      <WindowTitle id={titleId}>{title}</WindowTitle>
+      <div className="px-7 pt-6 pb-7 text-xl">{children}</div>
     </dialog>
   )
 }

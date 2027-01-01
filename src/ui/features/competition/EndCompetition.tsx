@@ -1,52 +1,64 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/ui/shared/components/Button.tsx'
+import { GameDialog } from '@/ui/shared/components/GameDialog.tsx'
 
-const TITLE_ID = 'end-competition-title'
-const DESCRIPTION_ID = 'end-competition-description'
+type EndCompetitionProps = {
+  variant: 'corner' | 'secondary'
+  isCovered: boolean
+  onEnd: () => void
+}
 
-type EndCompetitionProps = { isCovered: boolean; onEnd: () => void }
-
-export function EndCompetition({ isCovered, onEnd }: EndCompetitionProps) {
+export function EndCompetition({
+  variant,
+  isCovered,
+  onEnd,
+}: EndCompetitionProps) {
   const { t } = useTranslation()
-  const dialogRef = useRef<HTMLDialogElement>(null)
+  const [isAsking, setIsAsking] = useState(false)
+  const descriptionId = useId()
+  const keepRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    if (isCovered) {
-      dialogRef.current?.close()
+    if (isAsking && !isCovered) {
+      keepRef.current?.focus()
     }
-  }, [isCovered])
+  }, [isAsking, isCovered])
+
+  function keepJumping() {
+    setIsAsking(false)
+  }
 
   return (
     <>
       <Button
-        variant="secondary"
-        className="absolute right-6 bottom-6 h-12"
-        onClick={() => dialogRef.current?.showModal()}
+        variant={variant}
+        className={variant === 'secondary' ? 'h-12' : undefined}
+        onClick={() => setIsAsking(true)}
       >
         {t('endCompetition.open')}
       </Button>
-      <dialog
-        ref={dialogRef}
-        aria-labelledby={TITLE_ID}
-        aria-describedby={DESCRIPTION_ID}
-        className="m-auto w-120 border-0 bg-background p-8 text-foreground backdrop:bg-overlay"
-      >
-        <h2 id={TITLE_ID} className="m-0 text-2xl font-extrabold">
-          {t('endCompetition.title')}
-        </h2>
-        <p id={DESCRIPTION_ID} className="mt-3 mb-8 text-lg">
-          {t('endCompetition.description')}
-        </p>
-        <div className="grid grid-cols-2 gap-4">
-          <Button className="h-12" onClick={() => dialogRef.current?.close()}>
-            {t('endCompetition.cancel')}
-          </Button>
-          <Button variant="secondary" className="h-12" onClick={onEnd}>
-            {t('endCompetition.confirm')}
-          </Button>
-        </div>
-      </dialog>
+      {isAsking && (
+        <GameDialog
+          title={t('endCompetition.title')}
+          isCovered={isCovered}
+          onClose={keepJumping}
+          describedBy={descriptionId}
+          className="w-120"
+        >
+          <p id={descriptionId} className="m-0 mb-6 text-[1.375rem]/normal">
+            {t('endCompetition.description')}
+          </p>
+          <div className="grid grid-cols-2 gap-3">
+            <Button variant="secondary" className="h-12" onClick={onEnd}>
+              {t('endCompetition.confirm')}
+            </Button>
+            <Button ref={keepRef} className="h-12" onClick={keepJumping}>
+              {t('endCompetition.cancel')}
+            </Button>
+          </div>
+        </GameDialog>
+      )}
     </>
   )
 }

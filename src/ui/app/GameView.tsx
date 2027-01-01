@@ -199,7 +199,10 @@ function GraphicsLostNotice() {
       title={t('graphicsLost.title')}
       description={t('graphicsLost.description')}
     >
-      <Button type="button" onClick={() => window.location.reload()}>
+      <Button
+        className="h-14 text-2xl"
+        onClick={() => window.location.reload()}
+      >
         {t('graphicsLost.reload')}
       </Button>
     </Notice>

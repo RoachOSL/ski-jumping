@@ -4,7 +4,7 @@ import type { Standing } from '@/competition/competition.ts'
 import { Button } from '@/ui/shared/components/Button.tsx'
 import { Panel } from '@/ui/shared/components/Panel.tsx'
 import { PanelTitle } from '@/ui/shared/components/PanelTitle.tsx'
-import { NextButton } from '../NextButton.tsx'
+import { NextButton } from '@/ui/shared/components/NextButton.tsx'
 import { StandingsTable } from './StandingsTable.tsx'
 
 type CompetitionTableProps = {

@@ -272,7 +272,7 @@ test('a restarted free jump draws a new wind', async ({ page }) => {
   await page.waitForFunction(() => document.pointerLockElement !== null)
   await page.evaluate(() => document.exitPointerLock())
 
-  await page.getByRole('button', { name: 'Restart the jump' }).click()
+  await page.getByRole('button', { name: 'Start again' }).click()
 
   await expect(startHintOf(page)).toBeVisible()
   await clearWindSpeed(page)

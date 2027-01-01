@@ -87,6 +87,7 @@ export function GateScreen({
           <CompetitionLeaders competition={modes.competition} />
           <OwnTurn competition={modes.competition} />
           <EndCompetition
+            variant="corner"
             isCovered={isCovered}
             onEnd={modes.leaveCompetition}
           />

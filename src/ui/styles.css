@@ -47,6 +47,7 @@
   --color-title: #9fd0ea;
   --color-value: #eaf1f5;
   --color-field: #fdfeff;
+  --color-error: #b3131a;
   --color-highlight: #b5dbee;
   --color-primary: #1f76b0;
   --color-primary-hover: #155d8e;
@@ -62,11 +63,11 @@
   --color-overlay: rgb(17 17 17 / 55%);
   --color-graph-yours: var(--color-primary);
   --color-graph-best: var(--color-foreground);
-  --color-snow: #c5e2f0;
-  --color-post: #26374a;
-  --color-post-k-point: #c8202f;
-  --color-post-hill-size: #c8202f;
-  --color-edge: #d7263d;
+  --color-snow: #fdfeff;
+  --color-post: #3d3d3d;
+  --color-post-k-point: #c8102e;
+  --color-post-hill-size: #c8102e;
+  --color-edge: #c8102e;
   --color-wind-mild: #0a8a4a;
   --color-wind-strong: #d0201a;
   --color-gauge-face: #fdfeff;
@@ -94,6 +95,19 @@
 @utility outlined {
   border: 1px solid var(--color-outline);
   border-radius: var(--radius-control);
+}
+
+@utility form-field {
+  width: 100%;
+  height: 3rem;
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-control);
+  background: var(--color-field);
+  padding-inline: 0.75rem;
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 600;
 }
 
 @utility standings-scroll {
