@@ -7,6 +7,7 @@ import {
 } from '@/competition/competitionChoices.ts'
 import { COUNTRIES } from '@/content/competition.ts'
 import { Select } from '@/ui/shared/components/Select.tsx'
+import { Slider } from '@/ui/shared/components/Slider.tsx'
 import { cn } from '@/ui/shared/utils/cn.ts'
 
 export const FORM_COLUMNS =
@@ -82,6 +83,27 @@ export function SelectField({
   return (
     <Field label={t(`startCompetition.${name}`)} hideLabel={hideLabel}>
       <Select {...registration}>{children}</Select>
+    </Field>
+  )
+}
+
+type SliderFieldProps = {
+  name: ChoiceField
+  registration: UseFormRegisterReturn
+  min: number
+  max: number
+  shownValue: number
+}
+
+export function SliderField({
+  name,
+  registration,
+  ...range
+}: SliderFieldProps) {
+  const { t } = useTranslation()
+  return (
+    <Field label={t(`startCompetition.${name}`)}>
+      <Slider {...registration} {...range} />
     </Field>
   )
 }

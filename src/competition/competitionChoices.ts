@@ -14,6 +14,8 @@ export const LONGEST_NAME = 16
 
 export const MOST_JUMPERS = 4
 
+export const FEWEST_RIVALS = 1
+
 const MOST_ROUNDS = 4
 
 export const ROUND_COUNTS = numbersUpTo(MOST_ROUNDS)
@@ -61,7 +63,9 @@ export function mostRivalsFor(jumperCount: number): number {
 }
 
 export function rivalCountsFor(jumperCount: number): number[] {
-  return [0, ...numbersUpTo(mostRivalsFor(jumperCount))]
+  return numbersUpTo(mostRivalsFor(jumperCount)).filter(
+    (count) => count >= FEWEST_RIVALS,
+  )
 }
 
 export function readChoices(
