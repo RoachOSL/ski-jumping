@@ -12,7 +12,6 @@ import { FittingName } from '../FittingName.tsx'
 import { PlaceMedal } from '../PlaceMedal.tsx'
 
 export const SHOWN_PLACES = 5
-const MEDAL_PLACE_LIMIT = 3
 
 export type LeaderboardRow = {
   id: string | number
@@ -43,7 +42,7 @@ export function Leaderboard({ title, rows }: LeaderboardProps) {
       <PanelTitle id={titleId}>{title}</PanelTitle>
       <table className="w-full table-fixed border-collapse text-xl font-medium tabular-nums">
         <colgroup>
-          <col className="w-17" />
+          <col className="w-19" />
           <col />
           <col className="w-23" />
           <col className="w-26" />
@@ -107,13 +106,7 @@ function TakenRow({ row, format }: TakenRowProps) {
       )}
     >
       <td className="p-0 pl-5 text-left">
-        {place <= MEDAL_PLACE_LIMIT ? (
-          <span className="-ml-2.75 inline-grid h-9.5 w-8 place-items-center align-middle">
-            <PlaceMedal place={place} />
-          </span>
-        ) : (
-          <PlaceMedal place={place} />
-        )}
+        <PlaceMedal place={place} />
       </td>
       <td className="p-0 pr-3 text-left">
         <FittingName name={athlete.name} />

@@ -96,6 +96,20 @@
   border-radius: var(--radius-control);
 }
 
+@utility standings-scroll {
+  &::-webkit-scrollbar {
+    width: 0.875rem;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: var(--color-gauge-track);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--color-action);
+  }
+}
+
 @layer base {
   :root {
     color: var(--color-foreground);

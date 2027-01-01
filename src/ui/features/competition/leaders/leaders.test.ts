@@ -6,11 +6,7 @@ import {
   aCompetition,
   aCompetitionJump,
 } from '@/test/mothers/competitionMother.ts'
-import {
-  findLengthToBeLongest,
-  findLengthToLead,
-  findLengthToTopTheList,
-} from './leaders.ts'
+import { findLengthToLead, findLengthToTopTheList } from './leaders.ts'
 
 function competitionLedWith(points: number, headwind: number): Competition {
   const [athlete = PLAYER] = aCompetition().firstRoundOrder
@@ -50,8 +46,4 @@ test.each([
 
 test('an empty own list has no length to beat', () => {
   expect(findLengthToTopTheList([], 0)).toBeNull()
-})
-
-test('the longest jump has to be beaten by half a metre, not equalled', () => {
-  expect(findLengthToBeLongest(120)).toBe(120.5)
 })

@@ -6,7 +6,7 @@ const LANDED = { landingStyle: 'telemark', points: 100, wind: 'none' } as const
 function addDistances(jumps: BestJumps, distances: number[]): BestJumps {
   return distances.reduce(
     (previous, distance) =>
-      addJump(previous, { ...LANDED, distance }, true, 'distance'),
+      addJump(previous, { ...LANDED, distance, points: distance }, true),
     jumps,
   )
 }
@@ -20,7 +20,6 @@ test('the first safe jump is on the list with its wind and is a record', () => {
     NO_JUMPS,
     { distance: 90, points: 51.5, landingStyle: 'touch', wind: 'light' },
     true,
-    'distance',
   )
 
   expect(next).toEqual({
@@ -70,14 +69,13 @@ test.each([
     longest: 120,
     isRecord: false,
   },
-])('ranked by points $name', ({ jump, ids, longest, isRecord }) => {
+])('$name', ({ jump, ids, longest, isRecord }) => {
   const first = addJump(
     NO_JUMPS,
     { ...LANDED, distance: 120, points: 120 },
     true,
-    'points',
   )
-  const next = addJump(first, { ...LANDED, ...jump }, true, 'points')
+  const next = addJump(first, { ...LANDED, ...jump }, true)
 
   expect(idsOf(next)).toEqual(ids)
   expect(next).toMatchObject({ longest, isRecord })
@@ -88,15 +86,13 @@ test('the longest jump stays the record after it leaves the list', () => {
     NO_JUMPS,
     { ...LANDED, distance: 140, points: 50 },
     true,
-    'points',
   )
   const fiveBetter = [101, 102, 103, 104, 105].reduce(
-    (jumps, distance) =>
-      addJump(jumps, { ...LANDED, distance }, true, 'points'),
+    (jumps, distance) => addJump(jumps, { ...LANDED, distance }, true),
     longButPoor,
   )
 
-  const next = addJump(fiveBetter, { ...LANDED, distance: 130 }, true, 'points')
+  const next = addJump(fiveBetter, { ...LANDED, distance: 130 }, true)
 
   expect(idsOf(next)).not.toContain(1)
   expect(next).toMatchObject({ longest: 140, isRecord: false })
@@ -121,7 +117,6 @@ test.each([
     first,
     { ...LANDED, distance: 140, landingStyle },
     countsForRecord,
-    'distance',
   )
 
   expect(next).toEqual({ ...first, isRecord: false, last, lastPlace: null })
@@ -166,7 +161,6 @@ test('a fall after a good jump has no place', () => {
     addDistances(NO_JUMPS, [120]),
     { ...LANDED, distance: 125, landingStyle: 'fall' },
     true,
-    'distance',
   )
 
   expect(jumps.lastPlace).toBeNull()

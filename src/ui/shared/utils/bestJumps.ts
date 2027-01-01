@@ -17,8 +17,6 @@ export type BestJumps = {
   nextId: number
 }
 
-export type RankedBy = 'distance' | 'points'
-
 export type FinishedJump = Omit<BestJump, 'id'> &
   Pick<JumpResult, 'landingStyle'>
 
@@ -37,7 +35,6 @@ export function addJump(
   jumps: BestJumps,
   { landingStyle, ...jump }: FinishedJump,
   counts: boolean,
-  rankedBy: RankedBy,
 ): BestJumps {
   if (!counts) {
     return { ...jumps, lastPlace: null, isRecord: false }
@@ -52,7 +49,7 @@ export function addJump(
   }
   const isRecord = jumps.longest === null || jump.distance > jumps.longest
   const list = [...jumps.list, { ...jump, id: jumps.nextId }]
-    .sort((ranked, otherRanked) => otherRanked[rankedBy] - ranked[rankedBy])
+    .sort((ranked, otherRanked) => otherRanked.points - ranked.points)
     .slice(0, BEST_JUMP_COUNT)
   const lastIndex = list.findIndex(({ id }) => id === jumps.nextId)
   return {

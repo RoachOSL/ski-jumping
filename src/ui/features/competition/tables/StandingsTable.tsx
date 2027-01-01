@@ -9,8 +9,6 @@ import { FittingName } from '../FittingName.tsx'
 import { PlaceMedal } from '../PlaceMedal.tsx'
 import { useOwnRowInSight } from './useOwnRowInSight.ts'
 
-const MEDAL_PLACES = 3
-
 const HEAD_CELL =
   'sticky top-0 z-1 h-10 border-b border-border bg-background p-0 text-left text-base font-semibold text-muted-foreground'
 
@@ -116,7 +114,11 @@ function StandingRow({
       className={cn(isHighlighted && 'bg-highlight')}
     >
       <td className={cn(BODY_CELL, 'pl-5')}>
-        <PlaceCell place={standing.place} />
+        {standing.place === null ? (
+          NO_VALUE
+        ) : (
+          <PlaceMedal place={standing.place} />
+        )}
       </td>
       <td className={cn(BODY_CELL, 'pr-3')}>
         <FittingName name={standing.athlete.name} />
@@ -148,17 +150,5 @@ function StandingRow({
         )}
       </td>
     </tr>
-  )
-}
-
-function PlaceCell({ place }: { place: number | null }) {
-  if (place === null) return <>{NO_VALUE}</>
-
-  if (place > MEDAL_PLACES) return <PlaceMedal place={place} />
-
-  return (
-    <span className="-ml-2.75 inline-block align-middle">
-      <PlaceMedal place={place} />
-    </span>
   )
 }

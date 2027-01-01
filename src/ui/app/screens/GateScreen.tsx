@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
 import type { BestJumps } from '@/ui/shared/utils/bestJumps.ts'
-import { BestJumpsPanel } from '@/ui/features/training/BestJumpsPanel.tsx'
 import { CameraPanel } from '@/ui/features/settings/CameraPanel.tsx'
 import { HintPanel } from '@/ui/shared/components/HintPanel.tsx'
 import { MouseClick } from '@/ui/shared/components/MouseClick.tsx'
@@ -17,7 +16,6 @@ import { BestOwnJumps } from '@/ui/features/competition/leaders/BestOwnJumps.tsx
 import { JumperBar } from '@/ui/features/competition/jump/JumperBar.tsx'
 import {
   findLengthToLead,
-  findLengthToBeLongest,
   findLengthToTopTheList,
 } from '@/ui/features/competition/leaders/leaders.ts'
 import {
@@ -56,39 +54,33 @@ export function GateScreen({
 }: GateScreenProps) {
   const { t } = useTranslation()
   const isTraining = mode === 'training'
+  const wind = isTraining ? modes.trainingWind.drawn : modes.freeJump.wind
 
   return (
     <>
       <JumpModeSwitch mode={mode} onChange={modes.changeMode} />
       {isTraining && (
-        <>
-          <BestJumpsPanel jumps={jumps.list} />
-          <JumpSettings
-            windId={modes.trainingWind.id}
-            aids={aids}
-            onWindChange={modes.changeWind}
-            onAidsChange={onAidsChange}
-          />
-        </>
-      )}
-      {mode === 'free-jump' && (
-        <BestOwnJumps
-          jumps={jumps.list}
-          lastPlace={jumps.lastPlace}
-          athlete={modes.player}
+        <JumpSettings
+          windId={modes.trainingWind.id}
+          aids={aids}
+          onWindChange={modes.changeWind}
+          onAidsChange={onAidsChange}
         />
       )}
       {mode !== 'competition' && (
-        <JumperBar
-          athlete={modes.player}
-          number={NUMBER_OUTSIDE_COMPETITION}
-          place={jumps.lastPlace}
-          lengthToLead={
-            isTraining
-              ? findLengthToBeLongest(jumps.longest)
-              : findLengthToTopTheList(jumps.list, modes.freeJump.wind.headwind)
-          }
-        />
+        <>
+          <BestOwnJumps
+            jumps={jumps.list}
+            lastPlace={jumps.lastPlace}
+            athlete={modes.player}
+          />
+          <JumperBar
+            athlete={modes.player}
+            number={NUMBER_OUTSIDE_COMPETITION}
+            place={jumps.lastPlace}
+            lengthToLead={findLengthToTopTheList(jumps.list, wind.headwind)}
+          />
+        </>
       )}
       {mode === 'competition' && modes.competition && (
         <>

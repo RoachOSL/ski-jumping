@@ -16,7 +16,10 @@ export function PlaceMedal({ place }: PlaceMedalProps) {
   if (!medalFill) return <span>{place}</span>
 
   return (
-    <svg viewBox="0 0 32 38" className="h-9.5 w-8">
+    <svg
+      viewBox="0 0 32 38"
+      className="-ml-2.75 inline-block h-9.5 w-8 align-middle"
+    >
       <circle
         cx={16}
         cy={19}

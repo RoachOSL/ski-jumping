@@ -5,7 +5,10 @@ import {
   chooseMode,
   finishRound,
   jumpToResult,
+  resultsOf,
+  rowsOf,
   startWindowOf,
+  tableOnKeyOf,
 } from './jumpSteps.ts'
 
 const PROMISE_TURNS_BEFORE_NEXT_TASK = 100
@@ -79,10 +82,7 @@ test('a competition of one round against one rival has the chosen jumper', async
 }) => {
   await finishDuel(page)
 
-  const rows = page
-    .getByRole('region', { name: 'Final results' })
-    .locator('tbody')
-    .getByRole('row')
+  const rows = rowsOf(resultsOf(page))
   await expect(rows).toHaveCount(2)
   await expect(rows.filter({ hasText: 'Anna Nowak' })).toContainText('NOR')
 })
@@ -207,9 +207,9 @@ test('two people take part in one competition', async ({ page }) => {
 
   await expect(page.getByText('Hold for the table')).toBeVisible()
   await page.keyboard.down('Tab')
-  const table = page.getByRole('region', { name: /present table/i })
+  const table = tableOnKeyOf(page)
   await expect(table).toBeVisible()
-  const rows = table.locator('tbody').getByRole('row')
+  const rows = rowsOf(table)
   await expect(rows).toHaveCount(3)
   await expect(rows.filter({ hasText: 'Ola Lis' })).toHaveCount(1)
   await page.keyboard.up('Tab')
@@ -239,9 +239,7 @@ test('the table marks only the person whose result is on the screen', async ({
 
   await page.keyboard.down('Tab')
 
-  const marked = page
-    .getByRole('region', { name: /present table/i })
-    .locator('tbody tr[aria-current="true"]')
+  const marked = tableOnKeyOf(page).locator('tbody tr[aria-current="true"]')
   await expect(marked).toHaveCount(1)
   await expect(marked).toContainText('Kamil Wierch')
   await page.keyboard.up('Tab')

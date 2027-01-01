@@ -7,6 +7,7 @@ import {
   leaveTheBar,
   openTraining,
   resultOf,
+  rowsOf,
   startHintOf,
   takeOffHintOf,
 } from './jumpSteps.ts'
@@ -202,7 +203,7 @@ test('a landed free jump is on the list of the best free jumps', async ({
 }) => {
   await landFreeJump(page)
 
-  await expect(leaderboardOf(page).getByRole('listitem')).toHaveCount(1)
+  await expect(rowsOf(leaderboardOf(page))).toHaveCount(1)
 })
 
 test('a landed free jump is not on the training list', async ({ page }) => {
@@ -210,7 +211,7 @@ test('a landed free jump is not on the training list', async ({ page }) => {
 
   await chooseMode(page, 'Training')
 
-  await expect(leaderboardOf(page).getByRole('listitem')).toHaveCount(0)
+  await expect(rowsOf(leaderboardOf(page))).toHaveCount(0)
 })
 
 test('the next free jump keeps the drawn wind', async ({ page }) => {

@@ -8,7 +8,6 @@ import {
   NO_JUMPS,
   type BestJumps,
   type FinishedJump,
-  type RankedBy,
 } from '@/ui/shared/utils/bestJumps.ts'
 import type { JumpMode } from '../modes/jumpMode.ts'
 
@@ -21,12 +20,6 @@ export type CurrentJump = {
 export type JumpLists = {
   current: CurrentJump
   byKey: Record<string, BestJumps>
-}
-
-const RANKED_BY: Record<JumpMode, RankedBy> = {
-  'free-jump': 'points',
-  competition: 'points',
-  training: 'distance',
 }
 
 export function useBestJumps(mode: JumpMode, firstWindId: WindSetting['id']) {
@@ -67,7 +60,6 @@ export function addToCurrentList(
     currentListOf(lists),
     { ...jump, wind: current.windId },
     counts,
-    RANKED_BY[current.mode],
   )
   return { current, byKey: { ...byKey, [listKeyOf(current)]: next } }
 }

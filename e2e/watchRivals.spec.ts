@@ -5,11 +5,14 @@ import {
   jumpToResult,
   openCompetition,
   resultOf,
+  roundTableOf,
+  rowsOf,
   skipToOwnJump,
   START_HINT,
   startCompetition,
   startHintOf,
   startWindowOf,
+  tableOnKeyOf,
 } from './jumpSteps.ts'
 
 const ONE_RIVAL_BEFORE_PLAYER = 0.85
@@ -169,11 +172,7 @@ test('the skipped rivals are in the table', async ({ page }) => {
 
   await skipToOwnJump(page)
 
-  await expect(
-    page
-      .getByRole('region', { name: 'Round 1: the best so far' })
-      .getByRole('img'),
-  ).toHaveCount(2)
+  await expect(rowsOf(roundTableOf(page))).toHaveCount(2)
 })
 
 test('the speed of watching does not change the own jump', async ({ page }) => {
@@ -213,9 +212,7 @@ test('the second rival sees how far they have to jump to lead', async ({
 test('holding Tab shows the table and releasing hides it', async ({ page }) => {
   await startCompetitionWithDraw(page, TWO_RIVALS_BEFORE_PLAYER)
   await page.keyboard.down('Tab')
-  const table = page.getByRole('region', {
-    name: 'Round 1: the present table',
-  })
+  const table = tableOnKeyOf(page)
   await expect(table).toBeVisible()
   await expect(table.locator('tbody tr')).toHaveCount(11)
   await page.keyboard.up('Tab')
@@ -228,27 +225,23 @@ test('the table shows on Tab when waiting for the own jump', async ({
   await startCompetitionWithDraw(page, TWO_RIVALS_BEFORE_PLAYER)
   await skipToOwnJump(page)
   await page.keyboard.down('Tab')
-  await expect(
-    page.getByRole('region', { name: 'Round 1: the present table' }),
-  ).toBeVisible()
+  await expect(tableOnKeyOf(page)).toBeVisible()
   await page.keyboard.up('Tab')
 })
 
-test('a click on the table does not reach the button behind it', async ({
+test('a click on the table does not start the jump behind it', async ({
   page,
 }) => {
   await startCompetitionWithDraw(page, TWO_RIVALS_BEFORE_PLAYER)
   await skipToOwnJump(page)
-  const freeJump = page.getByRole('button', { name: 'Free jump', exact: true })
-  const button = await freeJump.boundingBox()
   await page.keyboard.down('Tab')
-  const table = page.getByRole('region', { name: 'Round 1: the present table' })
+  const table = tableOnKeyOf(page)
   await expect(table).toBeVisible()
 
-  await page.mouse.click((button?.x ?? 0) + 4, (button?.y ?? 0) + 10)
+  await table.click()
 
-  await expect(table).toBeVisible()
   await page.keyboard.up('Tab')
+  await expect(startHintOf(page)).toBeVisible()
 })
 
 test('the table on Tab counts the jump whose result is on the screen', async ({
@@ -260,12 +253,7 @@ test('the table on Tab counts the jump whose result is on the screen', async ({
   await page.keyboard.down('Tab')
 
   await expect(
-    page
-      .getByRole('region', { name: 'Round 1: the present table' })
-      .locator('tbody tr')
-      .first()
-      .getByRole('cell')
-      .first(),
+    tableOnKeyOf(page).locator('tbody tr').first().getByRole('cell').first(),
   ).toHaveText('1')
   await page.keyboard.up('Tab')
 })
@@ -276,7 +264,7 @@ test('Tab held since the gate does not leave the game during the jump', async ({
   await startCompetitionWithDraw(page, TWO_RIVALS_BEFORE_PLAYER)
   await skipToOwnJump(page)
   await page.keyboard.down('Tab')
-  const table = page.getByRole('region', { name: 'Round 1: the present table' })
+  const table = tableOnKeyOf(page)
   await expect(table).toBeVisible()
   await page.locator('canvas').click({ position: BESIDE_THE_TABLE })
   await expect(page.getByRole('img', { name: 'Balance' })).toBeVisible({
