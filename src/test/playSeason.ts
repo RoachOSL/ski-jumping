@@ -5,12 +5,16 @@ import {
 import type { PlayerSkill } from '../simulation/jump/computerPlayer.ts'
 
 const COMPETITIONS = 40
+export const LONG_SEASON_COMPETITIONS = 80
 
-export const SEASON_TIMEOUT = 60_000
+export const SEASON_TIMEOUT = 120_000
 
-export function playSeason(playerSkill: PlayerSkill) {
+export function playSeason(
+  playerSkill: PlayerSkill,
+  competitionCount = COMPETITIONS,
+) {
   const places = summarizePlaces(
-    Array.from({ length: COMPETITIONS }, (_, index) =>
+    Array.from({ length: competitionCount }, (_, index) =>
       playCompetition(index + 1, playerSkill),
     ),
   )
