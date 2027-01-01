@@ -19,7 +19,7 @@ Check every new feature and every change of the feel against them.
 
 The files are in `D:/Projekty/agent-kit`.
 
-- `rules/domains/game.md`, and `rules/domains/frontend.md` for the menus
+- `rules/domains/game.md`, `rules/domains/frontend.md` for the menus, and `rules/domains/visual-design.md` for everything drawn on the screen
 - `rules/stacks/frontend/react-ts.md`, then `rules/stacks/game/threejs.md`
 
 ## Versions
