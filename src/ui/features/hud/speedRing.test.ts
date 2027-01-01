@@ -1,6 +1,11 @@
 import { expect, test } from 'vitest'
 import { LARGE_HILL } from '@/content/hill.ts'
-import { litSegments, segmentPath, shownSpeed } from './speedRing.ts'
+import {
+  litSegments,
+  segmentPath,
+  shownSpeed,
+  TARGET_END_PATHS,
+} from './speedRing.ts'
 
 const best = LARGE_HILL.bestEdgeSpeed
 
@@ -46,4 +51,11 @@ test('the first segment starts left of the middle and the last ends right of it'
   expect(last.endX).toBeGreaterThan(0)
   expect(first.startX).toBe(-last.endX)
   expect(first.startY).toBe(last.endY)
+})
+
+test('the lines of the best speed lie at the start and the end of its segments', () => {
+  expect(TARGET_END_PATHS).toEqual([
+    'M 33.48 -5.90 L 41.36 -7.29',
+    'M 29.44 17.00 L 36.37 21.00',
+  ])
 })
