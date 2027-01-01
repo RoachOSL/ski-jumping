@@ -5,11 +5,22 @@ import {
   jumpToResult,
   resultOf,
   startWindowOf,
+  tableOnKeyOf,
 } from './jumpSteps.ts'
 
 const LANGUAGES = [
-  { locale: 'en-US', toLead: 'To lead', result: 'Result' },
-  { locale: 'pl-PL', toLead: 'Do prowadzenia', result: 'Wynik' },
+  {
+    locale: 'en-US',
+    toLead: 'To lead',
+    result: 'Result',
+    training: 'Training',
+  },
+  {
+    locale: 'pl-PL',
+    toLead: 'Do prowadzenia',
+    result: 'Wynik',
+    training: 'Trening',
+  },
 ]
 
 const WIDEST_NAME = {
@@ -27,6 +38,7 @@ async function openGameAs(
   page: Page,
   name: (typeof LONGEST_NAMES)[number],
   personCount = 1,
+  roundCount = 1,
 ) {
   await page.addInitScript(
     (save) => {
@@ -36,7 +48,7 @@ async function openGameAs(
       version: 2,
       ownJumper: { ...name, country: 'NOR', number: 88 },
       jumpers: Array(personCount).fill({ ...name, country: 'NOR' }),
-      competition: { rivalCount: personCount > 1 ? 0 : 1, roundCount: 1 },
+      competition: { rivalCount: personCount > 1 ? 0 : 1, roundCount },
     }),
   )
   await page.goto('/')
@@ -48,8 +60,10 @@ function fillWithWidestNumbers(toLead: string) {
     const text = texts.currentNode
     const isLengthToLead =
       text.parentElement?.parentElement?.textContent?.startsWith(toLead)
+    const isInLargeTable =
+      text.parentElement?.closest('[role="group"] table') !== null
     text.nodeValue = (text.nodeValue ?? '')
-      .replace(/^-?\d+([.,])\d/, '-188$18')
+      .replace(/^[-+−]?\d+([.,])\d/, isInLargeTable ? '188$18' : '-188$18')
       .replace(/^–$/, isLengthToLead ? '188.8 m' : '88')
       .replace(/^\d{1,2}$/, '88')
   }
@@ -64,7 +78,7 @@ function findCutTexts() {
         element.clientWidth > 0,
     )
     .concat(
-      [...document.querySelectorAll<HTMLElement>('.line-clamp-2')].filter(
+      [...document.querySelectorAll<HTMLElement>('.line-clamp-2, li')].filter(
         (element) => element.scrollHeight > element.clientHeight + 1,
       ),
     )
@@ -77,7 +91,7 @@ async function expectNoCutText(page: Page, toLead: string) {
   expect(await page.evaluate(findCutTexts)).toEqual([])
 }
 
-for (const { locale, toLead, result } of LANGUAGES) {
+for (const { locale, toLead, result, training } of LANGUAGES) {
   test.describe(locale, () => {
     test.use({ locale })
 
@@ -96,6 +110,17 @@ for (const { locale, toLead, result } of LANGUAGES) {
       page,
     }) => {
       await openGameAs(page, WIDEST_NAME)
+      await page.locator('canvas').click()
+      await expect(page.getByRole('region', { name: result })).toBeVisible({
+        timeout: 60_000,
+      })
+
+      await expectNoCutText(page, toLead)
+    })
+
+    test('the training result shows the widest numbers', async ({ page }) => {
+      await openGameAs(page, WIDEST_NAME)
+      await page.getByRole('button', { name: training, exact: true }).click()
       await page.locator('canvas').click()
       await expect(page.getByRole('region', { name: result })).toBeVisible({
         timeout: 60_000,
@@ -137,6 +162,19 @@ test('two people with the same long name keep their numbers on the result', asyn
   await expectNoCutText(page, 'To lead')
   await page.keyboard.press('Enter')
   await jumpToResult(page)
+
+  await expectNoCutText(page, 'To lead')
+})
+
+test('the large table of four rounds shows the longest names', async ({
+  page,
+}) => {
+  await openGameAs(page, WIDEST_LAST_NAME, 2, 4)
+  await chooseMode(page, 'Competition')
+  await startWindowOf(page).getByRole('button', { name: 'Start' }).click()
+  await jumpToResult(page)
+  await page.keyboard.down('Tab')
+  await expect(tableOnKeyOf(page)).toBeVisible()
 
   await expectNoCutText(page, 'To lead')
 })
