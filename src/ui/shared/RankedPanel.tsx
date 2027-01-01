@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react'
+import { cn } from './cn.ts'
 import { Panel } from './Panel.tsx'
 import { RankedRow } from './RankedRow.tsx'
 
@@ -35,7 +36,7 @@ export function RankedPanel<
 
   return (
     <Panel
-      className={`absolute top-6 left-6 ${width}`}
+      className={cn('absolute top-6 left-6', width)}
       aria-labelledby={titleId}
     >
       <h2

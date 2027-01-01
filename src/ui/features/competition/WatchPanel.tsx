@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { Athlete } from '@/content/competition.ts'
+import { cn } from '@/ui/shared/cn.ts'
 import { Button } from '@/ui/shared/Button.tsx'
 import { OptionSwitch } from '@/ui/shared/OptionSwitch.tsx'
 import { Panel } from '@/ui/shared/Panel.tsx'
@@ -38,7 +39,10 @@ export function WatchPanel({
 
   return (
     <Panel
-      className={`absolute left-1/2 w-168 -translate-x-1/2 ${isJumping ? 'bottom-6' : 'bottom-56'}`}
+      className={cn(
+        'absolute left-1/2 w-168 -translate-x-1/2',
+        isJumping ? 'bottom-6' : 'bottom-56',
+      )}
       aria-labelledby={TITLE_ID}
     >
       {isJumping ? (

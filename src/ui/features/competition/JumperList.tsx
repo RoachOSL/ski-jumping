@@ -11,6 +11,7 @@ import {
   type CompetitionChoices,
 } from '@/competition/competitionChoices.ts'
 import { COUNTRIES, DEFAULT_JUMPER } from '@/content/competition.ts'
+import { cn } from '@/ui/shared/cn.ts'
 import { Button } from '@/ui/shared/Button.tsx'
 import { NameField, SelectField } from './FormFields.tsx'
 
@@ -116,7 +117,7 @@ function JumperRow({
       <legend className="sr-only">
         {t('startCompetition.jumper', { number })}
       </legend>
-      <div className={`grid items-end gap-x-4 ${columns}`}>
+      <div className={cn('grid items-end gap-x-4', columns)}>
         <NameField
           name="firstName"
           registration={register(`jumpers.${index}.firstName`)}

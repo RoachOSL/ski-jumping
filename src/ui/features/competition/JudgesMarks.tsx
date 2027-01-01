@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { CountryCode } from '@/content/competition.ts'
 import type { JudgedMark } from '@/simulation/scoring/scoring.ts'
+import { cn } from '@/ui/shared/cn.ts'
 import { Country } from './Country.tsx'
 import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
 
@@ -58,12 +59,18 @@ function JudgeMark({ country, mark, position }: JudgeMarkProps) {
       style={{ animationDelay: `${delay}s` }}
     >
       <span
-        className={`flex h-full items-center justify-center text-[1.375rem] font-bold ${countryBackground}`}
+        className={cn(
+          'flex h-full items-center justify-center text-[1.375rem] font-bold',
+          countryBackground,
+        )}
       >
         <Country code={country} />
       </span>
       <span
-        className={`flex h-full items-center justify-center text-[2rem]/none italic tabular-nums ${markBackground}`}
+        className={cn(
+          'flex h-full items-center justify-center text-[2rem]/none italic tabular-nums',
+          markBackground,
+        )}
       >
         <span className={numberStyle}>{format.format(mark.mark)}</span>
         {!mark.isCounted && (

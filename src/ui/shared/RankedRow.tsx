@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { cn } from './cn.ts'
 
 type RankedRowProps = {
   rank: number
@@ -16,12 +17,17 @@ export function RankedRow({
   return (
     <li
       aria-hidden={isEmpty}
-      className={`grid min-h-12 items-center border-t border-border first:bg-highlight first:font-bold ${isEmpty ? 'text-muted-foreground' : ''} ${columns}`}
+      className={cn(
+        'grid min-h-12 items-center border-t border-border first:bg-highlight first:font-bold',
+        isEmpty && 'text-muted-foreground',
+        columns,
+      )}
     >
       <span
-        className={`grid place-items-center self-stretch font-bold ${
-          rank === 1 ? 'bg-primary text-primary-foreground' : ''
-        }`}
+        className={cn(
+          'grid place-items-center self-stretch font-bold',
+          rank === 1 && 'bg-primary text-primary-foreground',
+        )}
       >
         {rank}
       </span>

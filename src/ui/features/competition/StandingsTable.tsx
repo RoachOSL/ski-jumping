@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { PresentStanding } from '@/competition/competition.ts'
+import { cn } from '@/ui/shared/cn.ts'
 import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
 import { Country } from './Country.tsx'
 
@@ -83,7 +84,10 @@ function StandingRow({
   return (
     <tr
       aria-current={isHighlighted ? 'true' : undefined}
-      className={`h-11 border-t border-border${isHighlighted ? ' bg-highlight font-bold' : ''}`}
+      className={cn(
+        'h-11 border-t border-border',
+        isHighlighted && 'bg-highlight font-bold',
+      )}
     >
       <td className="pr-3 pl-6">{standing.place ?? NO_PLACE}</td>
       <td className="px-3">{standing.athlete.name}</td>

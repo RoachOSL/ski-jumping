@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react'
+import { cn } from './cn.ts'
 
 type ButtonProps = ComponentProps<'button'> & {
   variant?: 'primary' | 'secondary' | 'overlay'
@@ -21,7 +22,7 @@ const VARIANTS = {
 
 export function Button({
   variant = 'primary',
-  className = '',
+  className,
   type = 'button',
   ...props
 }: ButtonProps) {
@@ -29,7 +30,11 @@ export function Button({
     <button
       {...props}
       type={type}
-      className={`cursor-pointer [font-family:inherit] ${VARIANTS[variant]} ${className}`}
+      className={cn(
+        'cursor-pointer [font-family:inherit]',
+        VARIANTS[variant],
+        className,
+      )}
     />
   )
 }

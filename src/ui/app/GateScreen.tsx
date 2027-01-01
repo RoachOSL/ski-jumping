@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { cn } from '@/ui/shared/cn.ts'
 import type { BestJump } from '@/ui/shared/bestJumps.ts'
 import { BestJumpsPanel } from '@/ui/features/training/BestJumpsPanel.tsx'
 import { CameraPanel } from '@/ui/features/settings/CameraPanel.tsx'
@@ -80,7 +81,10 @@ export function GateScreen({
         </>
       )}
       <p
-        className={`pointer-events-none absolute bottom-6 left-1/2 m-0 grid h-19 -translate-x-1/2 place-items-center text-2xl whitespace-nowrap ${PRIMARY_LOOK}`}
+        className={cn(
+          'pointer-events-none absolute bottom-6 left-1/2 m-0 grid h-19 -translate-x-1/2 place-items-center text-2xl whitespace-nowrap',
+          PRIMARY_LOOK,
+        )}
       >
         {t('hint.gate')}
       </p>

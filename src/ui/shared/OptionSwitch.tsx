@@ -1,3 +1,4 @@
+import { cn } from './cn.ts'
 import { HOVER_GLOW } from './Button.tsx'
 
 type OptionSwitchProps<Option extends string | number> = {
@@ -29,7 +30,10 @@ export function OptionSwitch<Option extends string | number>({
               onChange(option)
             }
           }}
-          className={`cursor-pointer border-0 bg-transparent px-5 text-lg font-bold text-foreground hover:bg-background/60 aria-pressed:bg-primary aria-pressed:text-primary-foreground forced-colors:aria-pressed:underline focus-visible:outline-3 focus-visible:outline-ring ${HOVER_GLOW}`}
+          className={cn(
+            'cursor-pointer border-0 bg-transparent px-5 text-lg font-bold text-foreground hover:bg-background/60 aria-pressed:bg-primary aria-pressed:text-primary-foreground forced-colors:aria-pressed:underline focus-visible:outline-3 focus-visible:outline-ring',
+            HOVER_GLOW,
+          )}
         >
           {textOf(option)}
         </button>

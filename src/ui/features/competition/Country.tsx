@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { CountryCode } from '@/content/competition.ts'
+import { cn } from '@/ui/shared/cn.ts'
 import { Flag } from './Flag.tsx'
 
 const FLAG_SIZES = {
@@ -15,7 +16,10 @@ export function Country({ code, size = 'normal' }: CountryProps) {
     <span className="inline-flex items-center gap-2.5 align-middle">
       <svg
         viewBox="0 0 30 20"
-        className={`shrink-0 outline-1 outline-foreground/25 ${FLAG_SIZES[size]}`}
+        className={cn(
+          'shrink-0 outline-1 outline-foreground/25',
+          FLAG_SIZES[size],
+        )}
         role="img"
         aria-label={t(`country.${code}`)}
       >

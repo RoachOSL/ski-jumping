@@ -2,6 +2,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import type { Athlete } from '@/content/competition.ts'
 import type { JumpResult } from '@/simulation/jump/jump.ts'
 import type { JumpScore } from '@/competition/scoreJump.ts'
+import { cn } from '@/ui/shared/cn.ts'
 import { Country } from './Country.tsx'
 import { createOneDecimalFormat } from '@/ui/shared/oneDecimalFormat.ts'
 
@@ -65,7 +66,7 @@ function JumperRow({
       : 'grid-cols-[6.25rem_1fr_9rem_16.5rem]'
 
   return (
-    <div className={`grid h-25 backdrop-blur-[7px] ${columns}`}>
+    <div className={cn('grid h-25 backdrop-blur-[7px]', columns)}>
       {place !== null && (
         <PlaceCell
           place={place}
@@ -74,7 +75,10 @@ function JumperRow({
         />
       )}
       <div
-        className={`flex min-w-0 items-center bg-result-name px-7.5 font-extrabold ${nameSize}`}
+        className={cn(
+          'flex min-w-0 items-center bg-result-name px-7.5 font-extrabold',
+          nameSize,
+        )}
       >
         <span className="line-clamp-2 min-w-0 wrap-anywhere">
           {athlete.name}
@@ -115,12 +119,12 @@ export function PlaceCell({ place, description, size }: PlaceCellProps) {
   return (
     <div className="flex flex-col items-center justify-center gap-1 bg-primary text-primary-foreground">
       <span className="sr-only">{description}</span>
-      <span aria-hidden="true" className={`font-bold ${sizes.label}`}>
+      <span aria-hidden="true" className={cn('font-bold', sizes.label)}>
         {t('standings.place')}
       </span>
       <span
         aria-hidden="true"
-        className={`font-extrabold italic tabular-nums ${sizes.place}`}
+        className={cn('font-extrabold italic tabular-nums', sizes.place)}
       >
         {place}
       </span>
@@ -183,10 +187,14 @@ function PointsCell({
 
   return (
     <div
-      className={`flex items-center justify-between gap-2.5 px-6.5 ${border} ${background}`}
+      className={cn(
+        'flex items-center justify-between gap-2.5 px-6.5',
+        border,
+        background,
+      )}
     >
-      <dt className={`text-lg ${labelColor}`}>{label}</dt>
-      <dd className={`m-0 tabular-nums ${valueSize}`}>{value}</dd>
+      <dt className={cn('text-lg', labelColor)}>{label}</dt>
+      <dd className={cn('m-0 tabular-nums', valueSize)}>{value}</dd>
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import type { ComponentPropsWithoutRef } from 'react'
+import { cn } from './cn.ts'
 
 type PanelProps = ComponentPropsWithoutRef<'section'> & {
   as?: 'section' | 'details'
@@ -6,13 +7,13 @@ type PanelProps = ComponentPropsWithoutRef<'section'> & {
 
 export function Panel({
   as: Element = 'section',
-  className = '',
+  className,
   ...props
 }: PanelProps) {
   return (
     <Element
       {...props}
-      className={`bg-panel backdrop-blur-[9px] ${className}`}
+      className={cn('bg-panel backdrop-blur-[9px]', className)}
     />
   )
 }
