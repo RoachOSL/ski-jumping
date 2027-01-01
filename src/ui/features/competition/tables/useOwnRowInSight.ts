@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 
 const CURRENT_ROW_SELECTOR = '[aria-current="true"]'
 
-export function useOwnRowInSight(highlightedId: string | null) {
+export function useOwnRowInSight(rowIndex: number) {
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
@@ -22,7 +22,7 @@ export function useOwnRowInSight(highlightedId: string | null) {
 
     const middleOfView = (headHeight + scrollElement.clientHeight) / 2
     scrollElement.scrollTop = rowTop + rowHeight / 2 - middleOfView
-  }, [highlightedId])
+  }, [rowIndex])
 
   return scrollRef
 }

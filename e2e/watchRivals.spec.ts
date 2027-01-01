@@ -21,6 +21,7 @@ const TWO_RIVALS_BEFORE_PLAYER = 0.35
 const LONGER_THAN_RESULT_VIEW_MILLISECONDS = 6000
 const BESIDE_THE_TABLE = { x: 100, y: 400 }
 const PROMISE_TURNS_BEFORE_NEXT_FRAME = 100
+const ONE_ROW_IN_SIGHT = '.standings-scroll { max-height: 6rem !important }'
 const SHORTEST_OWN_JUMP_MILLISECONDS = 6000
 const LONG_ENOUGH_TO_LEAVE_THE_BAR_MILLISECONDS = 1500
 
@@ -310,4 +311,26 @@ test('the hint for the table leaves the marks of the judges free', async ({
     .getByRole('list', { name: 'Judges’ marks' })
     .boundingBox()
   expect(hint && marks && hint.x + hint.width <= marks.x).toBe(true)
+})
+
+test('the own row stays in sight when a rival overtakes it', async ({
+  page,
+}) => {
+  await startCompetitionWithDraw(page, TWO_RIVALS_BEFORE_PLAYER)
+  await page.addStyleTag({ content: ONE_ROW_IN_SIGHT })
+  await skipToOwnJump(page)
+  await jumpToResult(page)
+  await page.keyboard.press('Enter')
+  const skip = page.getByRole('button', { name: 'Skip this jump' })
+  await expect(skip).toBeVisible()
+  await page.keyboard.down('Tab')
+  const ownRow = tableOnKeyOf(page).locator('tr[aria-current="true"]')
+  const ownPlace = ownRow.getByRole('cell').first()
+  await expect(ownPlace).toHaveText('3')
+  await expect(ownRow).toBeInViewport({ ratio: 1 })
+
+  await skip.dispatchEvent('click')
+
+  await expect(ownPlace).toHaveText('4')
+  await expect(ownRow).toBeInViewport({ ratio: 1 })
 })

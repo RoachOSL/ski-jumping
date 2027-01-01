@@ -29,7 +29,9 @@ export function StandingsTable({
   const { t, i18n } = useTranslation()
   const format = createOneDecimalFormat(i18n.language)
   const rounds = Array.from({ length: roundCount }, (_, index) => index + 1)
-  const scrollRef = useOwnRowInSight(highlightedId)
+  const scrollRef = useOwnRowInSight(
+    standings.findIndex(({ athlete }) => athlete.id === highlightedId),
+  )
 
   return (
     <div
