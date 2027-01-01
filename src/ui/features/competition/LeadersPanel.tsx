@@ -43,7 +43,9 @@ export function LeadersPanel({
         },
         {
           className: 'pr-6 text-right font-bold',
-          show: ({ points }) => <Points text={format.format(points)} />,
+          show: ({ points }) => (
+            <PointsWithSpokenUnit formattedPoints={format.format(points)} />
+          ),
         },
       ]}
     >
@@ -52,13 +54,19 @@ export function LeadersPanel({
   )
 }
 
-function Points({ text }: { text: string }) {
+function PointsWithSpokenUnit({
+  formattedPoints,
+}: {
+  formattedPoints: string
+}) {
   const { t } = useTranslation()
 
   return (
     <>
-      <span aria-hidden="true">{text}</span>
-      <span className="sr-only">{t('leaders.points', { points: text })}</span>
+      <span aria-hidden="true">{formattedPoints}</span>
+      <span className="sr-only">
+        {t('leaders.points', { points: formattedPoints })}
+      </span>
     </>
   )
 }
