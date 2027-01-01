@@ -20,18 +20,18 @@ export type MistakeRange = { from: number; to: number }
 type MistakesOfPart = Record<Grade, readonly MistakeRange[]>
 
 const TAKE_OFF_DELAYS: MistakesOfPart = {
-  perfect: [{ from: -0.03, to: 0.03 }],
+  perfect: [{ from: -0.03, to: 0.026 }],
   good: [
     { from: -0.074, to: -0.03 },
-    { from: 0.03, to: 0.041 },
+    { from: 0.026, to: 0.037 },
   ],
   average: [
     { from: -0.119, to: -0.074 },
-    { from: 0.041, to: 0.061 },
+    { from: 0.037, to: 0.057 },
   ],
   weak: [
     { from: -0.17, to: -0.119 },
-    { from: 0.061, to: 0.08 },
+    { from: 0.057, to: 0.076 },
   ],
 }
 

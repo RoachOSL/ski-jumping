@@ -11,7 +11,7 @@ import {
 import { createRandom, type Random } from '../shared/random.ts'
 import type { PlayerSkill } from '../simulation/jump/computerPlayer.ts'
 
-const RIVAL_SEED_OFFSET = 104729
+const RIVAL_SEED_OFFSET = 32452843
 
 export function drawRivalSkill(
   chances: RivalChances,
