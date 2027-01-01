@@ -8,7 +8,7 @@ import {
 import { cn } from '@/ui/shared/utils/cn.ts'
 
 const FIELD =
-  'h-12 w-full border border-muted-foreground bg-white px-3 text-lg text-foreground [font-family:inherit] focus-visible:outline-3 focus-visible:outline-ring'
+  'h-12 w-full border border-muted-foreground bg-field px-3 text-lg text-foreground [font-family:inherit]'
 
 type NameFieldProps = {
   name: ChoiceField

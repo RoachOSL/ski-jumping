@@ -40,18 +40,23 @@
 
 @theme {
   --color-background: #f6fbfe;
-  --color-foreground: #0d2f45;
-  --color-muted-foreground: #2f5266;
-  --color-border: #a9d3e8;
+  --color-foreground: #111111;
+  --color-muted-foreground: #3d3d3d;
+  --color-outline: #111111;
+  --color-border: rgb(13 47 69 / 25%);
+  --color-title: #9fd0ea;
+  --color-value: #eaf1f5;
+  --color-field: #fdfeff;
+  --color-highlight: #b5dbee;
   --color-primary: #1f76b0;
+  --color-primary-hover: #155d8e;
   --color-primary-foreground: #ffffff;
-  --color-highlight: #accfe2;
-  --color-ring: var(--color-foreground);
-  --color-glow: rgb(31 118 176 / 35%);
-  --text-shadow-on-scene:
-    0 0 0.125rem var(--color-background), 0 0 0.25rem var(--color-background),
-    0 0 0.375rem var(--color-background), 0 0 0.75rem var(--color-background);
-  --color-overlay: rgb(13 47 69 / 65%);
+  --color-action: #17639a;
+  --color-action-hover: #d7ebf6;
+  --color-action-hover-foreground: #114c78;
+  --color-selected: #4e97c5;
+  --color-selected-foreground: #08263d;
+  --color-overlay: rgb(17 17 17 / 55%);
   --color-graph-yours: var(--color-primary);
   --color-graph-best: var(--color-foreground);
   --color-snow: #c5e2f0;
@@ -62,23 +67,13 @@
   --color-wind-mild: #0a8a4a;
   --color-wind-strong: #d0201a;
   --color-gauge-face: #fdfeff;
-  --color-gauge-mark: #17639a;
-  --color-gauge-tick: #7fb4cf;
-  --color-gauge-track: var(--color-border);
-  --color-gauge-target: #62c78f;
-  --color-gauge-target-active: #4df58f;
-  --color-result-name: rgb(99 188 235 / 40%);
-  --color-result-country: rgb(181 223 245 / 70%);
-  --color-result-length: rgb(198 231 248 / 70%);
-  --color-result-total: rgb(170 218 244 / 40%);
-  --color-mark: rgb(170 218 244 / 75%);
-  --color-mark-country: rgb(195 229 247 / 75%);
-  --color-mark-dropped: rgb(255 255 255 / 75%);
-  --background-image-result-points: linear-gradient(
-    90deg,
-    rgb(149 210 243 / 40%),
-    rgb(198 231 248 / 70%)
-  );
+  --color-gauge-rim: #9fd0ea;
+  --color-gauge-mark: #111111;
+  --color-gauge-track: #d3e5ef;
+  --color-gauge-speed: #1f76b0;
+  --color-gauge-target: #b4e3c6;
+  --color-gauge-target-active: #12a150;
+  --radius-control: 3px;
   --animate-reveal-mark: reveal-mark 0.3s both;
 
   @keyframes reveal-mark {
@@ -89,16 +84,13 @@
       clip-path: inset(0);
     }
   }
-
-  --background-image-panel: linear-gradient(
-    90deg,
-    rgb(188 216 230 / 90%),
-    rgb(236 236 236 / 90%)
-  );
 }
 
-@utility glow {
-  box-shadow: 0 0 0.5rem var(--color-glow);
+@custom-variant tab-focus-of-parent (:root[data-tab-focus] :focus-visible > &);
+
+@utility outlined {
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-control);
 }
 
 @layer base {
@@ -114,6 +106,7 @@
 
   body {
     margin: 0;
+    user-select: none;
     background: var(--color-background);
   }
 
@@ -125,7 +118,16 @@
 
   button {
     font: inherit;
-    border-style: solid;
+    border: 0 solid;
+  }
+
+  :focus-visible {
+    outline: none;
+  }
+
+  :root[data-tab-focus] :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -6px;
   }
 
   [hidden] {

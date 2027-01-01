@@ -9,6 +9,8 @@ import styles from '@/ui/styles.css?raw'
 import { balanceAngle, FREE_BALANCE_SHARE } from './balanceGauge.ts'
 import { BalanceGauge } from './BalanceGauge.tsx'
 import { PositionGauge } from './PositionGauge.tsx'
+import { SpeedRing } from './SpeedRing.tsx'
+import { TARGET_END_PATHS } from './speedRing.ts'
 
 function colorOf(name: string): number {
   const value = new RegExp(`--color-${name}: ([^;]+);`).exec(styles)?.[1]
@@ -46,4 +48,12 @@ test('the position gauge has a line at both ends of the field', async () => {
   const html = await renderInLanguage('en', gauge)
 
   expect(html).toMatch(/class="[^"]*border-y-2 border-gauge-mark[^"]*"/)
+})
+
+test('the speed ring has a line at both ends of the best speed', async () => {
+  const ring = createElement(SpeedRing, { ref: null })
+  const html = await renderInLanguage('en', ring)
+  const lines = [...html.matchAll(/stroke-gauge-mark"[^>]* d="([^"]+)"/g)]
+
+  expect(lines.map((line) => line[1])).toEqual(TARGET_END_PATHS)
 })

@@ -38,7 +38,7 @@ export function GameView({ isCovered }: GameViewProps) {
   const [aids, setAids] = useState<JumpAids>(NO_AIDS)
   const isTraining = mode === 'training'
   const activeAids = isTraining ? aids : NO_AIDS
-  const { phase, explanation, bestJumps, isPaused, ...game } = useGame(
+  const { phase, explanation, bestJumps, ...game } = useGame(
     canvasRef,
     hudRef,
     isCovered,
@@ -74,7 +74,7 @@ export function GameView({ isCovered }: GameViewProps) {
         <GateScreen
           mode={mode}
           isCovered={isCovered}
-          jumps={bestJumps.list}
+          jumps={bestJumps}
           modes={modes}
           aids={aids}
           onAidsChange={setAids}
@@ -87,6 +87,7 @@ export function GameView({ isCovered }: GameViewProps) {
           modes={modes}
           explanation={shownExplanation}
           isRecord={bestJumps.isRecord}
+          placeOnList={bestJumps.lastPlace}
           showsClickMark={activeAids.clickMark}
           onNext={goOn}
         />
@@ -96,7 +97,6 @@ export function GameView({ isCovered }: GameViewProps) {
         isCovered={isCovered}
         game={game}
         modes={modes}
-        isPaused={isPaused}
         phase={phase}
         explanation={explanation}
       />
@@ -125,9 +125,9 @@ type OverlaysProps = {
   isCovered: boolean
   game: ComponentProps<typeof WatchControls>['watching'] & {
     resume: () => void
+    isPaused: boolean
   }
   modes: ReturnType<typeof useJumpModes>
-  isPaused: boolean
 } & Pick<ReturnType<typeof useGame>, 'phase' | 'explanation'>
 
 function Overlays({
@@ -135,7 +135,6 @@ function Overlays({
   mode,
   game,
   modes,
-  isPaused,
   phase,
   explanation,
 }: OverlaysProps) {
@@ -152,7 +151,7 @@ function Overlays({
       />
     )
   }
-  return isPaused ? (
+  return game.isPaused ? (
     <PauseMenu
       mode={mode}
       isCovered={isCovered}
@@ -184,10 +183,8 @@ function RidingHints({ phase, jumps }: RidingHintsProps) {
 
   return (
     <>
-      <Panel className="pointer-events-none absolute top-6 left-1/2 -translate-x-1/2 px-6.5 py-3.5 text-center text-xl font-semibold whitespace-nowrap">
-        {isFirstJump && (
-          <p className="m-0 mb-1.5">{t(`firstJumpHint.${phase}`)}</p>
-        )}
+      <Panel className="pointer-events-none absolute top-6 left-1/2 grid h-19 w-190 -translate-x-1/2 content-center text-center text-[1.375rem]/7.5 font-semibold whitespace-nowrap">
+        {isFirstJump && <p className="m-0">{t(`firstJumpHint.${phase}`)}</p>}
         <p className="m-0">{t(`hint.${phase}`)}</p>
       </Panel>
       <RestartHint />

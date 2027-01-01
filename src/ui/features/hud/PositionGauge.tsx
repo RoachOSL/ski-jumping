@@ -1,4 +1,4 @@
-import { useImperativeHandle, useRef, type Ref } from 'react'
+import { useId, useImperativeHandle, useRef, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GaugeHandle } from './gaugeHandle.ts'
 import {
@@ -8,10 +8,12 @@ import {
   leanShare,
 } from './leanGauge.ts'
 import { Panel } from '@/ui/shared/components/Panel.tsx'
+import { PanelTitle } from '@/ui/shared/components/PanelTitle.tsx'
 import { writeText } from './writeText.ts'
 
 export function PositionGauge({ ref }: { ref: Ref<GaugeHandle> }) {
   const { t } = useTranslation()
+  const titleId = useId()
   const markerRef = useRef<HTMLDivElement>(null)
   const fieldRef = useRef<HTMLDivElement>(null)
   const hintRef = useRef<HTMLSpanElement>(null)
@@ -38,23 +40,28 @@ export function PositionGauge({ ref }: { ref: Ref<GaugeHandle> }) {
   }))
 
   return (
-    <Panel className="absolute top-42.5 right-6 grid w-55 justify-items-center gap-3.5 p-4.5 text-center text-lg">
-      <strong>{t('hud.position')}</strong>
-      <div
-        className="relative h-90 w-6.5 bg-gauge-track"
-        role="img"
-        aria-label={t('hud.position')}
-      >
+    <Panel className="absolute top-32.5 right-6 w-55" aria-labelledby={titleId}>
+      <PanelTitle id={titleId}>{t('hud.position')}</PanelTitle>
+      <div className="grid justify-items-center gap-3.5 px-4 pt-5 pb-3">
         <div
-          ref={fieldRef}
-          className="absolute inset-x-0 border-y-2 border-gauge-mark bg-gauge-target data-active:bg-gauge-target-active data-active:shadow-[0_0_12px_var(--color-gauge-target-active)] transition-[background-color,box-shadow] duration-300 motion-reduce:transition-none"
-        />
-        <div
-          ref={markerRef}
-          className="absolute -left-3.25 h-3 w-13 -translate-y-1/2 rounded-sm border-2 border-background bg-gauge-mark"
+          className="relative box-content h-87.5 w-6 rounded-control border-5 border-gauge-face bg-gauge-track outline-2 outline-outline"
+          role="img"
+          aria-label={t('hud.position')}
+        >
+          <div
+            ref={fieldRef}
+            className="absolute inset-x-0 border-y-2 border-gauge-mark bg-gauge-target data-active:bg-gauge-target-active"
+          />
+          <div
+            ref={markerRef}
+            className="absolute -left-3.5 h-3 w-13 -translate-y-1/2 rounded-control bg-gauge-mark outline-2 outline-gauge-face"
+          />
+        </div>
+        <span
+          ref={hintRef}
+          className="grid h-12.5 content-center text-center text-xl/tight font-semibold"
         />
       </div>
-      <span ref={hintRef} className="min-h-[2lh]" />
     </Panel>
   )
 }

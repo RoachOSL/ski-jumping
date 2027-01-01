@@ -1,10 +1,15 @@
-import { addJump, placeOfLastJump } from '@/competition/competition.ts'
+import {
+  addJump,
+  isRival,
+  placeOfLastJump,
+  startNumberOf,
+} from '@/competition/competition.ts'
 import { scoreJump } from '@/competition/scoreJump.ts'
 import type { JumpExplanation } from '@/simulation/jump/explainJump.ts'
 import { CompetitionResult } from '@/ui/features/competition/jump/CompetitionResult.tsx'
 import { RoundResult } from '@/ui/features/competition/tables/RoundResult.tsx'
 import { ResultPanel } from '@/ui/features/training/ResultPanel.tsx'
-import type { JumpMode } from '../modes/jumpMode.ts'
+import { NUMBER_OUTSIDE_COMPETITION, type JumpMode } from '../modes/jumpMode.ts'
 import type { useJumpModes } from '../modes/useJumpModes.ts'
 
 type JumpEndProps = {
@@ -15,6 +20,7 @@ type JumpEndProps = {
   >
   explanation: JumpExplanation
   isRecord: boolean
+  placeOnList: number | null
   showsClickMark: boolean
   onNext: () => void
 }
@@ -24,6 +30,7 @@ export function JumpEnd({
   modes: { player, freeJump, competition, isRoundOver, leaveCompetition },
   explanation,
   isRecord,
+  placeOnList,
   showsClickMark,
   onNext,
 }: JumpEndProps) {
@@ -44,8 +51,10 @@ export function JumpEnd({
       <CompetitionResult
         {...shared}
         athlete={player}
+        number={NUMBER_OUTSIDE_COMPETITION}
+        isWatched={false}
         judges={freeJump.judges}
-        place={null}
+        place={placeOnList}
       />
     )
   }
@@ -62,10 +71,13 @@ export function JumpEnd({
     )
   }
   const jumped = addJump(competition, explanation)
+  const athlete = jumped.jumps.at(-1)?.athlete ?? player
   return (
     <CompetitionResult
       {...shared}
-      athlete={jumped.jumps.at(-1)?.athlete ?? player}
+      athlete={athlete}
+      number={startNumberOf(competition, athlete)}
+      isWatched={isRival(athlete)}
       judges={competition.judges}
       place={placeOfLastJump(jumped)}
     />

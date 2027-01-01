@@ -14,16 +14,10 @@ type LeaderRow = {
 type LeadersPanelProps = {
   title: string
   rows: LeaderRow[]
-  target: { label: string; length: number } | null
   places?: { count: number; emptyText: string }
 }
 
-export function LeadersPanel({
-  title,
-  rows,
-  target,
-  places,
-}: LeadersPanelProps) {
+export function LeadersPanel({ title, rows, places }: LeadersPanelProps) {
   const { t, i18n } = useTranslation()
   const format = createOneDecimalFormat(i18n.language)
 
@@ -48,9 +42,7 @@ export function LeadersPanel({
           ),
         },
       ]}
-    >
-      {target && <TargetLength {...target} />}
-    </RankedPanel>
+    />
   )
 }
 
@@ -68,25 +60,5 @@ function PointsWithSpokenUnit({
         {t('leaders.points', { points: formattedPoints })}
       </span>
     </>
-  )
-}
-
-export function TargetLength({
-  label,
-  length,
-}: {
-  label: string
-  length: number
-}) {
-  const { t, i18n } = useTranslation()
-  const format = createOneDecimalFormat(i18n.language)
-
-  return (
-    <p className="m-0 flex items-center justify-between bg-background/40 px-6 py-4 text-xl">
-      {label}
-      <strong className="text-[2.5rem]/none font-extrabold italic tabular-nums whitespace-nowrap">
-        {t('result.length', { metres: format.format(length) })}
-      </strong>
-    </p>
   )
 }

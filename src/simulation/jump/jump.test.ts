@@ -59,6 +59,12 @@ function missTakeOffAndLand(flightPull: number, landingPull: number) {
   return jump.state
 }
 
+test('a faultless inrun reaches the best edge speed of the hill', () => {
+  const jump = rideToEdge(aJumpSetup({ perfect: { inrun: true } }))
+
+  expect(jump.state.edgeSpeed).toBeCloseTo(LARGE_HILL.bestEdgeSpeed, 2)
+})
+
 function rideToKnownEdge() {
   const jump = createJump(aJumpSetup({ perfect: { inrun: true } }))
   const { edgeTime } = playJump(jump.setup, TEST_PLAYERS.perfect).jump.state

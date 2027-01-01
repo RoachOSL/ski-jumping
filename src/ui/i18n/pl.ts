@@ -28,9 +28,6 @@ export const pl: typeof en = {
     title: 'Ranking',
     empty: 'Tu pojawią się Twoje skoki.',
   },
-  bestFreeJumps: {
-    toImprove: 'Aby się poprawić, skocz około',
-  },
   mode: {
     title: 'Rodzaj skoku',
     'free-jump': 'Skok solo',
@@ -40,7 +37,6 @@ export const pl: typeof en = {
   leaders: {
     round: 'Seria {{round}}: najlepsi do tej pory',
     playerOpens: 'Otwierasz konkurs',
-    toLead: 'Do prowadzenia około',
     points: '{{points}} pkt',
   },
   standings: {
@@ -85,6 +81,12 @@ export const pl: typeof en = {
     skipToPlayer: 'Przejdź do mojego skoku',
     skipToAnyPlayer: 'Przejdź do skoku gracza',
     skipToResults: 'Przejdź do wyników',
+    normalSpeed: 'Normalna prędkość',
+    timesFaster: '{{speed}} razy szybciej',
+  },
+  jumperBar: {
+    number: 'Numer {{number}}',
+    toLead: 'Do prowadzenia',
     placeSoFar: 'Teraz {{place}}. miejsce',
   },
   country: {

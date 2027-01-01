@@ -1,10 +1,9 @@
+import { NO_VALUE } from '@/ui/shared/utils/noValue.ts'
 import { useTranslation } from 'react-i18next'
 import type { PresentStanding } from '@/competition/competition.ts'
 import { cn } from '@/ui/shared/utils/cn.ts'
 import { createOneDecimalFormat } from '@/ui/shared/utils/oneDecimalFormat.ts'
 import { Country } from '../Country.tsx'
-
-const NO_PLACE = '–'
 
 type StandingsTableProps = {
   standings: PresentStanding[]
@@ -89,7 +88,7 @@ function StandingRow({
         isHighlighted && 'bg-highlight font-bold',
       )}
     >
-      <td className="pr-3 pl-6">{standing.place ?? NO_PLACE}</td>
+      <td className="pr-3 pl-6">{standing.place ?? NO_VALUE}</td>
       <td className="px-3">{standing.athlete.name}</td>
       <td className="px-3">
         <Country code={standing.athlete.country} />
@@ -106,7 +105,7 @@ function StandingRow({
       })}
       <td className="pl-3 pr-6 text-right font-bold">
         {standing.distances.length === 0
-          ? NO_PLACE
+          ? NO_VALUE
           : format.format(standing.points)}
       </td>
     </tr>

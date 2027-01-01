@@ -9,8 +9,8 @@ import {
 } from './balanceGauge.ts'
 import type { GaugeHandle } from './gaugeHandle.ts'
 
-const BACK_ARC_SHARE = 1.05
-const BACK_PATH = arcPath(BACK_ARC_SHARE)
+const OUTLINE_PATH = arcPath(1.056)
+const BACK_PATH = arcPath(1.05)
 const TRACK_PATH = arcPath(1)
 const FREE_PATH = arcPath(FREE_BALANCE_SHARE)
 const FREE_ENDS = [-FREE_BALANCE_SHARE, FREE_BALANCE_SHARE]
@@ -43,24 +43,23 @@ export function BalanceGauge({ ref }: { ref: Ref<GaugeHandle> }) {
       aria-label={t('hud.balance')}
     >
       <path
-        className="fill-none stroke-background"
-        strokeWidth="34"
-        strokeOpacity="0.9"
+        className="fill-none stroke-outline"
+        strokeWidth="36"
+        d={OUTLINE_PATH}
+      />
+      <path
+        className="fill-none stroke-gauge-face"
+        strokeWidth="32"
         d={BACK_PATH}
       />
       <path
         className="fill-none stroke-gauge-track"
-        strokeWidth="14"
+        strokeWidth="16"
         d={TRACK_PATH}
       />
       <path
-        className="fill-none stroke-gauge-target-active opacity-0 blur-[1px] transition-opacity duration-300 motion-reduce:transition-none group-data-active:opacity-35"
-        strokeWidth="17"
-        d={FREE_PATH}
-      />
-      <path
         className="fill-none stroke-gauge-target group-data-active:stroke-gauge-target-active"
-        strokeWidth="14"
+        strokeWidth="16"
         d={FREE_PATH}
       />
       {FREE_ENDS.map((balance) => (
@@ -68,19 +67,19 @@ export function BalanceGauge({ ref }: { ref: Ref<GaugeHandle> }) {
           key={balance}
           className="fill-gauge-mark"
           x="199"
-          y="49"
+          y="48"
           width="2"
-          height="14"
+          height="16"
           transform={rotationOf(balance)}
         />
       ))}
       <rect
         ref={markerRef}
-        className="fill-gauge-mark stroke-background"
+        className="fill-gauge-mark stroke-gauge-face"
         x="195"
-        y="36"
+        y="35"
         width="10"
-        height="40"
+        height="42"
         rx="3"
         strokeWidth="2"
       />

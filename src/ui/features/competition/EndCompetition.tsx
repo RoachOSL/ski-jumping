@@ -20,6 +20,7 @@ export function EndCompetition({ isCovered, onEnd }: EndCompetitionProps) {
   return (
     <>
       <Button
+        variant="secondary"
         className="absolute right-6 bottom-6 h-12"
         onClick={() => dialogRef.current?.showModal()}
       >

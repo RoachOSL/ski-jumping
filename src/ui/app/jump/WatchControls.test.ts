@@ -51,12 +51,12 @@ test.each([
   {
     language: 'en',
     place: 'Now in place 2',
-    toLead: 'To lead you need about118.0 m',
+    toLead: 'To lead118.0 m',
   },
   {
     language: 'pl',
     place: 'Teraz 2. miejsce',
-    toLead: 'Do prowadzenia około118,0 m',
+    toLead: 'Do prowadzenia118,0 m',
   },
 ] as const)(
   'the panel in $language shows the place and the length to lead',

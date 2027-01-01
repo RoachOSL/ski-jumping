@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { addJump, type PlayedJump } from '@/competition/competition.ts'
 import { PresentTable } from '@/ui/features/competition/tables/PresentTable.tsx'
-import { Panel } from '@/ui/shared/components/Panel.tsx'
+import { HintPanel } from '@/ui/shared/components/HintPanel.tsx'
+import { KeyCap } from '@/ui/shared/components/KeyCap.tsx'
 import { TABLE_KEY, useHeldKey } from '@/ui/shared/hooks/useHeldKey.ts'
 import type { useJumpModes } from '../modes/useJumpModes.ts'
 
@@ -40,11 +41,11 @@ function TableHint() {
   const { t } = useTranslation()
 
   return (
-    <Panel className="pointer-events-none absolute top-6 left-1/2 flex -translate-x-1/2 items-center gap-3.5 px-5 py-3.5 text-lg font-semibold">
-      <kbd className="grid h-8 place-items-center bg-primary px-2 font-bold text-primary-foreground [font-family:inherit]">
-        {TABLE_KEY}
-      </kbd>
+    <HintPanel
+      symbol={<KeyCap>{TABLE_KEY}</KeyCap>}
+      className="top-6 left-1/2 -translate-x-1/2 text-xl"
+    >
       {t('presentTable.hint')}
-    </Panel>
+    </HintPanel>
   )
 }

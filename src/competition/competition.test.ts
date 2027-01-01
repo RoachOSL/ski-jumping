@@ -38,6 +38,7 @@ import {
   recordRivalJump,
   type Competition,
   type RecordedRivalJump,
+  startNumberOf,
 } from './competition.ts'
 import { playCompetition } from './competitionBalance.ts'
 
@@ -150,6 +151,16 @@ describe('the ranking', () => {
 
     expect(rankAthletes(competition)).toHaveLength(2)
   })
+})
+
+test('the start number is the place in the order of the first round', () => {
+  const competition = aCompetition({ rivalCount: 3 })
+
+  const numbers = competition.firstRoundOrder.map((athlete) =>
+    startNumberOf(competition, athlete),
+  )
+
+  expect(numbers).toEqual([1, 2, 3, 4])
 })
 
 test('the last jump has its place among those who have already jumped', () => {
