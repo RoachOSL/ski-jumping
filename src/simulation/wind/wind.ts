@@ -10,7 +10,7 @@ export function windSpeed(headwind: number, crosswind: number): number {
   return vectorLength(headwind, crosswind)
 }
 
-const DRIFT_RATE = 0.18
+const DRIFT_RATE = 0.12
 
 export function createWindField(
   { headwind, crosswind, gustStrength, driftStrength }: WindSetting,
