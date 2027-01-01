@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import globals from 'globals'
-import { readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import tseslint from 'typescript-eslint'
 
@@ -390,6 +390,132 @@ const sharedUiFolders = {
   },
 }
 
+const MOTHERS_FOLDER = path.join(import.meta.dirname, 'src/test/mothers')
+
+function findMothers() {
+  return readdirSync(MOTHERS_FOLDER).flatMap((file) => {
+    const code = readFileSync(path.join(MOTHERS_FOLDER, file), 'utf8')
+    return [
+      ...code.matchAll(/^export function (\w+)[\s\S]*?\): (\w+) \{$/gm),
+    ].map(([, mother, type]) => ({ mother, type, file }))
+  })
+}
+
+const exampleObjects = {
+  meta: {
+    type: 'suggestion',
+    schema: [],
+    messages: {
+      builtByHand:
+        'Take the {{type}} from {{mother}}() in src/test/mothers/{{file}} and give it only what this test is about.',
+    },
+  },
+  create(context) {
+    const mothers = findMothers()
+    return {
+      'VariableDeclarator > ObjectExpression.init'(object) {
+        const annotation = object.parent.id.typeAnnotation?.typeAnnotation
+        const found = mothers.find(
+          ({ type }) => type === annotation?.typeName?.name,
+        )
+        const isBuiltOnAnother = object.properties.some(
+          ({ type }) => type === 'SpreadElement',
+        )
+        if (found && !isBuiltOnAnother) {
+          context.report({
+            node: object,
+            messageId: 'builtByHand',
+            data: found,
+          })
+        }
+      },
+    }
+  },
+}
+
+const testFolders = {
+  meta: {
+    type: 'suggestion',
+    schema: [],
+    messages: {
+      wrongFolder:
+        'Put example objects in src/test/mothers (…Mother.ts) and other helpers of the tests in src/test/utils.',
+    },
+  },
+  create(context) {
+    return {
+      Program(node) {
+        const folder = path.basename(path.dirname(context.filename))
+        const isMother = context.filename.endsWith('Mother.ts')
+        if (folder !== (isMother ? 'mothers' : 'utils')) {
+          context.report({ node, messageId: 'wrongFolder' })
+        }
+      },
+    }
+  },
+}
+
+const noTestCode = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: { testCode: 'Only tests may import from src/test.' },
+  },
+  create(context) {
+    return {
+      'ImportDeclaration[source.value=/^(@|[.][.]?)\\u002F(.*\\u002F)?test\\u002F/]'(
+        node,
+      ) {
+        context.report({ node, messageId: 'testCode' })
+      },
+    }
+  },
+}
+
+const SHORTEST_COPY = 4
+
+const filesOfFunctions = new Map()
+
+const copiedFunctions = {
+  meta: {
+    type: 'suggestion',
+    schema: [{ type: 'integer' }],
+    messages: {
+      copied:
+        'The same function is in {{otherFile}}. Keep one in the lowest folder that covers both files; for tests that is src/test/utils or e2e/jumpSteps.ts.',
+    },
+  },
+  create(context) {
+    const [shortest] = context.options
+    return {
+      'Program > FunctionDeclaration, Program > ExportNamedDeclaration > FunctionDeclaration'(
+        node,
+      ) {
+        if (countFilledLines(context.sourceCode, node) < shortest) {
+          return
+        }
+        const code = context.sourceCode
+          .getTokens(node)
+          .filter(
+            (token) => token !== context.sourceCode.getFirstToken(node.id),
+          )
+          .map(({ value }) => value)
+          .join(' ')
+        const otherFile = filesOfFunctions.get(code)
+        if (otherFile && otherFile !== context.filename) {
+          context.report({
+            node,
+            messageId: 'copied',
+            data: { otherFile: path.relative(import.meta.dirname, otherFile) },
+          })
+        } else {
+          filesOfFunctions.set(code, context.filename)
+        }
+      },
+    }
+  },
+}
+
 function forbidImports(folder, patterns) {
   return {
     files: [`src/${folder}/**/*.{ts,tsx}`],
@@ -445,10 +571,30 @@ export default defineConfig([
           'shared-helpers': sharedHelpers,
           'folder-size': folderSize,
           'shared-ui-folders': sharedUiFolders,
+          'example-objects': exampleObjects,
+          'test-folders': testFolders,
+          'no-test-code': noTestCode,
+          'copied-functions': copiedFunctions,
         },
       },
     },
-    rules: { 'local/folder-size': ['error', MOST_FILES_IN_FOLDER] },
+    rules: {
+      'local/folder-size': ['error', MOST_FILES_IN_FOLDER],
+      'local/copied-functions': ['error', SHORTEST_COPY],
+    },
+  },
+  {
+    files: ['src/**/*.test.ts'],
+    rules: { 'local/example-objects': 'error' },
+  },
+  {
+    files: ['src/test/**/*.ts'],
+    rules: { 'local/test-folders': 'error' },
+  },
+  {
+    files: ['{src,scripts}/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.ts', 'src/test/**'],
+    rules: { 'local/no-test-code': 'error' },
   },
   {
     files: ['src/ui/shared/**/*.{ts,tsx}'],
