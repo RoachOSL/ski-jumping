@@ -2,7 +2,6 @@ import type { Locator, Page } from '@playwright/test'
 import { expect } from './gameTest.ts'
 
 export const START_HINT = 'Click to leave the bar'
-const LATE_CLICKS_IGNORED_MILLISECONDS = 900
 export const PEOPLE_BEFORE_RIVALS = 0.35
 export const BESIDE_THE_BUTTON = { x: 400, y: 200 }
 
@@ -69,7 +68,18 @@ export function rowsOf(table: Locator) {
 }
 
 export async function waitUntilClicksCount(page: Page) {
-  await page.waitForTimeout(LATE_CLICKS_IGNORED_MILLISECONDS)
+  await expect.poll(() => page.evaluate(doesPressReachPage)).toBe(true)
+}
+
+function doesPressReachPage() {
+  let isReached = false
+  const markReached = () => {
+    isReached = true
+  }
+  document.body.addEventListener('pointerdown', markReached)
+  document.body.dispatchEvent(new PointerEvent('pointerdown'))
+  document.body.removeEventListener('pointerdown', markReached)
+  return isReached
 }
 
 export async function skipToOwnJump(page: Page) {
