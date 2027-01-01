@@ -87,6 +87,7 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 - **A change of `uprightLeanDegrees` or `flattestLeanDegrees` also changes the feel of the mouse, the telemark and the test players,** because the pull is a share of that range. Scale `pixelsForFullPull`, the `telemark…Share` values, the numbers in `testPlayers.ts`, the pulls in `computerPlayer.ts` and the `aimSpread` values in `src/content/competition.ts` with it.
 - **The numbers of the simulation are plain values.** Which of them come from a source is in `docs/physics-sources.md`; all others may be tuned freely. Change that page together with a number it names.
 - **After the user has changed a `.blend` file by hand, that file is the source.** A script must not overwrite it.
+- **The interface uses one font, Barlow Condensed, kept in `public/fonts/barlow-condensed` together with its licence `OFL.txt`.** The licence requires both to be shipped together, so never move or delete one without the other. Only the weights 600, 700 and 800 and the italic 800 exist, and the font has no arrow →. The distance boards on the slope are drawn on a canvas and still use the font of the system.
 - The interface exists in Polish and English.
 
 ## Overrides
