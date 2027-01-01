@@ -6,6 +6,8 @@ import {
   openCompetition,
   resultOf,
   skipToOwnJump,
+  START_HINT,
+  startHintOf,
   startWindowOf,
 } from './jumpSteps.ts'
 
@@ -25,6 +27,19 @@ async function startCompetition(page: Page, draw: number) {
 
 async function skipJump(page: Page) {
   await page.getByRole('button', { name: 'Skip this jump' }).click()
+}
+
+async function clickAsSoonAsOwnTurnComes(page: Page) {
+  await page.locator('canvas').evaluate((canvas, startHint) => {
+    new MutationObserver((_, observer) => {
+      if (document.body.innerText.includes(startHint)) {
+        observer.disconnect()
+        canvas.dispatchEvent(
+          new PointerEvent('pointerdown', { button: 0, bubbles: true }),
+        )
+      }
+    }).observe(document.body, { childList: true, subtree: true })
+  }, START_HINT)
 }
 
 async function chooseHighestSpeed(page: Page) {
@@ -119,7 +134,7 @@ test('the own turn comes by itself after the jump of a rival', async ({
   await skipJump(page)
   await expect(resultOf(page)).toBeVisible()
 
-  await expect(page.getByText('Click to leave the bar')).toBeVisible({
+  await expect(startHintOf(page)).toBeVisible({
     timeout: 15_000,
   })
 })
@@ -127,24 +142,12 @@ test('the own turn comes by itself after the jump of a rival', async ({
 test('a late click on "Next" does not start the own jump', async ({ page }) => {
   await startCompetition(page, ONE_RIVAL_BEFORE_PLAYER)
   await skipJump(page)
-  const hint = page.getByText('Click to leave the bar')
-  await page.evaluate(() => {
-    new MutationObserver((_, observer) => {
-      if (document.body.innerText.includes('Click to leave the bar')) {
-        observer.disconnect()
-        document
-          .querySelector('canvas')
-          ?.dispatchEvent(
-            new PointerEvent('pointerdown', { button: 0, bubbles: true }),
-          )
-      }
-    }).observe(document.body, { childList: true, subtree: true })
-  })
+  await clickAsSoonAsOwnTurnComes(page)
 
-  await expect(hint).toBeVisible({ timeout: 15_000 })
+  await expect(startHintOf(page)).toBeVisible({ timeout: 15_000 })
   await page.waitForTimeout(LONG_ENOUGH_TO_LEAVE_THE_BAR_MILLISECONDS)
 
-  await expect(hint).toBeVisible()
+  await expect(startHintOf(page)).toBeVisible()
 })
 
 test('the skipped rivals are in the table', async ({ page }) => {
