@@ -4,7 +4,7 @@ import { cn } from '@/ui/shared/utils/cn.ts'
 import { NO_VALUE } from '@/ui/shared/utils/noValue.ts'
 import { splitNamesakeNumber } from '@/ui/shared/utils/splitNamesakeNumber.ts'
 import { Country } from '../Country.tsx'
-import { NumberPlate } from './NumberPlate.tsx'
+import { StartNumber } from './StartNumber.tsx'
 
 const LONG_NAME_LENGTH = 20
 
@@ -46,7 +46,7 @@ export function JumperCells({
 
   return (
     <>
-      <NumberPlate number={number} />
+      <StartNumber number={number} />
       <NameElement
         id={titleId}
         className={cn(
