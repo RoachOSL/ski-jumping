@@ -27,7 +27,7 @@ function countSchema(allowed: readonly number[]) {
   return z.number().refine((value) => allowed.includes(value))
 }
 
-const jumperSchema = z.object({
+export const jumperSchema = z.object({
   firstName: nameSchema,
   lastName: nameSchema,
   country: countrySchema,
@@ -69,7 +69,7 @@ function readJumpers(value: unknown, defaultJumpers: Jumper[]): Jumper[] {
   return value.slice(0, MOST_JUMPERS).map((jumper) => readJumper(jumper))
 }
 
-function readJumper(value: unknown): Jumper {
+export function readJumper(value: unknown): Jumper {
   const fields = fieldsOf(value)
   return {
     firstName: readName(fields.firstName, DEFAULT_JUMPER.firstName),

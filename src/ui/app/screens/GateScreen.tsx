@@ -7,9 +7,10 @@ import {
   JumpSettings,
   type JumpAids,
 } from '@/ui/features/settings/JumpSettings.tsx'
-import { NUMBER_OUTSIDE_COMPETITION, type JumpMode } from '../modes/jumpMode.ts'
+import type { JumpMode } from '../modes/jumpMode.ts'
 import { JumpModeSwitch } from '../modes/JumpModeSwitch.tsx'
 import { JumpTuningPanel } from '@/ui/features/settings/JumpTuningPanel.tsx'
+import { ChangeJumperButton } from '@/ui/features/competition/setup/ChangeJumperButton.tsx'
 import { EndCompetition } from '@/ui/features/competition/EndCompetition.tsx'
 import { CompetitionLeaders } from '@/ui/features/competition/leaders/CompetitionLeaders.tsx'
 import { BestOwnJumps } from '@/ui/features/competition/leaders/BestOwnJumps.tsx'
@@ -35,6 +36,8 @@ type GateScreenProps = {
     | 'trainingWind'
     | 'freeJump'
     | 'player'
+    | 'ownJumper'
+    | 'startNaming'
     | 'competition'
     | 'changeMode'
     | 'leaveCompetition'
@@ -76,9 +79,13 @@ export function GateScreen({
           />
           <JumperBar
             athlete={modes.player}
-            number={NUMBER_OUTSIDE_COMPETITION}
+            number={modes.ownJumper.number}
             place={jumps.lastPlace}
             lengthToLead={findLengthToTopTheList(jumps.list, wind.headwind)}
+          />
+          <ChangeJumperButton
+            athlete={modes.player}
+            onClick={modes.startNaming}
           />
         </>
       )}

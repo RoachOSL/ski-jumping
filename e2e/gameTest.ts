@@ -28,9 +28,35 @@ export async function fixEveryDraw(page: Page, draw: number) {
   }, draw)
 }
 
-export const test = base.extend({
-  page: async ({ page }, provide) => {
+const DEFAULT_JUMPER = {
+  firstName: 'Kamil',
+  lastName: 'Wierch',
+  country: 'POL',
+}
+
+const SAVE_WITH_JUMPER = {
+  version: 2,
+  ownJumper: { ...DEFAULT_JUMPER, number: 1 },
+  jumpers: [DEFAULT_JUMPER],
+  competition: { rivalCount: 10, roundCount: 2 },
+}
+
+function saveUnlessSaved(save: string) {
+  if (localStorage.getItem('saved-game') === null) {
+    localStorage.setItem('saved-game', save)
+  }
+}
+
+export const test = base.extend<{ hasChosenJumper: boolean }>({
+  hasChosenJumper: [true, { option: true }],
+  page: async ({ page, hasChosenJumper }, provide) => {
     await page.addInitScript(simulatePointerLock)
+    if (hasChosenJumper) {
+      await page.addInitScript(
+        saveUnlessSaved,
+        JSON.stringify(SAVE_WITH_JUMPER),
+      )
+    }
     await provide(page)
   },
 })

@@ -5,10 +5,12 @@ import {
   readChoices,
   type CompetitionChoices,
 } from '@/competition/competitionChoices.ts'
+import { readOwnJumper, type OwnJumper } from '@/competition/ownJumper.ts'
 import type { Jumper } from '@/content/competition.ts'
 
 const STORAGE_KEY = 'saved-game'
-const SAVE_VERSION = 1
+const SAVE_VERSION = 2
+const PREVIOUS_SAVE_VERSION = 1
 
 const JUMPER_FIELDS: readonly (keyof Jumper)[] = [
   'firstName',
@@ -16,23 +18,48 @@ const JUMPER_FIELDS: readonly (keyof Jumper)[] = [
   'country',
 ]
 
+const OWN_JUMPER_FIELDS: readonly string[] = ['number', ...JUMPER_FIELDS]
+
 type SavedFields = Partial<Record<keyof CompetitionChoices, unknown>>
 
-export function loadChoices(): CompetitionChoices {
+export type SavedGame = {
+  ownJumper: OwnJumper | null
+  choices: CompetitionChoices
+}
+
+export function loadGame(): SavedGame {
   const save = readSave()
   if (save === null) {
-    return DEFAULT_CHOICES
+    return { ownJumper: null, choices: DEFAULT_CHOICES }
   }
-  const { version, jumpers, competition } = fieldsOf(save)
-  if (version !== SAVE_VERSION) {
+  const { version, ownJumper, jumpers, competition } = fieldsOf(save)
+  const isKnownVersion =
+    version === SAVE_VERSION || version === PREVIOUS_SAVE_VERSION
+  if (!isKnownVersion) {
     console.warn(`The saved game has an unknown version: ${String(version)}`)
-    return DEFAULT_CHOICES
+    return { ownJumper: null, choices: DEFAULT_CHOICES }
   }
   const { rivalCount, roundCount } = fieldsOf(competition)
   const fields = { jumpers, rivalCount, roundCount }
   const choices = readChoices(fields)
   warnAboutReplacedFields(fields, choices)
-  return choices
+  if (version === PREVIOUS_SAVE_VERSION) {
+    return { ownJumper: null, choices }
+  }
+  return { ownJumper: readSavedOwnJumper(ownJumper), choices }
+}
+
+function readSavedOwnJumper(value: unknown): OwnJumper | null {
+  if (value === null) {
+    return null
+  }
+  if (typeof value !== 'object') {
+    warnWrongField('ownJumper')
+    return null
+  }
+  const ownJumper = readOwnJumper(value)
+  warnAboutJumper(value, ownJumper, OWN_JUMPER_FIELDS)
+  return ownJumper
 }
 
 function warnAboutReplacedFields(
@@ -58,16 +85,25 @@ function warnAboutJumpers(value: unknown, jumpers: Jumper[]) {
     warnWrongField('jumpers')
   }
   savedJumpers.slice(0, MOST_JUMPERS).forEach((entry, index) => {
-    const savedJumper = fieldsOf(entry)
     const jumper = jumpers[index]
     if (!jumper) {
       return
     }
-    JUMPER_FIELDS.forEach((field) => {
-      if (savedJumper[field] !== jumper[field]) {
-        warnWrongField(field)
-      }
-    })
+    warnAboutJumper(entry, jumper, JUMPER_FIELDS)
+  })
+}
+
+function warnAboutJumper(
+  value: unknown,
+  expected: object,
+  fields: readonly string[],
+) {
+  const savedJumper = fieldsOf(value)
+  const expectedFields = fieldsOf(expected)
+  fields.forEach((field) => {
+    if (savedJumper[field] !== expectedFields[field]) {
+      warnWrongField(field)
+    }
   })
 }
 
@@ -75,12 +111,14 @@ function warnWrongField(name: string) {
   console.warn(`The saved game has a wrong field: ${name}`)
 }
 
-export function saveChoices({ jumpers, ...competition }: CompetitionChoices) {
+export function saveGame({ ownJumper, choices }: SavedGame) {
+  const { jumpers, ...competition } = choices
   try {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
         version: SAVE_VERSION,
+        ownJumper,
         jumpers,
         competition,
       }),

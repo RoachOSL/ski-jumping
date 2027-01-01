@@ -10,9 +10,14 @@ import {
   MOST_JUMPERS,
   type CompetitionChoices,
 } from '@/competition/competitionChoices.ts'
-import { COUNTRIES, DEFAULT_JUMPER } from '@/content/competition.ts'
+import { DEFAULT_JUMPER } from '@/content/competition.ts'
 import { Button } from '@/ui/shared/components/Button.tsx'
-import { FORM_COLUMNS, NameField, SelectField } from './FormFields.tsx'
+import {
+  CountryField,
+  FormError,
+  FORM_COLUMNS,
+  NameField,
+} from './FormFields.tsx'
 
 const NEW_JUMPER = {
   firstName: '',
@@ -128,17 +133,10 @@ function JumperRow({
           invalid={lastNameInvalid}
           describedBy={nameErrorId}
         />
-        <SelectField
-          name="country"
+        <CountryField
           registration={register(`jumpers.${index}.country`)}
           hideLabel={hideLabel}
-        >
-          {COUNTRIES.map((country) => (
-            <option key={country} value={country}>
-              {t(`country.${country}`)}
-            </option>
-          ))}
-        </SelectField>
+        />
         {canRemove && (
           <Button
             type="button"
@@ -150,21 +148,14 @@ function JumperRow({
           </Button>
         )}
       </div>
-      {showsNameNeeded && <NameNeededMessage id={nameErrorId} />}
+      {showsNameNeeded && (
+        <div className="mt-2.5">
+          <FormError id={nameErrorId}>
+            {t('startCompetition.nameNeeded')}
+          </FormError>
+        </div>
+      )}
     </fieldset>
-  )
-}
-
-function NameNeededMessage({ id }: { id: string }) {
-  const { t } = useTranslation()
-  return (
-    <p
-      id={id}
-      role="alert"
-      className="m-0 mt-2.5 text-xl/6 font-bold text-error"
-    >
-      {t('startCompetition.nameNeeded')}
-    </p>
   )
 }
 

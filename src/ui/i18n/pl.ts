@@ -64,6 +64,14 @@ export const pl: typeof en = {
     addJumper: 'Dodaj osobę',
     removeJumper: 'Usuń skoczka {{number}}',
   },
+  ownJumper: {
+    title: 'Twój skoczek',
+    number: 'Nr',
+    numberNeeded: 'Wpisz numer od 1 do 99',
+    confirm: 'Start',
+    change: 'Zmień skoczka',
+    changeNamed: 'Zmień skoczka: {{name}}',
+  },
   endCompetition: {
     open: 'Zakończ konkurs',
     title: 'Zakończyć konkurs?',

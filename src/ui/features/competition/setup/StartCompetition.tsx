@@ -1,4 +1,3 @@
-import type { KeyboardEvent } from 'react'
 import { useForm, type UseFormRegister } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
@@ -11,6 +10,7 @@ import {
 import { Button } from '@/ui/shared/components/Button.tsx'
 import { GameDialog } from '@/ui/shared/components/GameDialog.tsx'
 import { FORM_COLUMNS, SelectField } from './FormFields.tsx'
+import { ignoreHeldEnter } from './ignoreHeldEnter.ts'
 import { JumperList } from './JumperList.tsx'
 
 type StartCompetitionProps = {
@@ -96,10 +96,4 @@ function CountOptions({ counts }: { counts: readonly number[] }) {
       {count}
     </option>
   ))
-}
-
-function ignoreHeldEnter(event: KeyboardEvent) {
-  if (event.repeat && event.key === 'Enter') {
-    event.preventDefault()
-  }
 }

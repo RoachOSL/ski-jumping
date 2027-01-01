@@ -33,7 +33,8 @@ async function openGameAs(
       localStorage.setItem('saved-game', save)
     },
     JSON.stringify({
-      version: 1,
+      version: 2,
+      ownJumper: { ...name, country: 'NOR', number: 88 },
       jumpers: Array(personCount).fill({ ...name, country: 'NOR' }),
       competition: { rivalCount: personCount > 1 ? 0 : 1, roundCount: 1 },
     }),
@@ -102,6 +103,27 @@ for (const { locale, toLead, result } of LANGUAGES) {
 
       await expectNoCutText(page, toLead)
     })
+  })
+}
+
+for (const viewport of [
+  { width: 1280, height: 720 },
+  { width: 1280, height: 1024 },
+]) {
+  test(`the longest name in the corner leaves the bar free at ${viewport.width} × ${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    await openGameAs(page, WIDEST_NAME)
+    const corner = page.getByRole('button', { name: /^Change ski jumper/ })
+    const bar = page.getByRole('region', { name: WIDEST_NAME.lastName })
+    await page.evaluate(() => document.fonts.ready)
+    const cornerBox = await corner.boundingBox()
+    const barBox = await bar.boundingBox()
+
+    expect(cornerBox?.x).toBeGreaterThan(
+      (barBox?.x ?? Infinity) + (barBox?.width ?? 0),
+    )
   })
 }
 

@@ -1,10 +1,5 @@
 import { useState } from 'react'
-import {
-  athleteOf,
-  athletesOf,
-  DEFAULT_JUMPER,
-  type Athlete,
-} from '@/content/competition.ts'
+import { athleteOf, athletesOf, type Athlete } from '@/content/competition.ts'
 import { CALM, type WindSetting } from '@/content/wind.ts'
 import type { CompetitionChoices } from '@/competition/competitionChoices.ts'
 import type { JumpStart, RecordedRivalJump } from '@/competition/competition.ts'
@@ -21,8 +16,8 @@ import {
 } from '@/ui/features/settings/trainingWind.ts'
 import type { JumpMode } from './jumpMode.ts'
 import { randomSeed } from '../randomSeed.ts'
-import { loadChoices, saveChoices } from './savedGame.ts'
 import { useCompetition } from './useCompetition.ts'
+import { useSavedGame } from './useSavedGame.ts'
 
 type JumpModesGame = {
   startJump: (start: JumpStart, mode: JumpMode, player?: Athlete) => void
@@ -42,7 +37,7 @@ export function useJumpModes(
 ) {
   const [trainingWind, setTrainingWind] = useState<ChosenWind>(NO_WIND)
   const [freeJump, setFreeJump] = useState(firstFreeJump)
-  const [choices, setChoices] = useState(loadChoices)
+  const { choices, keepChoices, ...ownJumper } = useSavedGame()
   const [isChoosing, setIsChoosing] = useState(false)
   const { startCompetition, endCompetition, ...running } = useCompetition({
     startJump: (start, player) => startJump(start, 'competition', player),
@@ -51,8 +46,7 @@ export function useJumpModes(
   })
 
   function confirmChoices(chosen: CompetitionChoices) {
-    saveChoices(chosen)
-    setChoices(chosen)
+    keepChoices(chosen)
     setIsChoosing(false)
     setMode('competition')
     const { jumpers, ...counts } = chosen
@@ -128,7 +122,8 @@ export function useJumpModes(
   }
 
   return {
-    player: athleteOf(choices.jumpers[0] ?? DEFAULT_JUMPER, 0),
+    ...ownJumper,
+    player: athleteOf(ownJumper.ownJumper, 0),
     choices,
     isChoosing,
     confirmChoices,

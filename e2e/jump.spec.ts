@@ -262,6 +262,7 @@ test('the game keeps its state while the window is too small', async ({
 test('the game opens when the browser blocks the storage', async ({ page }) => {
   await blockStorage(page)
   await page.goto('/')
+  await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'przełącz na polski' }).click()
 
   await expect(page.getByText('Kliknij, aby ruszyć z belki')).toBeVisible()

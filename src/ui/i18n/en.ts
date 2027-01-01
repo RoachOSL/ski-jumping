@@ -62,6 +62,14 @@ export const en = {
     addJumper: 'Add a person',
     removeJumper: 'Remove ski jumper {{number}}',
   },
+  ownJumper: {
+    title: 'Your ski jumper',
+    number: 'No.',
+    numberNeeded: 'Enter a number from 1 to 99',
+    confirm: 'Start',
+    change: 'Change ski jumper',
+    changeNamed: 'Change ski jumper: {{name}}',
+  },
   endCompetition: {
     open: 'End competition',
     title: 'End competition?',
