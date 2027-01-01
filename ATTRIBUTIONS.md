@@ -25,3 +25,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Barlow Condensed
+
+[Barlow Condensed](https://github.com/google/fonts/tree/cffbc424fcb5505f068e47bd9e0ee9c20e0d183b/ofl/barlowcondensed) (SemiBold, Bold, ExtraBold and ExtraBold Italic) by The Barlow Project Authors, https://github.com/jpt/barlow. Added on 2027-01-01. Used unmodified for the texts of the interface.
+
+Copyright 2017 The Barlow Project Authors. SIL Open Font License, Version 1.1. The full text is in `public/fonts/barlow-condensed/OFL.txt`, next to the font, and the build copies both into the game. The font must not be sold on its own.
