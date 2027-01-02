@@ -74,10 +74,12 @@ export function copyJumpsToNewName(
 ): JumpLists {
   const { current, byKey } = lists
   const jumps = byKey[listKeyOf({ mode: 'competition', player })]
-  if (!jumps) {
+  const newKey = listKeyOf({ mode: 'competition', player: renamed })
+  const hasLongerUnderNewName =
+    (byKey[newKey]?.longest ?? 0) > (jumps?.longest ?? 0)
+  if (!jumps || hasLongerUnderNewName) {
     return lists
   }
-  const newKey = listKeyOf({ mode: 'competition', player: renamed })
   return { current, byKey: { ...byKey, [newKey]: jumps } }
 }
 

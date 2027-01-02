@@ -94,3 +94,15 @@ test('a change of the name before the first competition adds no jumps', () => {
 
   expect(renamed).toBe(noJumps)
 })
+
+test.each([
+  { name: 'a longer', distance: 130, longest: 130 },
+  { name: 'a shorter', distance: 110, longest: 120 },
+])('$name record under the new name leaves $longest m', (data) => {
+  const jan = { ...ANNA_JUMPS, player: athleteOf(JAN, 0) }
+  const lists = land(AFTER_ANNA, jan, data.distance)
+
+  const renamed = copyJumpsToNewName(lists, athleteOf(ANNA, 0), jan.player)
+
+  expect(currentListOf(renamed).longest).toBe(data.longest)
+})
