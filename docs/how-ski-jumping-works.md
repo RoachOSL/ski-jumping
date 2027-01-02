@@ -167,11 +167,11 @@ Each judge starts from 20 and deducts in steps of 0.5: at most 5 points for the 
 **In the game** the marks come from the jump, and the limits are in `src/content/scoring.ts`:
 
 - **Position:** nothing up to 1.5° from the best lean, then evenly up to 2.5 points at 14°. **Balance:** nothing up to 0.1 of the way to the end of the bar, then evenly up to 1 point at 0.5. Both errors are the root mean square from 0.6 s after the edge to the landing click, so a short large error costs more than the same error spread evenly.
-- **Landing:** a telemark costs nothing, a telemark with a ski that slid away 1.5 points, two feet 3, and a hand on the snow 4.5, after a landing that was not quite ready or a telemark that was too hard. A fall costs 10 points for the landing and the outrun together.
-- **One point is always taken**, because the approach to the landing and the outrun are not simulated and nobody gets 20.
-- **Each judge differs** by at most 0.75 of a point before rounding, so two judges can be 1.5 points apart. The five judges of a competition come from five different countries, drawn from ten. The difference is drawn from the seed of the jump, so the same jump always gets the same marks.
+- **Landing:** a telemark costs nothing, a telemark with a ski that slid away 1.5 points, two feet 3, and a hand on the snow 4.5, after a landing that was not quite ready or a telemark that was too hard. A fall costs 10 points, and the deduction for the outrun comes on top, as after every landing.
+- **The outrun costs one point, or half a point in 30% of the jumps.** The approach to the landing and the outrun are not simulated, so chance decides, once for each jump, and all judges see the same outrun.
+- **Each judge differs by chance:** 40% give the mark that the jump earned, 15% half a point more, 15% half a point less, 15% one point more and 15% one point less, but never more than 20. Two judges can be 2 points apart. The five judges of a competition come from five different countries, drawn from ten. The differences and the outrun are drawn from the seed of the jump, so the same jump always gets the same marks.
 
-Measured on 2026-12-31 in version 16 over 150 jumps in a steady light wind of 0.5 m/s, with judges who differ by at most 0.75 of a point, the middle 80% of the marks for a telemark are 18.5–19.5 for the perfect and the very good test player and 17–18.5 for the average one. Landing on two feet, the average player gets 14.5–15.5.
+Measured on 2027-01-02 over 150 jumps in a steady light wind of 0.5 m/s, the middle 80% of the marks for a telemark are 18.5–20 for the perfect test player, 18–20 for the very good one and 17–19 for the average one. Landing on two feet, the average player gets 14–16. About every sixth mark for a telemark of the perfect or the very good player is a 20.
 
 **Points for the wind in the game.** The wind along the hill is measured where the jumper flies, at seven places between 10% and 105% of the K point. The places count 10, 10, 20, 20, 15, 15 and 10%, and a place that the jumper did not reach does not count. Wind from the side gives no points. The average is multiplied by the metres that the wind gives in our simulation: 4.1 m for each 1 m/s from the front and 4.5 m from behind. Those metres are worth 1.8 points each, so 1 m/s from the front takes 7.4 points and 1 m/s from behind adds 8.1. The rates are in `src/content/scoring.ts`. The rivals have fixed results without wind points, and "To lead you need about" counts with the average wind of the day.
 
@@ -248,17 +248,17 @@ The player cannot lean flatter than 20°, so −10° is reached only in the late
 
   Two feet cost 3 points from each judge, a ski that slides away 1.5 and a hand on the snow 4.5, so two feet are the better choice only when the hand is likely. The careful test players still choose two feet whenever they expect that the telemark would not be clean. They expect the balance to move further while they land, by 0.12 (very good) or 0.06 (perfect).
 
-- **The mistakes of the rivals** are drawn before each jump, separately for the take-off, the flight, the balance and the landing. Each rival has own chances for a perfect, good, average and weak part, and the grade decides only how large the mistake is. At the take-off a perfect click gives the full push, a good one at least 90% of it, an average one 70–90% and a weak one less than 70%. The simulation counts a click in steps of 1/240 s, so a click close to a limit can give up to 4 percentage points more than its grade says, but never less. Nobody has a perfect take-off in more than 40% of the jumps. Measured on 2027-01-02 in version 18 over 160 competitions of 50 jumpers for each of two people who play, the average and the very good test player:
+- **The mistakes of the rivals** are drawn before each jump, separately for the take-off, the flight, the balance and the landing. Each rival has own chances for a perfect, good, average and weak part, and the grade decides only how large the mistake is. At the take-off a perfect click gives the full push, a good one at least 90% of it, an average one 70–90% and a weak one less than 70%. The simulation counts a click in steps of 1/240 s, so a click close to a limit can give up to 4 percentage points more than its grade says, but never less. Nobody has a perfect take-off in more than 40% of the jumps. Measured on 2027-01-02 in version 18 over 320 competitions of 50 jumpers with the average test player and 161 with the very good one:
 
   | Who                                      | Wins  | Podium | In the second round |
   | ---------------------------------------- | ----- | ------ | ------------------- |
-  | The favourite, against an average player | 28%   | 49%    | 96%                 |
-  | The second to the fifth rival            | 6–13% | 20–28% | 78–89%              |
-  | The weakest rival                        | 1%    | 1%     | 37%                 |
-  | An average player                        | 0%    | 0%     | 32%                 |
-  | A very good player                       | 31%   | 69%    | 99%                 |
+  | The favourite, against an average player | 23%   | 50%    | 93%                 |
+  | The second to the fifth rival            | 6–12% | 15–30% | 77–87%              |
+  | The weakest rival                        | 0%    | 0%     | 34%                 |
+  | An average player                        | 0%    | 0%     | 31%                 |
+  | A very good player                       | 34%   | 68%    | 99%                 |
 
-  The shares are exact to about 4 percentage points.
+  The shares are exact to about 6 percentage points, and those of the very good player to about 7.
 
 - **Close to reality:** the best lean rises during the flight and is smaller in a headwind. The effect of the wind has a similar size, between 8 and 10 m for 2 m/s here and 12 to 16 m in the study.
 - **Different from reality:** the loss around the best lean is steeper than measured, on purpose, because the flight has to need constant attention. A flatter position never lowers the drag below that of the best lean, so it never pays off, not even in the first second. The best lean is also one curve for everybody, without styles.

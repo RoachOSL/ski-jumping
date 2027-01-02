@@ -4,6 +4,7 @@ import type { JumpExplanation } from '../jump/explainJump.ts'
 import type { FlightErrors } from '../jump/flightErrors.ts'
 import type { JumpResult } from '../jump/jump.ts'
 import { createRandom, type Random } from '../../shared/random.ts'
+import { drawByChance } from '../../shared/drawByChance.ts'
 import { SEED_OFFSETS } from '../../shared/seedOffsets.ts'
 
 export type JudgedJump = Pick<
@@ -16,20 +17,26 @@ export function giveMarks(
   judgeCount: number,
   rules: JudgingRules,
 ): number[] {
-  const points = jumpPoints(jump, rules)
+  const mark = markBeforeJudges(jump, rules)
   const random = createRandom(jump.seed + SEED_OFFSETS.judges)
   return Array.from({ length: judgeCount }, () =>
-    judgeMark(points, rules, random),
+    judgeMark(mark, rules, random),
   )
 }
 
-function jumpPoints(jump: JudgedJump, rules: JudgingRules): number {
-  return (
-    rules.faultsNotSimulated +
+function markBeforeJudges(jump: JudgedJump, rules: JudgingRules): number {
+  const points =
+    outrunPoints(jump.seed, rules.outrun) +
     positionPoints(jump.position, rules.positionErrorDegrees) +
     balancePoints(jump.balance, rules.balanceError) +
     rules.landingPoints[jump.result.landingStyle]
-  )
+  return roundToStep(rules.highestMark - points, rules.markStep)
+}
+
+function outrunPoints(seed: number, outrun: JudgingRules['outrun']): number {
+  const drawOutrun = createRandom(seed + SEED_OFFSETS.outrun)
+  const isClean = drawOutrun() < outrun.cleanChance
+  return isClean ? outrun.cleanPoints : outrun.usualPoints
 }
 
 function positionPoints(
@@ -51,17 +58,13 @@ function faultPoints(error: number, rule: FaultRule): number {
   return shareBetween(rule.smallestSeen, rule.worst, error) * rule.mostPoints
 }
 
-function judgeMark(
-  points: number,
-  rules: JudgingRules,
-  random: Random,
-): number {
-  const difference = (random() * 2 - 1) * rules.largestJudgeDifference
-  const mark = roundToStep(
-    rules.highestMark - points + difference,
-    rules.markStep,
-  )
-  return clamp(mark, 0, rules.highestMark)
+function judgeMark(mark: number, rules: JudgingRules, random: Random): number {
+  const difference = drawByChance(
+    rules.judgeDifferences,
+    (option) => option.chance,
+    random,
+  ).points
+  return clamp(mark + difference, 0, rules.highestMark)
 }
 
 function roundToStep(value: number, step: number): number {
