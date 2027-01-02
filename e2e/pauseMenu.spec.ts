@@ -2,20 +2,13 @@ import type { Page } from '@playwright/test'
 import { expect, test } from './gameTest.ts'
 import {
   chooseMode,
-  leaveTheBar,
   openTraining,
   pauseOf,
+  pauseTheJump,
   skipToOwnJump,
   startCompetition,
   startHintOf,
 } from './jumpSteps.ts'
-
-async function pauseTheJump(page: Page) {
-  await leaveTheBar(page)
-  await page.waitForFunction(() => document.pointerLockElement !== null)
-  await page.evaluate(() => document.exitPointerLock())
-  await expect(pauseOf(page)).toBeVisible()
-}
 
 async function waitForNextFrame(page: Page) {
   await page.evaluate(
