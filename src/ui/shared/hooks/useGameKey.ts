@@ -2,8 +2,9 @@ import { useEffect, useEffectEvent } from 'react'
 
 export const RESTART_KEY = 'R'
 export const NEXT_KEY = 'Enter'
+export const PAUSE_KEY = 'Escape'
 
-type GameKey = typeof RESTART_KEY | typeof NEXT_KEY
+type GameKey = typeof RESTART_KEY | typeof NEXT_KEY | typeof PAUSE_KEY
 
 export function useGameKey(
   key: GameKey,

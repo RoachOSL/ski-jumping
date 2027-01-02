@@ -4,6 +4,7 @@ import {
   BESIDE_THE_BUTTON,
   openStartWindow,
   PEOPLE_BEFORE_RIVALS,
+  RIVALS_BEFORE_PEOPLE,
   finishRound,
   jumpToResult,
   resultsOf,
@@ -14,8 +15,6 @@ import {
 } from './jumpSteps.ts'
 
 const PROMISE_TURNS_BEFORE_NEXT_TASK = 100
-
-const RIVALS_BEFORE_PEOPLE = 0.9
 
 function makeWindowSmallForMoment(page: Page) {
   return page.evaluate(async (promiseTurns) => {
