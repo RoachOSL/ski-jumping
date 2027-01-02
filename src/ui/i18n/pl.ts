@@ -63,6 +63,7 @@ export const pl: typeof en = {
     rivalCount: 'Rywale',
     roundCount: 'Serie',
     nameNeeded: 'Wpisz imię i nazwisko',
+    numberTaken: 'Ten numer jest już zajęty',
     cancel: 'Anuluj',
     confirm: 'Zacznij',
     jumper: 'Skoczek {{number}}',

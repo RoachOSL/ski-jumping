@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { PLAYER, type Athlete } from '../content/competition.ts'
+import { PLAYER, type Player } from '../content/competition.ts'
+import type { Rival } from '../content/rivals.ts'
 import { aCompetition } from '../test/mothers/competitionMother.ts'
 import { aPlayedJump } from '../test/mothers/jumpMother.ts'
 import {
@@ -130,7 +131,7 @@ test('a person who dropped out is not still to jump', () => {
   const rivals = Array.from({ length: 30 }, (_, index) =>
     aRival({ id: `rival-${index}`, name: `Rival ${index}` }),
   )
-  const order: Athlete[] = [PLAYER, ...rivals]
+  const order: (Player | Rival)[] = [PLAYER, ...rivals]
   const competition = aCompetition({
     players: [PLAYER],
     rivalCount: rivals.length,

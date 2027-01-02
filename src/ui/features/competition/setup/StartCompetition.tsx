@@ -8,21 +8,25 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
 import {
-  competitionChoicesSchema,
+  choicesSchemaFor,
   FEWEST_RIVALS,
   mostRivalsFor,
+  peopleCountWith,
   ROUND_COUNTS,
   type CompetitionChoices,
 } from '@/competition/competitionChoices.ts'
+import type { NumberedJumper } from '@/content/competition.ts'
 import { Button } from '@/ui/shared/components/Button.tsx'
 import { GameDialog } from '@/ui/shared/components/GameDialog.tsx'
 import { OptionSwitch } from '@/ui/shared/components/OptionSwitch.tsx'
-import { FORM_COLUMNS, SliderField } from './FormFields.tsx'
+import { FIELD_STYLE, FORM_COLUMNS, SliderField } from './FormFields.tsx'
+import { GuestList } from './GuestList.tsx'
 import { ignoreHeldEnter } from './ignoreHeldEnter.ts'
-import { JumperList } from './JumperList.tsx'
+import { OwnJumperRow } from './OwnJumperRow.tsx'
 
 type StartCompetitionProps = {
   choices: CompetitionChoices
+  ownJumper: NumberedJumper
   isCovered: boolean
   onStart: (choices: CompetitionChoices) => void
   onCancel: () => void
@@ -30,6 +34,7 @@ type StartCompetitionProps = {
 
 export function StartCompetition({
   choices,
+  ownJumper,
   isCovered,
   onStart,
   onCancel,
@@ -43,7 +48,7 @@ export function StartCompetition({
     handleSubmit,
     formState: { errors },
   } = useForm<CompetitionChoices>({
-    resolver: zodResolver(competitionChoicesSchema),
+    resolver: zodResolver(choicesSchemaFor(ownJumper.number)),
     defaultValues: choices,
   })
 
@@ -68,12 +73,17 @@ export function StartCompetition({
         className="grid gap-6"
       >
         <CountFields control={control} register={register} />
-        <JumperList
-          control={control}
-          register={register}
-          errors={errors}
-          onAdd={makeRoomFor}
-        />
+        <div className="grid gap-3">
+          <OwnJumperRow ownJumper={ownJumper} />
+          <GuestList
+            ownNumber={ownJumper.number}
+            control={control}
+            register={register}
+            getValues={getValues}
+            errors={errors}
+            onAdd={makeRoomFor}
+          />
+        </div>
         <div className="mt-1 flex justify-end gap-3">
           <Button
             variant="secondary"
@@ -97,16 +107,16 @@ type CountFieldsProps = {
 }
 
 function CountFields({ control, register }: CountFieldsProps) {
-  const jumpers = useWatch({ control, name: 'jumpers' })
+  const guests = useWatch({ control, name: 'guests' })
   const rivalCount = useWatch({ control, name: 'rivalCount' })
   return (
     <div className={FORM_COLUMNS}>
-      <div className="col-span-2">
+      <div className="col-span-3">
         <SliderField
           name="rivalCount"
           registration={register('rivalCount', { valueAsNumber: true })}
           min={FEWEST_RIVALS}
-          max={mostRivalsFor(jumpers.length)}
+          max={mostRivalsFor(peopleCountWith(guests.length))}
           shownValue={rivalCount}
         />
       </div>
@@ -120,7 +130,7 @@ function RoundSwitch({ control }: Pick<CountFieldsProps, 'control'>) {
   const { field } = useController({ control, name: 'roundCount' })
   const label = t('startCompetition.roundCount')
   return (
-    <div className="grid gap-1.5 text-lg/tight font-semibold text-muted-foreground">
+    <div className={FIELD_STYLE}>
       <span aria-hidden="true">{label}</span>
       <OptionSwitch
         label={label}

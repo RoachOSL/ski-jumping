@@ -1,17 +1,21 @@
 import {
   DEFAULT_CHOICES,
   FEWEST_RIVALS,
-  fieldsOf,
-  MOST_JUMPERS,
   readChoices,
   type CompetitionChoices,
 } from '@/competition/competitionChoices.ts'
-import { readOwnJumper, type OwnJumper } from '@/competition/ownJumper.ts'
-import type { Jumper } from '@/content/competition.ts'
+import { fieldsOf, readNumberedJumper } from '@/competition/numberedJumper.ts'
+import type { Jumper, NumberedJumper } from '@/content/competition.ts'
+import { guestsFrom, readOldJumpers } from './convertOldSave.ts'
 
 const STORAGE_KEY = 'saved-game'
-const SAVE_VERSION = 2
-const PREVIOUS_SAVE_VERSION = 1
+const SAVE_VERSION = 3
+const VERSION_WITHOUT_OWN_JUMPER = 1
+const KNOWN_VERSIONS: readonly unknown[] = [
+  VERSION_WITHOUT_OWN_JUMPER,
+  2,
+  SAVE_VERSION,
+]
 
 const JUMPER_FIELDS: readonly (keyof Jumper)[] = [
   'firstName',
@@ -19,12 +23,12 @@ const JUMPER_FIELDS: readonly (keyof Jumper)[] = [
   'country',
 ]
 
-const OWN_JUMPER_FIELDS: readonly string[] = ['number', ...JUMPER_FIELDS]
+const NUMBERED_JUMPER_FIELDS: readonly string[] = ['number', ...JUMPER_FIELDS]
 
 type SavedFields = Partial<Record<keyof CompetitionChoices, unknown>>
 
 export type SavedGame = {
-  ownJumper: OwnJumper | null
+  ownJumper: NumberedJumper | null
   choices: CompetitionChoices
 }
 
@@ -33,28 +37,42 @@ export function loadGame(): SavedGame {
   if (save === null) {
     return { ownJumper: null, choices: DEFAULT_CHOICES }
   }
-  const { version, ownJumper, jumpers, competition } = fieldsOf(save)
-  const isKnownVersion =
-    version === SAVE_VERSION || version === PREVIOUS_SAVE_VERSION
-  if (!isKnownVersion) {
+  const { version, ownJumper, guests, jumpers, competition } = fieldsOf(save)
+  if (!KNOWN_VERSIONS.includes(version)) {
     console.warn(`The saved game has an unknown version: ${String(version)}`)
     return { ownJumper: null, choices: DEFAULT_CHOICES }
   }
+  const savedOwnJumper =
+    version === VERSION_WITHOUT_OWN_JUMPER
+      ? null
+      : readSavedOwnJumper(ownJumper)
   const { rivalCount, roundCount } = fieldsOf(competition)
   const fields = {
-    jumpers,
+    guests:
+      version === SAVE_VERSION
+        ? guests
+        : readOldGuests(jumpers, savedOwnJumper),
     rivalCount: rivalCount === 0 ? FEWEST_RIVALS : rivalCount,
     roundCount,
   }
   const choices = readChoices(fields)
   warnAboutReplacedFields(fields, choices)
-  if (version === PREVIOUS_SAVE_VERSION) {
-    return { ownJumper: null, choices }
-  }
-  return { ownJumper: readSavedOwnJumper(ownJumper), choices }
+  return { ownJumper: savedOwnJumper, choices }
 }
 
-function readSavedOwnJumper(value: unknown): OwnJumper | null {
+function readOldGuests(
+  value: unknown,
+  ownJumper: NumberedJumper | null,
+): NumberedJumper[] {
+  const jumpers = readOldJumpers(value)
+  if (Array.isArray(value) && value.length === 0) {
+    warnWrongField('jumpers')
+  }
+  warnAboutList('jumpers', value, jumpers, JUMPER_FIELDS)
+  return guestsFrom(jumpers, ownJumper)
+}
+
+function readSavedOwnJumper(value: unknown): NumberedJumper | null {
   if (value === null) {
     return null
   }
@@ -62,14 +80,14 @@ function readSavedOwnJumper(value: unknown): OwnJumper | null {
     warnWrongField('ownJumper')
     return null
   }
-  const ownJumper = readOwnJumper(value)
-  warnAboutJumper(value, ownJumper, OWN_JUMPER_FIELDS)
+  const ownJumper = readNumberedJumper(value)
+  warnAboutJumper(value, ownJumper, NUMBERED_JUMPER_FIELDS)
   return ownJumper
 }
 
 function warnAboutReplacedFields(
   fields: SavedFields,
-  { jumpers, rivalCount, roundCount }: CompetitionChoices,
+  { guests, rivalCount, roundCount }: CompetitionChoices,
 ) {
   if (fields.rivalCount !== rivalCount) {
     warnWrongField('rivalCount')
@@ -77,24 +95,25 @@ function warnAboutReplacedFields(
   if (fields.roundCount !== roundCount) {
     warnWrongField('roundCount')
   }
-  warnAboutJumpers(fields.jumpers, jumpers)
+  warnAboutList('guests', fields.guests, guests, NUMBERED_JUMPER_FIELDS)
 }
 
-function warnAboutJumpers(value: unknown, jumpers: Jumper[]) {
-  if (!Array.isArray(value) || value.length === 0) {
-    warnWrongField('jumpers')
+function warnAboutList(
+  name: string,
+  value: unknown,
+  jumpers: readonly Jumper[],
+  fields: readonly string[],
+) {
+  if (!Array.isArray(value)) {
+    warnWrongField(name)
     return
   }
   const savedJumpers: unknown[] = value
-  if (savedJumpers.length > MOST_JUMPERS) {
-    warnWrongField('jumpers')
+  if (savedJumpers.length > jumpers.length) {
+    warnWrongField(name)
   }
-  savedJumpers.slice(0, MOST_JUMPERS).forEach((entry, index) => {
-    const jumper = jumpers[index]
-    if (!jumper) {
-      return
-    }
-    warnAboutJumper(entry, jumper, JUMPER_FIELDS)
+  jumpers.forEach((jumper, index) => {
+    warnAboutJumper(savedJumpers[index], jumper, fields)
   })
 }
 
@@ -117,14 +136,14 @@ function warnWrongField(name: string) {
 }
 
 export function saveGame({ ownJumper, choices }: SavedGame) {
-  const { jumpers, ...competition } = choices
+  const { guests, ...competition } = choices
   try {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
         version: SAVE_VERSION,
         ownJumper,
-        jumpers,
+        guests,
         competition,
       }),
     )

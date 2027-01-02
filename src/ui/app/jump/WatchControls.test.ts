@@ -1,7 +1,11 @@
 import { createElement } from 'react'
 import { expect, test } from 'vitest'
 import { isRival, type Competition } from '@/competition/competition.ts'
-import { athleteOf, DEFAULT_JUMPER, PLAYER } from '@/content/competition.ts'
+import {
+  athleteOf,
+  DEFAULT_NUMBERED_JUMPER,
+  PLAYER,
+} from '@/content/competition.ts'
 import { CALM } from '@/content/wind.ts'
 import {
   aCompetition,
@@ -73,7 +77,7 @@ test.each([
   { people: 'one person', players: [PLAYER], label: 'Skip to my jump' },
   {
     people: 'two people',
-    players: [PLAYER, athleteOf(DEFAULT_JUMPER, 1)],
+    players: [PLAYER, athleteOf(DEFAULT_NUMBERED_JUMPER, 1)],
     label: 'Skip to a player’s jump',
   },
 ])('with $people the button says "$label"', async ({ players, label }) => {

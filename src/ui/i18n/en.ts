@@ -61,6 +61,7 @@ export const en = {
     rivalCount: 'Rivals',
     roundCount: 'Rounds',
     nameNeeded: 'Enter a name',
+    numberTaken: 'This number is taken',
     cancel: 'Cancel',
     confirm: 'Start',
     jumper: 'Ski jumper {{number}}',

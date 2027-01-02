@@ -1,8 +1,12 @@
 import { useState } from 'react'
-import { athleteOf, athletesOf, type Athlete } from '@/content/competition.ts'
+import {
+  athleteOf,
+  athletesOf,
+  type Athlete,
+  type NumberedJumper,
+} from '@/content/competition.ts'
 import { CALM, type WindSetting } from '@/content/wind.ts'
 import type { CompetitionChoices } from '@/competition/competitionChoices.ts'
-import type { OwnJumper } from '@/competition/ownJumper.ts'
 import type { JumpStart, RecordedRivalJump } from '@/competition/competition.ts'
 import {
   drawCompetition,
@@ -53,7 +57,7 @@ export function useJumpModes(
     skipWatchedJump,
   })
 
-  function keepOwnJumper(changed: OwnJumper) {
+  function keepOwnJumper(changed: NumberedJumper) {
     keepJumpsAfterRename(player, athleteOf(changed, 0))
     ownJumper.keepOwnJumper(changed)
   }
@@ -62,8 +66,9 @@ export function useJumpModes(
     keepChoices(chosen)
     setIsChoosing(false)
     setMode('competition')
-    const { jumpers, ...counts } = chosen
-    startCompetition({ players: athletesOf(jumpers), ...counts })
+    const { guests, ...counts } = chosen
+    const players = athletesOf([ownJumper.ownJumper, ...guests])
+    startCompetition({ players, ...counts })
   }
 
   function changeMode(nextMode: JumpMode) {

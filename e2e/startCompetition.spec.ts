@@ -46,11 +46,8 @@ async function chooseCounts(window: Locator, rivalCount: string) {
 async function startDuel(page: Page) {
   const window = startWindowOf(page)
   await openStartWindow(page)
-  await window.getByLabel('First name').fill('Anna')
-  await window.getByLabel('Last name').fill('Nowak')
-  await window.getByLabel('Country').selectOption('Norway')
   await chooseCounts(window, '1')
-  await window.getByLabel('Last name').press('Enter')
+  await window.getByLabel('Rivals').press('Enter')
 }
 
 async function finishDuel(page: Page) {
@@ -78,24 +75,28 @@ async function openWindowAndAddPeople(page: Page, count: number) {
   return startWindowOf(page)
 }
 
-async function startTwoPeople(page: Page, rivalCount = '1') {
-  const window = await openWindowAndAddPeople(page, 1)
+async function fillSecondPerson(window: Locator) {
   const second = window.getByRole('group', { name: 'Ski jumper 2' })
   await second.getByLabel('First name').fill('Ola')
   await second.getByLabel('Last name').fill('Lis')
   await second.getByLabel('Country').selectOption('Austria')
+}
+
+async function startTwoPeople(page: Page, rivalCount = '1') {
+  const window = await openWindowAndAddPeople(page, 1)
+  await fillSecondPerson(window)
   await chooseCounts(window, rivalCount)
   await window.getByRole('button', { name: 'Start' }).click()
 }
 
-test('a competition of one round against one rival has the chosen jumper', async ({
+test('a competition of one round against one rival has the own jumper', async ({
   page,
 }) => {
   await finishDuel(page)
 
   const rows = rowsOf(resultsOf(page))
   await expect(rows).toHaveCount(2)
-  await expect(rows.filter({ hasText: 'Anna Nowak' })).toContainText('NOR')
+  await expect(rows.filter({ hasText: 'Kamil Wierch' })).toContainText('POL')
 })
 
 test('Enter on the final results opens the window without starting', async ({
@@ -108,14 +109,15 @@ test('Enter on the final results opens the window without starting', async ({
   await page.keyboard.down('Enter')
 
   await expect(startWindowOf(page)).toBeVisible()
-  await expect(startWindowOf(page).getByLabel('First name')).toHaveValue('Anna')
+  await expect(
+    startWindowOf(page).getByRole('definition').filter({ hasText: 'Kamil' }),
+  ).toBeVisible()
 })
 
 test('a small window hides the start window and keeps what was typed', async ({
   page,
 }) => {
-  const window = startWindowOf(page)
-  await openStartWindow(page)
+  const window = await openWindowAndAddPeople(page, 1)
   await window.getByLabel('First name').fill('Anna')
 
   await page.setViewportSize({ width: 1000, height: 700 })
@@ -134,6 +136,7 @@ test('a window that is small only for a moment keeps the typed choices', async (
   })
   const startWindow = startWindowOf(page)
   await openStartWindow(page)
+  await addPersonButtonOf(page).click()
   await startWindow.getByLabel('First name').fill('Ewa')
 
   const wasHidden = await makeWindowSmallForMoment(page)
@@ -174,14 +177,14 @@ test('the rivals start at one', async ({ page }) => {
 })
 
 test('the choices are remembered after a reload', async ({ page }) => {
-  await startDuel(page)
+  await startTwoPeople(page)
   await expect(startWindowOf(page)).toBeHidden()
 
   await openStartWindow(page)
 
   const window = startWindowOf(page)
-  await expect(window.getByLabel('Last name')).toHaveValue('Nowak')
-  await expect(window.getByLabel('Country')).toHaveValue('NOR')
+  await expect(window.getByLabel('Last name')).toHaveValue('Lis')
+  await expect(window.getByLabel('Country')).toHaveValue('AUT')
   await expect(window.getByLabel('Rivals')).toHaveValue('1')
 })
 
@@ -195,8 +198,8 @@ test('closing the window stays in the free jump', async ({ page }) => {
 })
 
 test('a blank name does not start the competition', async ({ page }) => {
-  const window = startWindowOf(page)
-  await openStartWindow(page)
+  const window = await openWindowAndAddPeople(page, 1)
+  await window.getByLabel('Last name').fill('Lis')
   const firstName = window.getByLabel('First name')
   await firstName.fill('   ')
 
@@ -210,8 +213,8 @@ test('a blank name does not start the competition', async ({ page }) => {
 test('the message about a missing name disappears after typing a name', async ({
   page,
 }) => {
-  const window = startWindowOf(page)
-  await openStartWindow(page)
+  const window = await openWindowAndAddPeople(page, 1)
+  await window.getByLabel('Last name').fill('Lis')
   const firstName = window.getByLabel('First name')
   await firstName.fill('   ')
   await window.getByRole('button', { name: 'Start' }).click()
@@ -281,10 +284,10 @@ test('adding people takes rivals away so that at most 50 ski jumpers start', asy
   await expect(rivals).toHaveAttribute('max', '46')
 })
 
-test('at most four people can be added', async ({ page }) => {
+test('at most three people can be added', async ({ page }) => {
   const window = await openWindowAndAddPeople(page, 3)
 
-  await expect(peopleOf(window)).toHaveCount(4)
+  await expect(peopleOf(window)).toHaveCount(3)
   await expect(addPersonButtonOf(page)).toBeHidden()
 })
 
@@ -314,7 +317,7 @@ test('removing a person keeps the others', async ({ page }) => {
 
   await window.getByRole('button', { name: 'Remove ski jumper 2' }).click()
 
-  await expect(peopleOf(window)).toHaveCount(2)
+  await expect(peopleOf(window)).toHaveCount(1)
   await expect(
     window
       .getByRole('group', { name: 'Ski jumper 2' })
@@ -339,7 +342,7 @@ test('a double click on the cross removes only one person', async ({
 
   await window.getByRole('button', { name: 'Remove ski jumper 2' }).dblclick()
 
-  await expect(peopleOf(window)).toHaveCount(3)
+  await expect(peopleOf(window)).toHaveCount(2)
 })
 
 test('the buttons of a watched jump stand above the bar and within its width', async ({
@@ -387,7 +390,80 @@ test('a person without a name does not start the competition', async ({
   await expect(
     window.getByRole('group', { name: 'Ski jumper 2' }).getByRole('alert'),
   ).toHaveText('Enter a name')
-  await expect(
-    window.getByRole('group', { name: 'Ski jumper 1' }).getByRole('alert'),
-  ).toHaveCount(0)
+  await expect(window.getByRole('alert')).toHaveCount(1)
+})
+
+test('the own ski jumper stands on the list with the number', async ({
+  page,
+}) => {
+  await openStartWindow(page)
+
+  await expect(startWindowOf(page).getByRole('definition')).toHaveText([
+    '1',
+    'Kamil',
+    'Wierch',
+    'Poland',
+  ])
+})
+
+test('a number that is taken does not start the competition', async ({
+  page,
+}) => {
+  const window = await openWindowAndAddPeople(page, 1)
+  await fillSecondPerson(window)
+  await window.getByLabel('No.').fill('1')
+
+  await window.getByRole('button', { name: 'Start' }).click()
+
+  await expect(window).toBeVisible()
+  await expect(window.getByRole('alert')).toHaveText('This number is taken')
+})
+
+for (const { change, freeTheNumber } of [
+  {
+    change: 'another number of the first guest',
+    freeTheNumber: (window: Locator) =>
+      window
+        .getByRole('group', { name: 'Ski jumper 2' })
+        .getByLabel('No.')
+        .fill('8'),
+  },
+  {
+    change: 'removing the first guest',
+    freeTheNumber: (window: Locator) =>
+      window.getByRole('button', { name: 'Remove ski jumper 2' }).click(),
+  },
+]) {
+  test(`${change} takes back the message about a taken number`, async ({
+    page,
+  }) => {
+    const window = await openWindowAndAddPeople(page, 2)
+    for (const number of await window.getByLabel('No.').all()) {
+      await number.fill('7')
+    }
+    await window.getByRole('button', { name: 'Start' }).click()
+    const message = window.getByText('This number is taken')
+    await expect(message).toHaveCount(1)
+
+    await freeTheNumber(window)
+
+    await expect(message).toHaveCount(0)
+  })
+}
+
+test('the number of a guest shows in the bar', async ({ page }) => {
+  await fixEveryDraw(page, PEOPLE_BEFORE_RIVALS)
+  const window = await openWindowAndAddPeople(page, 1)
+  await fillSecondPerson(window)
+  await window.getByLabel('No.').fill('27')
+  await chooseCounts(window, '1')
+  await window.getByRole('button', { name: 'Start' }).click()
+
+  await skipToOwnJump(page)
+  await jumpToResult(page)
+  await page.keyboard.press('Enter')
+
+  await expect(page.getByRole('region', { name: 'Ola Lis' })).toContainText(
+    '27',
+  )
 })

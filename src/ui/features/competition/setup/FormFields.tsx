@@ -1,17 +1,18 @@
 import type { ReactNode } from 'react'
 import type { UseFormRegisterReturn } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import {
-  LONGEST_NAME,
-  type ChoiceField,
-} from '@/competition/competitionChoices.ts'
+import type { ChoiceField } from '@/competition/competitionChoices.ts'
+import { LONGEST_NAME } from '@/competition/numberedJumper.ts'
 import { COUNTRIES } from '@/content/competition.ts'
 import { Select } from '@/ui/shared/components/Select.tsx'
 import { Slider } from '@/ui/shared/components/Slider.tsx'
 import { cn } from '@/ui/shared/utils/cn.ts'
 
 export const FORM_COLUMNS =
-  'grid grid-cols-[repeat(3,minmax(0,1fr))_3rem] items-end gap-x-3'
+  'grid grid-cols-[4.5rem_repeat(3,minmax(0,1fr))_3rem] items-end gap-x-3'
+
+export const FIELD_STYLE =
+  'grid gap-1.5 text-lg/tight font-semibold text-muted-foreground'
 
 type NameFieldProps = {
   name: ChoiceField
@@ -43,18 +44,20 @@ export function NameField({
 
 type NumberFieldProps = {
   registration: UseFormRegisterReturn
+  hideLabel?: boolean
   invalid?: boolean
   describedBy?: string
 }
 
 export function NumberField({
   registration,
+  hideLabel = false,
   invalid = false,
   describedBy,
 }: NumberFieldProps) {
   const { t } = useTranslation()
   return (
-    <Field label={t('ownJumper.number')}>
+    <Field label={t('ownJumper.number')} hideLabel={hideLabel}>
       <TextInput
         registration={registration}
         maxLength={2}
@@ -177,7 +180,7 @@ type FieldProps = { label: string; hideLabel?: boolean; children: ReactNode }
 
 function Field({ label, hideLabel = false, children }: FieldProps) {
   return (
-    <label className="grid gap-1.5 text-lg/tight font-semibold text-muted-foreground">
+    <label className={FIELD_STYLE}>
       <span className={cn(hideLabel && 'sr-only')}>{label}</span>
       {children}
     </label>
