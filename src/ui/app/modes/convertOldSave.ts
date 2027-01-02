@@ -22,6 +22,7 @@ export function guestsFrom(
   const ownNumber = ownJumper?.number ?? DEFAULT_JUMPER_NUMBER
   return jumpers
     .filter((_, place) => place !== ownPlace)
+    .slice(0, MOST_GUESTS)
     .reduce<NumberedJumper[]>((guests, jumper) => {
       const takenNumbers = [ownNumber, ...guests.map(({ number }) => number)]
       const number = lowestFreeNumber(takenNumbers)
@@ -33,10 +34,9 @@ function placeOfOwnJumper(
   jumpers: readonly Jumper[],
   ownJumper: NumberedJumper | null,
 ): number {
-  const place = jumpers.findIndex(
-    (jumper) => ownJumper !== null && isSameJumper(jumper, ownJumper),
-  )
-  return Math.max(place, 0)
+  return ownJumper === null
+    ? 0
+    : jumpers.findIndex((jumper) => isSameJumper(jumper, ownJumper))
 }
 
 function isSameJumper(jumper: Jumper, otherJumper: Jumper): boolean {

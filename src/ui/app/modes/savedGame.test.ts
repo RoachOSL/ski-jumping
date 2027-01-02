@@ -104,12 +104,6 @@ test.each([
     jumpers: [OTHER_JUMPER, JUMPER],
     guest: GUEST,
   },
-  {
-    what: 'not on the list',
-    number: 1,
-    jumpers: [EWA, OTHER_JUMPER],
-    guest: { ...GUEST, number: 2 },
-  },
 ])(
   'an old list with the own jumper $what gives the other one as a guest',
   ({ number, jumpers, guest }) => {
@@ -122,6 +116,17 @@ test.each([
     expect(loadGame().choices.guests).toEqual([guest])
   },
 )
+
+test('an old list without the own jumper keeps everybody who fits as a guest', () => {
+  const jumpers = ['Ewa', 'Ola', 'Iga', 'Zoe'].map((firstName) =>
+    aJumper({ firstName }),
+  )
+  store({ ...VERSION_2_SAVE, jumpers })
+
+  const names = loadGame().choices.guests.map(({ firstName }) => firstName)
+
+  expect(names).toEqual(['Ewa', 'Ola', 'Iga'])
+})
 
 test('a wrong number in the own jumper gives 1 and a warning naming number', () => {
   const warn = silenceWarnings()
