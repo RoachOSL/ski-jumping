@@ -1,12 +1,14 @@
 import { describe, expect, test } from 'vitest'
 import {
   athleteOf,
+  athletesOf,
   COMPETITION_SETUP,
-  DEFAULT_JUMPER,
+  DEFAULT_NUMBERED_JUMPER,
   PLAYER,
   type Athlete,
+  type Player,
 } from '../content/competition.ts'
-import { RIVALS } from '../content/rivals.ts'
+import { RIVALS, type Rival } from '../content/rivals.ts'
 import { TUNING } from '../content/tuning.ts'
 import { explainJump } from '../simulation/jump/explainJump.ts'
 import {
@@ -26,7 +28,7 @@ import {
   distancesOf,
   playersOf,
 } from '../test/utils/competitionSteps.ts'
-import { aRival } from '../test/mothers/jumperMother.ts'
+import { aNumberedJumper, aRival } from '../test/mothers/jumperMother.ts'
 import { aPlayedJump } from '../test/mothers/jumpMother.ts'
 import {
   addJump,
@@ -137,14 +139,39 @@ describe('the ranking', () => {
   })
 })
 
-test('the start number is the place in the order of the first round', () => {
-  const competition = aCompetition({ rivalCount: 3 })
+describe('the start numbers', () => {
+  function competitionOf(numbers: number[], rivalCount: number) {
+    const players = athletesOf(
+      numbers.map((number) => aNumberedJumper({ number })),
+    )
+    return aCompetition({ players, rivalCount })
+  }
 
-  const numbers = competition.firstRoundOrder.map((athlete) =>
-    startNumberOf(competition, athlete),
+  test('a person has their own number', () => {
+    const competition = competitionOf([7, 2], 4)
+    const people = competition.firstRoundOrder.filter(
+      (athlete) => !isRival(athlete),
+    )
+
+    const numbers = people.map((person) => startNumberOf(competition, person))
+
+    expect(numbers.sort()).toEqual([2, 7])
+  })
+
+  test.each([
+    { people: [7, 2], rivalCount: 4, expected: [1, 3, 4, 5] },
+    { people: [99], rivalCount: 3, expected: [1, 2, 3] },
+  ])(
+    'rivals beside people $people take $expected in their order of starting',
+    ({ people, rivalCount, expected }) => {
+      const competition = competitionOf(people, rivalCount)
+      const rivals = competition.firstRoundOrder.filter(isRival)
+
+      const numbers = rivals.map((rival) => startNumberOf(competition, rival))
+
+      expect(numbers).toEqual(expected)
+    },
   )
-
-  expect(numbers).toEqual([1, 2, 3, 4])
 })
 
 test('the last jump has its place among those who have already jumped', () => {
@@ -206,7 +233,7 @@ function jumpWith(athlete: Athlete, round: number, points: number) {
 describe('the points that the next athlete needs to lead', () => {
   const CASES: {
     name: string
-    order: Athlete[]
+    order: (Player | Rival)[]
     jumps: Competition['jumps']
     roundCount: number
     expected: number | null
@@ -430,7 +457,7 @@ describe('the chosen size of a competition', () => {
 })
 
 describe('a player with the name of a rival', () => {
-  const namesake: Athlete = { ...PLAYER, name: RIVALS[0]?.name ?? '' }
+  const namesake: Player = { ...PLAYER, name: RIVALS[0]?.name ?? '' }
   const competition = aCompetition({
     players: [namesake],
     firstRoundOrder: [namesake, ...RIVALS],
@@ -464,7 +491,7 @@ describe('the athlete in focus', () => {
   }
 
   function focusAfter(
-    firstRoundOrder: Athlete[],
+    firstRoundOrder: (Player | Rival)[],
     distances: number[],
     hasJustJumped: boolean,
   ) {
@@ -509,8 +536,8 @@ describe('the athlete in focus', () => {
 })
 
 describe('several people at one computer', () => {
-  const playerOne = athleteOf(DEFAULT_JUMPER, 0)
-  const playerTwo = athleteOf(DEFAULT_JUMPER, 1)
+  const playerOne = athleteOf(DEFAULT_NUMBERED_JUMPER, 0)
+  const playerTwo = athleteOf(DEFAULT_NUMBERED_JUMPER, 1)
 
   test('all people take part', () => {
     const competition = aCompetition({
@@ -679,7 +706,7 @@ describe('the present table', () => {
   const otherRival = aRival({ id: 'rival-other', name: 'Other Rival' })
 
   function competitionWith(
-    order: Athlete[],
+    order: (Player | Rival)[],
     jumps: Competition['jumps'],
   ): Competition {
     return aCompetition({

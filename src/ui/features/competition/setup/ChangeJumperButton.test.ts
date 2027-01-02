@@ -1,11 +1,11 @@
 import { createElement } from 'react'
 import { expect, test } from 'vitest'
 import { athleteOf } from '@/content/competition.ts'
-import { aJumper } from '@/test/mothers/jumperMother.ts'
+import { aNumberedJumper } from '@/test/mothers/jumperMother.ts'
 import { renderInLanguage } from '@/test/utils/renderInLanguage.ts'
 import { ChangeJumperButton } from './ChangeJumperButton.tsx'
 
-const ATHLETE = athleteOf(aJumper(), 0)
+const ATHLETE = athleteOf(aNumberedJumper(), 0)
 
 test.each([
   { language: 'en', name: 'Change ski jumper: Anna Nowak' },

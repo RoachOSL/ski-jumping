@@ -60,9 +60,11 @@ async function openGameAs(
       localStorage.setItem('saved-game', save)
     },
     JSON.stringify({
-      version: 2,
+      version: 3,
       ownJumper: { ...name, country: 'NOR', number: 88 },
-      jumpers: countries.map((country) => ({ ...name, country })),
+      guests: countries
+        .slice(1)
+        .map((country, index) => ({ ...name, country, number: index + 1 })),
       competition: { rivalCount: 1, roundCount },
     }),
   )

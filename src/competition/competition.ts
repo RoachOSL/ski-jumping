@@ -1,4 +1,8 @@
-import { type Athlete, type CountryCode } from '../content/competition.ts'
+import {
+  type Athlete,
+  type CountryCode,
+  type Player,
+} from '../content/competition.ts'
 import { RIVALS, type Rival } from '../content/rivals.ts'
 import { LARGE_HILL } from '../content/hill.ts'
 import type { Tuning } from '../content/tuning.ts'
@@ -14,6 +18,7 @@ import { createRandom, drawSeed, type Random } from '../shared/random.ts'
 import { placeAmong, sumPoints } from '../simulation/scoring/scoring.ts'
 import { drawCompetition } from './drawCompetition.ts'
 import { drawRivalSkill } from './rivalSkill.ts'
+import { lowestFreeNumber } from './numberedJumper.ts'
 import { scoreJump, type ScoredJump } from './scoreJump.ts'
 
 const SECONDS_BETWEEN_STARTS = 3
@@ -38,7 +43,7 @@ export type PlayedJump = ScoredJump & { windStart: number }
 export type RecordedRivalJump = { setup: JumpSetup; commands: Command[] }
 
 export type CompetitionSetup = {
-  players: Athlete[]
+  players: Player[]
   rivalCount: number
   roundCount: number
 }
@@ -49,7 +54,7 @@ export type Competition = {
   judges: CountryCode[]
   windSeed: number
   jumpSeeds: number[]
-  firstRoundOrder: Athlete[]
+  firstRoundOrder: (Player | Rival)[]
   jumps: CompetitionJump[]
 }
 
@@ -74,7 +79,7 @@ export function createCompetition(
 ): Competition {
   const random = createRandom(seed)
   const { wind, judges } = drawCompetition(random)
-  const everybody = shuffle<Athlete>([...players, ...RIVALS], random)
+  const everybody = shuffle<Player | Rival>([...players, ...RIVALS], random)
   const windSeed = drawSeed(random)
   const jumpSeeds = Array.from(
     { length: (rivalCount + players.length) * roundCount },
@@ -238,9 +243,27 @@ export function startNumberOf(
   { firstRoundOrder }: Competition,
   athlete: Athlete,
 ): number {
-  return (
-    firstRoundOrder.findIndex((starter) => isSameAthlete(starter, athlete)) + 1
+  const person = firstRoundOrder
+    .filter(isPerson)
+    .find((starter) => isSameAthlete(starter, athlete))
+  return person ? person.number : rivalNumberOf(firstRoundOrder, athlete)
+}
+
+function rivalNumberOf(
+  order: Competition['firstRoundOrder'],
+  rival: Athlete,
+): number {
+  const rivals = order.filter(isRival)
+  const place = rivals.findIndex((starter) => isSameAthlete(starter, rival))
+  const takenNumbers = rivals.slice(0, place).reduce(
+    (numbers) => [...numbers, lowestFreeNumber(numbers)],
+    order.filter(isPerson).map(({ number }) => number),
   )
+  return lowestFreeNumber(takenNumbers)
+}
+
+function isPerson(starter: Player | Rival): starter is Player {
+  return !isRival(starter)
 }
 
 export function isPlayerStillToJump(competition: Competition): boolean {

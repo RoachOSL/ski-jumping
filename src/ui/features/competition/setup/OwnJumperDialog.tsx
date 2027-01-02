@@ -2,7 +2,8 @@ import { useId } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
-import { ownJumperSchema, type OwnJumper } from '@/competition/ownJumper.ts'
+import { numberedJumperSchema } from '@/competition/numberedJumper.ts'
+import type { NumberedJumper } from '@/content/competition.ts'
 import { LanguageButton } from '@/ui/i18n/LanguageButton.tsx'
 import { Button } from '@/ui/shared/components/Button.tsx'
 import { GameDialog } from '@/ui/shared/components/GameDialog.tsx'
@@ -15,9 +16,9 @@ import {
 import { ignoreHeldEnter } from './ignoreHeldEnter.ts'
 
 type OwnJumperDialogProps = {
-  jumper: OwnJumper
+  jumper: NumberedJumper
   isCovered: boolean
-  onSave: (jumper: OwnJumper) => void
+  onSave: (jumper: NumberedJumper) => void
   onClose: () => void
 }
 
@@ -32,8 +33,8 @@ export function OwnJumperDialog({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<OwnJumper>({
-    resolver: zodResolver(ownJumperSchema),
+  } = useForm<NumberedJumper>({
+    resolver: zodResolver(numberedJumperSchema),
     defaultValues: jumper,
   })
   const numberErrorId = useId()

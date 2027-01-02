@@ -6,25 +6,33 @@ import {
 } from '../content/competition.ts'
 import { RIVALS } from '../content/rivals.ts'
 import {
-  aJumper,
+  aNumberedJumper,
   anotherJumper,
   someChoices,
 } from '../test/mothers/jumperMother.ts'
 import {
+  choicesSchemaFor,
   competitionChoicesSchema,
   DEFAULT_CHOICES,
+  NUMBER_TAKEN,
   readChoices,
   rivalCountsFor,
 } from './competitionChoices.ts'
 
-const JUMPER = aJumper()
-const OTHER_JUMPER = anotherJumper()
+const JUMPER = aNumberedJumper()
+const OTHER_JUMPER = aNumberedJumper({ ...anotherJumper(), number: 2 })
 const CHOICES = someChoices()
 
 const FIELDS = {
-  jumpers: [JUMPER],
+  guests: [],
   rivalCount: 1,
   roundCount: 3,
+}
+
+function fourGuests() {
+  return Array.from({ length: 4 }, (_, index) =>
+    aNumberedJumper({ number: index + 2 }),
+  )
 }
 
 describe('reading the choices', () => {
@@ -33,47 +41,44 @@ describe('reading the choices', () => {
   })
 
   test('removes the spaces around a name', () => {
-    const { jumpers } = readChoices({
+    const { guests } = readChoices({
       ...FIELDS,
-      jumpers: [{ ...JUMPER, firstName: '  Anna ' }],
+      guests: [{ ...JUMPER, firstName: '  Anna ' }],
     })
 
-    expect(jumpers[0]?.firstName).toBe('Anna')
+    expect(guests[0]?.firstName).toBe('Anna')
   })
 
   test('shortens a name that is too long for the screen', () => {
-    const { jumpers } = readChoices({
+    const { guests } = readChoices({
       ...FIELDS,
-      jumpers: [{ ...JUMPER, lastName: 'x'.repeat(100) }],
+      guests: [{ ...JUMPER, lastName: 'x'.repeat(100) }],
     })
 
-    expect(jumpers[0]?.lastName).toHaveLength(16)
+    expect(guests[0]?.lastName).toHaveLength(16)
   })
 
-  test('keeps two correct jumpers', () => {
-    const jumpers = [JUMPER, OTHER_JUMPER]
+  test('keeps two correct guests', () => {
+    const guests = [JUMPER, OTHER_JUMPER]
 
-    expect(readChoices({ ...FIELDS, jumpers }).jumpers).toEqual(jumpers)
+    expect(readChoices({ ...FIELDS, guests }).guests).toEqual(guests)
   })
 
-  test('cuts five jumpers to the first four', () => {
-    const jumpers = Array.from({ length: 5 }, (_, index) => ({
-      ...JUMPER,
-      firstName: `Anna${index}`,
-    }))
+  test('cuts four guests to the first three', () => {
+    const guests = fourGuests()
 
-    expect(readChoices({ ...FIELDS, jumpers }).jumpers).toEqual(
-      jumpers.slice(0, 4),
+    expect(readChoices({ ...FIELDS, guests }).guests).toEqual(
+      guests.slice(0, 3),
     )
   })
 
-  test('a wrong country of the second jumper leaves the first unchanged', () => {
-    const { jumpers } = readChoices({
+  test('a wrong country of the second guest leaves the first unchanged', () => {
+    const { guests } = readChoices({
       ...FIELDS,
-      jumpers: [JUMPER, { ...OTHER_JUMPER, country: 'XYZ' }],
+      guests: [JUMPER, { ...OTHER_JUMPER, country: 'XYZ' }],
     })
 
-    expect(jumpers).toEqual([
+    expect(guests).toEqual([
       JUMPER,
       { ...OTHER_JUMPER, country: DEFAULT_JUMPER.country },
     ])
@@ -82,18 +87,36 @@ describe('reading the choices', () => {
   test.each([
     {
       what: 'a blank first name',
-      fields: { jumpers: [{ ...DEFAULT_JUMPER, firstName: '  ' }] },
+      field: 'firstName',
+      saved: '  ',
+      expected: DEFAULT_JUMPER.firstName,
     },
     {
       what: 'a last name that is no text',
-      fields: { jumpers: [{ ...DEFAULT_JUMPER, lastName: 7 }] },
+      field: 'lastName',
+      saved: 7,
+      expected: DEFAULT_JUMPER.lastName,
     },
     {
       what: 'an unknown country',
-      fields: { jumpers: [{ ...DEFAULT_JUMPER, country: 'XYZ' }] },
+      field: 'country',
+      saved: 'XYZ',
+      expected: DEFAULT_JUMPER.country,
     },
-    { what: 'an empty list of jumpers', fields: { jumpers: [] } },
-    { what: 'a list that is no list', fields: { jumpers: 7 } },
+  ] as const)(
+    'replaces $what of a guest with the default',
+    ({ field, saved, expected }) => {
+      const { guests } = readChoices({
+        ...FIELDS,
+        guests: [{ ...JUMPER, [field]: saved }],
+      })
+
+      expect(guests).toEqual([{ ...JUMPER, [field]: expected }])
+    },
+  )
+
+  test.each([
+    { what: 'a list that is no list', fields: { guests: 7 } },
     { what: 'no rivals', fields: { rivalCount: 0 } },
     { what: 'too many rivals', fields: { rivalCount: RIVALS.length + 1 } },
     { what: 'a count written as a text', fields: { rivalCount: '1' } },
@@ -120,11 +143,11 @@ describe('the number of rivals', () => {
   )
 
   test('a saved competition that is too large loses rivals, not people', () => {
-    const jumpers = Array.from({ length: 4 }, () => JUMPER)
+    const guests = fourGuests().slice(0, 3)
 
-    const choices = readChoices({ ...FIELDS, jumpers, rivalCount: 49 })
+    const choices = readChoices({ ...FIELDS, guests, rivalCount: 49 })
 
-    expect(choices.jumpers).toHaveLength(4)
+    expect(choices.guests).toHaveLength(3)
     expect(choices.rivalCount).toBe(46)
   })
 })
@@ -133,32 +156,25 @@ describe('checking the choices', () => {
   test.each([
     {
       what: 'a blank first name',
-      choices: { ...CHOICES, jumpers: [{ ...JUMPER, firstName: '   ' }] },
+      choices: { ...CHOICES, guests: [{ ...JUMPER, firstName: '   ' }] },
     },
     {
       what: 'a last name of 17 characters',
       choices: {
         ...CHOICES,
-        jumpers: [{ ...JUMPER, lastName: 'x'.repeat(17) }],
+        guests: [{ ...JUMPER, lastName: 'x'.repeat(17) }],
       },
     },
-    { what: 'no jumpers', choices: { ...CHOICES, jumpers: [] } },
-    {
-      what: 'five jumpers',
-      choices: {
-        ...CHOICES,
-        jumpers: Array.from({ length: 5 }, () => JUMPER),
-      },
-    },
+    { what: 'four guests', choices: { ...CHOICES, guests: fourGuests() } },
     {
       what: 'the country XYZ',
-      choices: { ...CHOICES, jumpers: [{ ...JUMPER, country: 'XYZ' }] },
+      choices: { ...CHOICES, guests: [{ ...JUMPER, country: 'XYZ' }] },
     },
     { what: 'no rivals', choices: { ...CHOICES, rivalCount: 0 } },
     {
       what: '51 ski jumpers',
       choices: {
-        jumpers: [JUMPER, OTHER_JUMPER],
+        guests: [OTHER_JUMPER],
         rivalCount: 49,
         roundCount: 2,
       },
@@ -171,10 +187,37 @@ describe('checking the choices', () => {
   test('accepts correct choices without the spaces around the first name', () => {
     const result = competitionChoicesSchema.safeParse({
       ...CHOICES,
-      jumpers: [{ ...JUMPER, firstName: '  Anna ' }],
+      guests: [{ ...JUMPER, firstName: '  Anna ' }],
     })
 
-    expect(result.success && result.data).toEqual(CHOICES)
+    expect(result.success && result.data.guests).toEqual([JUMPER])
+  })
+})
+
+describe('the numbers of the people', () => {
+  function checkNumbers(ownNumber: number, guestNumbers: number[]) {
+    const guests = guestNumbers.map((number) => aNumberedJumper({ number }))
+    return choicesSchemaFor(ownNumber).safeParse({ ...CHOICES, guests })
+  }
+
+  test.each([
+    { ownNumber: 7, guestNumbers: [7], refused: 0 },
+    { ownNumber: 1, guestNumbers: [7, 7], refused: 1 },
+  ])(
+    'own $ownNumber with guests $guestNumbers refuses only guest $refused',
+    ({ ownNumber, guestNumbers, refused }) => {
+      const result = checkNumbers(ownNumber, guestNumbers)
+
+      expect(
+        result.error?.issues.map(({ path, message }) => ({ path, message })),
+      ).toEqual([
+        { path: ['guests', refused, 'number'], message: NUMBER_TAKEN },
+      ])
+    },
+  )
+
+  test('accepts numbers that nobody else has', () => {
+    expect(checkNumbers(1, [2, 3]).success).toBe(true)
   })
 })
 
@@ -185,6 +228,7 @@ test('the name in the results is the first name and the last name', () => {
     firstName: 'Anna',
     lastName: 'Nowak',
     country: 'NOR',
+    number: 7,
   })
 })
 

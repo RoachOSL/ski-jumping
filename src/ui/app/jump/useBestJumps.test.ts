@@ -8,8 +8,18 @@ import {
   type JumpLists,
 } from './useBestJumps.ts'
 
-const ANNA = { firstName: 'Anna', lastName: 'Lis', country: 'POL' } as const
-const JAN = { firstName: 'Jan', lastName: 'Lis', country: 'POL' } as const
+const ANNA = {
+  firstName: 'Anna',
+  lastName: 'Lis',
+  country: 'POL',
+  number: 1,
+} as const
+const JAN = {
+  firstName: 'Jan',
+  lastName: 'Lis',
+  country: 'POL',
+  number: 1,
+} as const
 
 const ANNA_JUMPS: CurrentJump = {
   mode: 'competition',

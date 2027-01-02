@@ -35,9 +35,9 @@ const DEFAULT_JUMPER = {
 }
 
 const SAVE_WITH_JUMPER = {
-  version: 2,
+  version: 3,
   ownJumper: { ...DEFAULT_JUMPER, number: 1 },
-  jumpers: [DEFAULT_JUMPER],
+  guests: [],
   competition: { rivalCount: 19, roundCount: 2 },
 }
 

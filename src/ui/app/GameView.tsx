@@ -156,6 +156,7 @@ function Overlays({
     return (
       <StartCompetition
         choices={modes.choices}
+        ownJumper={modes.ownJumper}
         isCovered={isCovered}
         onStart={modes.confirmChoices}
         onCancel={modes.cancelChoices}

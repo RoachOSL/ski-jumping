@@ -109,7 +109,7 @@ test('a wrong number and a missing name each have their own message', async ({
   )
 })
 
-test('the new competition suggests the changed ski jumper', async ({
+test('the new competition has the changed ski jumper in its first row', async ({
   page,
 }) => {
   await page.goto('/')
@@ -117,5 +117,10 @@ test('the new competition suggests the changed ski jumper', async ({
   await fillOwnJumper(page)
   await chooseMode(page, 'Competition')
 
-  await expect(startWindowOf(page).getByLabel('First name')).toHaveValue('Anna')
+  await expect(startWindowOf(page).getByRole('definition')).toHaveText([
+    '27',
+    'Anna',
+    'Nowak',
+    'Norway',
+  ])
 })

@@ -2,7 +2,7 @@ import { addJump, type Competition } from '../../competition/competition.ts'
 import {
   athleteOf,
   DEFAULT_JUMPER,
-  type Athlete,
+  type Player,
 } from '../../content/competition.ts'
 import { aPlayedJump } from '../mothers/jumpMother.ts'
 
@@ -22,13 +22,14 @@ export function addJumps(
   )
 }
 
-export function playersOf(count: number): Athlete[] {
+export function playersOf(count: number): Player[] {
   return Array.from({ length: count }, (_, index) =>
     athleteOf(
       {
         firstName: 'Player',
         lastName: `${index + 1}`,
         country: DEFAULT_JUMPER.country,
+        number: index + 1,
       },
       index,
     ),
