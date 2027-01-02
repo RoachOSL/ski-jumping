@@ -2,7 +2,7 @@
 
 A single-player ski jumping game in the browser: one jumper's way from junior to champion, seen from behind the jumper's back, with a realistic look. All names are invented.
 
-**Status: stage 1, the first playable jump with grey shapes.** The stages and the user's decisions are in `D:/Projekty/agent-kit/plans/ski-jumping/long-term-plan.md`; read it before any work here. Research on building the game (engine, graphics, sound, similar games) is in `game-dev-research.md` next to it.
+**Status: the jump, the training and a competition against rivals are playable; the model of the jumper, snow, forest and sound (stage 2) are not started.** The stages and the user's decisions are in `D:/Projekty/agent-kit/plans/ski-jumping/long-term-plan.md`; read it before any work here. Research on building the game (engine, graphics, sound, similar games) is in `game-dev-research.md` next to it.
 
 ## Goals of the game
 
