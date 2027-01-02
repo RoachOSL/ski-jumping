@@ -8,13 +8,14 @@ import { Country } from '../Country.tsx'
 import { FittingName } from '../FittingName.tsx'
 import { PlaceMedal } from '../PlaceMedal.tsx'
 import { COLUMN_LINE } from '../tableLines.ts'
+import { findFirstRowBelowCut } from './findFirstRowBelowCut.ts'
 import { useOwnRowInSight } from './useOwnRowInSight.ts'
 
 const HEAD_CELL =
   'sticky top-0 z-1 h-10 border-b border-b-outline bg-background p-0 text-left text-base font-semibold text-muted-foreground'
 
 const BODY_CELL =
-  'h-11 border-t border-t-border p-0 text-left [tr:first-child>&]:border-t-0'
+  'h-11 border-t border-t-border p-0 text-left [tr:first-child>&]:border-t-0 [tr[data-below-cut]>&]:border-t-3 [tr[data-below-cut]>&]:border-t-outline'
 
 type StandingsTableProps = {
   standings: PresentStanding[]
@@ -30,6 +31,7 @@ export function StandingsTable({
   const { t, i18n } = useTranslation()
   const format = createOneDecimalFormat(i18n.language)
   const rounds = Array.from({ length: roundCount }, (_, index) => index + 1)
+  const firstRowBelowCut = findFirstRowBelowCut(standings, roundCount)
   const scrollRef = useOwnRowInSight(
     standings.findIndex(({ athlete }) => athlete.id === highlightedId),
   )
@@ -54,11 +56,12 @@ export function StandingsTable({
         </colgroup>
         <TableHead rounds={rounds} />
         <tbody>
-          {standings.map((standing) => (
+          {standings.map((standing, index) => (
             <StandingRow
               key={standing.athlete.id}
               standing={standing}
               isHighlighted={standing.athlete.id === highlightedId}
+              isFirstBelowCut={index === firstRowBelowCut}
               rounds={rounds}
               format={format}
             />
@@ -99,6 +102,7 @@ function TableHead({ rounds }: { rounds: readonly number[] }) {
 type StandingRowProps = {
   standing: PresentStanding
   isHighlighted: boolean
+  isFirstBelowCut: boolean
   rounds: readonly number[]
   format: Intl.NumberFormat
 }
@@ -106,6 +110,7 @@ type StandingRowProps = {
 function StandingRow({
   standing,
   isHighlighted,
+  isFirstBelowCut,
   rounds,
   format,
 }: StandingRowProps) {
@@ -114,6 +119,7 @@ function StandingRow({
   return (
     <tr
       aria-current={isHighlighted ? 'true' : undefined}
+      data-below-cut={isFirstBelowCut || undefined}
       className={cn(isHighlighted && 'bg-highlight')}
     >
       <td className={cn(BODY_CELL, 'pl-5')}>

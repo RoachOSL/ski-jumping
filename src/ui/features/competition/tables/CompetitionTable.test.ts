@@ -136,6 +136,19 @@ test.each([RIVAL, PLAYER])(
   },
 )
 
+test('only the first row below place 30 starts with the line of the cut', async () => {
+  const standings = [30, 31, 32].map((place) =>
+    aStanding({ athlete: aRival({ id: `rival-${place}` }), place }),
+  )
+
+  const html = await renderInLanguage('en', competitionTable(standings))
+  const isBelowLine = bodyRows(html).map((row) =>
+    row.includes('data-below-cut="true"'),
+  )
+
+  expect(isBelowLine).toEqual([false, true, false])
+})
+
 test('shows a shared place on both rows', async () => {
   const first = aStanding({
     athlete: RIVAL,
