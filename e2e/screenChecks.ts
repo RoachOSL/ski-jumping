@@ -1,12 +1,14 @@
 import type { Page } from '@playwright/test'
 
 const REPORTED_TYPES = ['error', 'warning']
+const SLOW_SCREENSHOT_WARNING = 'GPU stall due to ReadPixels'
 
 export function collectErrors(page: Page): string[] {
   const errors: string[] = []
   page.on('pageerror', ({ message }) => errors.push(message))
   page.on('console', (message) => {
-    if (REPORTED_TYPES.includes(message.type())) {
+    const isFromDriver = message.text().includes(SLOW_SCREENSHOT_WARNING)
+    if (REPORTED_TYPES.includes(message.type()) && !isFromDriver) {
       errors.push(message.text())
     }
   })
