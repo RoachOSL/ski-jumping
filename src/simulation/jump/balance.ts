@@ -1,6 +1,7 @@
 import type { WindDay } from '../../content/wind.ts'
 import type { JumpSetup, JumpState } from './jump.ts'
 import { createRandom } from '../../shared/random.ts'
+import { SEED_OFFSETS } from '../../shared/seedOffsets.ts'
 import { playJump, type PlayerSkill } from './computerPlayer.ts'
 import type { TestPlayerId } from './testPlayers.ts'
 import { drawWindOfDay } from '../wind/windDay.ts'
@@ -8,7 +9,6 @@ import { drawWindOfDay } from '../wind/windDay.ts'
 export const JUMPS_PER_PLAYER = 250
 
 const TENTH = 0.1
-const DAY_SEED_OFFSET = 104729
 
 export type Lengths = {
   shortest: number
@@ -71,7 +71,7 @@ export function playJumpsOfDay(
 ): JumpState[] {
   return Array.from({ length: count }, (_, index) => {
     const seed = index + 1
-    const wind = drawWindOfDay(day, createRandom(seed + DAY_SEED_OFFSET))
+    const wind = drawWindOfDay(day, createRandom(seed + SEED_OFFSETS.dayOfWind))
     return playJump({ ...setup, wind, seed }, skill).jump.state
   })
 }

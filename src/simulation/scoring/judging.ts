@@ -4,8 +4,7 @@ import type { JumpExplanation } from '../jump/explainJump.ts'
 import type { FlightErrors } from '../jump/flightErrors.ts'
 import type { JumpResult } from '../jump/jump.ts'
 import { createRandom, type Random } from '../../shared/random.ts'
-
-const JUDGES_SEED_OFFSET = 104729
+import { SEED_OFFSETS } from '../../shared/seedOffsets.ts'
 
 export type JudgedJump = Pick<
   JumpExplanation,
@@ -18,7 +17,7 @@ export function giveMarks(
   rules: JudgingRules,
 ): number[] {
   const points = jumpPoints(jump, rules)
-  const random = createRandom(jump.seed + JUDGES_SEED_OFFSET)
+  const random = createRandom(jump.seed + SEED_OFFSETS.judges)
   return Array.from({ length: judgeCount }, () =>
     judgeMark(points, rules, random),
   )
