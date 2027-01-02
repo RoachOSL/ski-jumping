@@ -7,6 +7,7 @@ import {
   jumpToResult,
   leaveTheBar,
   openCompetition,
+  openStartWindow,
   resultsOf,
   roundTableOf,
   rowsOf,
@@ -18,8 +19,10 @@ import {
 } from './jumpSteps.ts'
 
 const EVERYBODY = 20
+const LARGEST_COMPETITION = 50
 const WHOLE_COMPETITION = 180_000
-const PLAYER_JUMPS_LAST = 0.7
+const SAME_DRAW_EVERY_TIME = 0.5
+const PLAYER_JUMPS_LAST = 0.415
 
 async function goToSecondRound(page: Page) {
   await finishRound(page)
@@ -148,4 +151,26 @@ test('an ended competition leads to a free jump and the next one is new', async 
   await skipToOwnJump(page)
 
   await expect(roundTableOf(page)).toBeVisible()
+})
+
+test('a player outside the best thirty of fifty does not jump in the second round', async ({
+  page,
+}) => {
+  test.setTimeout(WHOLE_COMPETITION)
+  await fixEveryDraw(page, SAME_DRAW_EVERY_TIME)
+  await openStartWindow(page)
+  const startWindow = startWindowOf(page)
+  await startWindow.getByLabel('Rivals').press('End')
+  await startWindow.getByRole('button', { name: 'Start' }).click()
+
+  await finishRound(page)
+  await expect(rowsOf(resultsOf(page))).toHaveCount(LARGEST_COMPETITION)
+  await skipToRoundResults(page)
+
+  const ownRow = rowsOf(resultsOf(page)).filter({ hasText: 'Kamil Wierch' })
+  await expect(rowsOf(resultsOf(page))).toHaveCount(LARGEST_COMPETITION)
+  await expect(ownRow.getByText(/^\d+\.\d m$/)).toHaveCount(1)
+  await expect(
+    page.getByRole('button', { name: 'New competition' }),
+  ).toBeVisible()
 })

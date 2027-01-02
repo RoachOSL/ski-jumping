@@ -3,8 +3,8 @@ import {
   athleteOf,
   athletesOf,
   DEFAULT_JUMPER,
-  RIVALS,
 } from '../content/competition.ts'
+import { RIVALS } from '../content/rivals.ts'
 import {
   aJumper,
   anotherJumper,
@@ -107,9 +107,9 @@ describe('reading the choices', () => {
 
 describe('the number of rivals', () => {
   test.each([
-    { people: 1, mostRivals: 19 },
-    { people: 2, mostRivals: 18 },
-    { people: 4, mostRivals: 16 },
+    { people: 1, mostRivals: 49 },
+    { people: 2, mostRivals: 48 },
+    { people: 4, mostRivals: 46 },
   ])(
     '$people in front of the computer can have 1 to $mostRivals rivals',
     ({ people, mostRivals }) => {
@@ -122,10 +122,10 @@ describe('the number of rivals', () => {
   test('a saved competition that is too large loses rivals, not people', () => {
     const jumpers = Array.from({ length: 4 }, () => JUMPER)
 
-    const choices = readChoices({ ...FIELDS, jumpers, rivalCount: 19 })
+    const choices = readChoices({ ...FIELDS, jumpers, rivalCount: 49 })
 
     expect(choices.jumpers).toHaveLength(4)
-    expect(choices.rivalCount).toBe(16)
+    expect(choices.rivalCount).toBe(46)
   })
 })
 
@@ -156,10 +156,10 @@ describe('checking the choices', () => {
     },
     { what: 'no rivals', choices: { ...CHOICES, rivalCount: 0 } },
     {
-      what: '21 ski jumpers',
+      what: '51 ski jumpers',
       choices: {
         jumpers: [JUMPER, OTHER_JUMPER],
-        rivalCount: 19,
+        rivalCount: 49,
         roundCount: 2,
       },
     },
@@ -182,6 +182,8 @@ test('the name in the results is the first name and the last name', () => {
   expect(athleteOf(JUMPER, 0)).toEqual({
     id: 'player-1',
     name: 'Anna Nowak',
+    firstName: 'Anna',
+    lastName: 'Nowak',
     country: 'NOR',
   })
 })

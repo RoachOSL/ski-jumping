@@ -1,6 +1,7 @@
 import type { CompetitionChoices } from '../../competition/competitionChoices.ts'
 import type { OwnJumper } from '../../competition/ownJumper.ts'
-import { PLAYER, type Jumper, type Rival } from '../../content/competition.ts'
+import { PLAYER, type Jumper } from '../../content/competition.ts'
+import { type Rival } from '../../content/rivals.ts'
 import type { GradeChances, RivalChances } from '../../content/rivalMistakes.ts'
 
 const ALWAYS_PERFECT: GradeChances = [100, 0, 0, 0]
@@ -32,7 +33,9 @@ export function someRivalChances(
 export function aRival(changes: Partial<Rival> = {}): Rival {
   return {
     id: 'rival-test',
-    name: 'Rival',
+    name: 'Test Rival',
+    firstName: 'Test',
+    lastName: 'Rival',
     country: PLAYER.country,
     chances: someRivalChances(),
     ...changes,

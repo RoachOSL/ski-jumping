@@ -1,8 +1,10 @@
 import type { Page } from '@playwright/test'
 import { expect, fixEveryDraw, test } from './gameTest.ts'
-import { resultOf, startCompetition } from './jumpSteps.ts'
-
-const ONE_RIVAL_BEFORE_PLAYER = 0.625
+import {
+  ONE_RIVAL_BEFORE_PLAYER,
+  resultOf,
+  startCompetition,
+} from './jumpSteps.ts'
 
 function trainingButtonOf(page: Page) {
   return page.getByRole('button', { name: 'Training', exact: true })

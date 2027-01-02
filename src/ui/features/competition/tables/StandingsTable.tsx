@@ -124,7 +124,7 @@ function StandingRow({
         )}
       </td>
       <td className={cn(BODY_CELL, COLUMN_LINE, 'pr-3')}>
-        <FittingName name={standing.athlete.name} />
+        <FittingName athlete={standing.athlete} />
       </td>
       <td className={cn(BODY_CELL, COLUMN_LINE)}>
         <Country code={standing.athlete.country} />

@@ -1,6 +1,7 @@
 import { createElement } from 'react'
 import { expect, test } from 'vitest'
-import { PLAYER, RIVALS } from '@/content/competition.ts'
+import { PLAYER } from '@/content/competition.ts'
+import { RIVALS } from '@/content/rivals.ts'
 import type { Standing } from '@/competition/competition.ts'
 import { aRival } from '@/test/mothers/jumperMother.ts'
 import { aStanding } from '@/test/mothers/standingMother.ts'

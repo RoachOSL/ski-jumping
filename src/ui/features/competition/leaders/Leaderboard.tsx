@@ -17,7 +17,7 @@ export const SHOWN_PLACES = 5
 export type LeaderboardRow = {
   id: string | number
   place: number
-  athlete: Pick<Athlete, 'name' | 'country'>
+  athlete: Omit<Athlete, 'id'>
   distance: number
   points: number
   isHighlighted: boolean
@@ -112,7 +112,7 @@ function TakenRow({ row, format }: TakenRowProps) {
         <PlaceMedal place={place} />
       </td>
       <td className={cn('p-0 pr-3 text-left', COLUMN_LINE)}>
-        <FittingName name={athlete.name} />
+        <FittingName athlete={athlete} />
       </td>
       <td className={cn('p-0 text-left', COLUMN_LINE)}>
         <Country code={athlete.country} />

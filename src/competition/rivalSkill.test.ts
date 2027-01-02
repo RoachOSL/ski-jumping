@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
-import { JUDGE_COUNT, RIVALS } from '../content/competition.ts'
+import { JUDGE_COUNT } from '../content/competition.ts'
+import { RIVALS } from '../content/rivals.ts'
 import {
   GRADES,
   RIVAL_MISTAKES,

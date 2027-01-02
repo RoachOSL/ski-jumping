@@ -4,9 +4,9 @@ import {
   COMPETITION_SETUP,
   DEFAULT_JUMPER,
   PLAYER,
-  RIVALS,
   type Athlete,
 } from '../content/competition.ts'
+import { RIVALS } from '../content/rivals.ts'
 import { TUNING } from '../content/tuning.ts'
 import { explainJump } from '../simulation/jump/explainJump.ts'
 import {
@@ -19,7 +19,13 @@ import { TEST_PLAYERS } from '../simulation/jump/testPlayers.ts'
 import {
   aCompetition,
   aCompetitionJump,
+  SMALL_COMPETITION_RIVALS,
 } from '../test/mothers/competitionMother.ts'
+import {
+  addJumps,
+  distancesOf,
+  playersOf,
+} from '../test/utils/competitionSteps.ts'
 import { aRival } from '../test/mothers/jumperMother.ts'
 import { aPlayedJump } from '../test/mothers/jumpMother.ts'
 import {
@@ -42,39 +48,16 @@ import {
 } from './competition.ts'
 import { playCompetition } from './competitionBalance.ts'
 
-const ATHLETE_COUNT = RIVALS.length + 1
-
-function addJumps(competition: Competition, distances: number[]): Competition {
-  return distances.reduce(
-    (current, distance) => addJump(current, aPlayedJump(distance)),
-    competition,
-  )
-}
+const ATHLETE_COUNT = SMALL_COMPETITION_RIVALS + 1
 
 const namesOf = (rows: { athlete: { name: string } }[]) =>
   rows.map(({ athlete }) => athlete.name)
 
-const FIRST_ROUND = Array.from(
-  { length: ATHLETE_COUNT },
-  (_, index) => 100 + index,
-)
-
-function playersOf(count: number): Athlete[] {
-  return Array.from({ length: count }, (_, index) =>
-    athleteOf(
-      {
-        firstName: 'Player',
-        lastName: `${index + 1}`,
-        country: DEFAULT_JUMPER.country,
-      },
-      index,
-    ),
-  )
-}
+const FIRST_ROUND = distancesOf(ATHLETE_COUNT)
 
 describe('the order of the starts', () => {
   test('everybody jumps once in the first round', () => {
-    const { firstRoundOrder } = aCompetition()
+    const { firstRoundOrder } = aCompetition({ rivalCount: RIVALS.length })
 
     expect(firstRoundOrder.map(({ name }) => name).sort()).toEqual(
       [PLAYER, ...RIVALS].map(({ name }) => name).sort(),
@@ -83,7 +66,8 @@ describe('the order of the starts', () => {
 
   test('another competition has another order', () => {
     const [order, otherOrder] = [1, 2].map(
-      (seed) => aCompetition({ seed }).firstRoundOrder,
+      (seed) =>
+        aCompetition({ seed, rivalCount: RIVALS.length }).firstRoundOrder,
     )
 
     expect(order).not.toEqual(otherOrder)

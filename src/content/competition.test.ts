@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
-import { PLAYER, RIVALS } from './competition.ts'
+import { PLAYER } from './competition.ts'
+import { RIVALS } from './rivals.ts'
 import { JUMP_PARTS } from './rivalMistakes.ts'
 
 test('everybody in the competition has another name', () => {

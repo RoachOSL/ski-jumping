@@ -6,6 +6,8 @@ import {
 } from '../../competition/competition.ts'
 import { COMPETITION_SETUP, PLAYER } from '../../content/competition.ts'
 
+export const SMALL_COMPETITION_RIVALS = 19
+
 type CompetitionChanges = Partial<CompetitionSetup & Competition> & {
   seed?: number
 }
@@ -13,7 +15,7 @@ type CompetitionChanges = Partial<CompetitionSetup & Competition> & {
 export function aCompetition({
   seed = 1,
   players = COMPETITION_SETUP.players,
-  rivalCount = COMPETITION_SETUP.rivalCount,
+  rivalCount = SMALL_COMPETITION_RIVALS,
   roundCount = COMPETITION_SETUP.roundCount,
   ...changes
 }: CompetitionChanges = {}): Competition {

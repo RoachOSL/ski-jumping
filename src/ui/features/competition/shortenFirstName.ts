@@ -1,10 +1,9 @@
-export function shortenFirstName(name: string): string {
-  const trimmedName = name.trim()
-  const firstSpace = trimmedName.indexOf(' ')
+import type { Jumper } from '@/content/competition.ts'
 
-  if (firstSpace === -1) return trimmedName
-
-  const [firstLetter = ''] = Array.from(trimmedName)
-
-  return `${firstLetter}.${trimmedName.slice(firstSpace)}`
+export function shortenFirstName({
+  firstName,
+  lastName,
+}: Pick<Jumper, 'firstName' | 'lastName'>): string {
+  const [firstLetter = ''] = Array.from(firstName)
+  return `${firstLetter}. ${lastName}`
 }

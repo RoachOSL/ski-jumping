@@ -2,17 +2,36 @@ import { expect, test } from 'vitest'
 import { shortenFirstName } from './shortenFirstName.ts'
 
 test.each([
-  { name: 'two words', input: 'Kamil Wierch', result: 'K. Wierch' },
-  { name: 'three words', input: 'Jan Maria Nowak', result: 'J. Maria Nowak' },
-  { name: 'one word', input: 'Kamil', result: 'Kamil' },
   {
-    name: 'a surname with a hyphen',
-    input: 'Anna Kowalska-Nowak',
+    name: 'one first name',
+    firstName: 'Kamil',
+    lastName: 'Wierch',
+    result: 'K. Wierch',
+  },
+  {
+    name: 'two first names',
+    firstName: 'Tormod Olav',
+    lastName: 'Vinterstad',
+    result: 'T. Vinterstad',
+  },
+  {
+    name: 'a last name of two words',
+    firstName: 'Halvard',
+    lastName: 'Nord Fjellheim',
+    result: 'H. Nord Fjellheim',
+  },
+  {
+    name: 'a last name with a hyphen',
+    firstName: 'Anna',
+    lastName: 'Kowalska-Nowak',
     result: 'A. Kowalska-Nowak',
   },
-  { name: 'a Polish letter', input: 'Łukasz Żyła', result: 'Ł. Żyła' },
-  { name: 'spaces around', input: '  Kamil Wierch ', result: 'K. Wierch' },
-  { name: 'an empty name', input: '', result: '' },
-])('shortens the first name of $name', ({ input, result }) => {
-  expect(shortenFirstName(input)).toBe(result)
+  {
+    name: 'a Polish letter',
+    firstName: 'Łukasz',
+    lastName: 'Żyła',
+    result: 'Ł. Żyła',
+  },
+])('shortens $name', ({ firstName, lastName, result }) => {
+  expect(shortenFirstName({ firstName, lastName })).toBe(result)
 })

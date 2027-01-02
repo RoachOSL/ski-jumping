@@ -1,9 +1,5 @@
-import {
-  RIVALS,
-  type Athlete,
-  type CountryCode,
-  type Rival,
-} from '../content/competition.ts'
+import { type Athlete, type CountryCode } from '../content/competition.ts'
+import { RIVALS, type Rival } from '../content/rivals.ts'
 import { LARGE_HILL } from '../content/hill.ts'
 import type { Tuning } from '../content/tuning.ts'
 import type { WindSetting } from '../content/wind.ts'
@@ -21,6 +17,8 @@ import { drawRivalSkill } from './rivalSkill.ts'
 import { scoreJump, type ScoredJump } from './scoreJump.ts'
 
 const SECONDS_BETWEEN_STARTS = 3
+
+export const LAST_ADVANCING_PLACE = 30
 
 export type JumpStart = Pick<
   JumpSetup,
@@ -104,11 +102,13 @@ function shuffle<Item>(items: readonly Item[], random: Random): Item[] {
 }
 
 export function findNextJump(competition: Competition): NextJump | null {
-  const { wind, windSeed, jumpSeeds, firstRoundOrder, jumps } = competition
-  const athleteCount = firstRoundOrder.length
-  const round = Math.floor(jumps.length / athleteCount) + 1
+  const { wind, windSeed, jumpSeeds, jumps } = competition
+  const round = nextRoundOf(competition)
+  if (round > competition.roundCount) {
+    return null
+  }
   const seed = jumpSeeds[jumps.length]
-  const athlete = startOrder(competition, round)[jumps.length % athleteCount]
+  const athlete = startOrder(competition, round)[jumpedIn(competition, round)]
   if (seed === undefined || !athlete) {
     return null
   }
@@ -117,12 +117,27 @@ export function findNextJump(competition: Competition): NextJump | null {
   return { athlete, round, start: { wind, seed, windSeed, windStart } }
 }
 
+function nextRoundOf(competition: Competition): number {
+  const round = presentRound(competition)
+  return waitingAthletes(competition, round).length === 0 ? round + 1 : round
+}
+
+function jumpedIn({ jumps }: Competition, round: number): number {
+  return jumps.filter((jump) => jump.round === round).length
+}
+
 function startOrder(competition: Competition, round: number): Athlete[] {
   return round === 1
     ? competition.firstRoundOrder
+    : [...advancingOrder(competition, round)].reverse()
+}
+
+function advancingOrder(competition: Competition, round: number): Athlete[] {
+  return round === 1
+    ? competition.firstRoundOrder
     : rankRound(competition, round - 1)
+        .filter(({ place }) => place <= LAST_ADVANCING_PLACE)
         .map(({ athlete }) => athlete)
-        .reverse()
 }
 
 export function addJump(
@@ -212,11 +227,11 @@ export function recordRivalJump(
     : null
 }
 
-export function isRoundFinished({
-  jumps,
-  firstRoundOrder,
-}: Competition): boolean {
-  return jumps.length > 0 && jumps.length % firstRoundOrder.length === 0
+export function isRoundFinished(competition: Competition): boolean {
+  const last = competition.jumps.at(-1)
+  return (
+    last !== undefined && waitingAthletes(competition, last.round).length === 0
+  )
 }
 
 export function startNumberOf(
@@ -229,10 +244,12 @@ export function startNumberOf(
 }
 
 export function isPlayerStillToJump(competition: Competition): boolean {
-  const round = findNextJump(competition)?.round
+  const next = findNextJump(competition)
   return (
-    round !== undefined &&
-    waitingAthletes(competition, round).some((athlete) => !isRival(athlete))
+    next !== null &&
+    waitingAthletes(competition, next.round).some(
+      (athlete) => !isRival(athlete),
+    )
   )
 }
 
@@ -315,15 +332,30 @@ export function placeBeforeJump(competition: Competition): number | null {
 }
 
 export function rankEverybody(competition: Competition): PresentStanding[] {
+  const round = presentRound(competition)
   return [
     ...rankAthletes(competition),
-    ...waitingAthletes(competition, presentRound(competition)).map(
-      (athlete) => ({
-        ...sumJumpsOf(athlete, competition.jumps),
-        place: null,
-      }),
-    ),
+    ...waitingAthletes(competition, round).map((athlete) => ({
+      ...sumJumpsOf(athlete, competition.jumps),
+      place: null,
+    })),
+    ...droppedOut(competition, round),
   ]
+}
+
+function droppedOut(
+  competition: Competition,
+  round: number,
+): PresentStanding[] {
+  const earlierRounds = Array.from(
+    { length: round - 1 },
+    (_, index) => round - index - 1,
+  )
+  return earlierRounds.flatMap((earlierRound) =>
+    rankRound(competition, earlierRound).filter(
+      ({ place }) => place > LAST_ADVANCING_PLACE,
+    ),
+  )
 }
 
 function sumJumpsOf(
@@ -339,14 +371,12 @@ function sumJumpsOf(
 }
 
 function waitingAthletes(competition: Competition, round: number): Athlete[] {
-  const { jumps, firstRoundOrder } = competition
+  const { jumps } = competition
   const hasJumped = (athlete: Athlete) =>
     jumps.some(
       (jump) => jump.round === round && isSameAthlete(jump.athlete, athlete),
     )
-  const order =
-    round === 1
-      ? firstRoundOrder
-      : rankRound(competition, round - 1).map(({ athlete }) => athlete)
-  return order.filter((athlete) => !hasJumped(athlete))
+  return advancingOrder(competition, round).filter(
+    (athlete) => !hasJumped(athlete),
+  )
 }
