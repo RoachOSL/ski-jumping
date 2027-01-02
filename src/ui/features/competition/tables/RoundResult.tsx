@@ -6,6 +6,7 @@ import {
   rankAthletes,
   type Competition,
 } from '@/competition/competition.ts'
+import { roundNameKey } from '../roundNameKey.ts'
 import { CompetitionTable } from './CompetitionTable.tsx'
 
 type RoundResultProps = {
@@ -26,7 +27,7 @@ export function RoundResult({ competition, onNext, onMenu }: RoundResultProps) {
       title={
         isFinal
           ? t('standings.title')
-          : t('leaders.round', { round: presentRound(competition) })
+          : t(`roundName.${roundNameKey(presentRound(competition))}`)
       }
       nextLabel={
         isFinal ? t('standings.newCompetition') : t('competitionResult.next')
