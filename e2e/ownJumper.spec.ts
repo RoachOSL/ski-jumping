@@ -34,6 +34,24 @@ test.describe('the first start', () => {
     await expect(barOf(page, 'Anna Nowak')).toContainText('NOR')
   })
 
+  test('the language can be changed in the first window', async ({ page }) => {
+    await page.goto('/')
+    const window = ownJumperWindowOf(page)
+    await window.getByLabel('First name').fill('Anna')
+    await window.getByRole('button', { name: 'przełącz na polski' }).click()
+
+    const polishWindow = page.getByRole('dialog', { name: 'Twój skoczek' })
+    await expect(polishWindow.getByLabel('Imię')).toHaveValue('Anna')
+  })
+
+  test('the first window starts in the field of the number', async ({
+    page,
+  }) => {
+    await page.goto('/')
+
+    await expect(ownJumperWindowOf(page).getByLabel('No.')).toBeFocused()
+  })
+
   test('the game asks only once', async ({ page }) => {
     await page.goto('/')
     await fillOwnJumper(page)
