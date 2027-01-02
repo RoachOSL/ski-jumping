@@ -116,8 +116,8 @@ export type FaultRule = {
 export type JudgingRules = {
   highestMark: number
   markStep: number
-  faultsNotSimulated: number
-  largestJudgeDifference: number
+  outrun: { usualPoints: number; cleanPoints: number; cleanChance: number }
+  judgeDifferences: readonly { points: number; chance: number }[]
   positionErrorDegrees: FaultRule
   balanceError: FaultRule
   landingPoints: {
@@ -132,8 +132,14 @@ export type JudgingRules = {
 export const JUDGING: JudgingRules = {
   highestMark: 20,
   markStep: 0.5,
-  faultsNotSimulated: 1,
-  largestJudgeDifference: 0.75,
+  outrun: { usualPoints: 1, cleanPoints: 0.5, cleanChance: 0.3 },
+  judgeDifferences: [
+    { points: -1, chance: 0.15 },
+    { points: -0.5, chance: 0.15 },
+    { points: 0, chance: 0.4 },
+    { points: 0.5, chance: 0.15 },
+    { points: 1, chance: 0.15 },
+  ],
   positionErrorDegrees: { smallestSeen: 1.5, worst: 14, mostPoints: 2.5 },
   balanceError: { smallestSeen: 0.1, worst: 0.5, mostPoints: 1 },
   landingPoints: {

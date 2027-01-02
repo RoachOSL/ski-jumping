@@ -8,6 +8,7 @@ import {
   type MistakeRange,
   type RivalChances,
 } from '../content/rivalMistakes.ts'
+import { drawByChance } from '../shared/drawByChance.ts'
 import { createRandom, type Random } from '../shared/random.ts'
 import { SEED_OFFSETS } from '../shared/seedOffsets.ts'
 import type { PlayerSkill } from '../simulation/jump/computerPlayer.ts'
@@ -38,13 +39,7 @@ export function drawRivalSkill(
 }
 
 export function drawGrade(chances: GradeChances, random: Random): Grade {
-  let remaining = random() * chances.reduce((sum, chance) => sum + chance, 0)
-  return (
-    GRADES.find((_, index) => {
-      remaining -= chances[index] ?? 0
-      return remaining < 0
-    }) ?? 'weak'
-  )
+  return drawByChance(GRADES, (_, index) => chances[index] ?? 0, random)
 }
 
 function drawFromRanges(
