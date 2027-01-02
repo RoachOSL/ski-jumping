@@ -248,6 +248,18 @@ The player cannot lean flatter than 20°, so −10° is reached only in the late
 
   Two feet cost 3 points from each judge, a ski that slides away 1.5 and a hand on the snow 4.5, so two feet are the better choice only when the hand is likely. The careful test players still choose two feet whenever they expect that the telemark would not be clean. They expect the balance to move further while they land, by 0.12 (very good) or 0.06 (perfect).
 
+- **The mistakes of the rivals** are drawn before each jump, separately for the take-off, the flight, the balance and the landing. Each rival has own chances for a perfect, good, average and weak part, and the grade decides only how large the mistake is. At the take-off a perfect click gives the full push, a good one at least 90% of it, an average one 70–90% and a weak one less than 70%. The simulation counts a click in steps of 1/240 s, so a click close to a limit can give up to 4 percentage points more than its grade says, but never less. Nobody has a perfect take-off in more than 40% of the jumps. Measured on 2027-01-01 in version 18 over 240 competitions of 20 jumpers, with the average and with the very good test player as the person who plays:
+
+  | Who                                      | Points  | Wins  | Podium |
+  | ---------------------------------------- | ------- | ----- | ------ |
+  | The favourite, against an average player | 268     | 28%   | 57%    |
+  | The second to the sixth rival            | 250–260 | 7–11% | 19–34% |
+  | The weakest rival                        | 202     | 0%    | 1%     |
+  | An average player                        | 207     | 0%    | 0%     |
+  | A very good player                       | 278     | 32%   | 76%    |
+
+  The shares of wins are exact to about 3 percentage points.
+
 - **Close to reality:** the best lean rises during the flight and is smaller in a headwind. The effect of the wind has a similar size, between 8 and 10 m for 2 m/s here and 12 to 16 m in the study.
 - **Different from reality:** the loss around the best lean is steeper than measured, on purpose, because the flight has to need constant attention. A flatter position never lowers the drag below that of the best lean, so it never pays off, not even in the first second. The best lean is also one curve for everybody, without styles.
 

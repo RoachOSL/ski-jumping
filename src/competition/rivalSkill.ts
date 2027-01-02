@@ -1,24 +1,64 @@
 import {
-  STRONGEST_RIVAL_SKILL,
-  WEAKEST_RIVAL_SKILL,
-} from '../content/competition.ts'
-import { mix } from '../shared/exactMath.ts'
+  GRADES,
+  RIVAL_MISTAKES,
+  RIVAL_STEADY_SKILL,
+  type Grade,
+  type GradeChances,
+  type JumpPart,
+  type MistakeRange,
+  type RivalChances,
+} from '../content/rivalMistakes.ts'
+import { createRandom, type Random } from '../shared/random.ts'
 import type { PlayerSkill } from '../simulation/jump/computerPlayer.ts'
 
-export function skillOfLevel(level: number): PlayerSkill {
-  const between = (field: keyof typeof WEAKEST_RIVAL_SKILL) =>
-    mix(WEAKEST_RIVAL_SKILL[field], STRONGEST_RIVAL_SKILL[field], level)
+const RIVAL_SEED_OFFSET = 32452843
+
+export function drawRivalSkill(
+  chances: RivalChances,
+  jumpSeed: number,
+): PlayerSkill {
+  const random = createRandom(jumpSeed + RIVAL_SEED_OFFSET)
+  const drawMistake = (part: JumpPart) =>
+    drawFromRanges(
+      RIVAL_MISTAKES[part][drawGrade(chances[part], random)],
+      random,
+    )
   return {
-    reactionDelay: between('reactionDelay'),
-    takeOffSpread: between('takeOffSpread'),
-    landingLead: between('landingLead'),
-    landingSpread: between('landingSpread'),
-    aimSpread: between('aimSpread'),
-    overleanSpread: between('overleanSpread'),
-    balanceChangeWhileLanding: between('balanceChangeWhileLanding'),
+    ...RIVAL_STEADY_SKILL,
+    takeOffDelay: drawMistake('takeOff'),
+    takeOffSpread: 0,
+    overlean: drawMistake('flight'),
+    balanceReactionDelay: drawMistake('balance'),
+    landingLead: drawMistake('landing'),
+    landingSpread: 0,
     heldPull: null,
     correctsInrun: true,
     avoidsHardTelemark: true,
     ignoresWind: false,
   }
+}
+
+export function drawGrade(chances: GradeChances, random: Random): Grade {
+  let remaining = random() * chances.reduce((sum, chance) => sum + chance, 0)
+  return (
+    GRADES.find((_, index) => {
+      remaining -= chances[index] ?? 0
+      return remaining < 0
+    }) ?? 'weak'
+  )
+}
+
+function drawFromRanges(
+  ranges: readonly MistakeRange[],
+  random: Random,
+): number {
+  const wholeWidth = ranges.reduce((sum, { from, to }) => sum + to - from, 0)
+  let remaining = random() * wholeWidth
+  for (const { from, to } of ranges) {
+    if (remaining <= to - from) {
+      return from + remaining
+    }
+    remaining -= to - from
+  }
+  return ranges.at(-1)?.to ?? 0
 }

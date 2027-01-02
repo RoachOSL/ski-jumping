@@ -1,3 +1,5 @@
+import type { RivalChances } from './rivalMistakes.ts'
+
 export const COUNTRIES = [
   'AUT',
   'CZE',
@@ -15,7 +17,7 @@ export type CountryCode = (typeof COUNTRIES)[number]
 
 export type Athlete = { id: string; name: string; country: CountryCode }
 
-export type Rival = Athlete & { level: number }
+export type Rival = Athlete & { chances: RivalChances }
 
 export type Jumper = {
   firstName: string
@@ -64,56 +66,216 @@ export const JUDGE_COUNT = 5
 
 export const LARGEST_COMPETITION = 20
 
-export const WEAKEST_RIVAL_SKILL = {
-  reactionDelay: 0.25,
-  takeOffSpread: 0.095,
-  landingLead: 0.6,
-  landingSpread: 0.15,
-  aimSpread: 0.15,
-  overleanSpread: 1.3,
-  balanceChangeWhileLanding: 0.12,
-}
-
-export const STRONGEST_RIVAL_SKILL = {
-  reactionDelay: 0.18,
-  takeOffSpread: 0.022,
-  landingLead: 0.48,
-  landingSpread: 0.05,
-  aimSpread: 0.08,
-  overleanSpread: 0.1,
-  balanceChangeWhileLanding: 0.12,
-}
-
 export const RIVALS: Rival[] = [
-  { id: 'rival-falkner', name: 'Jonas Falkner', country: 'AUT', level: 0.84 },
-  { id: 'rival-solheim', name: 'Eirik Solheim', country: 'NOR', level: 0.75 },
-  { id: 'rival-zupancar', name: 'Rok Zupančar', country: 'SLO', level: 0.73 },
-  { id: 'rival-aurach', name: 'Clemens Aurach', country: 'AUT', level: 0.7 },
-  { id: 'rival-brandner', name: 'Lukas Brandner', country: 'GER', level: 0.67 },
-  { id: 'rival-haukdal', name: 'Sindre Haukdal', country: 'NOR', level: 0.65 },
-  { id: 'rival-koskela', name: 'Matti Koskela', country: 'FIN', level: 0.63 },
-  { id: 'rival-takamori', name: 'Ren Takamori', country: 'JPN', level: 0.61 },
-  { id: 'rival-gron', name: 'Paweł Groń', country: 'POL', level: 0.58 },
-  { id: 'rival-podlogar', name: 'Anže Podlogar', country: 'SLO', level: 0.54 },
-  { id: 'rival-minase', name: 'Haruto Minase', country: 'JPN', level: 0.5 },
-  { id: 'rival-ahrendt', name: 'Felix Ahrendt', country: 'GER', level: 0.45 },
-  { id: 'rival-zawrat', name: 'Szymon Zawrat', country: 'POL', level: 0.4 },
-  { id: 'rival-amsler', name: 'Reto Amsler', country: 'SUI', level: 0.35 },
+  {
+    id: 'rival-falkner',
+    name: 'Jonas Falkner',
+    country: 'AUT',
+    chances: {
+      takeOff: [38, 42, 16, 4],
+      flight: [38, 43, 15, 4],
+      balance: [36, 44, 16, 4],
+      landing: [36, 44, 15, 5],
+    },
+  },
+  {
+    id: 'rival-solheim',
+    name: 'Eirik Solheim',
+    country: 'NOR',
+    chances: {
+      takeOff: [36, 42, 17, 5],
+      flight: [25, 39, 25, 11],
+      balance: [29, 41, 22, 8],
+      landing: [26, 41, 24, 9],
+    },
+  },
+  {
+    id: 'rival-zupancar',
+    name: 'Rok Zupančar',
+    country: 'SLO',
+    chances: {
+      takeOff: [27, 41, 23, 9],
+      flight: [32, 40, 20, 8],
+      balance: [27, 40, 24, 9],
+      landing: [28, 41, 23, 8],
+    },
+  },
+  {
+    id: 'rival-aurach',
+    name: 'Clemens Aurach',
+    country: 'AUT',
+    chances: {
+      takeOff: [31, 41, 21, 7],
+      flight: [18, 36, 31, 15],
+      balance: [30, 42, 21, 7],
+      landing: [31, 42, 20, 7],
+    },
+  },
+  {
+    id: 'rival-brandner',
+    name: 'Lukas Brandner',
+    country: 'GER',
+    chances: {
+      takeOff: [34, 41, 19, 6],
+      flight: [16, 36, 32, 16],
+      balance: [24, 40, 26, 10],
+      landing: [26, 40, 25, 9],
+    },
+  },
+  {
+    id: 'rival-haukdal',
+    name: 'Sindre Haukdal',
+    country: 'NOR',
+    chances: {
+      takeOff: [29, 40, 23, 8],
+      flight: [19, 37, 30, 14],
+      balance: [17, 35, 32, 16],
+      landing: [32, 41, 20, 7],
+    },
+  },
+  {
+    id: 'rival-koskela',
+    name: 'Matti Koskela',
+    country: 'FIN',
+    chances: {
+      takeOff: [23, 38, 27, 12],
+      flight: [18, 36, 31, 15],
+      balance: [30, 40, 22, 8],
+      landing: [27, 40, 24, 9],
+    },
+  },
+  {
+    id: 'rival-takamori',
+    name: 'Ren Takamori',
+    country: 'JPN',
+    chances: {
+      takeOff: [19, 35, 30, 16],
+      flight: [27, 37, 25, 11],
+      balance: [20, 38, 29, 13],
+      landing: [25, 40, 25, 10],
+    },
+  },
+  {
+    id: 'rival-gron',
+    name: 'Paweł Groń',
+    country: 'POL',
+    chances: {
+      takeOff: [33, 41, 20, 6],
+      flight: [10, 28, 36, 26],
+      balance: [19, 37, 30, 14],
+      landing: [21, 38, 29, 12],
+    },
+  },
+  {
+    id: 'rival-podlogar',
+    name: 'Anže Podlogar',
+    country: 'SLO',
+    chances: {
+      takeOff: [23, 39, 26, 12],
+      flight: [19, 36, 30, 15],
+      balance: [12, 29, 35, 24],
+      landing: [19, 36, 31, 14],
+    },
+  },
+  {
+    id: 'rival-minase',
+    name: 'Haruto Minase',
+    country: 'JPN',
+    chances: {
+      takeOff: [17, 33, 32, 18],
+      flight: [11, 29, 36, 24],
+      balance: [18, 37, 31, 14],
+      landing: [24, 40, 26, 10],
+    },
+  },
+  {
+    id: 'rival-ahrendt',
+    name: 'Felix Ahrendt',
+    country: 'GER',
+    chances: {
+      takeOff: [23, 39, 26, 12],
+      flight: [10, 27, 36, 27],
+      balance: [14, 30, 34, 22],
+      landing: [11, 25, 38, 26],
+    },
+  },
+  {
+    id: 'rival-zawrat',
+    name: 'Szymon Zawrat',
+    country: 'POL',
+    chances: {
+      takeOff: [26, 40, 24, 10],
+      flight: [9, 26, 36, 29],
+      balance: [7, 20, 39, 34],
+      landing: [15, 31, 34, 20],
+    },
+  },
+  {
+    id: 'rival-amsler',
+    name: 'Reto Amsler',
+    country: 'SUI',
+    chances: {
+      takeOff: [16, 32, 33, 19],
+      flight: [8, 23, 36, 33],
+      balance: [17, 35, 32, 16],
+      landing: [9, 24, 39, 28],
+    },
+  },
   {
     id: 'rival-rautavirta',
     name: 'Joonas Rautavirta',
     country: 'FIN',
-    level: 0.28,
+    chances: {
+      takeOff: [8, 25, 40, 27],
+      flight: [10, 28, 36, 26],
+      balance: [10, 24, 37, 29],
+      landing: [11, 27, 37, 25],
+    },
   },
-  { id: 'rival-havelin', name: 'Ondřej Havelín', country: 'CZE', level: 0.21 },
-  { id: 'rival-skalar', name: 'Vojtěch Skálar', country: 'CZE', level: 0.15 },
+  {
+    id: 'rival-havelin',
+    name: 'Ondřej Havelín',
+    country: 'CZE',
+    chances: {
+      takeOff: [16, 32, 33, 19],
+      flight: [6, 18, 37, 39],
+      balance: [5, 18, 40, 37],
+      landing: [9, 24, 39, 28],
+    },
+  },
+  {
+    id: 'rival-skalar',
+    name: 'Vojtěch Skálar',
+    country: 'CZE',
+    chances: {
+      takeOff: [10, 26, 39, 25],
+      flight: [5, 16, 37, 42],
+      balance: [10, 24, 37, 29],
+      landing: [13, 28, 36, 23],
+    },
+  },
   {
     id: 'rival-oberwaldner',
     name: 'Nils Oberwaldner',
     country: 'SUI',
-    level: 0.08,
+    chances: {
+      takeOff: [7, 24, 41, 28],
+      flight: [6, 17, 37, 40],
+      balance: [5, 16, 41, 38],
+      landing: [6, 20, 41, 33],
+    },
   },
-  { id: 'rival-morandel', name: 'Davide Morandel', country: 'ITA', level: 0 },
+  {
+    id: 'rival-morandel',
+    name: 'Davide Morandel',
+    country: 'ITA',
+    chances: {
+      takeOff: [5, 22, 43, 30],
+      flight: [2, 10, 38, 50],
+      balance: [3, 14, 42, 41],
+      landing: [4, 17, 43, 36],
+    },
+  },
 ]
 
 export const COMPETITION_SETUP = {

@@ -16,9 +16,9 @@ beforeAll(() => {
 test('the favourite wins often but not always', () => {
   const { winShare, podiumShare } = placesOf(FAVOURITE)
 
-  expect(winShare).toBeGreaterThan(0.3)
-  expect(winShare).toBeLessThan(0.65)
-  expect(podiumShare).toBeGreaterThan(0.55)
+  expect(winShare).toBeGreaterThan(0.2)
+  expect(winShare).toBeLessThan(0.5)
+  expect(podiumShare).toBeGreaterThan(0.45)
 })
 
 test('an average player is not always the last one', () => {
