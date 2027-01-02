@@ -8,17 +8,7 @@ import {
   startHintOf,
   takeOffHintOf,
 } from './jumpSteps.ts'
-
-function collectErrors(page: Page): string[] {
-  const errors: string[] = []
-  page.on('pageerror', (error) => errors.push(error.message))
-  page.on('console', (message) => {
-    if (message.type() === 'error') {
-      errors.push(message.text())
-    }
-  })
-  return errors
-}
+import { collectErrors } from './screenChecks.ts'
 
 async function refuseNextPointerLock(page: Page) {
   await page.evaluate(() => {

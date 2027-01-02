@@ -82,6 +82,11 @@ function doesPressReachPage() {
   return isReached
 }
 
+export async function waitUntilReadyToJump(page: Page) {
+  await expect(startHintOf(page)).toBeVisible()
+  await waitUntilClicksCount(page)
+}
+
 export async function skipToOwnJump(page: Page) {
   const skip = page.getByRole('button', { name: 'Skip to my jump' })
   const hint = startHintOf(page)
@@ -89,8 +94,7 @@ export async function skipToOwnJump(page: Page) {
   if (await skip.isVisible()) {
     await skip.click()
   }
-  await expect(hint).toBeVisible()
-  await waitUntilClicksCount(page)
+  await waitUntilReadyToJump(page)
 }
 
 export async function skipToRoundResults(page: Page) {
@@ -111,6 +115,13 @@ export async function leaveTheBar(page: Page) {
   })
 }
 
+export async function pauseTheJump(page: Page) {
+  await leaveTheBar(page)
+  await page.waitForFunction(() => document.pointerLockElement !== null)
+  await page.evaluate(() => document.exitPointerLock())
+  await expect(pauseOf(page)).toBeVisible()
+}
+
 export function resultOf(page: Page) {
   return page.getByRole('region', { name: 'Result' })
 }
@@ -123,6 +134,14 @@ export async function watchJumpToResult(page: Page) {
 export async function jumpToResult(page: Page) {
   await leaveTheBar(page)
   await expect(resultOf(page)).toBeVisible({ timeout: 60_000 })
+}
+
+export async function clickUntilResult(page: Page) {
+  await expect(async () => {
+    await page.mouse.down()
+    await page.mouse.up()
+    await expect(resultOf(page)).toBeVisible({ timeout: 100 })
+  }).toPass({ intervals: [100], timeout: 60_000 })
 }
 
 export async function finishRound(page: Page) {
