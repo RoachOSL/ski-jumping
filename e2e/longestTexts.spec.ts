@@ -11,6 +11,7 @@ import {
   tableOnKeyOf,
   waitUntilClicksCount,
 } from './jumpSteps.ts'
+import { findCutTexts } from './screenChecks.ts'
 
 const LANGUAGES = [
   {
@@ -82,32 +83,10 @@ function fillWithWidestNumbers(toLead: string) {
   }
 }
 
-function findCutTexts() {
-  const textsForMeasuring = [
-    ...document.querySelectorAll<HTMLElement>('.invisible'),
-  ]
-  textsForMeasuring.forEach((text) => (text.style.display = 'none'))
-  const cutTexts = [...document.querySelectorAll<HTMLElement>('section *')]
-    .filter((element) => element.closest('.sr-only, svg') === null)
-    .filter(
-      (element) =>
-        element.scrollWidth > element.clientWidth + 1 &&
-        element.clientWidth > 0,
-    )
-    .concat(
-      [...document.querySelectorAll<HTMLElement>('.line-clamp-2, li')].filter(
-        (element) => element.scrollHeight > element.clientHeight + 1,
-      ),
-    )
-    .map((element) => element.innerText)
-  textsForMeasuring.forEach((text) => (text.style.display = ''))
-  return cutTexts
-}
-
 async function expectNoCutText(page: Page, toLead: string) {
   await page.evaluate(() => document.fonts.ready)
   await page.evaluate(fillWithWidestNumbers, toLead)
-  expect(await page.evaluate(findCutTexts)).toEqual([])
+  expect(await page.evaluate(findCutTexts, 'section *')).toEqual([])
 }
 
 for (const language of LANGUAGES) {

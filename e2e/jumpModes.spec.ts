@@ -3,6 +3,7 @@ import { expect, test } from './gameTest.ts'
 import {
   BESIDE_THE_BUTTON,
   chooseMode,
+  clickUntilResult,
   jumpAndReadJudges,
   leaveTheBar,
   openTraining,
@@ -189,11 +190,7 @@ async function landFreeJump(page: Page) {
   await drawNextWindFrom(page, WEAK_FREE_JUMP_WIND)
   await chooseMode(page, 'Free jump')
   await leaveTheBar(page)
-  await expect(async () => {
-    await page.mouse.down()
-    await page.mouse.up()
-    await expect(result).toBeVisible({ timeout: 100 })
-  }).toPass({ intervals: [100], timeout: 60_000 })
+  await clickUntilResult(page)
   await expect(result.getByText('New longest jump')).toBeVisible()
   await result.getByRole('button', { name: 'Next' }).click()
 }

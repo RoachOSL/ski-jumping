@@ -41,7 +41,16 @@ export function useBestJumps(mode: JumpMode) {
     [],
   )
 
-  return { bestJumps: currentListOf(lists), setCurrentJump, addResult }
+  function keepJumpsAfterRename(player: Athlete, renamed: Athlete) {
+    setLists((previous) => copyJumpsToNewName(previous, player, renamed))
+  }
+
+  return {
+    bestJumps: currentListOf(lists),
+    setCurrentJump,
+    addResult,
+    keepJumpsAfterRename,
+  }
 }
 
 export function currentListOf({ current, byKey }: JumpLists): BestJumps {
@@ -56,6 +65,22 @@ export function addToCurrentList(
   const { current, byKey } = lists
   const next = addJump(currentListOf(lists), jump, counts)
   return { current, byKey: { ...byKey, [listKeyOf(current)]: next } }
+}
+
+export function copyJumpsToNewName(
+  lists: JumpLists,
+  player: Athlete,
+  renamed: Athlete,
+): JumpLists {
+  const { current, byKey } = lists
+  const jumps = byKey[listKeyOf({ mode: 'competition', player })]
+  const newKey = listKeyOf({ mode: 'competition', player: renamed })
+  const hasLongerUnderNewName =
+    (byKey[newKey]?.longest ?? 0) > (jumps?.longest ?? 0)
+  if (!jumps || hasLongerUnderNewName) {
+    return lists
+  }
+  return { current, byKey: { ...byKey, [newKey]: jumps } }
 }
 
 function listKeyOf({ mode, player }: CurrentJump): string {

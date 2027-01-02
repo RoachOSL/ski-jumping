@@ -32,8 +32,13 @@ export const en = {
     competition: 'Competition',
     training: 'Training',
   },
+  roundName: {
+    first: 'Round 1',
+    second: 'Round 2',
+    third: 'Round 3',
+    fourth: 'Round 4',
+  },
   leaders: {
-    round: 'Round {{round}}',
     length: 'Length',
   },
   standings: {

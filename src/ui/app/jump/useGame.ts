@@ -25,8 +25,10 @@ export function useGame(
   const [phase, setPhase] = useState<Phase>('gate')
   const [isPaused, setIsPaused] = useState(false)
   const [hasLostGraphics, setHasLostGraphics] = useState(false)
-  const { explanation, clickMarkX, bestJumps, showResult, clearResult } =
-    useJumpResult(mode, showsClickMark)
+  const { clickMarkX, showResult, clearResult, ...jumpResult } = useJumpResult(
+    mode,
+    showsClickMark,
+  )
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -70,8 +72,7 @@ export function useGame(
 
   return {
     phase,
-    explanation,
-    bestJumps,
+    ...jumpResult,
     isPaused,
     hasLostGraphics,
     showSlopeLines,
@@ -84,7 +85,8 @@ export function useGame(
 function useJumpResult(mode: JumpMode, showsClickMark: boolean) {
   const [explanation, setExplanation] = useState<JumpExplanation | null>(null)
   const [clickX, setClickX] = useState<number | null>(null)
-  const { bestJumps, setCurrentJump, addResult } = useBestJumps(mode)
+  const { bestJumps, setCurrentJump, addResult, keepJumpsAfterRename } =
+    useBestJumps(mode)
 
   const showResult = useCallback(
     (result: JumpExplanation, countsForRecord: boolean) => {
@@ -104,7 +106,14 @@ function useJumpResult(mode: JumpMode, showsClickMark: boolean) {
   }
 
   const clickMarkX = showsClickMark ? clickX : null
-  return { explanation, clickMarkX, bestJumps, showResult, clearResult }
+  return {
+    explanation,
+    clickMarkX,
+    bestJumps,
+    showResult,
+    clearResult,
+    keepJumpsAfterRename,
+  }
 }
 
 function useGameView(

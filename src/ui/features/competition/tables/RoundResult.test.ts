@@ -16,7 +16,7 @@ function playedRounds(roundCount: number) {
 
 test.each([
   { language: 'en', rounds: 1, title: 'Round 1' },
-  { language: 'pl', rounds: 1, title: '1. seria' },
+  { language: 'pl', rounds: 1, title: 'Pierwsza seria' },
   { language: 'en', rounds: 2, title: 'Results' },
   { language: 'pl', rounds: 2, title: 'Wyniki' },
 ] as const)(
