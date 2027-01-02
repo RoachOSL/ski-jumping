@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { athleteOf, athletesOf, type Athlete } from '@/content/competition.ts'
 import { CALM, type WindSetting } from '@/content/wind.ts'
 import type { CompetitionChoices } from '@/competition/competitionChoices.ts'
+import type { OwnJumper } from '@/competition/ownJumper.ts'
 import type { JumpStart, RecordedRivalJump } from '@/competition/competition.ts'
 import {
   drawCompetition,
@@ -23,6 +24,7 @@ type JumpModesGame = {
   startJump: (start: JumpStart, mode: JumpMode, player?: Athlete) => void
   watchJump: (recorded: RecordedRivalJump, mode: JumpMode) => void
   skipWatchedJump: () => void
+  keepJumpsAfterRename: (player: Athlete, renamed: Athlete) => void
 }
 
 type ChosenWind = { id: TrainingWind; drawn: WindSetting }
@@ -32,18 +34,29 @@ const NO_WIND: ChosenWind = { id: CALM.id, drawn: CALM }
 export function useJumpModes(
   mode: JumpMode,
   setMode: (mode: JumpMode) => void,
-  { startJump, watchJump, skipWatchedJump }: JumpModesGame,
+  {
+    startJump,
+    watchJump,
+    skipWatchedJump,
+    keepJumpsAfterRename,
+  }: JumpModesGame,
   firstFreeJump: DrawnCompetition,
 ) {
   const [trainingWind, setTrainingWind] = useState<ChosenWind>(NO_WIND)
   const [freeJump, setFreeJump] = useState(firstFreeJump)
   const { choices, keepChoices, ...ownJumper } = useSavedGame()
+  const player = athleteOf(ownJumper.ownJumper, 0)
   const [isChoosing, setIsChoosing] = useState(false)
   const { startCompetition, endCompetition, ...running } = useCompetition({
     startJump: (start, player) => startJump(start, 'competition', player),
     watchJump: (recorded) => watchJump(recorded, 'competition'),
     skipWatchedJump,
   })
+
+  function keepOwnJumper(changed: OwnJumper) {
+    keepJumpsAfterRename(player, athleteOf(changed, 0))
+    ownJumper.keepOwnJumper(changed)
+  }
 
   function confirmChoices(chosen: CompetitionChoices) {
     keepChoices(chosen)
@@ -123,7 +136,8 @@ export function useJumpModes(
 
   return {
     ...ownJumper,
-    player: athleteOf(ownJumper.ownJumper, 0),
+    keepOwnJumper,
+    player,
     choices,
     isChoosing,
     confirmChoices,

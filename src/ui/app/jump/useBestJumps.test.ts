@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 import { athleteOf } from '@/content/competition.ts'
 import {
   addToCurrentList,
+  copyJumpsToNewName,
   currentListOf,
   type CurrentJump,
   type JumpLists,
@@ -59,4 +60,37 @@ test.each([
   const lists = land(AFTER_ANNA, next, 110)
 
   expect(currentListOf(lists).isRecord).toBe(isRecord)
+})
+
+test('a person who changes the name keeps the record of the competition', () => {
+  const renamed = copyJumpsToNewName(
+    AFTER_ANNA,
+    athleteOf(ANNA, 0),
+    athleteOf(JAN, 0),
+  )
+  const next = { ...ANNA_JUMPS, player: athleteOf(JAN, 0) }
+
+  expect(currentListOf({ ...renamed, current: next }).longest).toBe(120)
+})
+
+test('a competition still running under the old name keeps its record', () => {
+  const renamed = copyJumpsToNewName(
+    AFTER_ANNA,
+    athleteOf(ANNA, 0),
+    athleteOf(JAN, 0),
+  )
+
+  expect(currentListOf(renamed).longest).toBe(120)
+})
+
+test('a change of the name before the first competition adds no jumps', () => {
+  const noJumps: JumpLists = { current: ANNA_JUMPS, byKey: {} }
+
+  const renamed = copyJumpsToNewName(
+    noJumps,
+    athleteOf(ANNA, 0),
+    athleteOf(JAN, 0),
+  )
+
+  expect(renamed).toBe(noJumps)
 })
