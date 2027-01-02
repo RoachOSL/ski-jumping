@@ -1,5 +1,6 @@
 import {
   DEFAULT_CHOICES,
+  FEWEST_RIVALS,
   fieldsOf,
   MOST_JUMPERS,
   readChoices,
@@ -40,7 +41,11 @@ export function loadGame(): SavedGame {
     return { ownJumper: null, choices: DEFAULT_CHOICES }
   }
   const { rivalCount, roundCount } = fieldsOf(competition)
-  const fields = { jumpers, rivalCount, roundCount }
+  const fields = {
+    jumpers,
+    rivalCount: rivalCount === 0 ? FEWEST_RIVALS : rivalCount,
+    roundCount,
+  }
   const choices = readChoices(fields)
   warnAboutReplacedFields(fields, choices)
   if (version === PREVIOUS_SAVE_VERSION) {

@@ -5,6 +5,7 @@ import {
   rankAthletes,
   type Competition,
 } from '@/competition/competition.ts'
+import { roundNameKey } from '../roundNameKey.ts'
 import { Leaderboard, SHOWN_PLACES } from './Leaderboard.tsx'
 
 export function CompetitionLeaders({
@@ -18,7 +19,7 @@ export function CompetitionLeaders({
 
   return (
     <Leaderboard
-      title={t('leaders.round', { round })}
+      title={t(`roundName.${roundNameKey(round)}`)}
       rows={rankAthletes(competition)
         .slice(0, SHOWN_PLACES)
         .map(({ athlete, place, distances, points }) => ({

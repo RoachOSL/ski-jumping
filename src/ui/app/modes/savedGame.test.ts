@@ -129,6 +129,14 @@ test('a wrong field gets its default and is named in a warning', () => {
   expect(warn.mock.calls).toEqual([[expect.stringContaining('rivalCount')]])
 })
 
+test('an old save without rivals gets one rival and no warning', () => {
+  const warn = silenceWarnings()
+  store({ ...VERSION_2_SAVE, competition: { rivalCount: 0, roundCount: 3 } })
+
+  expect(loadGame().choices.rivalCount).toBe(1)
+  expect(warn).not.toHaveBeenCalled()
+})
+
 test('a field saved in the wrong section does not replace the right one', () => {
   store({
     ...VERSION_1_SAVE,

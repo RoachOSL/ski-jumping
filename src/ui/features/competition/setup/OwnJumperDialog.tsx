@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
 import { ownJumperSchema, type OwnJumper } from '@/competition/ownJumper.ts'
+import { LanguageButton } from '@/ui/i18n/LanguageButton.tsx'
 import { Button } from '@/ui/shared/components/Button.tsx'
 import { GameDialog } from '@/ui/shared/components/GameDialog.tsx'
 import {
@@ -84,6 +85,7 @@ export function OwnJumperDialog({
           </Button>
         </div>
       </form>
+      <LanguageButton className="top-3 right-7 h-11" />
     </GameDialog>
   )
 }

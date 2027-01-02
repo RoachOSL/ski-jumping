@@ -8,6 +8,7 @@ import {
 } from '@/competition/competition.ts'
 import { Panel } from '@/ui/shared/components/Panel.tsx'
 import { PanelTitle } from '@/ui/shared/components/PanelTitle.tsx'
+import { roundNameKey } from '../roundNameKey.ts'
 import { StandingsTable } from './StandingsTable.tsx'
 
 type PresentTableProps = { competition: Competition; hasJustJumped: boolean }
@@ -26,7 +27,7 @@ export function PresentTable({
       aria-labelledby={titleId}
     >
       <PanelTitle id={titleId} isAboveTable>
-        {t('leaders.round', { round })}
+        {t(`roundName.${roundNameKey(round)}`)}
       </PanelTitle>
       <StandingsTable
         standings={rankEverybody(competition)}

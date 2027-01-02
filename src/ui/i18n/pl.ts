@@ -34,8 +34,13 @@ export const pl: typeof en = {
     competition: 'Konkurs',
     training: 'Trening',
   },
+  roundName: {
+    first: 'Pierwsza seria',
+    second: 'Druga seria',
+    third: 'Trzecia seria',
+    fourth: 'Czwarta seria',
+  },
   leaders: {
-    round: '{{round}}. seria',
     length: 'Długość',
   },
   standings: {
