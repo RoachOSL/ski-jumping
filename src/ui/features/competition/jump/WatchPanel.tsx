@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/ui/shared/utils/cn.ts'
+import { ignoreHeldKey } from '@/ui/shared/utils/ignoreHeldKey.ts'
 import { Button } from '@/ui/shared/components/Button.tsx'
 import { ButtonGroup } from '@/ui/shared/components/ButtonGroup.tsx'
 import { OptionSwitch } from '@/ui/shared/components/OptionSwitch.tsx'
@@ -44,7 +45,7 @@ export function WatchPanel({
           'pointer-events-none absolute flex h-10 justify-between *:pointer-events-auto',
           isJumping
             ? 'bottom-26 left-1/2 w-200 -translate-x-1/2'
-            : 'bottom-52 left-67 w-225',
+            : 'bottom-52 left-1/2 w-225 -translate-x-127',
         )}
       >
         <OptionSwitch
@@ -87,7 +88,12 @@ type SkipButtonProps = {
 
 function SkipButton({ text, arrowCount, onClick }: SkipButtonProps) {
   return (
-    <Button variant="joined" aria-label={text} onClick={onClick}>
+    <Button
+      variant="joined"
+      aria-label={text}
+      onClick={onClick}
+      onKeyDown={ignoreHeldKey}
+    >
       <SkipArrows count={arrowCount} />
       <Tooltip text={text} />
     </Button>

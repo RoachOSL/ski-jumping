@@ -7,9 +7,13 @@ import {
   leanFieldTop,
   leanShare,
 } from './leanGauge.ts'
+import { LitTarget } from './LitTarget.tsx'
 import { Panel } from '@/ui/shared/components/Panel.tsx'
 import { PanelTitle } from '@/ui/shared/components/PanelTitle.tsx'
 import { writeText } from './writeText.ts'
+
+const FIELD_SIZE = 100
+const FIELD_PATH = `M${FIELD_SIZE / 2} 0V${FIELD_SIZE}`
 
 export function PositionGauge({ ref }: { ref: Ref<GaugeHandle> }) {
   const { t } = useTranslation()
@@ -50,8 +54,16 @@ export function PositionGauge({ ref }: { ref: Ref<GaugeHandle> }) {
         >
           <div
             ref={fieldRef}
-            className="absolute inset-x-0 border-y-2 border-gauge-mark bg-gauge-target data-active:bg-gauge-target-active"
-          />
+            className="group absolute inset-x-0 border-y-2 border-gauge-mark bg-gauge-target"
+          >
+            <svg
+              className="block size-full"
+              viewBox={`0 0 ${FIELD_SIZE} ${FIELD_SIZE}`}
+              preserveAspectRatio="none"
+            >
+              <LitTarget path={FIELD_PATH} width={FIELD_SIZE} />
+            </svg>
+          </div>
           <div
             ref={markerRef}
             className="absolute -left-3.5 h-3 w-13 -translate-y-1/2 rounded-control bg-gauge-mark outline-2 outline-gauge-face"

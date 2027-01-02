@@ -134,6 +134,7 @@ export function useJumpModes(
     isRoundOver: running.isRoundOver,
     watchedRival: running.watchedRival,
     isPlayerStillToJump: running.isPlayerStillToJump,
+    skipRival: running.skipRival,
     skipRivals: running.skipRivals,
     changeMode,
     leaveCompetition,

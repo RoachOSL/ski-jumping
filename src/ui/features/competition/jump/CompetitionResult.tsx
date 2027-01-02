@@ -21,14 +21,16 @@ export function CompetitionResult({
       <h2 id="result-title" className="sr-only">
         {t('result.title')}
       </h2>
-      <CompetitionBar {...bar} />
+      <div className="absolute bottom-6 left-1/2 flex w-254 -translate-x-126 items-end justify-between">
+        <CompetitionBar {...bar} />
+        <NextButton
+          className="flex h-45 w-28 flex-col items-center justify-center gap-3 text-[1.625rem]/tight"
+          onClick={onNext}
+        >
+          {t('competitionResult.next')}
+        </NextButton>
+      </div>
       <JudgesMarks judges={judges} marks={bar.score.marks} />
-      <NextButton
-        className="absolute right-67 bottom-6 flex h-45 w-40 flex-col items-center justify-center gap-3 text-[1.625rem]/tight"
-        onClick={onNext}
-      >
-        {t('competitionResult.next')}
-      </NextButton>
     </section>
   )
 }

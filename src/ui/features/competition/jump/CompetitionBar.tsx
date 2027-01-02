@@ -27,7 +27,7 @@ export function CompetitionBar({
   const hasFall = jump.result.landingStyle === 'fall'
 
   return (
-    <div className="absolute bottom-6 left-67 grid w-225 gap-1">
+    <div className="grid w-225 gap-1">
       {(hasFall || isRecord) && (
         <div className={cn('flex gap-2', isWatched && 'ml-41')}>
           {hasFall && <Tag text={t('result.landing.fall')} />}
@@ -63,10 +63,11 @@ function JumperRow({
   return (
     <Panel
       as="div"
+      surface="title"
       className="grid h-25 grid-cols-[6.25rem_1fr_9rem_15.625rem_6.875rem]"
     >
       <JumperCells number={number} athlete={athlete} size="large" />
-      <div className="flex items-center justify-center border-l border-border bg-value text-[4rem]/none font-extrabold italic tabular-nums whitespace-nowrap">
+      <div className="flex items-center justify-center border-l border-border bg-value text-[4rem]/none font-extrabold tabular-nums whitespace-nowrap">
         <span>
           <Trans
             t={t}
@@ -83,6 +84,7 @@ function JumperRow({
           place === null ? undefined : t('competitionResult.place', { place })
         }
         size="large"
+        surface="place"
       />
     </Panel>
   )
@@ -96,8 +98,8 @@ function PointsRow({ score }: { score: JumpScore }) {
   })
 
   return (
-    <Panel as="div">
-      <dl className="m-0 grid h-19 grid-cols-[12.5rem_10.625rem_10.625rem_1fr] divide-x divide-border">
+    <Panel as="div" className="h-19">
+      <dl className="m-0 grid h-full grid-cols-[12.5rem_10.625rem_10.625rem_1fr] divide-x divide-border">
         <PointsCell
           label={t('competitionResult.distance')}
           value={format.format(score.distancePoints)}
@@ -135,7 +137,7 @@ function PointsCell({ label, value, isTotal = false }: PointsCellProps) {
         className={cn(
           'm-0 tabular-nums',
           isTotal
-            ? 'text-[2.625rem]/none font-extrabold italic'
+            ? 'text-[2.625rem]/none font-extrabold'
             : 'text-[1.625rem]/none font-bold',
         )}
       >

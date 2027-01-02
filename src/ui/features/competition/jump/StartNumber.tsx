@@ -6,16 +6,17 @@ export function StartNumber({ number }: { number: number }) {
   return (
     <svg
       viewBox="0 0 76 76"
-      className="h-full bg-field"
+      preserveAspectRatio="xMidYMid slice"
+      className="size-full bg-title"
       role="img"
       aria-label={t('jumperBar.number', { number })}
     >
-      <path className="fill-primary" d="M0 0H76V11H0z" />
+      <path className="fill-field" d="M0 0H65L51 76H0zM70 0H76L62 76H56z" />
       <text
-        x="37"
-        y="63.1"
+        x="29"
+        y="53.5"
         textAnchor="middle"
-        className="fill-foreground text-[56px] font-extrabold italic tabular-nums"
+        className="fill-foreground text-[44px] font-extrabold tabular-nums"
       >
         {number}
       </text>

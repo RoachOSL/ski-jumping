@@ -59,7 +59,7 @@ function ResultSide({
       <h2 id="result-title" className="sr-only">
         {t('result.title')}
       </h2>
-      <p className="m-0 text-[5.75rem]/none font-extrabold italic tabular-nums whitespace-nowrap">
+      <p className="m-0 text-[5.75rem]/none font-extrabold tabular-nums whitespace-nowrap">
         {t('result.length', {
           metres: distanceFormat.format(result.distance),
         })}

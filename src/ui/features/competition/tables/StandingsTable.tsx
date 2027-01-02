@@ -7,13 +7,14 @@ import { AlignedNumber } from '../AlignedNumber.tsx'
 import { Country } from '../Country.tsx'
 import { FittingName } from '../FittingName.tsx'
 import { PlaceMedal } from '../PlaceMedal.tsx'
+import { COLUMN_LINE } from '../tableLines.ts'
 import { useOwnRowInSight } from './useOwnRowInSight.ts'
 
 const HEAD_CELL =
-  'sticky top-0 z-1 h-10 border-b border-border bg-background p-0 text-left text-base font-semibold text-muted-foreground'
+  'sticky top-0 z-1 h-10 border-b border-b-outline bg-background p-0 text-left text-base font-semibold text-muted-foreground'
 
 const BODY_CELL =
-  'h-11 border-t border-border p-0 text-left [tr:first-child>&]:border-t-0'
+  'h-11 border-t border-t-border p-0 text-left [tr:first-child>&]:border-t-0'
 
 type StandingsTableProps = {
   standings: PresentStanding[]
@@ -76,18 +77,18 @@ function TableHead({ rounds }: { rounds: readonly number[] }) {
         <th scope="col" className={cn(HEAD_CELL, 'pl-5')}>
           {t('standings.place')}
         </th>
-        <th scope="col" className={HEAD_CELL}>
+        <th scope="col" className={cn(HEAD_CELL, COLUMN_LINE)}>
           {t('standings.athlete')}
         </th>
-        <th scope="col" className={HEAD_CELL}>
+        <th scope="col" className={cn(HEAD_CELL, COLUMN_LINE)}>
           {t('standings.country')}
         </th>
         {rounds.map((round) => (
-          <th key={round} scope="col" className={HEAD_CELL}>
+          <th key={round} scope="col" className={cn(HEAD_CELL, COLUMN_LINE)}>
             {t('standings.jump', { round })}
           </th>
         ))}
-        <th scope="col" className={HEAD_CELL}>
+        <th scope="col" className={cn(HEAD_CELL, COLUMN_LINE)}>
           {t('standings.points')}
         </th>
       </tr>
@@ -122,16 +123,16 @@ function StandingRow({
           <PlaceMedal place={standing.place} />
         )}
       </td>
-      <td className={cn(BODY_CELL, 'pr-3')}>
+      <td className={cn(BODY_CELL, COLUMN_LINE, 'pr-3')}>
         <FittingName name={standing.athlete.name} />
       </td>
-      <td className={BODY_CELL}>
+      <td className={cn(BODY_CELL, COLUMN_LINE)}>
         <Country code={standing.athlete.country} />
       </td>
       {rounds.map((round) => {
         const metres = standing.distances[round - 1]
         return (
-          <td key={round} className={BODY_CELL}>
+          <td key={round} className={cn(BODY_CELL, COLUMN_LINE)}>
             {metres === undefined ? (
               NO_VALUE
             ) : (
@@ -142,7 +143,7 @@ function StandingRow({
           </td>
         )
       })}
-      <td className={BODY_CELL}>
+      <td className={cn(BODY_CELL, COLUMN_LINE)}>
         {standing.distances.length === 0 ? (
           NO_VALUE
         ) : (

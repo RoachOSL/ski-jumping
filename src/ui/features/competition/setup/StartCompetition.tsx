@@ -1,4 +1,5 @@
 import {
+  useController,
   useForm,
   useWatch,
   type Control,
@@ -8,14 +9,15 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
 import {
   competitionChoicesSchema,
+  FEWEST_RIVALS,
   mostRivalsFor,
-  rivalCountsFor,
   ROUND_COUNTS,
   type CompetitionChoices,
 } from '@/competition/competitionChoices.ts'
 import { Button } from '@/ui/shared/components/Button.tsx'
 import { GameDialog } from '@/ui/shared/components/GameDialog.tsx'
-import { FORM_COLUMNS, SelectField } from './FormFields.tsx'
+import { OptionSwitch } from '@/ui/shared/components/OptionSwitch.tsx'
+import { FORM_COLUMNS, SliderField } from './FormFields.tsx'
 import { ignoreHeldEnter } from './ignoreHeldEnter.ts'
 import { JumperList } from './JumperList.tsx'
 
@@ -96,28 +98,38 @@ type CountFieldsProps = {
 
 function CountFields({ control, register }: CountFieldsProps) {
   const jumpers = useWatch({ control, name: 'jumpers' })
+  const rivalCount = useWatch({ control, name: 'rivalCount' })
   return (
     <div className={FORM_COLUMNS}>
-      <SelectField
-        name="rivalCount"
-        registration={register('rivalCount', { valueAsNumber: true })}
-      >
-        <CountOptions counts={rivalCountsFor(jumpers.length)} />
-      </SelectField>
-      <SelectField
-        name="roundCount"
-        registration={register('roundCount', { valueAsNumber: true })}
-      >
-        <CountOptions counts={ROUND_COUNTS} />
-      </SelectField>
+      <div className="col-span-2">
+        <SliderField
+          name="rivalCount"
+          registration={register('rivalCount', { valueAsNumber: true })}
+          min={FEWEST_RIVALS}
+          max={mostRivalsFor(jumpers.length)}
+          shownValue={rivalCount}
+        />
+      </div>
+      <RoundSwitch control={control} />
     </div>
   )
 }
 
-function CountOptions({ counts }: { counts: readonly number[] }) {
-  return counts.map((count) => (
-    <option key={count} value={count}>
-      {count}
-    </option>
-  ))
+function RoundSwitch({ control }: Pick<CountFieldsProps, 'control'>) {
+  const { t } = useTranslation()
+  const { field } = useController({ control, name: 'roundCount' })
+  const label = t('startCompetition.roundCount')
+  return (
+    <div className="grid gap-1.5 text-lg/tight font-semibold text-muted-foreground">
+      <span aria-hidden="true">{label}</span>
+      <OptionSwitch
+        label={label}
+        options={ROUND_COUNTS}
+        value={field.value}
+        textOf={String}
+        onChange={field.onChange}
+        className="h-12 text-xl"
+      />
+    </div>
+  )
 }

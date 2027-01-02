@@ -25,6 +25,8 @@ const SIZES = {
   },
 }
 
+const VALUE_SURFACES = { value: 'bg-value', place: 'bg-place' }
+
 type CellSize = keyof typeof SIZES
 
 type JumperCellsProps = {
@@ -76,13 +78,25 @@ type ValueCellProps = {
   value: ReactNode
   spokenText?: string
   size: CellSize
+  surface?: keyof typeof VALUE_SURFACES
 }
 
-export function ValueCell({ label, value, spokenText, size }: ValueCellProps) {
+export function ValueCell({
+  label,
+  value,
+  spokenText,
+  size,
+  surface = 'value',
+}: ValueCellProps) {
   const isHidden = spokenText === undefined ? undefined : true
 
   return (
-    <div className="flex flex-col items-center justify-center gap-1 border-l border-border bg-value whitespace-nowrap">
+    <div
+      className={cn(
+        'flex flex-col items-center justify-center gap-1 border-l border-border whitespace-nowrap',
+        VALUE_SURFACES[surface],
+      )}
+    >
       {spokenText && <span className="sr-only">{spokenText}</span>}
       <span
         aria-hidden={isHidden}
@@ -92,7 +106,7 @@ export function ValueCell({ label, value, spokenText, size }: ValueCellProps) {
       </span>
       <span
         aria-hidden={isHidden}
-        className={cn('font-extrabold italic tabular-nums', SIZES[size].value)}
+        className={cn('font-extrabold tabular-nums', SIZES[size].value)}
       >
         {value ?? NO_VALUE}
       </span>

@@ -5,6 +5,7 @@ const SURFACES = {
   plain: 'bg-background',
   highlight: 'bg-highlight',
   value: 'bg-value',
+  title: 'bg-title',
 }
 
 type PanelProps = ComponentPropsWithoutRef<'section'> & {
