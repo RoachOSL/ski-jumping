@@ -9,15 +9,14 @@ import {
   type RivalChances,
 } from '../content/rivalMistakes.ts'
 import { createRandom, type Random } from '../shared/random.ts'
+import { SEED_OFFSETS } from '../shared/seedOffsets.ts'
 import type { PlayerSkill } from '../simulation/jump/computerPlayer.ts'
-
-const RIVAL_SEED_OFFSET = 32452843
 
 export function drawRivalSkill(
   chances: RivalChances,
   jumpSeed: number,
 ): PlayerSkill {
-  const random = createRandom(jumpSeed + RIVAL_SEED_OFFSET)
+  const random = createRandom(jumpSeed + SEED_OFFSETS.rival)
   const drawMistake = (part: JumpPart) =>
     drawFromRanges(
       RIVAL_MISTAKES[part][drawGrade(chances[part], random)],

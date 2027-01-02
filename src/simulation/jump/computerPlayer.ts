@@ -12,6 +12,7 @@ import {
   type JumpState,
 } from './jump.ts'
 import { createRandom } from '../../shared/random.ts'
+import { SEED_OFFSETS } from '../../shared/seedOffsets.ts'
 import { hardestTelemarkImpact } from './telemark.ts'
 
 export type PlayerSkill = {
@@ -33,7 +34,6 @@ export type PlayerSkill = {
 const PRESS_DURATION = 0.08
 const TELEMARK_PULL_CHANGE = 0.44
 const AIM_CHANGE_INTERVAL = 0.5
-const PLAYER_SEED_OFFSET = 7919
 const BALANCE_CORRECTION_SPEED = 3
 const OPENING_TIME = 0.6
 const PULL_CHANGE_SPEED_WHILE_OPENING = 7.3
@@ -59,7 +59,7 @@ export function playJump(setup: JumpSetup, skill: PlayerSkill): JumpRecording {
 
 function createPlayer(setup: JumpSetup, skill: PlayerSkill) {
   const { hill, tuning } = setup
-  const random = createRandom(setup.seed + PLAYER_SEED_OFFSET)
+  const random = createRandom(setup.seed + SEED_OFFSETS.computerPlayer)
   const spread = (range: number) => (random() + random() - 1) * range
   const takeOffError = skill.takeOffDelay + spread(skill.takeOffSpread * 2)
   const landingLead = skill.landingLead + spread(skill.landingSpread)

@@ -32,7 +32,7 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 
 ## Layout
 
-- `src/shared` holds plain TypeScript that every part of the game uses: `exactMath.ts` and `random.ts`. It imports nothing else of the game. Code lies in the lowest folder that covers everybody who uses it, so what only the menus share is in `src/ui/shared`, divided into `components`, `hooks` and `utils`.
+- `src/shared` holds plain TypeScript that every part of the game uses: `exactMath.ts`, `random.ts` and `seedOffsets.ts`. It imports nothing else of the game. Code lies in the lowest folder that covers everybody who uses it, so what only the menus share is in `src/ui/shared`, divided into `components`, `hooks` and `utils`.
 - `src/simulation` calculates the jump without Three.js, React or the browser. It has the folders `jump`, `wind` and `scoring` (the judges and the points). In `jump`, `jump.ts` is the jump itself, `explainJump.ts` replays the recorded commands with one part made perfect at a time, `computerPlayer.ts` plays a jump without a person, `testPlayers.ts` holds the skills of the players used in tests, and `balance.ts` holds the lengths those players must reach, for the tests and `npm run simulate` alike.
 - `src/competition` runs a competition: who jumps when, the jumps of the rivals, the wind and the judges that all share, and the ranking. It joins `content` with `simulation` and shows nothing. `competitionBalance.ts` plays whole competitions to measure who wins, for the tests and `npm run simulate`.
 - `src/content` holds the data: the hill, the wind, every number of the simulation (`tuning.ts`), the camera and the controls.
@@ -69,7 +69,7 @@ TypeScript 6.0 (strict), Three.js 0.187 with the WebGL renderer, React 19 for th
 - The browser tests draw with the processor (`--use-angle=swiftshader`), at about 11 frames a second. They say nothing about performance.
 - A fixed `Math.random` in a browser test chooses the order of the starts from all rivals of `src/content/rivals.ts`. When their number changes, work out the draws in `e2e/jumpSteps.ts` and in the specs again, and leave the expectations alone.
 - `Math.sin` and similar functions may differ between browsers, so the simulation uses `exactMath.ts`.
-- Every random stream made from the same seed needs its own offset (`…_SEED_OFFSET`). Two equal offsets give identical draws and nothing fails, so search for all of them before adding one.
+- Every random stream made from the same seed needs its own offset, and it stands in `SEED_OFFSETS` (`src/shared/seedOffsets.ts`). Two equal offsets give identical draws; a test compares only the ones in that object, so an offset written anywhere else is not checked.
 - To try the game without a texture or a model, rename the files and not their folder: a running dev server watches the folder, and the rename is refused.
 
 ## Decisions that change the code
