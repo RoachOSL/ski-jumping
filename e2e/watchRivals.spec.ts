@@ -29,6 +29,8 @@ const SHORTEST_OWN_JUMP_MILLISECONDS = 6000
 const WIDEST_GAP_BESIDE_RESULT = 12
 const SHORTEST_WAIT_ON_THE_BAR_MILLISECONDS = 2000
 const LONGEST_WAIT_ON_THE_BAR_MILLISECONDS = 3000
+const CLOCK_START = new Date('2027-01-01T12:00:00')
+const PAUSE_AFTER_MILLISECONDS = 60_000
 const LONG_ENOUGH_TO_LEAVE_THE_BAR_MILLISECONDS = 1500
 
 async function startCompetitionWithDraw(page: Page, draw: number) {
@@ -38,6 +40,10 @@ async function startCompetitionWithDraw(page: Page, draw: number) {
 
 function nameOnTheBarOf(page: Page) {
   return page.getByRole('heading', { level: 2 }).last()
+}
+
+function speedOf(page: Page) {
+  return page.getByText('km/h')
 }
 
 async function skipJump(page: Page) {
@@ -73,14 +79,6 @@ async function startAndLoseFocusBeforeFirstFrame(page: Page) {
       }
       window.dispatchEvent(new Event('blur'))
     }, PROMISE_TURNS_BEFORE_NEXT_FRAME)
-}
-
-async function measureWaitOnTheBar() {
-  const start = performance.now()
-  while (!document.body.innerText.includes('km/h')) {
-    await new Promise(requestAnimationFrame)
-  }
-  return performance.now() - start
 }
 
 function measureNextAgainstResult(button: Element) {
@@ -121,18 +119,27 @@ test('the balance gauge is hidden during the jump of a rival', async ({
 }) => {
   await startCompetitionWithDraw(page, ONE_RIVAL_BEFORE_PLAYER)
 
-  await expect(page.getByText('km/h')).toBeVisible({ timeout: 30_000 })
+  await expect(speedOf(page)).toBeVisible({ timeout: 30_000 })
 
   await expect(page.getByRole('img', { name: 'Balance' })).toBeHidden()
 })
 
 test('a rival sits on the bar for two to three seconds', async ({ page }) => {
-  await startCompetitionWithDraw(page, ONE_RIVAL_BEFORE_PLAYER)
+  const speed = speedOf(page)
+  await page.clock.install({ time: CLOCK_START })
+  await fixEveryDraw(page, ONE_RIVAL_BEFORE_PLAYER)
+  await page.goto('/')
+  await page.clock.pauseAt(CLOCK_START.getTime() + PAUSE_AFTER_MILLISECONDS)
+  await openCompetition(page)
 
-  const wait = await page.evaluate(measureWaitOnTheBar)
+  await page.clock.runFor(SHORTEST_WAIT_ON_THE_BAR_MILLISECONDS)
+  await expect(speed).toBeHidden()
 
-  expect(wait).toBeGreaterThan(SHORTEST_WAIT_ON_THE_BAR_MILLISECONDS)
-  expect(wait).toBeLessThan(LONGEST_WAIT_ON_THE_BAR_MILLISECONDS)
+  await page.clock.runFor(
+    LONGEST_WAIT_ON_THE_BAR_MILLISECONDS -
+      SHORTEST_WAIT_ON_THE_BAR_MILLISECONDS,
+  )
+  await expect(speed).toBeVisible()
 })
 
 test('the best five stay on the screen during the jump of a rival', async ({
@@ -142,7 +149,7 @@ test('the best five stay on the screen during the jump of a rival', async ({
   const bestFive = roundTableOf(page)
   await expect(bestFive).toBeVisible()
 
-  await expect(page.getByText('km/h')).toBeVisible({ timeout: 30_000 })
+  await expect(speedOf(page)).toBeVisible({ timeout: 30_000 })
 
   await expect(bestFive).toBeVisible()
 })
