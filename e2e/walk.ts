@@ -1,23 +1,22 @@
 import type { Page } from '@playwright/test'
 import { expect } from './gameTest.ts'
-import { findCutTexts, readButtons } from './screenChecks.ts'
+import { collectErrors, findCutTexts, readButtons } from './screenChecks.ts'
 
 const TO_POLISH = 'PL – przełącz na polski'
 const TO_ENGLISH = 'EN – switch to English'
 const PRESS_TIMEOUT = 10_000
+const CUT_TEXT_AREA = 'section *, dialog *, button:not(:has(.opacity-0))'
 
 export type Walk = ReturnType<typeof startWalk>
 
 export function startWalk(page: Page) {
-  const errors: string[] = []
+  const errors = collectErrors(page)
   const seen = new Set<string>()
   const pressed = new Set<string>()
-  page.on('pageerror', ({ message }) => errors.push(message))
-  page.on('console', (message) => {
-    if (message.type() === 'error') {
-      errors.push(message.text())
-    }
-  })
+
+  function expectNoErrors() {
+    expect(errors, 'errors of the page').toEqual([])
+  }
 
   async function expectSoundScreen() {
     await page.evaluate(() => document.fonts.ready)
@@ -29,10 +28,10 @@ export function startWalk(page: Page) {
       })
       .toEqual([])
     expect(
-      await page.evaluate(findCutTexts, 'section *, dialog *'),
+      await page.evaluate(findCutTexts, CUT_TEXT_AREA),
       'cut texts',
     ).toEqual([])
-    expect(errors, 'errors of the page').toEqual([])
+    expectNoErrors()
     expect(buttons, 'a way on').not.toEqual([])
     return buttons
   }
@@ -60,7 +59,8 @@ export function startWalk(page: Page) {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   }
 
-  function expectEveryButtonPressed(pressedInOtherWalks: string[] = []) {
+  function finish(pressedInOtherWalks: string[] = []) {
+    expectNoErrors()
     const known = [TO_POLISH, ...pressed, ...pressedInOtherWalks]
     expect([...seen].filter((name) => !known.includes(name))).toEqual([])
   }
@@ -69,6 +69,6 @@ export function startWalk(page: Page) {
     checkScreen,
     checkScreenInBothLanguages,
     press,
-    expectEveryButtonPressed,
+    finish,
   }
 }

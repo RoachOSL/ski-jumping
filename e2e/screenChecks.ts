@@ -1,3 +1,18 @@
+import type { Page } from '@playwright/test'
+
+const REPORTED_TYPES = ['error', 'warning']
+
+export function collectErrors(page: Page): string[] {
+  const errors: string[] = []
+  page.on('pageerror', ({ message }) => errors.push(message))
+  page.on('console', (message) => {
+    if (REPORTED_TYPES.includes(message.type())) {
+      errors.push(message.text())
+    }
+  })
+  return errors
+}
+
 export function findCutTexts(area: string) {
   const textsForMeasuring = [
     ...document.querySelectorAll<HTMLElement>('.invisible'),

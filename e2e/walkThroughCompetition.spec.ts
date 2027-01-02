@@ -140,11 +140,20 @@ async function playRoundTwoToFinalResults(page: Page, walk: Walk) {
   }
 }
 
+async function expectTwoJumpsOf(page: Page, name: string) {
+  const row = rowsOf(resultsOf(page)).filter({ hasText: name })
+  await expect(row.getByText(/^\d+\.\d m$/)).toHaveCount(2)
+}
+
 async function checkFinalResultsAndReturnToMenu(page: Page, walk: Walk) {
   await expect(rowsOf(resultsOf(page))).toHaveCount(4)
+  await expectTwoJumpsOf(page, 'Kamil Wierch')
+  await expectTwoJumpsOf(page, 'Ola Lis')
   await walk.checkScreenInBothLanguages()
   await walk.press(NEW_COMPETITION)
   await expect(secondJumperOf(page).getByLabel('First name')).toHaveValue('Ola')
+  await walk.press('Remove ski jumper 1')
+  await expect(startWindowOf(page).getByLabel('First name')).toHaveValue('Ola')
   await walk.press('Cancel')
   await walk.press('Back to the menu')
   await expect(startHintOf(page)).toBeVisible()
@@ -173,12 +182,11 @@ test('a whole competition of two people leads back to the menu', async ({
   await playRoundTwoToFinalResults(page, walk)
   await checkFinalResultsAndReturnToMenu(page, walk)
   await reloadAndCheckDialog(page, walk)
-  walk.expectEveryButtonPressed([
+  walk.finish([
     'Free jump',
     'Training',
     'Change ski jumper: Kamil Wierch',
     'End competition',
-    'Remove ski jumper 1',
     'Remove ski jumper 2',
   ])
 })

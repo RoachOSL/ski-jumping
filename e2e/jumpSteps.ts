@@ -136,6 +136,14 @@ export async function jumpToResult(page: Page) {
   await expect(resultOf(page)).toBeVisible({ timeout: 60_000 })
 }
 
+export async function clickUntilResult(page: Page) {
+  await expect(async () => {
+    await page.mouse.down()
+    await page.mouse.up()
+    await expect(resultOf(page)).toBeVisible({ timeout: 100 })
+  }).toPass({ intervals: [100], timeout: 60_000 })
+}
+
 export async function finishRound(page: Page) {
   await skipToOwnJump(page)
   await jumpToResult(page)

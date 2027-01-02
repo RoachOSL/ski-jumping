@@ -1,10 +1,11 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './gameTest.ts'
 import {
+  clickUntilResult,
   jumpToResult,
   leaveTheBar,
   pauseTheJump,
-  resultOf,
+  rowsOf,
   skipToOwnJump,
   startHintOf,
   startWindowOf,
@@ -53,7 +54,7 @@ async function tryModesAndPause(page: Page, walk: Walk) {
   await waitUntilReadyToJump(page)
   await pauseTheJump(page)
   await walk.press(KEEP_JUMPING)
-  await expect(resultOf(page)).toBeVisible({ timeout: 60_000 })
+  await clickUntilResult(page)
 }
 
 async function finishFirstVisit(page: Page, walk: Walk) {
@@ -61,10 +62,7 @@ async function finishFirstVisit(page: Page, walk: Walk) {
   await walk.press('Next')
   await expect(startHintOf(page)).toBeVisible()
   const leaderboard = page.getByRole('region', { name: 'Leaderboard' })
-  const entries = leaderboard
-    .getByRole('row')
-    .or(leaderboard.getByRole('listitem'))
-  await expect(entries.filter({ hasText: ' m' })).toHaveCount(1)
+  await expect(rowsOf(leaderboard)).toHaveCount(1)
   await page.reload()
   await expect(startHintOf(page)).toBeVisible()
   await expect(
@@ -176,7 +174,7 @@ test.describe('a first visit', () => {
     await tryModesAndPause(page, walk)
     await finishFirstVisit(page, walk)
 
-    walk.expectEveryButtonPressed()
+    walk.finish()
   })
 })
 
@@ -195,10 +193,7 @@ test('training leads through every wind, every help and back', async ({
   await walk.press(FREE_JUMP)
   await expect(startHintOf(page)).toBeVisible()
 
-  walk.expectEveryButtonPressed([
-    COMPETITION,
-    'Change ski jumper: Kamil Wierch',
-  ])
+  walk.finish([COMPETITION, 'Change ski jumper: Kamil Wierch'])
 })
 
 test('a competition can be ended early from the gate and from the pause', async ({
@@ -215,5 +210,5 @@ test('a competition can be ended early from the gate and from the pause', async 
   await endFromGate(page, walk)
   await endFromPause(page, walk)
 
-  walk.expectEveryButtonPressed([KEEP_JUMPING])
+  walk.finish()
 })
