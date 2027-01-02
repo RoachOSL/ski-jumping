@@ -1,13 +1,16 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './gameTest.ts'
+import { expect, fixEveryDraw, test } from './gameTest.ts'
 import {
   chooseMode,
   openTraining,
   pauseOf,
   pauseTheJump,
+  resumeButtonOf,
+  RIVALS_BEFORE_PEOPLE,
   skipToOwnJump,
   startCompetition,
   startHintOf,
+  watchJumpToResult,
 } from './jumpSteps.ts'
 
 async function waitForNextFrame(page: Page) {
@@ -64,6 +67,23 @@ test('Escape keeps a paused jump paused', async ({ page }) => {
 
   await expect(pauseOf(page)).toBeVisible()
   expect(await isMouseCaptured(page)).toBe(false)
+})
+
+test('Escape pauses the jump of a rival, which then goes on', async ({
+  page,
+}) => {
+  await fixEveryDraw(page, RIVALS_BEFORE_PEOPLE)
+  await startCompetition(page)
+  const skip = page.getByRole('button', { name: 'Skip this jump' })
+  await expect(skip).toBeVisible()
+
+  await page.keyboard.press('Escape')
+  await expect(pauseOf(page)).toBeVisible()
+  await resumeButtonOf(page).click()
+
+  await expect(pauseOf(page)).toBeHidden()
+  await expect(skip).toBeVisible()
+  await watchJumpToResult(page)
 })
 
 test('Escape in the question about the end leads back to the pause', async ({

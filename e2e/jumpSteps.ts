@@ -3,6 +3,7 @@ import { expect } from './gameTest.ts'
 
 export const START_HINT = 'Click to leave the bar'
 export const PEOPLE_BEFORE_RIVALS = 0.3525
+export const RIVALS_BEFORE_PEOPLE = 0.9
 export const ONE_RIVAL_BEFORE_PLAYER = 0.715
 export const BESIDE_THE_BUTTON = { x: 400, y: 200 }
 

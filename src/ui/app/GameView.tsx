@@ -10,6 +10,7 @@ import { Button } from '@/ui/shared/components/Button.tsx'
 import { Panel } from '@/ui/shared/components/Panel.tsx'
 import {
   NEXT_KEY,
+  PAUSE_KEY,
   RESTART_KEY,
   useGameKey,
 } from '@/ui/shared/hooks/useGameKey.ts'
@@ -125,6 +126,7 @@ type OverlaysProps = {
   mode: JumpMode
   isCovered: boolean
   game: ComponentProps<typeof WatchControls>['watching'] & {
+    pause: () => void
     resume: () => void
     isPaused: boolean
   }
@@ -141,6 +143,12 @@ function Overlays({
 }: OverlaysProps) {
   const isBetweenOwnJumps =
     modes.watchedRival !== null || phase === 'gate' || explanation !== null
+  const isWatchingJump = modes.watchedRival !== null && explanation === null
+  useGameKey(
+    PAUSE_KEY,
+    isWatchingJump && !game.isPaused && !isCovered,
+    game.pause,
+  )
 
   if (modes.isNaming) {
     return (

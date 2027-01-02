@@ -70,6 +70,10 @@ export function useGame(
     gameRef.current?.resume()
   }
 
+  function pause() {
+    gameRef.current?.pause()
+  }
+
   return {
     phase,
     ...jumpResult,
@@ -78,6 +82,7 @@ export function useGame(
     showSlopeLines,
     ...watching,
     startJump,
+    pause,
     resume,
   }
 }
