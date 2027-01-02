@@ -1,14 +1,15 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import type { Athlete } from '@/content/competition.ts'
 import { shortenFirstName } from './shortenFirstName.ts'
 import { splitNamesakeNumber } from '@/ui/shared/utils/splitNamesakeNumber.ts'
 
 type FittingNameProps = {
-  name: string
+  athlete: Pick<Athlete, 'name' | 'firstName' | 'lastName'>
 }
 
-export function FittingName({ name }: FittingNameProps) {
-  const { ownName, namesakeNumber } = splitNamesakeNumber(name)
-  const shortName = shortenFirstName(ownName)
+export function FittingName({ athlete }: FittingNameProps) {
+  const { ownName, namesakeNumber } = splitNamesakeNumber(athlete.name)
+  const shortName = shortenFirstName(athlete)
   const containerRef = useRef<HTMLSpanElement>(null)
   const measurementRef = useRef<HTMLSpanElement>(null)
   const [isShortened, setIsShortened] = useState(false)
@@ -26,7 +27,7 @@ export function FittingName({ name }: FittingNameProps) {
     const observer = new ResizeObserver(() => update(container, measurement))
     observer.observe(container)
     return () => observer.disconnect()
-  }, [name])
+  }, [athlete.name])
 
   return (
     <span ref={containerRef} className="relative flex min-w-0 items-center">

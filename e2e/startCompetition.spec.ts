@@ -2,8 +2,8 @@ import type { Locator, Page } from '@playwright/test'
 import { expect, fixEveryDraw, test } from './gameTest.ts'
 import {
   BESIDE_THE_BUTTON,
+  openStartWindow,
   PEOPLE_BEFORE_RIVALS,
-  chooseMode,
   finishRound,
   jumpToResult,
   resultsOf,
@@ -16,11 +16,6 @@ import {
 const PROMISE_TURNS_BEFORE_NEXT_TASK = 100
 
 const RIVALS_BEFORE_PEOPLE = 0.9
-
-async function openStartWindow(page: Page) {
-  await page.goto('/')
-  await chooseMode(page, 'Competition')
-}
 
 function makeWindowSmallForMoment(page: Page) {
   return page.evaluate(async (promiseTurns) => {
@@ -71,11 +66,15 @@ function addPersonButtonOf(page: Page) {
   return startWindowOf(page).getByRole('button', { name: 'Add a person' })
 }
 
-async function openWindowAndAddPeople(page: Page, count: number) {
-  await openStartWindow(page)
+async function addPeople(page: Page, count: number) {
   for (let added = 0; added < count; added += 1) {
     await addPersonButtonOf(page).click()
   }
+}
+
+async function openWindowAndAddPeople(page: Page, count: number) {
+  await openStartWindow(page)
+  await addPeople(page, count)
   return startWindowOf(page)
 }
 
@@ -268,14 +267,18 @@ test('the table marks only the person whose result is on the screen', async ({
   await page.keyboard.up('Tab')
 })
 
-test('adding people takes rivals away so that at most 20 ski jumpers start', async ({
+test('adding people takes rivals away so that at most 50 ski jumpers start', async ({
   page,
 }) => {
-  const window = await openWindowAndAddPeople(page, 3)
-  const rivals = window.getByLabel('Rivals')
+  await openStartWindow(page)
+  const rivals = startWindowOf(page).getByLabel('Rivals')
+  await rivals.press('End')
+  await expect(rivals).toHaveValue('49')
 
-  await expect(rivals).toHaveValue('16')
-  await expect(rivals).toHaveAttribute('max', '16')
+  await addPeople(page, 3)
+
+  await expect(rivals).toHaveValue('46')
+  await expect(rivals).toHaveAttribute('max', '46')
 })
 
 test('at most four people can be added', async ({ page }) => {

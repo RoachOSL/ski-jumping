@@ -1,5 +1,6 @@
 import { beforeAll, expect, test } from 'vitest'
-import { PLAYER, RIVALS } from '../content/competition.ts'
+import { PLAYER } from '../content/competition.ts'
+import { RIVALS } from '../content/rivals.ts'
 import { WIND_DAYS } from '../content/wind.ts'
 import { TEST_PLAYERS } from '../simulation/jump/testPlayers.ts'
 import { playSeason, SEASON_TIMEOUT } from '../test/utils/playSeason.ts'

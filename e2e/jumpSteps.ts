@@ -2,7 +2,8 @@ import type { Locator, Page } from '@playwright/test'
 import { expect } from './gameTest.ts'
 
 export const START_HINT = 'Click to leave the bar'
-export const PEOPLE_BEFORE_RIVALS = 0.35
+export const PEOPLE_BEFORE_RIVALS = 0.3525
+export const ONE_RIVAL_BEFORE_PLAYER = 0.715
 export const BESIDE_THE_BUTTON = { x: 400, y: 200 }
 
 export async function chooseMode(
@@ -22,6 +23,11 @@ export function resumeButtonOf(page: Page) {
 
 export function startWindowOf(page: Page) {
   return page.getByRole('dialog', { name: 'New competition' })
+}
+
+export async function openStartWindow(page: Page) {
+  await page.goto('/')
+  await chooseMode(page, 'Competition')
 }
 
 export async function openCompetition(page: Page) {

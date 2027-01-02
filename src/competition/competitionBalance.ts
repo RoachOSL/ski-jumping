@@ -8,9 +8,10 @@ import {
   addJump,
   createCompetition,
   findNextJump,
+  isRival,
   playComputerJump,
   playRivals,
-  rankAthletes,
+  rankEverybody,
   type Competition,
 } from './competition.ts'
 
@@ -39,7 +40,7 @@ function playAllRounds(
   for (let round = 1; round <= competition.roundCount; round++) {
     competition = playRivals(competition, round, TUNING)
     const next = findNextJump(competition)
-    if (next) {
+    if (next && !isRival(next.athlete)) {
       competition = addJump(
         competition,
         playComputerJump(next.start, playerSkill, TUNING),
@@ -64,10 +65,12 @@ export function summarizePlaces(
 ): PlacesOfAthlete[] {
   const places = new Map<string, number[]>()
   for (const competition of competitions) {
-    for (const { athlete, place } of rankAthletes(competition)) {
-      const own = places.get(athlete.name) ?? []
-      own.push(place)
-      places.set(athlete.name, own)
+    for (const { athlete, place } of rankEverybody(competition)) {
+      if (place !== null) {
+        const own = places.get(athlete.name) ?? []
+        own.push(place)
+        places.set(athlete.name, own)
+      }
     }
   }
   const shareOf = (own: number[], lastPlace: number) =>

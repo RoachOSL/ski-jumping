@@ -4,9 +4,9 @@ import {
   COUNTRIES,
   DEFAULT_JUMPER,
   LARGEST_COMPETITION,
-  RIVALS,
   type Jumper,
 } from '../content/competition.ts'
+import { RIVALS } from '../content/rivals.ts'
 
 export type ChoiceField = keyof Jumper | 'rivalCount' | 'roundCount'
 

@@ -3,7 +3,7 @@ import {
   athleteInFocus,
   findNextJump,
   presentRound,
-  rankAthletes,
+  rankEverybody,
   type Competition,
 } from '@/competition/competition.ts'
 import { roundNameKey } from '../roundNameKey.ts'
@@ -21,7 +21,7 @@ export function RoundResult({ competition, onNext, onMenu }: RoundResultProps) {
 
   return (
     <CompetitionTable
-      standings={rankAthletes(competition)}
+      standings={rankEverybody(competition)}
       roundCount={competition.roundCount}
       highlightedId={athleteInFocus(competition, true)?.id ?? null}
       title={

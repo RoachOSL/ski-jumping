@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { expect, fixEveryDraw, test } from './gameTest.ts'
 import {
+  ONE_RIVAL_BEFORE_PLAYER,
   chooseMode,
   jumpToResult,
   openCompetition,
@@ -19,8 +20,7 @@ import {
   watchJumpToResult,
 } from './jumpSteps.ts'
 
-const ONE_RIVAL_BEFORE_PLAYER = 0.625
-const TWO_RIVALS_BEFORE_PLAYER = 0.35
+const TWO_RIVALS_BEFORE_PLAYER = 0.1375
 const LONGER_THAN_RESULT_VIEW_MILLISECONDS = 6000
 const BESIDE_THE_TABLE = { x: 100, y: 400 }
 const PROMISE_TURNS_BEFORE_NEXT_FRAME = 100
